@@ -1,0 +1,12 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "locale": "ar",
+        "marketing_preferences": {
+            "email": true,
+            "sms": true,
+            "whatsapp": true
+        }
+    }
+}

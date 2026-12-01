@@ -1,0 +1,33 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "id": "01a21dcd-f945-7203-9cc9-19a4690aba4f",
+        "claim_number": "WC-8YZ4SNAZ",
+        "status": "submitted",
+        "resolution": null,
+        "issue_type": "defective",
+        "issue_description": "QA: battery drains overnight after two weeks.",
+        "purchase_date": "2026-11-27",
+        "warranty_expires_at": "2027-11-27",
+        "covered_by_platform_warranty": true,
+        "evidence_files": null,
+        "resolved_at": null,
+        "created_at": "2026-11-27T16:19:27+00:00",
+        "product": {
+            "name": "Bosch S5 Car Battery 74Ah",
+            "image": "http://admin.noon.loc/storage/products/bosch-s5-car-battery-74ah/main.jpg"
+        },
+        "vendor": {
+            "name": "TechZone Electronics"
+        },
+        "messages": [
+            {
+                "id": "01a21dcd-f9ce-73ee-b201-c4f3b6500cec",
+                "sender_role": "customer",
+                "message": "QA: photos to follow.",
+                "created_at": "2026-11-27T18:19:27+00:00"
+            }
+        ]
+    }
+}

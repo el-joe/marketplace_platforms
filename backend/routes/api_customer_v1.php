@@ -663,7 +663,7 @@ Route::middleware('auth:customer')->group(function (): void {
     // `wallet/*` family in the frontend wave.
     Route::prefix('gift-card-wallet')->name('customer.api.gift-card-wallet.')->group(function (): void {
         Route::get('/', [WalletController::class, 'giftCardWalletIndex'])->name('index');
-        Route::post('redeem-gift-card', [WalletController::class, 'redeemGiftCard'])->name('redeem-gift-card');
+        Route::post('redeem-gift-card', [WalletController::class, 'redeemGiftCard'])->middleware('throttle:10,1')->name('redeem-gift-card');
         Route::get('transactions', [WalletController::class, 'giftCardWalletTransactions'])->name('transactions');
         Route::post('/redeem/voucher', [WalletController::class, 'redeemVoucher'])->name('redeem.voucher');
         Route::post('/gift-card/balance', [WalletController::class, 'giftCardBalance'])->name('gift_card.balance');

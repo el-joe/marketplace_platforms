@@ -1,0 +1,32 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "items": [
+            {
+                "id": "01a21dcc-ba46-70e6-a3a0-970da26fa517",
+                "marketer": {
+                    "id": "01a111ff-46fa-7030-a4e4-a74aa546338b",
+                    "name": "Omar The Tech Guy",
+                    "slug": "omar-the-tech-guy-profile",
+                    "avatar_url": null
+                },
+                "last_message": {
+                    "id": "01a21dcc-e406-715c-9441-7a5d3e5cf38d",
+                    "conversation_id": "01a21dcc-ba46-70e6-a3a0-970da26fa517",
+                    "sender_type": "marketer",
+                    "body": "QA: Hi! Yes, the deal runs until Sunday.",
+                    "read_at": null,
+                    "created_at": "2026-11-27T16:18:16+00:00"
+                },
+                "last_message_at": "2026-11-27T16:18:16+00:00",
+                "has_unread": true
+            }
+        ],
+        "meta": {
+            "current_page": 1,
+            "last_page": 1,
+            "total": 1
+        }
+    }
+}

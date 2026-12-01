@@ -1,0 +1,46 @@
+{
+    "success": true,
+    "data": {
+        "items": [
+            {
+                "id": "b1290563-8b92-47c5-a15f-54cd8a40015e",
+                "order_number": "NAWY-20261127-Q3HXWK",
+                "type": "sale",
+                "gateway": "cod",
+                "amount": 1510.95,
+                "currency": "AED",
+                "status": "pending",
+                "processed_at": null,
+                "created_at": "2026-11-27T10:31:58+00:00"
+            },
+            {
+                "id": "87d20e10-dd05-470b-b6f3-6cf7281b4828",
+                "order_number": "NAWY-20261127-3FXXLC",
+                "type": "sale",
+                "gateway": "cod",
+                "amount": 113.4,
+                "currency": "AED",
+                "status": "pending",
+                "processed_at": null,
+                "created_at": "2026-11-27T10:21:52+00:00"
+            },
+            {
+                "id": "4053a9a3-2feb-4c3e-a864-89964a02bf1a",
+                "order_number": "NAWY-20261127-I8XEIY",
+                "type": "sale",
+                "gateway": "cod",
+                "amount": 378,
+                "currency": "AED",
+                "status": "cancelled",
+                "processed_at": "2026-11-27T10:22:50+00:00",
+                "created_at": "2026-11-27T09:54:50+00:00"
+            }
+        ],
+        "meta": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 20,
+            "total": 3
+        }
+    }
+}

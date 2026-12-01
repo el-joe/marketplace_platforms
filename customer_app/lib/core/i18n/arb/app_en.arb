@@ -1,0 +1,1846 @@
+{
+  "@@locale": "en",
+  "appName": "Nawy",
+  "tabHome": "Home",
+  "tabCategories": "Categories",
+  "tabDeals": "Deals",
+  "tabAccount": "Account",
+  "tabCart": "Cart",
+  "welcomeTitle": "Welcome to Nawy",
+  "welcomeBody": "Choose where you shop and your language. You can change this later in Account.",
+  "language": "Language",
+  "shipTo": "Ship to",
+  "country": "Country",
+  "english": "English",
+  "arabic": "العربية",
+  "continueLabel": "Continue",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "close": "Close",
+  "back": "Back",
+  "ok": "OK",
+  "errorGenericTitle": "Something went wrong",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetworkTitle": "No connection",
+  "errorNetwork": "Check your internet connection and try again.",
+  "errorTimeout": "The request timed out. Please try again.",
+  "errorRateLimited": "Too many attempts. Please wait a minute and try again.",
+  "errorNotFound": "We couldn't find what you were looking for.",
+  "sessionExpired": "Your session has expired. Please log in again.",
+  "loginTitle": "Welcome back",
+  "signupTitle": "Create your Nawy account",
+  "logIn": "Log in",
+  "signUp": "Sign up",
+  "logInOrSignUp": "Log in / Sign up",
+  "emailOrMobile": "Email or mobile number",
+  "emailOrMobileHint": "Enter your email or mobile number",
+  "email": "Email",
+  "emailHint": "name@example.com",
+  "fullName": "Full name",
+  "fullNameHint": "Your name",
+  "mobileOptional": "Mobile number (optional)",
+  "password": "Password",
+  "passwordHint": "At least 8 characters",
+  "confirmPassword": "Confirm password",
+  "forgotPassword": "Forgot password?",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "clearText": "Clear",
+  "termsPrefix": "By continuing, you agree to our ",
+  "terms": "Terms",
+  "and": " and ",
+  "privacyPolicy": "Privacy Policy",
+  "male": "Male",
+  "female": "Female",
+  "haveReferralCode": "Have a referral code?",
+  "referralCode": "Referral code",
+  "createAccount": "Create account",
+  "verifyPhoneTitle": "Verify your mobile number",
+  "verifyEmailTitle": "Verify your email",
+  "otpSentTo": "Enter the 6-digit code we sent to {destination}.",
+  "@otpSentTo": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "didntGetCode": "Didn't get the code?",
+  "resendIn": "Resend in {time}",
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resend": "Resend code",
+  "verify": "Verify",
+  "otpDigit": "Digit {index} of {count}",
+  "@otpDigit": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skipForNow": "Skip for now",
+  "phoneVerified": "Your mobile number is verified.",
+  "emailVerified": "Your email is verified.",
+  "forgotTitle": "Forgot your password?",
+  "forgotBody": "Enter your email or mobile number and we'll send you a code to reset your password.",
+  "sendCode": "Send code",
+  "resetTitle": "Reset your password",
+  "resetBody": "Enter the code sent to {destination} and choose a new password.",
+  "@resetBody": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "newPassword": "New password",
+  "confirmNewPassword": "Confirm new password",
+  "resetPassword": "Reset password",
+  "passwordResetDone": "Your password has been reset. Log in with your new password.",
+  "fieldRequired": "This field is required",
+  "invalidEmail": "Enter a valid email address",
+  "passwordTooShort": "Use at least 8 characters",
+  "passwordsDontMatch": "Passwords don't match",
+  "otpIncomplete": "Enter the 6-digit code",
+  "welcomeUser": "Welcome, {name}",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "logout": "Log out",
+  "logoutConfirmTitle": "Log out?",
+  "logoutConfirmBody": "You can log back in at any time.",
+  "loggedOut": "You have been logged out.",
+  "accountGuestTitle": "Shop smarter with Nawy",
+  "accountGuestBody": "Sign in to track orders, save favourites and check out faster.",
+  "helpCenter": "Help center",
+  "aboutNawy": "About Nawy",
+  "policies": "Policies",
+  "versionLabel": "Version {version} ({build}) · © 2026 Nawy",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyPhone": "Verify mobile number",
+  "verifyEmail": "Verify email",
+  "verified": "Verified",
+  "comingSoonTitle": "Coming soon",
+  "comingSoonBody": "This screen is being built ({phase}).",
+  "@comingSoonBody": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "fastDelivery": "Fast delivery",
+  "tomorrow": "Tomorrow",
+  "bestSeller": "Best Seller",
+  "ad": "Ad",
+  "endsIn": "Ends in {time}",
+  "@endsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "soldOut": "Sold out",
+  "lowStock": "Only {count} left",
+  "@lowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeDelivery": "Free delivery",
+  "live": "LIVE",
+  "off": "{pct}% off",
+  "@off": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "viewAll": "View all",
+  "searchHint": "What are you looking for?",
+  "addToWishlist": "Add to wishlist",
+  "removeFromWishlist": "Remove from wishlist",
+  "addToCart": "Add to cart",
+  "quickAdd": "Quick add",
+  "increase": "Increase quantity",
+  "decrease": "Decrease quantity",
+  "remove": "Remove",
+  "quantity": "Quantity",
+  "ratingLabel": "Rated {value} out of 5, {count} reviews",
+  "@ratingLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartBadge": "{count} items in cart",
+  "@cartBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyStateTitle": "Nothing here yet",
+  "exploreCategories": "Explore categories",
+  "widgetGallery": "Widget gallery",
+  "debugTools": "Debug tools",
+  "changeCountryTitle": "Change country?",
+  "changeCountryBody": "Your cart is saved per country. Switching shows the cart for the new country.",
+  "invalidCredentials": "Incorrect email/mobile number or password.",
+  "wishlistAdded": "Added to your wishlist",
+  "wishlistRemoved": "Removed from your wishlist",
+  "view": "View",
+  "addedToCart": "Added to cart",
+  "cartTotal": "Cart total:",
+  "continueShopping": "Continue shopping",
+  "viewCart": "View cart",
+  "shopDeals": "Shop deals",
+  "serviceShop": "Shop",
+  "serviceClassifieds": "Classifieds",
+  "serviceTravel": "Travel",
+  "serviceMarketers": "Marketers",
+  "serviceLive": "Live",
+  "deliverTo": "Deliver to {place}",
+  "@deliverTo": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "changeLocation": "Change country",
+  "searchHintTerm": "Search \"{term}\"",
+  "@searchHintTerm": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEmptyTitle": "Your home page is on its way",
+  "homeEmptyBody": "Browse categories and deals while we set up this store.",
+  "browseDeals": "Browse deals",
+  "backToTop": "Back to top",
+  "noCategories": "No categories yet",
+  "viewAllIn": "View all {name}",
+  "@viewAllIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchLooking": "What are you looking for?",
+  "recentSearches": "Recent searches",
+  "trendingSearches": "Trending searches",
+  "clear": "Clear",
+  "inCategory": "in {name}",
+  "@inCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fillSearch": "Use this search",
+  "removeRecent": "Remove {term}",
+  "@removeRecent": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "noSuggestions": "No suggestions. Press search to see all results.",
+  "sortRecommended": "Recommended",
+  "sortPriceAsc": "Price: low to high",
+  "sortPriceDesc": "Price: high to low",
+  "sortTopRated": "Top rated",
+  "sortNewest": "Newest",
+  "sortBestSelling": "Best selling",
+  "sortBy": "Sort by",
+  "sort": "Sort",
+  "filters": "Filters",
+  "filter": "Filter",
+  "filterCount": "Filter · {count}",
+  "@filterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearAll": "Clear all",
+  "apply": "Apply",
+  "delivery": "Delivery",
+  "priceWithCurrency": "Price ({currency})",
+  "@priceWithCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "price": "Price",
+  "rating": "Rating",
+  "starsAndUp": "{count}★ & up",
+  "@starsAndUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsFor": "{total} results for \"{q}\"",
+  "@resultsFor": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsCount": "{total} results",
+  "@resultsCount": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noResultsTitle": "No results found",
+  "noResultsBody": "Try a different word or remove some filters.",
+  "noProductsTitle": "No products here yet",
+  "noProductsBody": "New products are added all the time. Check back soon.",
+  "loadMoreFailed": "Couldn't load more.",
+  "products": "Products",
+  "offersForItem": "{count} offers for this item",
+  "@offersForItem": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soldBy": "Sold by {name}",
+  "@soldBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeGuide": "Size guide",
+  "size": "Size",
+  "howToMeasure": "How to measure",
+  "share": "Share",
+  "linkCopied": "Link copied",
+  "ratingsCount": "{count} ratings",
+  "@ratingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soldRecently": "{count} sold recently",
+  "@soldRecently": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bestSellerRank": "#{rank} in {category}",
+  "@bestSellerRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "percentOff": "{pct}% OFF",
+  "@percentOff": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "flashSaleEnds": "Flash sale ends in {time}",
+  "@flashSaleEnds": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentsTitle": "Pay in installments",
+  "couponCopied": "Code {code} copied",
+  "@couponCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "getItBy": "Get it {date}",
+  "@getItBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orderWithin": "Order within {time}",
+  "@orderWithin": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "free": "Free",
+  "today": "Today",
+  "moreDeliveryOptions": "More delivery options",
+  "onlyLeft": "Only {count} left in stock — order soon",
+  "@onlyLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfStock": "Out of stock",
+  "selectedValue": "{name}: {value}",
+  "@selectedValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unavailable": "Unavailable",
+  "hassleFree": "Hassle-free shopping",
+  "easyReturns": "Easy returns",
+  "warrantyMonths": "{months}-month warranty",
+  "@warrantyMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "codAvailable": "Cash on delivery available",
+  "securePayments": "Secure payments",
+  "positiveRatings": "{pct}% positive ratings",
+  "@positiveRatings": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "itemAsShown": "Item as shown {pct}%",
+  "@itemAsShown": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "partnerSince": "Partner since {years}+ years",
+  "@partnerSince": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "moreOffersFrom": "{count} more offers from",
+  "@moreOffersFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "protectPurchase": "Protect your purchase",
+  "noWarranty": "No extra warranty",
+  "productOverview": "Product overview",
+  "highlights": "Highlights",
+  "specifications": "Specifications",
+  "description": "Description",
+  "boughtTogether": "Frequently bought together",
+  "totalForItems": "Total for {count} items",
+  "@totalForItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addNToCart": "Add {count} to cart",
+  "@addNToCart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingsReviews": "Ratings & reviews",
+  "seeAllReviews": "See all {count} reviews",
+  "@seeAllReviews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verifiedPurchase": "Verified purchase",
+  "noReviewsYet": "No reviews yet",
+  "noReviewsBody": "Reviews from customers who bought this item will appear here.",
+  "youMayAlsoLike": "You may also like",
+  "moreFrom": "More from {brand}",
+  "@moreFrom": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "topPicks": "Top picks for you",
+  "recentlyViewed": "Recently viewed",
+  "qty": "QTY",
+  "sellerReply": "Seller reply",
+  "helpfulCount": "{count} found this helpful",
+  "@helpfulCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchDeals": "Search deals",
+  "allDeals": "All deals",
+  "biggestDiscounts": "Biggest discounts",
+  "popularNow": "Popular right now",
+  "noDealsTitle": "No deals right now",
+  "noDealsBody": "New deals drop often. Check back soon.",
+  "wishlistTitle": "Wishlist",
+  "allItems": "All items ({count})",
+  "@allItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newList": "New list",
+  "listName": "List name",
+  "create": "Create",
+  "wishlistEmptyTitle": "Your wishlist is empty",
+  "wishlistEmptyBody": "Tap the heart on any product to save it here.",
+  "startShopping": "Start shopping",
+  "movedToCart": "Moved to cart",
+  "moveToCart": "Move to cart",
+  "moreFromThisBrand": "More from this brand",
+  "cartTitle": "Cart",
+  "cartItemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@cartItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartEmptyTitle": "Your cart is empty",
+  "cartEmptyBody": "What are you waiting for?",
+  "cartBestsellers": "Bestsellers for you",
+  "cartYouMightLike": "You might also like",
+  "cartCheckout": "Checkout",
+  "cartSaved": "{amount} saved!",
+  "@cartSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartRemoved": "Item removed from cart",
+  "cartUndo": "Undo",
+  "cartOutOfStock": "Out of stock — remove it to check out",
+  "cartPriceChanged": "Price changed since you added it",
+  "cartOnlyLeft": "Only {count} left in stock",
+  "@cartOnlyLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartSoldBy": "Sold by {name}",
+  "@cartSoldBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cartGetIt": "Get it {date}",
+  "@cartGetIt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cartShipmentStandard": "Standard delivery",
+  "cartGroupFreeDelivery": "Free delivery on this shipment",
+  "cartOrderSummary": "Order summary",
+  "cartSubtotalItems": "Subtotal ({count, plural, =1{1 item} other{{count} items}})",
+  "@cartSubtotalItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartShippingFee": "Shipping",
+  "cartDiscount": "Discount",
+  "cartTax": "VAT",
+  "cartWarranty": "Warranty",
+  "cartWalletCredit": "Wallet credit",
+  "cartTotalLabel": "Total",
+  "cartTaxIncluded": "Inclusive of VAT",
+  "cartCouponTitle": "Coupons & offers",
+  "cartCouponHint": "Enter coupon code",
+  "cartCouponApplied": "Coupon {code} applied",
+  "@cartCouponApplied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCouponRemoved": "Coupon removed",
+  "cartCouponApply": "Apply",
+  "cartCouponRemove": "Remove",
+  "cartOffersAvailable": "Offers for your cart",
+  "cartOfferSave": "Save {amount}",
+  "@cartOfferSave": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartUseWallet": "Use wallet credit",
+  "cartWalletBalance": "Balance {amount}",
+  "@cartWalletBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartGiftCardHint": "Have a gift card? Redeem it to your wallet",
+  "cartExpires": "Items in your cart are reserved until {date}",
+  "@cartExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cartLoginToCheckout": "Log in to check out",
+  "cartLoginBody": "Your cart will be saved to your account.",
+  "cartWarrantyAdd": "Add protection",
+  "cartWarrantyNone": "No protection",
+  "cartClear": "Clear cart",
+  "cartClearConfirm": "Remove all items from your cart?",
+  "cartInstallments": "Pay in instalments",
+  "checkoutTitle": "Checkout",
+  "checkoutStepAddress": "Address",
+  "checkoutStepShipping": "Shipping",
+  "checkoutStepPayment": "Payment",
+  "checkoutStepReview": "Review",
+  "checkoutDeliverTo": "Deliver to",
+  "checkoutDefault": "Default",
+  "checkoutAddAddress": "+ Add new address",
+  "checkoutNoAddress": "Add a delivery address to continue",
+  "checkoutReceiverRow": "Sending to someone else? Add receiver",
+  "checkoutReceiver": "Receiver",
+  "checkoutReceiverMe": "Me (address contact)",
+  "checkoutReceiverAdd": "Add receiver",
+  "checkoutReceiverName": "Receiver name",
+  "checkoutReceiverPhone": "Receiver mobile",
+  "checkoutContinueShipping": "Continue to shipping",
+  "checkoutContinuePayment": "Continue to payment",
+  "checkoutReviewOrder": "Review order",
+  "checkoutPlaceOrder": "Place order",
+  "checkoutShipmentOf": "Shipment {index} of {total}",
+  "@checkoutShipmentOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutShipmentItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@checkoutShipmentItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutDeliveryDays": "Delivery in {min}–{max} days",
+  "@checkoutDeliveryDays": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutDeliveryInstructions": "Delivery instructions",
+  "checkoutNotes": "Notes for the seller (optional)",
+  "checkoutPayWith": "Pay with",
+  "checkoutCodFee": "+ {amount} COD fee",
+  "@checkoutCodFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutGatewayFee": "+ {amount} fee",
+  "@checkoutGatewayFee": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutCardHint": "Visa, Mastercard · secure web checkout",
+  "checkoutBankHint": "Upload proof after placing the order",
+  "checkoutWalletHint": "Pay with your wallet balance",
+  "checkoutCodHint": "Pay in cash when your order arrives",
+  "checkoutNoGateways": "No payment methods are available for this order.",
+  "checkoutRedeemGiftCard": "Redeem a gift card to your wallet",
+  "checkoutGiftCardCode": "Gift card code",
+  "checkoutGiftCardRedeemed": "Gift card redeemed to your wallet",
+  "checkoutChange": "Change",
+  "checkoutItemsShipments": "{count, plural, =1{1 item} other{{count} items}} · {shipments, plural, =1{1 shipment} other{{shipments} shipments}}",
+  "@checkoutItemsShipments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shipments": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutTotalToPay": "Total to pay",
+  "checkoutYouSave": "You save {amount}",
+  "@checkoutYouSave": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutCodFeeRow": "COD fee",
+  "checkoutCouponRow": "Coupon {code}",
+  "@checkoutCouponRow": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutLoyalty": "Loyalty discount",
+  "checkoutGiftCard": "Gift card",
+  "checkoutCustoms": "Customs duty",
+  "checkoutGatewayFeeRow": "Payment fee",
+  "checkoutSubsidy": "Delivery subsidy",
+  "checkoutTerms": "By placing your order you agree to Nawy's Terms of use and Privacy policy.",
+  "checkoutFailedTitle": "We couldn't place your order",
+  "checkoutPaymentCancelled": "Payment was cancelled. Your order is saved; you can try again.",
+  "checkoutPaymentTitle": "Secure payment",
+  "checkoutPaymentWeb": "Complete the payment in the new tab, then come back.",
+  "checkoutPaymentDone": "I've completed the payment",
+  "checkoutPaymentOpen": "Open payment page",
+  "checkoutContractRequired": "This order needs a signed contract. Please finish it on the website.",
+  "addressAddTitle": "Add address",
+  "addressEditTitle": "Edit address",
+  "addressRecipient": "Recipient name",
+  "addressPhone": "Mobile number",
+  "addressCity": "City",
+  "addressCityPick": "Select city",
+  "addressArea": "Area",
+  "addressStreet": "Street & building",
+  "addressStreetHint": "Street name, building / villa no.",
+  "addressBuilding": "Building",
+  "addressFloor": "Floor",
+  "addressApartment": "Apartment",
+  "addressLandmark": "Landmark (optional)",
+  "addressTypeHome": "Home",
+  "addressTypeWork": "Work",
+  "addressTypeOther": "Other",
+  "addressMakeDefault": "Set as default address",
+  "addressSave": "Save address",
+  "addressRequired": "Required",
+  "addressCodUnavailable": "Cash on delivery isn't available in this city",
+  "addressSaved": "Address saved",
+  "orderSuccessTitle": "Order placed!",
+  "orderSuccessBody": "Thank you, {name}. We've sent the details to your email.",
+  "@orderSuccessBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNumber": "Order number",
+  "orderExpected": "Expected delivery",
+  "orderPayment": "Payment",
+  "orderTotal": "Total",
+  "orderTrack": "Track order",
+  "ordersTitle": "My orders",
+  "ordersAll": "All",
+  "ordersInProgress": "In progress",
+  "ordersDelivered": "Delivered",
+  "ordersCancelled": "Cancelled",
+  "ordersReturns": "Returns",
+  "ordersEmptyTitle": "No orders yet",
+  "ordersEmptyBody": "When you place an order, it will show up here.",
+  "ordersPlacedOn": "Placed {date}",
+  "@ordersPlacedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersArriving": "Arriving {date}",
+  "@ordersArriving": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersDeliveredOn": "Delivered on {date}",
+  "@ordersDeliveredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersCancelledByYou": "Cancelled",
+  "orderDetailTitle": "Order {number}",
+  "@orderDetailTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderShipment": "Shipment {index} · {count, plural, =1{1 item} other{{count} items}}",
+  "@orderShipment": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderQtyPrice": "Qty {qty} · {price}",
+  "@orderQtyPrice": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTrackShipment": "Track shipment",
+  "orderPaymentSummary": "Payment summary",
+  "orderInvoice": "Download invoice",
+  "orderRequestReturn": "Request a return",
+  "orderReturnItem": "Return item",
+  "orderWriteReview": "Write a review",
+  "orderCancel": "Cancel order",
+  "orderOpenDispute": "Report a problem",
+  "orderDeliveryOtp": "Delivery code",
+  "orderDeliveryOtpBody": "Share the code we sent you by SMS with the courier at delivery.",
+  "orderDeliveryOtpVerified": "Delivery code verified",
+  "orderCourier": "Courier: {name}",
+  "@orderCourier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBankTransfer": "Bank transfer details",
+  "orderRefunds": "Refunds",
+  "orderStatusHistory": "Status history",
+  "trackingTitle": "Track shipment",
+  "trackingAwb": "{carrier} · AWB {number}",
+  "@trackingAwb": {
+    "placeholders": {
+      "carrier": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingCopied": "Tracking number copied",
+  "trackingNoEvents": "Tracking updates will appear here once the seller ships your order.",
+  "trackingHelp": "Need help with this order?",
+  "trackingExpected": "Expected {date}",
+  "@trackingExpected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPlaced": "Order placed",
+  "statusConfirmed": "Confirmed",
+  "statusProcessing": "Processing",
+  "statusPacked": "Packed",
+  "statusShipped": "Shipped",
+  "statusOutForDelivery": "Out for delivery",
+  "statusDelivered": "Delivered",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "statusRefunded": "Refunded",
+  "statusDisputed": "Disputed",
+  "statusPartiallyShipped": "Partially shipped",
+  "statusPartiallyDelivered": "Partially delivered",
+  "statusReturnRequested": "Return requested",
+  "statusPending": "Pending",
+  "paymentStatusPaid": "Paid",
+  "paymentStatusPending": "Payment pending",
+  "invoiceTitle": "Invoice",
+  "invoiceShare": "Share PDF",
+  "invoiceBillTo": "Deliver to",
+  "invoiceSeller": "Seller: {name}",
+  "@invoiceSeller": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceItem": "Item",
+  "invoiceQty": "Qty",
+  "invoiceAmount": "Amount",
+  "cancelTitle": "Cancel order",
+  "cancelWhy": "Why are you cancelling?",
+  "cancelReasonChangedMind": "I changed my mind",
+  "cancelReasonBetterPrice": "Found a better price",
+  "cancelReasonDelivery": "Delivery takes too long",
+  "cancelReasonWrongItem": "Ordered the wrong item",
+  "cancelReasonOther": "Other",
+  "cancelDetails": "Tell us more (optional)",
+  "cancelConfirm": "Cancel order",
+  "cancelDone": "Your order was cancelled",
+  "cancelSubOrderNote": "The whole order is cancelled; single shipments can't be cancelled from the app.",
+  "returnTitle": "Request a return",
+  "returnPickItems": "Which items?",
+  "returnReason": "Reason",
+  "returnType": "What would you like?",
+  "returnTypeRefund": "Refund",
+  "returnTypeExchange": "Exchange",
+  "returnTypeCredit": "Store credit",
+  "returnComments": "Comments (optional)",
+  "returnPhotos": "Photos (optional, up to 5)",
+  "returnSubmit": "Submit request",
+  "returnDone": "Return request {number} submitted",
+  "@returnDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "returnNoneEligible": "No items in this order can be returned right now.",
+  "reasonChangedMind": "Changed my mind",
+  "reasonWrongItem": "Wrong item",
+  "reasonDefective": "Defective",
+  "reasonDamaged": "Damaged",
+  "reasonNotAsDescribed": "Not as described",
+  "reasonSizeIssue": "Size issue",
+  "reasonQualityIssue": "Quality issue",
+  "reasonArrivedLate": "Arrived late",
+  "reasonOther": "Other",
+  "reasonItemNotReceived": "Item not received",
+  "reasonCounterfeit": "Counterfeit",
+  "reasonSellerUnresponsive": "Seller not responding",
+  "reasonRefundNotReceived": "Refund not received",
+  "reviewTitle": "Write a review",
+  "reviewRate": "How would you rate it?",
+  "reviewComment": "Your review (optional)",
+  "reviewPhotos": "Add photos (up to 5)",
+  "reviewSubmit": "Submit review",
+  "reviewDone": "Thanks for your review!",
+  "reviewNoneEligible": "Items can be reviewed after delivery.",
+  "disputeTitle": "Report a problem",
+  "disputeDescription": "Describe the problem",
+  "disputeSubmit": "Open dispute",
+  "disputeDone": "Dispute {number} opened",
+  "@disputeDone": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeMessages": "Messages",
+  "disputeMessageHint": "Write a message",
+  "disputeSend": "Send",
+  "disputesTitle": "Disputes",
+  "disputesEmpty": "No disputes",
+  "returnsTitle": "Returns",
+  "returnsEmptyTitle": "No returns",
+  "returnsEmptyBody": "Return requests you make will show up here.",
+  "returnRefundAmount": "Refund: {amount}",
+  "@returnRefundAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "photosAdd": "Add photo",
+  "subtotal": "Subtotal",
+  "deliveryTogether": "Get items together",
+  "deliveryLeaveAtDoor": "Leave at door",
+  "checkoutDeliveredBy": "Get it {date}",
+  "@checkoutDeliveredBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutOnlyOption": "Standard delivery",
+  "checkoutWalletApplied": "{amount} paid with wallet credit",
+  "@checkoutWalletApplied": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payCod": "Cash on delivery",
+  "payWallet": "Wallet",
+  "payBank": "Bank transfer",
+  "payCard": "Card",
+  "invoiceDate": "Date",
+  "statusOpen": "Open",
+  "statusResolved": "Resolved",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "acctHi": "Hi, {name}",
+  "@acctHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "acctMyAccount": "My account",
+  "acctActivity": "Activity",
+  "acctSettings": "Settings",
+  "acctOrders": "Orders",
+  "acctReturns": "Returns",
+  "acctWishlist": "Wishlist",
+  "acctCredits": "Credits",
+  "acctProfile": "Profile",
+  "acctAddresses": "Addresses",
+  "acctPayments": "Payments",
+  "acctWallet": "Wallet & credits",
+  "acctGiftCards": "Gift cards",
+  "acctWarranties": "Warranties & claims",
+  "acctDisputes": "Disputes",
+  "acctTickets": "Support tickets",
+  "acctChats": "Chats",
+  "acctContracts": "Contracts",
+  "acctBookings": "Bookings",
+  "acctMyAds": "My classified ads",
+  "acctQr": "My QR code",
+  "acctNotifications": "Notifications",
+  "acctSecurity": "Security",
+  "acctSignOut": "Sign out",
+  "acctLoyalty": "{tier} member · {points} points",
+  "@acctLoyalty": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "acctTierStandard": "Standard",
+  "acctTierSilver": "Silver",
+  "acctTierGold": "Gold",
+  "acctTierPlatinum": "Platinum",
+  "acctProfileCompletion": "Your profile is {pct}% complete",
+  "@acctProfileCompletion": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "acctComingSoonBody": "This section is coming soon to the app.",
+  "save": "Save",
+  "edit": "Edit",
+  "delete": "Delete",
+  "copied": "Copied",
+  "send": "Send",
+  "profilePhone": "Mobile number",
+  "profileDob": "Date of birth",
+  "profileGender": "Gender",
+  "profileGenderNone": "Prefer not to say",
+  "profileNationality": "Nationality",
+  "profileTourist": "I'm visiting (tourist)",
+  "profileSave": "Save changes",
+  "profileSaved": "Profile updated",
+  "profileEmailLocked": "To change your email, contact support.",
+  "profilePhoneChanged": "Number saved. Verify it to secure your account.",
+  "profileAvatarSoon": "Profile photos are coming soon",
+  "profileMemberSince": "Member since {date}",
+  "@profileMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNotVerified": "Not verified",
+  "profileReferral": "Referral code",
+  "addressesEmptyTitle": "No saved addresses",
+  "addressesEmptyBody": "Add an address for a faster checkout.",
+  "addressesAddNew": "Add new address",
+  "addressSetDefault": "Set as default",
+  "addressDefaultSet": "Default address updated",
+  "addressDeleteTitle": "Delete this address?",
+  "addressDeleteBody": "This can't be undone.",
+  "addressDeleted": "Address deleted",
+  "cartAddAddress": "Add a delivery address",
+  "cartChooseAddress": "Where should we deliver?",
+  "cartManageAddresses": "Manage addresses",
+  "paymentsMethods": "Payment methods",
+  "paymentsSavedCardsSoon": "Saved cards are coming soon. You enter card details securely at checkout.",
+  "paymentsHistory": "Payment history",
+  "paymentsEmpty": "No payments yet",
+  "paymentTypeSale": "Order payment",
+  "paymentTypeRefund": "Refund",
+  "walletTitle": "Wallet",
+  "walletAvailable": "Available balance",
+  "walletHint": "Use it at checkout. Credits never expire.",
+  "walletPending": "Pending: {amount}",
+  "@walletPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletWithdraw": "Withdraw",
+  "walletWithdrawSoon": "Bank withdrawals are coming soon to the app.",
+  "walletRedeemGiftCard": "Redeem gift card",
+  "walletTransactions": "Transactions",
+  "walletEmptyTx": "No transactions yet",
+  "walletFrozen": "Your wallet is on hold. Please contact support.",
+  "walletTxCredit": "Credit",
+  "walletTxDebit": "Debit",
+  "walletTxWarranty": "Warranty purchase",
+  "walletTxCashback": "Cashback",
+  "walletTxRefund": "Refund",
+  "walletTxGiftCard": "Gift card redeemed",
+  "walletTxOrder": "Used at checkout",
+  "walletTxAdjustment": "Balance adjustment",
+  "giftCardsBuy": "Buy",
+  "giftCardsMine": "My cards & redeem",
+  "giftHaveCard": "Have a gift card?",
+  "giftCode": "Gift card code",
+  "giftCodeHint": "XXXX-XXXX-XXXX-XXXX",
+  "giftPin": "PIN",
+  "giftPinHint": "4 digits",
+  "giftRedeem": "Redeem",
+  "giftCheckBalance": "Check balance",
+  "giftRedeemed": "{amount} added to your wallet",
+  "@giftRedeemed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "giftBalanceIs": "Card balance: {amount}",
+  "@giftBalanceIs": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "giftNotFound": "No active gift card found for this code",
+  "giftCodeInvalid": "Enter the 16-character code",
+  "giftPinInvalid": "Enter the 4-digit PIN",
+  "giftWalletBalance": "Wallet balance",
+  "giftMyCards": "Gift cards you bought",
+  "giftNoCards": "No gift cards yet",
+  "giftHistory": "Gift card history",
+  "giftBuyBody": "Send a Nawy gift card to someone special.",
+  "giftBrowseStore": "Browse gift cards",
+  "giftExpires": "Expires {date}",
+  "@giftExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantiesMine": "My warranties",
+  "warrantiesClaims": "Claims",
+  "warrantiesEmpty": "No warranties yet",
+  "warrantiesEmptyBody": "Add an extended warranty to eligible items in your cart.",
+  "claimsEmpty": "No claims yet",
+  "warrantyCoverage": "Covered until {date}",
+  "@warrantyCoverage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyStarted": "Started {date}",
+  "@warrantyStarted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyPlan": "Plan",
+  "warrantyPaid": "Price paid",
+  "warrantyFeatures": "What's covered",
+  "warrantyFileClaim": "File a claim",
+  "claimTitle": "New warranty claim",
+  "claimIssueType": "What's wrong?",
+  "claimIssueDefective": "Defective",
+  "claimIssueNotWorking": "Not working",
+  "claimIssuePhysical": "Physical damage",
+  "claimIssueMissing": "Missing parts",
+  "claimIssueSoftware": "Software issue",
+  "claimIssueOther": "Other",
+  "claimDescription": "Describe the issue",
+  "claimDescriptionShort": "Please write at least 10 characters",
+  "claimEvidence": "Photos (optional)",
+  "claimSubmit": "Submit claim",
+  "claimSubmitted": "Claim submitted",
+  "claimCoveredPlatform": "Covered by your Nawy warranty",
+  "claimCoveredBrand": "Brand warranty",
+  "messageHint": "Write a message",
+  "messageSent": "Message sent",
+  "statusSubmitted": "Submitted",
+  "statusActive": "Active",
+  "statusExpired": "Expired",
+  "statusPendingDocuments": "Documents needed",
+  "ticketsEmpty": "No support tickets",
+  "ticketsEmptyBody": "Need help with an order or your account? Open a ticket.",
+  "ticketNew": "New ticket",
+  "ticketCategory": "Topic",
+  "ticketCatOrder": "Order issue",
+  "ticketCatPayment": "Payment issue",
+  "ticketCatAccount": "Account",
+  "ticketCatTechnical": "App problem",
+  "ticketCatProduct": "Product question",
+  "ticketCatPolicy": "Policies",
+  "ticketCatOther": "Something else",
+  "ticketSubject": "Subject",
+  "ticketMessage": "How can we help?",
+  "ticketOrder": "Order number (optional)",
+  "ticketCreated": "Ticket created",
+  "ticketCreateFailed": "We couldn't open your ticket right now. Please try again later.",
+  "ticketThreadUnavailable": "We can't show this conversation right now. Our team will reply by email.",
+  "ticketSupport": "Nawy support",
+  "ticketYou": "You",
+  "chatsEmpty": "No chats yet",
+  "chatsEmptyBody": "Chat with marketers from their profile page.",
+  "contractsEmpty": "No contracts yet",
+  "contractsEmptyBody": "Contracts you sign for classified ads appear here.",
+  "contractSignedOn": "Signed {date}",
+  "@contractSignedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "contractSigner": "Signed by",
+  "contractListing": "Listing",
+  "bookingsEmpty": "No bookings yet",
+  "bookingsEmptyBody": "Your travel bookings appear here.",
+  "bookingTravelers": "{count, plural, =1{1 traveler} other{{count} travelers}}",
+  "@bookingTravelers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingDates": "Dates",
+  "bookingAgency": "Agency",
+  "bookingPassport": "Passport",
+  "bookingPassportUploaded": "Uploaded",
+  "bookingPassportMissing": "Not uploaded yet",
+  "bookingCancel": "Cancel booking",
+  "bookingCancelReason": "Why are you cancelling?",
+  "bookingCancelled": "Booking cancelled",
+  "qrBody": "Friends can scan this code to sign up with your referral.",
+  "qrRegenerate": "Generate a new code",
+  "qrRegenerated": "New QR code created",
+  "qrCopyLink": "Copy link",
+  "qrUnavailable": "Your QR code isn't available yet",
+  "notificationsEmpty": "No notifications yet",
+  "notificationsEmptyBody": "Order updates and offers will show up here.",
+  "notificationsMarkAll": "Mark all as read",
+  "notificationsPrefs": "Notification settings",
+  "prefsMarketing": "Offers and news",
+  "prefsEmail": "Email",
+  "prefsSms": "SMS",
+  "prefsWhatsapp": "WhatsApp",
+  "prefsSaved": "Preferences saved",
+  "prefsPushSoon": "Push notifications will arrive in a future update.",
+  "securityPassword": "Change password",
+  "securityCurrentPassword": "Current password",
+  "securityPasswordChanged": "Password changed. Please log in again.",
+  "securityDevices": "Signed-in devices",
+  "securityNoDevices": "No signed-in devices",
+  "securityLastUsed": "Last used {date}",
+  "@securityLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "securityRevoke": "Remove",
+  "securityRevoked": "Device removed",
+  "securityLogoutAll": "Log out of all devices",
+  "securityLogoutAllBody": "You'll be logged out on this device too.",
+  "securityDeleteAccount": "Delete account",
+  "securityDeleteTitle": "Delete your account?",
+  "securityDeleteBody": "Your account will be closed and you'll be logged out. You can't sign in with it again. Type {word} to confirm.",
+  "@securityDeleteBody": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "securityDeleted": "Your account has been deleted",
+  "platformWeb": "Web browser",
+  "platformAndroid": "Android",
+  "platformIos": "iPhone",
+  "helpEmpty": "Help articles are coming soon",
+  "helpStillNeed": "Still need help?",
+  "helpContact": "Contact support",
+  "clsSearchHint": "Search cars, property, jobs…",
+  "clsBrowseSections": "Browse by section",
+  "clsAdsCount": "{count, plural, =1{1 ad} other{{count} ads}}",
+  "@clsAdsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clsNewestIn": "Newest in {name}",
+  "@clsNewestIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clsLatestAds": "Latest ads",
+  "clsPostAd": "+ Post a free ad",
+  "clsRent": "Rent",
+  "clsSale": "Sale",
+  "clsAllCities": "All cities",
+  "clsCity": "City",
+  "clsPrice": "Price",
+  "clsMap": "Map",
+  "clsMapSoonTitle": "Map view is coming soon",
+  "clsMapSoonBody": "{count, plural, =1{1 ad in this list has a location. It is listed below.} other{{count} ads in this list have a location. They are listed below.}}",
+  "@clsMapSoonBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clsForRent": "For rent",
+  "clsForSale": "For sale",
+  "clsNegotiable": "Negotiable",
+  "clsExclusive": "Exclusive",
+  "clsPosted": "Posted {date}",
+  "@clsPosted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clsDescription": "Description",
+  "clsDetails": "Details",
+  "clsViews": "{count, plural, =1{1 view} other{{count} views}}",
+  "@clsViews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clsSellerAgency": "Agency",
+  "clsSellerIndividual": "Individual",
+  "clsMemberSince": "Member since {year}",
+  "@clsMemberSince": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "clsActiveAds": "{count, plural, =1{1 active ad} other{{count} active ads}}",
+  "@clsActiveAds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clsPositive": "{pct}% positive",
+  "@clsPositive": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "clsChat": "Chat",
+  "clsChatSoon": "Chatting with sellers is coming soon. Send an inquiry instead.",
+  "clsSendInquiry": "Send inquiry",
+  "clsInquiryTitle": "Send an inquiry",
+  "clsInquiryMessage": "Your message",
+  "clsInquiryHint": "Hi, is this still available?",
+  "clsInquiryPhone": "Phone (optional)",
+  "clsInquirySent": "Inquiry sent. The seller will contact you.",
+  "clsInquiryRequired": "Please write a message",
+  "clsSimilar": "Similar ads",
+  "clsNoAds": "No ads here yet",
+  "clsNoAdsBody": "Check back soon, or post your own ad.",
+  "clsClearFilters": "Clear filters",
+  "clsPriceRange": "Price range",
+  "clsMinPrice": "Min",
+  "clsMaxPrice": "Max",
+  "clsApply": "Apply",
+  "ctrTitle": "Purchase agreement",
+  "ctrIntro": "Accept this agreement before you contact the seller.",
+  "ctrSignerName": "Full name (your signature)",
+  "ctrAccept": "I have read and accept the agreement",
+  "ctrSign": "Sign and continue",
+  "ctrSigned": "Signed by {name} on {date}",
+  "@ctrSigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ctrSignedToast": "Agreement signed",
+  "ctrNameRequired": "Type your full name",
+  "ctrAcceptRequired": "Please accept the agreement",
+  "ctrNotRequired": "No agreement is needed for this ad.",
+  "myAdsTabAds": "My ads",
+  "myAdsTabInquiries": "Inquiries sent",
+  "myAdsEmpty": "You haven't posted any ads",
+  "myAdsEmptyBody": "Sell or rent out something in minutes.",
+  "myAdsInquiriesEmpty": "No inquiries sent yet",
+  "adStatusDraft": "Draft",
+  "adStatusPendingContract": "Contract needed",
+  "adStatusPendingReview": "In review",
+  "adStatusActive": "Active",
+  "adStatusPaused": "Paused",
+  "adStatusSold": "Sold",
+  "adStatusExpired": "Expired",
+  "adStatusRejected": "Rejected",
+  "inqStatusNew": "Sent",
+  "inqStatusReplied": "Replied",
+  "inqStatusClosed": "Closed",
+  "myAdDelete": "Delete ad",
+  "myAdDeleteConfirm": "Delete this ad?",
+  "myAdDeleted": "Ad deleted",
+  "myAdRejected": "Rejected: {reason}",
+  "@myAdRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "myAdEditLocked": "Ads in review or live can't be edited.",
+  "myAdReceived": "Inquiries received",
+  "myAdNoInquiries": "No inquiries received yet",
+  "myAdViewLive": "View ad",
+  "postAdTitle": "Post an ad",
+  "editAdTitle": "Edit ad",
+  "postSection": "Section",
+  "postPurpose": "Ad type",
+  "postTitleEn": "Title (English)",
+  "postTitleAr": "Title (Arabic)",
+  "postDescEn": "Description (English)",
+  "postDescAr": "Description (Arabic)",
+  "postPrice": "Price",
+  "postNegotiable": "Price is negotiable",
+  "postCity": "City",
+  "postPhotos": "Photos",
+  "postAddPhoto": "Add photo",
+  "postPhotosRequired": "Add at least one photo",
+  "postRequired": "Required",
+  "postSubmit": "Post ad",
+  "postSave": "Save changes",
+  "postSubmitted": "Ad submitted for review",
+  "postSaved": "Ad updated",
+  "postChoose": "Choose",
+  "postNewPhotosReplace": "New photos replace the current ones.",
+  "trSearchHint": "Where to?",
+  "trAll": "All",
+  "trNights": "{count, plural, =1{1 night} other{{count} nights}}",
+  "@trNights": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trFrom": "from",
+  "trPerPerson": "/ person",
+  "trSeatsLeft": "{count, plural, =1{1 seat left} other{{count} seats left}}",
+  "@trSeatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trSoldOut": "Fully booked",
+  "trBy": "By {name}",
+  "@trBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trIncluded": "What's included",
+  "trChooseOption": "Choose your option",
+  "trStandard": "Standard package",
+  "trCapacity": "{count, plural, =1{Up to 1 guest} other{Up to {count} guests}}",
+  "@trCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trTravellers": "Travellers",
+  "trTravellersCount": "{count, plural, =1{1 traveller} other{{count} travellers}}",
+  "@trTravellersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trBookNow": "Book now",
+  "trInquire": "Ask a question",
+  "trAbout": "About this trip",
+  "trNoPackages": "No trips available",
+  "trNoPackagesBody": "New trips are added often. Check back soon.",
+  "trBookTitle": "Book your trip",
+  "trTotal": "Total",
+  "trBookConfirm": "Confirm booking",
+  "trBooked": "Booking {number} received",
+  "@trBooked": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "trBookedBody": "The agency will review it. Upload your passport from My bookings to confirm.",
+  "trSignContract": "Sign the travel contract",
+  "trSignatureHint": "Type your full name as your signature",
+  "trSign": "Sign",
+  "trContractSigned": "Contract signed",
+  "trViewBookings": "My bookings",
+  "trInquiryTitle": "Ask the agency",
+  "trName": "Full name",
+  "trEmail": "Email",
+  "trPhone": "Phone (optional)",
+  "trMessage": "Message",
+  "trInquirySent": "Thanks! The agency will reply by email.",
+  "trLicense": "License {number}",
+  "@trLicense": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "trDates": "{from} – {to}",
+  "@trDates": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "trLoginToBook": "Log in to book this trip",
+  "mkSearchHint": "Search creators & marketers",
+  "mkTypeInfluencer": "Influencers",
+  "mkTypeAffiliate": "Affiliates",
+  "mkTypeAgency": "Agencies",
+  "mkTypeBroker": "Brokers",
+  "mkTypeOther": "Marketers",
+  "mkCampaigns": "{count, plural, =1{1 campaign} other{{count} campaigns}}",
+  "@mkCampaigns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mkAdsFrom": "Ads from ",
+  "mkConversions": "Conversions",
+  "mkCampaignsLabel": "Campaigns",
+  "mkListings": "Listings",
+  "mkFollowers": "Followers",
+  "mkEngagement": "Engagement",
+  "mkBookAd": "Book an ad",
+  "mkBookAdSoon": "Ad booking is coming soon. Chat with the marketer to arrange it.",
+  "mkChat": "Chat",
+  "mkPicks": "{name}'s picks",
+  "@mkPicks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mkNoPicks": "No deals from this marketer yet",
+  "mkAbout": "About",
+  "mkEmpty": "No marketers yet",
+  "lvLiveNow": "Live now",
+  "lvUpcoming": "Upcoming & replays",
+  "lvScheduled": "Scheduled",
+  "lvReplay": "Replay",
+  "lvEnded": "Ended",
+  "lvStarted": "Started {time}",
+  "@lvStarted": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lvStartsAt": "Starts {time}",
+  "@lvStartsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lvLikes": "{count, plural, =1{1 like} other{{count} likes}}",
+  "@lvLikes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lvEmpty": "No live streams right now",
+  "lvEmptyBody": "Watch here when sellers go live.",
+  "lvNotPlayable": "This live stream can't be watched in the app yet.",
+  "lvEndedNoReplay": "This stream has ended and has no replay.",
+  "lvNotStarted": "This stream hasn't started yet.",
+  "lvPlaybackError": "We couldn't play this stream.",
+  "lvAudio": "Audio stream",
+  "lvComments": "Comments",
+  "gsTitle": "Gift card store",
+  "gsChooseAmount": "Choose an amount",
+  "gsHaveCard": "Have a gift card?",
+  "gsRedeemCta": "Redeem a card",
+  "gsNawyCard": "Nawy gift card",
+  "gsSoldOut": "Sold out",
+  "gsQuantity": "Quantity",
+  "gsForSomeone": "Send as a gift",
+  "gsRecipientName": "Recipient name",
+  "gsRecipientEmail": "Recipient email",
+  "gsMessage": "Message (optional)",
+  "gsPayWith": "Pay with",
+  "gsTotal": "Total",
+  "gsBuy": "Buy",
+  "gsBought": "Gift card bought ({number})",
+  "@gsBought": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "gsMyPurchases": "Cards you bought",
+  "gsNoPurchases": "No gift cards bought yet",
+  "gsDeliveryPending": "Being delivered",
+  "gsDeliverySent": "Delivered",
+  "gsDeliveryFailed": "Delivery failed",
+  "gsResend": "Resend email",
+  "gsResent": "Email sent again",
+  "gsCode": "Card code",
+  "gsShowCode": "Show code",
+  "gsCopy": "Copy",
+  "gsCopied": "Copied",
+  "gsTo": "To {name}",
+  "@gsTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gsEmpty": "No gift cards available right now",
+  "gsPendingPayment": "Waiting for payment confirmation",
+  "gsRedirectSoon": "Card payment for gift cards is coming soon. Pay with your wallet.",
+  "gsEmailInvalid": "Enter a valid email",
+  "gsCardTitle": "Your gift card",
+  "gsWalletBalance": "Wallet balance: {amount}",
+  "@gsWalletBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gsLoginToBuy": "Log in to buy a gift card",
+  "gsPin": "PIN is sent by email with the card.",
+  "acctInquiries": "My inquiries",
+  "categoriesServices": "More from Nawy",
+  "trPhoneReq": "Phone",
+  "lvSearchHint": "Search streams",
+  "agoMinutes": "{count, plural, =1{1 min ago} other{{count} min ago}}",
+  "@agoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "{count, plural, =1{1 h ago} other{{count} h ago}}",
+  "@agoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@agoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mkOneInfluencer": "Influencer",
+  "mkOneAffiliate": "Affiliate",
+  "mkOneAgency": "Agency",
+  "mkOneBroker": "Broker",
+  "mkOneOther": "Marketer",
+  "lvPlay": "Play",
+  "lvPause": "Pause",
+  "bookingUploadPassport": "Upload passport photo",
+  "bookingPassportSent": "Passport uploaded. Your booking is confirmed."
+}

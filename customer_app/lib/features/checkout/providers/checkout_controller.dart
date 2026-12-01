@@ -1,0 +1,79 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import '../data/checkout_models.dart';
+
+/// Choices made across the checkout steps. Lives as long as the app (the
+/// steps are separate routes); [reset] after an order is placed.
+class CheckoutState {
+  const CheckoutState({
+    this.addressId,
+    this.receiverId,
+    this.gateway,
+    this.useWallet = false,
+    this.deliveryInstruction,
+    this.notes = '',
+    this.idempotencyKey,
+  });
+
+  final int? addressId;
+
+  /// null = deliver to the address contact.
+  final String? receiverId;
+  final PaymentGateway? gateway;
+  final bool useWallet;
+  final String? deliveryInstruction;
+  final String notes;
+
+  /// One key per place-order *attempt*. A retry after a network error reuses
+  /// it (so the server can't create the order twice); a fresh attempt after a
+  /// definite rejection gets a new one.
+  final String? idempotencyKey;
+
+  CheckoutState copyWith({
+    int? addressId,
+    String? receiverId,
+    bool clearReceiver = false,
+    PaymentGateway? gateway,
+    bool? useWallet,
+    String? deliveryInstruction,
+    String? notes,
+    String? idempotencyKey,
+    bool clearKey = false,
+  }) =>
+      CheckoutState(
+        addressId: addressId ?? this.addressId,
+        receiverId: clearReceiver ? null : (receiverId ?? this.receiverId),
+        gateway: gateway ?? this.gateway,
+        useWallet: useWallet ?? this.useWallet,
+        deliveryInstruction: deliveryInstruction ?? this.deliveryInstruction,
+        notes: notes ?? this.notes,
+        idempotencyKey: clearKey ? null : (idempotencyKey ?? this.idempotencyKey),
+      );
+}
+
+class CheckoutController extends Notifier<CheckoutState> {
+  @override
+  CheckoutState build() => const CheckoutState();
+
+  void setAddress(int id) => state = state.copyWith(addressId: id);
+  void setReceiver(String? id) => state = id == null ? state.copyWith(clearReceiver: true) : state.copyWith(receiverId: id);
+  void setGateway(PaymentGateway g) => state = state.copyWith(gateway: g, clearKey: true);
+  void setUseWallet(bool v) => state = state.copyWith(useWallet: v, clearKey: true);
+  void setInstruction(String key) => state = state.copyWith(deliveryInstruction: key);
+  void setNotes(String v) => state = state.copyWith(notes: v);
+
+  /// The key for this attempt (created on first use).
+  String attemptKey() {
+    final k = state.idempotencyKey ?? const Uuid().v4();
+    state = state.copyWith(idempotencyKey: k);
+    return k;
+  }
+
+  /// After a definite (4xx) rejection the next attempt is a new one.
+  void newAttempt() => state = state.copyWith(clearKey: true);
+
+  void reset() => state = const CheckoutState();
+}
+
+final checkoutProvider = NotifierProvider<CheckoutController, CheckoutState>(CheckoutController.new);

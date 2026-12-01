@@ -1,0 +1,17 @@
+# Native splash config (P3). Regenerate with: dart run flutter_native_splash:create
+# Teal background + yellow Nawy mark. The in-app splash (Flutter) takes over with the same
+# background and mark, then animates in the lockup (docs/ASSETS.md).
+flutter_native_splash:
+  color: "#06807F"
+  image: assets/brand/icon/splash_logo.png        # mark, 448px wide = 112dp at xxxhdpi
+  android_12:
+    color: "#06807F"
+    icon_background_color: "#06807F"
+    image: assets/brand/icon/splash_android12.png # 1152px canvas, mark inside the 768px visible circle
+  android: true
+  ios: true
+  web: true
+  web_image_mode: center
+  fullscreen: false
+  android_gravity: center
+  ios_content_mode: center

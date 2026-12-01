@@ -1,0 +1,51 @@
+{
+    "success": true,
+    "message": "Active sessions retrieved.",
+    "data": {
+        "devices": [
+            {
+                "id": "01a21dc8-4920-71ae-87c5-e2d3a41a21ae",
+                "platform": "web",
+                "last_used_at": "2026-11-27T16:13:14.000000Z",
+                "token_masked": "\u2022\u2022\u2022\u2022\u2022\u202241c1fe"
+            },
+            {
+                "id": "01a21c8d-c7a6-73d4-91ea-cbe48af425dc",
+                "platform": "web",
+                "last_used_at": "2026-11-27T10:29:43.000000Z",
+                "token_masked": "\u2022\u2022\u2022\u2022\u2022\u2022e0d44e"
+            },
+            {
+                "id": "01a21c80-d10c-723b-b1b8-9b82cb3e0c7c",
+                "platform": "web",
+                "last_used_at": "2026-11-27T10:15:33.000000Z",
+                "token_masked": "\u2022\u2022\u2022\u2022\u2022\u20220f9617"
+            },
+            {
+                "id": "01a21c68-534f-7377-aeb0-d10ce4922d7a",
+                "platform": "web",
+                "last_used_at": "2026-11-27T09:48:48.000000Z",
+                "token_masked": "\u2022\u2022\u2022\u2022\u2022\u2022dfcb89"
+            },
+            {
+                "id": "01a21c57-49de-7320-8f58-163c3f81431c",
+                "platform": "web",
+                "last_used_at": "2026-11-27T09:30:12.000000Z",
+                "token_masked": "\u2022\u2022\u2022\u2022\u2022\u20220ee51d"
+            },
+            {
+                "id": "01a21c57-0cda-73a6-bf9d-f04b202ae178",
+                "platform": "web",
+                "last_used_at": "2026-11-27T09:29:56.000000Z",
+                "token_masked": "\u2022\u2022\u2022\u2022\u2022\u202236c319"
+            },
+            {
+                "id": "01a21c55-e875-710b-9fa3-75b34c9a803a",
+                "platform": "web",
+                "last_used_at": "2026-11-27T09:28:41.000000Z",
+                "token_masked": "\u2022\u2022\u2022\u2022\u2022\u2022bae63d"
+            }
+        ],
+        "session_count": 0
+    }
+}

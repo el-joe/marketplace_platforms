@@ -1,0 +1,34 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "id": "01a21dcc-ba46-70e6-a3a0-970da26fa517",
+        "marketer": {
+            "id": "01a111ff-46fa-7030-a4e4-a74aa546338b",
+            "name": "Omar The Tech Guy",
+            "slug": "omar-the-tech-guy-profile",
+            "avatar_url": null
+        },
+        "last_message": null,
+        "last_message_at": "2026-11-27T16:18:16+00:00",
+        "has_unread": false,
+        "messages": [
+            {
+                "id": "01a21dcc-ccd3-71dc-8c3e-ff7af5fb57d3",
+                "conversation_id": "01a21dcc-ba46-70e6-a3a0-970da26fa517",
+                "sender_type": "customer",
+                "body": "QA: Hi Omar, is the Sony XM5 deal still on?",
+                "read_at": null,
+                "created_at": "2026-11-27T16:18:10+00:00"
+            },
+            {
+                "id": "01a21dcc-e406-715c-9441-7a5d3e5cf38d",
+                "conversation_id": "01a21dcc-ba46-70e6-a3a0-970da26fa517",
+                "sender_type": "marketer",
+                "body": "QA: Hi! Yes, the deal runs until Sunday.",
+                "read_at": "2026-11-27T16:18:24+00:00",
+                "created_at": "2026-11-27T16:18:16+00:00"
+            }
+        ]
+    }
+}

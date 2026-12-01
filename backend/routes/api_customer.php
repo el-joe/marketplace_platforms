@@ -81,8 +81,8 @@ Route::middleware('auth:customer')->prefix('v1/coupons')->name('customer.api.cou
 
 // ── Generic OTP (country-agnostic, public — no auth guard) ──
 Route::prefix('v1/otp')->name('customer.api.otp.')->group(function (): void {
-    Route::post('send', [ApiOtpController::class, 'send'])->name('send');
-    Route::post('verify', [ApiOtpController::class, 'verify'])->name('verify');
+    Route::post('send', [ApiOtpController::class, 'send'])->middleware('throttle:5,1')->name('send');
+    Route::post('verify', [ApiOtpController::class, 'verify'])->middleware('throttle:10,1')->name('verify');
 });
 
 // ── Flat listings alias (country-agnostic; reuses ApiListingController,

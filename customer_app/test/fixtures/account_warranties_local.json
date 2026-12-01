@@ -1,0 +1,47 @@
+{
+    "success": true,
+    "data": {
+        "items": [
+            {
+                "id": "01a21dcc-b9f8-709e-86f3-ed7d91ab3b46",
+                "status": "active",
+                "coverage_starts_at": "2026-11-27",
+                "coverage_ends_at": "2027-11-27",
+                "price_paid": 25,
+                "currency": "AED",
+                "plan": {
+                    "name": "Battery Care 12 Months",
+                    "duration_months": 12,
+                    "duration_label": "1 year",
+                    "features": [
+                        "Free battery replacement for 12 months"
+                    ]
+                },
+                "product": {
+                    "id": null,
+                    "name": "Bosch S5 Car Battery 74Ah",
+                    "slug": null,
+                    "sku": "EF06B5C389",
+                    "image": {
+                        "alt": {
+                            "ar": "\u0628\u0637\u0627\u0631\u064a\u0629 \u0633\u064a\u0627\u0631\u0629 \u0628\u0648\u0634 S5 74 \u0623\u0645\u0628\u064a\u0631",
+                            "en": "Bosch S5 Car Battery 74Ah"
+                        },
+                        "url": "http://admin.noon.loc/storage/products/bosch-s5-car-battery-74ah/main.jpg"
+                    }
+                },
+                "order_id": "01a21c86-9941-7069-9087-ac5b49ae4e8f",
+                "order_item_id": "01a21c86-9949-712b-be8c-295d8c8cb931",
+                "created_at": "2026-11-27T16:18:05+00:00",
+                "is_upcoming": false,
+                "is_claimable": true
+            }
+        ],
+        "meta": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 15,
+            "total": 1
+        }
+    }
+}

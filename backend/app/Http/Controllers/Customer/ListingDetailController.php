@@ -209,7 +209,7 @@ class ListingDetailController extends Controller
             'top_banner' => $banner('product_page_top'),
             'inline_banner_1' => $banner('product_page_inline_1'),
             'inline_banner_2' => $banner('product_page_inline_2'),
-            'listing' => $this->listingShape($listing, $country, $isWishlisted),
+            'listing' => $this->listingShape($listing, $country, $isWishlisted) + $this->listingPricingAndStockShape($listing),
             'seller' => $this->sellerShape($listing),
             'delivery_options' => $deliveryOptions,
             'best_seller_badge' => $bestSellerBadge,
@@ -402,6 +402,34 @@ class ListingDetailController extends Controller
             'is_global_shipping' => $listing->fulfillment_model === 'marketplace',
             'is_wishlisted' => $isWishlisted,
             'international_shipping' => $this->originShippingIndicator->resolve($listing, $country),
+        ];
+    }
+
+    /**
+     * Was-price, discount and stock state of the selected listing, so a PDP can show the
+     * strike-through price and the out-of-stock / "only N left" state (product cards already
+     * carry compare_at_price). Stock is read from the listing's warehouse inventory, the same
+     * source the cart uses; a marketer listing sells from a source listing, so its stock is
+     * reported as unknown (null).
+     *
+     * @return array{compare_at_price: float|int|null, discount_pct: int|null, in_stock: bool|null, available_quantity: int|null}
+     */
+    private function listingPricingAndStockShape(VendorListing|AdminListing|MarketerListing $listing): array
+    {
+        $price = (float) $listing->price;
+        $compareAtPrice = $listing->compare_at_price !== null ? (float) $listing->compare_at_price : null;
+        $hasDiscount = $compareAtPrice !== null && $compareAtPrice > $price && $compareAtPrice > 0;
+
+        $availableQuantity = null;
+        if (! $listing instanceof MarketerListing) {
+            $availableQuantity = max(0, (int) $listing->warehouseInventories()->sum('quantity_available'));
+        }
+
+        return [
+            'compare_at_price' => $hasDiscount ? $listing->compare_at_price : null,
+            'discount_pct' => $hasDiscount ? (int) round((1 - $price / $compareAtPrice) * 100) : null,
+            'in_stock' => $availableQuantity === null ? null : $availableQuantity > 0,
+            'available_quantity' => $availableQuantity,
         ];
     }
 

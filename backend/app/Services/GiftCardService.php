@@ -11,11 +11,14 @@ use App\Models\GiftCardTransaction;
 use App\Models\Wallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class GiftCardService
 {
+    private const MAX_PIN_ATTEMPTS = 5;
+
     /**
      * Admin generates a batch of gift cards. Returns the batch and the plain
      * (unhashed) PINs, which are only ever available at generation time.
@@ -101,15 +104,24 @@ class GiftCardService
      */
     public function redeemToWallet(string $code, string $pin, Customer $customer): array
     {
-        return DB::transaction(function () use ($code, $pin, $customer) {
+        // PINs are only 4 digits: cap wrong guesses per card, whoever is guessing.
+        $attemptsKey = 'gift-card-pin:'.sha1(strtoupper($code));
+
+        if (RateLimiter::tooManyAttempts($attemptsKey, self::MAX_PIN_ATTEMPTS)) {
+            throw ValidationException::withMessages(['code' => 'Too many attempts for this gift card. Please try again later.']);
+        }
+
+        return DB::transaction(function () use ($code, $pin, $customer, $attemptsKey) {
             $card = GiftCard::whereRaw('UPPER(code) = ?', [strtoupper($code)])
                 ->lockForUpdate()
                 ->first();
 
             if (! $card || ! Hash::check($pin, $card->pin_hash)) {
+                RateLimiter::hit($attemptsKey, 86400);
+
                 throw ValidationException::withMessages(['code' => 'Invalid code or PIN.']);
             }
-            if ($card->status !== 'active') {
+            if ($card->status !== 'active' || ! $card->isPaymentCleared()) {
                 throw ValidationException::withMessages(['code' => 'This gift card is not active.']);
             }
             if ($card->expires_at && $card->expires_at->isPast()) {

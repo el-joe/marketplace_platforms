@@ -1,0 +1,12 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "id": "01a21c68-69de-73d7-a114-6905a8192eff",
+        "balance": 196,
+        "pending_balance": 0,
+        "currency": "AED",
+        "formatted_balance": "196",
+        "is_frozen": false
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\Customer;
 
+use App\Enums\OrderPaymentStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,7 +21,9 @@ class GiftCardPurchaseResource extends JsonResource
             'gift_message' => $this->gift_message,
             'delivery_status' => $this->delivery_status,
             'delivered_at' => $this->delivered_at?->toIso8601String(),
-            'gift_card_code' => $this->whenLoaded('giftCard', fn () => $this->giftCard?->code),
+            'gift_card_code' => $this->whenLoaded('giftCard', fn () => $this->order?->payment_status === OrderPaymentStatus::Captured
+                ? $this->giftCard?->code
+                : null),
             'batch' => $this->whenLoaded('batch', fn () => [
                 'id' => $this->batch->id,
                 'title_en' => $this->batch->title_en,

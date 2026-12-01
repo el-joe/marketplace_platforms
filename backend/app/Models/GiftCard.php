@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderPaymentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -81,6 +82,17 @@ class GiftCard extends Model
     public function purchaseOrder(): BelongsTo
     {
         return $this->belongsTo(Order::class, 'purchase_order_id');
+    }
+
+    /**
+     * False while the order that bought this card is not paid (pending bank
+     * transfer / redirect gateway, failed or refunded). Admin-issued and batch
+     * cards have no purchase order and are unaffected.
+     */
+    public function isPaymentCleared(): bool
+    {
+        return $this->purchase_order_id === null
+            || $this->purchaseOrder?->payment_status === OrderPaymentStatus::Captured;
     }
 
     public function purchase(): HasOne

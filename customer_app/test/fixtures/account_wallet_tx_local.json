@@ -1,0 +1,49 @@
+{
+    "success": true,
+    "data": {
+        "items": [
+            {
+                "id": "fc17b43a-3227-4f39-9d68-4c2898740e5d",
+                "type": "gift_card_redemption",
+                "amount": 50,
+                "balance_after": 196,
+                "source_type": "gift_card",
+                "description": "Gift card redeemed: QAGI****0050",
+                "created_at": "2026-11-27T16:40:12.000000Z"
+            },
+            {
+                "id": "01a21dcc-b9fa-73ba-8142-6ccacdafb5ed",
+                "type": "warranty_purchase",
+                "amount": 25,
+                "balance_after": 146,
+                "source_type": "warranty_purchase",
+                "description": "Post-purchase warranty: Battery Care 12 Months",
+                "created_at": "2026-11-27T16:18:05.000000Z"
+            },
+            {
+                "id": "01a21dcc-a090-72c8-86d0-acfac4f250f1",
+                "type": "credit",
+                "amount": 21,
+                "balance_after": 171,
+                "source_type": "cashback",
+                "description": "QA cashback \u00b7 White Friday",
+                "created_at": "2026-11-27T16:17:59.000000Z"
+            },
+            {
+                "id": "01a21dcc-a081-71d1-9ec2-4c126fd833b6",
+                "type": "credit",
+                "amount": 150,
+                "balance_after": 150,
+                "source_type": "admin_adjustment",
+                "description": "QA test credit",
+                "created_at": "2026-11-27T16:17:59.000000Z"
+            }
+        ],
+        "meta": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 15,
+            "total": 4
+        }
+    }
+}

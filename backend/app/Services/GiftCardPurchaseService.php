@@ -286,6 +286,14 @@ class GiftCardPurchaseService
      */
     public function deliverCard(GiftCardPurchase $purchase): void
     {
+        // Delivery hands out a working code + PIN, so it must never happen
+        // before payment is captured (covers customer and admin resends).
+        if ($purchase->order?->payment_status !== OrderPaymentStatus::Captured) {
+            Log::warning('Gift card delivery skipped: payment not captured', ['purchase_id' => $purchase->id]);
+
+            return;
+        }
+
         $plainPin = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
 
         DB::transaction(function () use ($purchase, $plainPin) {
@@ -311,7 +319,7 @@ class GiftCardPurchaseService
     public function getPurchaseHistory(Customer $customer): LengthAwarePaginator
     {
         return GiftCardPurchase::where('buyer_customer_id', $customer->id)
-            ->with(['giftCard', 'batch'])
+            ->with(['giftCard', 'batch', 'order'])
             ->latest()
             ->paginate(15);
     }

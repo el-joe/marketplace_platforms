@@ -19,6 +19,7 @@ use App\Http\Middleware\MarketerAuth;
 use App\Http\Middleware\OptionalCustomerAuth;
 use App\Http\Middleware\ResolveAppContext;
 use App\Http\Middleware\ScopeAdminToAssignedVendor;
+use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SetVendorLocale;
 use App\Http\Middleware\ShippingCompanySupervisorAuth;
@@ -54,7 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
-            Route::middleware('api')
+            Route::middleware(['api', SetApiLocale::class])
                 ->prefix('api/customer')
                 ->group(base_path('routes/api_customer.php'));
 
@@ -63,7 +64,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/api_vendor.php'));
 
             // Public storefront routes (no auth) — deliberately outside /marketer/ prefix
-            Route::middleware('api')
+            Route::middleware(['api', SetApiLocale::class])
                 ->prefix('api/public')
                 ->group(base_path('routes/api_public.php'));
 

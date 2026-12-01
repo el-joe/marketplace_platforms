@@ -1,0 +1,20 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "wallets": [
+            {
+                "currency_code": "AED",
+                "balance": 146,
+                "balance_display": "AED 146",
+                "updated_at": "2026-11-27T16:18:05+00:00"
+            }
+        ],
+        "actions": {
+            "redeem_gift_card": "http://localhost:8090/api/customer/v1/uae/gift-card-wallet/redeem-gift-card",
+            "redeem_voucher": "http://localhost:8090/api/customer/v1/uae/gift-card-wallet/redeem/voucher",
+            "transactions": "http://localhost:8090/api/customer/v1/uae/gift-card-wallet/transactions",
+            "gift_card_balance": "http://localhost:8090/api/customer/v1/uae/gift-card-wallet/gift-card/balance"
+        }
+    }
+}

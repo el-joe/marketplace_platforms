@@ -1,0 +1,13 @@
+{
+  "name": "nawy-customer-app-e2e",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build:web": "cd .. && flutter build web --release --dart-define=API_BASE=http://localhost:8090 --dart-define=LOCAL_MEDIA_HOST=http://admin.noon.loc -o build/web_local",
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

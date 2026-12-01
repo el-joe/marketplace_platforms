@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../core/api/api_exception.dart';
+import '../../../core/i18n/locale_controller.dart';
+import '../../../core/router/routes.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/widgets.dart';
+import '../../cart/providers/cart_controller.dart';
+import '../data/checkout_models.dart';
+import '../data/checkout_repository.dart';
+import '../data/price_breakdown.dart';
+import '../providers/checkout_controller.dart';
+import '../providers/preview_providers.dart';
+import 'checkout_address_screen.dart';
+import 'checkout_payment_screen.dart';
+import 'commerce_widgets.dart';
+
+/// Step 4 — review & place order (Figma 09e `19:3838`): address, payment,
+/// items/shipments, full price breakdown from `prepare`, notes, terms, sticky
+/// total + Place order. Failures show a banner with Retry; a network failure
+/// retries with the same idempotency key.
+class CheckoutReviewScreen extends ConsumerStatefulWidget {
+  const CheckoutReviewScreen({super.key});
+
+  @override
+  ConsumerState<CheckoutReviewScreen> createState() => _CheckoutReviewScreenState();
+}
+
+class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
+  bool _placing = false;
+  String? _error;
+  late final _notes = TextEditingController(text: ref.read(checkoutProvider).notes);
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _place(CheckoutPreview p, PriceBreakdown b) async {
+    final st = ref.read(checkoutProvider);
+    final ctl = ref.read(checkoutProvider.notifier);
+    final l10n = context.l10n;
+    final gateway = st.gateway;
+    final addressId = st.addressId;
+    if (gateway == null || addressId == null) return;
+    setState(() {
+      _placing = true;
+      _error = null;
+    });
+    ctl.setNotes(_notes.text);
+    final key = ctl.attemptKey();
+    try {
+      final wallet = st.useWallet ? (p.walletBalance < p.total ? p.walletBalance : p.total) : 0;
+      final r = await ref.read(checkoutRepositoryProvider).placeOrder(
+            addressId: addressId,
+            gatewayId: gateway.id,
+            idempotencyKey: key,
+            receiverId: st.receiverId,
+            walletAmount: wallet,
+            deliveryInstruction: st.deliveryInstruction,
+            notes: _notes.text,
+          );
+      ctl.reset();
+      ref.invalidate(cartProvider);
+      if (!mounted) return;
+      if (r.needsPayment) {
+        context.go(Routes.checkoutPayFor(r.orderNumber, r.redirectUrl!));
+      } else {
+        context.go(Routes.orderSuccess(r.orderNumber));
+      }
+    } catch (e) {
+      // A definite rejection starts a new attempt next time; a network error
+      // or 5xx keeps the key so a retry can't create a second order.
+      final transient = e is ApiException && (e.isNetwork || (e.statusCode ?? 0) >= 500);
+      if (!transient) ctl.newAttempt();
+      if (mounted) {
+        setState(() {
+          _placing = false;
+          _error = apiErrorText(l10n, e);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final st = ref.watch(checkoutProvider);
+    final gateway = st.gateway;
+    final addressId = st.addressId;
+    if (gateway == null || addressId == null) {
+      return CheckoutScaffold(step: 3, body: Center(child: Text(l10n.checkoutNoAddress)));
+    }
+    final key = (addressId: addressId, gatewayId: gateway.id, receiverId: st.receiverId);
+    final async = ref.watch(checkoutPreviewProvider(key));
+    final p = async.value;
+    final address = ref.watch(addressesProvider).value?.where((a) => a.id == addressId).firstOrNull;
+    final receiver = ref.watch(receiversProvider).value?.where((r) => r.id == st.receiverId).firstOrNull;
+
+    PriceBreakdown? b;
+    if (p != null) {
+      final wallet = st.useWallet || gateway.isWallet ? p.walletBalance : 0;
+      final fee = gateway.feeFor(p.total);
+      b = PriceBreakdown.fromCheckout(p.summary,
+          shipping: p.shipping, couponCode: p.couponCode, walletToUse: gateway.isWallet ? 0 : wallet, gatewayFee: fee);
+    }
+
+    Widget body;
+    if (p == null && async.hasError) {
+      body = ErrorState(error: async.error!, onRetry: () => ref.invalidate(checkoutPreviewProvider(key)));
+    } else if (p == null || b == null) {
+      body = const Center(child: CircularProgressIndicator());
+    } else {
+      final images = [for (final s in p.shipments) ...s.images];
+      final shipments = p.shipments.isEmpty ? 1 : p.shipments.length;
+      body = ListView(
+        padding: const EdgeInsets.all(NawySpace.gutter),
+        children: [
+          if (_error != null) ...[
+            SurfaceCard(
+              id: 'checkout.error',
+              color: c.statusErrorSubtle,
+              child: Row(children: [
+                Icon(LucideIcons.circleAlert, color: c.statusError),
+                const SizedBox(width: NawySpace.s12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l10n.checkoutFailedTitle, style: NawyText.bodyMdStrong.copyWith(color: c.statusError)),
+                    Text(_error!, style: NawyText.bodySm.copyWith(color: c.textPrimary)),
+                  ]),
+                ),
+                TestId(id: 'checkout.retry', child: TextButton(onPressed: _placing ? null : () => _place(p, b!), child: Text(l10n.retry))),
+              ]),
+            ),
+            const SizedBox(height: NawySpace.s12),
+          ],
+          if (p.contractGate != null) ...[
+            SurfaceCard(
+              id: 'checkout.contract',
+              color: c.statusWarningSubtle,
+              child: Text(l10n.checkoutContractRequired, style: NawyText.bodyMd.copyWith(color: c.statusWarning)),
+            ),
+            const SizedBox(height: NawySpace.s12),
+          ],
+          _SummaryRow(
+            id: 'checkout.review.address',
+            icon: LucideIcons.mapPin,
+            title: [address?.label ?? '', receiver?.name ?? address?.recipientName ?? ''].where((s) => s.isNotEmpty).join(' · '),
+            subtitle: address?.line(context.lang) ?? p.addressLine ?? '',
+            onChange: () => context.go(Routes.checkout),
+          ),
+          const SizedBox(height: NawySpace.s12),
+          _SummaryRow(
+            id: 'checkout.review.payment',
+            icon: gatewayIcon(gateway),
+            title: context.tr(gateway.name),
+            subtitle: st.useWallet && p.walletBalance > 0 && !gateway.isWallet
+                ? l10n.checkoutWalletApplied(moneyStr(context, p.walletBalance < p.total ? p.walletBalance : p.total, p.currency))
+                : gatewayHint(l10n, gateway),
+            onChange: () => context.pop(),
+          ),
+          const SizedBox(height: NawySpace.s12),
+          SurfaceCard(
+            id: 'checkout.review.items',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.checkoutItemsShipments(p.itemsQty, shipments), style: NawyText.titleSm.copyWith(color: c.textPrimary)),
+              const SizedBox(height: NawySpace.s12),
+              Wrap(spacing: NawySpace.s8, runSpacing: NawySpace.s8, children: [for (final i in images) ThumbImage(url: i, size: 64)]),
+            ]),
+          ),
+          const SizedBox(height: NawySpace.s12),
+          PriceBreakdownCard(id: 'checkout.summary', title: l10n.cartOrderSummary, totalLabel: l10n.checkoutTotalToPay, breakdown: b),
+          const SizedBox(height: NawySpace.s12),
+          NawyTextField(id: 'checkout.notes', label: l10n.checkoutNotes, controller: _notes),
+          const SizedBox(height: NawySpace.s12),
+          Text(l10n.checkoutTerms, style: NawyText.bodySm.copyWith(color: c.textTertiary)),
+        ],
+      );
+    }
+
+    return CheckoutScaffold(
+      step: 3,
+      body: body,
+      bar: StickyActionBar(
+        id: 'checkout.place',
+        label: l10n.checkoutPlaceOrder,
+        loading: _placing,
+        total: b?.total,
+        currency: p?.currency,
+        subline: (b?.savings ?? 0) > 0 ? l10n.checkoutYouSave(moneyStr(context, b!.savings, p!.currency)) : null,
+        onPressed: p == null || b == null || p.contractGate != null || _placing ? null : () => _place(p, b!),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.icon, required this.title, required this.subtitle, required this.onChange, this.id});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onChange;
+  final String? id;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SurfaceCard(
+      id: id,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, color: c.iconBrand),
+        const SizedBox(width: NawySpace.s12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: NawyText.bodyMdStrong.copyWith(color: c.textPrimary)),
+            if (subtitle.isNotEmpty) Text(subtitle, style: NawyText.bodySm.copyWith(color: c.textSecondary)),
+          ]),
+        ),
+        TestId(
+          id: id == null ? null : '$id.change',
+          child: InkWell(
+            onTap: onChange,
+            child: Text(context.l10n.checkoutChange, style: NawyText.labelMd.copyWith(color: c.textLink)),
+          ),
+        ),
+      ]),
+    );
+  }
+}

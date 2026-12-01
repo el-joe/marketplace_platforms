@@ -1,0 +1,44 @@
+{
+    "success": true,
+    "message": "Profile retrieved.",
+    "data": {
+        "id": "01a21c55-e824-7085-8e57-b3ef852e9c40",
+        "name": "QA Customer",
+        "email": "qa+customer@nawy.test",
+        "phone": null,
+        "gender": null,
+        "nationality": null,
+        "is_tourist": false,
+        "status": "active",
+        "date_of_birth": null,
+        "profile_completion": {
+            "percentage": 25,
+            "completed": 2,
+            "total": 8,
+            "missing": [
+                "phone",
+                "date_of_birth",
+                "gender",
+                "nationality",
+                "email_verified",
+                "phone_verified"
+            ]
+        },
+        "total_orders": 0,
+        "total_spent": 0,
+        "loyalty_points": 0,
+        "loyalty_tier": "standard",
+        "referral_code": "C4W6QYYQ",
+        "referral_link": "http://admin.noon.loc/r/C4W6QYYQ",
+        "qr_code_url": "http://localhost:8090/storage/customer-qr/01a21c55-e824-7085-8e57-b3ef852e9c40.png",
+        "email_verified": false,
+        "phone_verified": false,
+        "member_since": "2026-11-27",
+        "locale": "ar",
+        "marketing_preferences": {
+            "email": true,
+            "sms": true,
+            "whatsapp": true
+        }
+    }
+}

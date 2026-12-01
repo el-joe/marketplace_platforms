@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
+use App\Enums\OrderPaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Customer\PurchaseGiftCardRequest;
 use App\Http\Resources\Api\Customer\GiftCardBatchResource;
@@ -108,6 +109,10 @@ class CustomerGiftCardStoreController extends Controller
         }
 
         if (! $purchase->gift_card_id) {
+            return ApiResponse::error(__('customer_api.gift_card_store.not_yet_available'), [], 422);
+        }
+
+        if ($purchase->order?->payment_status !== OrderPaymentStatus::Captured) {
             return ApiResponse::error(__('customer_api.gift_card_store.not_yet_available'), [], 422);
         }
 

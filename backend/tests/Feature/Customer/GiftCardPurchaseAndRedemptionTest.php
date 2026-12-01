@@ -303,4 +303,57 @@ class GiftCardPurchaseAndRedemptionTest extends TestCase
         $this->assertSame(0, $secondRun);
         $this->assertSame(1, $card->fresh()->transactions()->where('type', 'expiry')->count());
     }
+
+    public function test_unpaid_purchase_exposes_no_code_and_cannot_be_delivered_or_redeemed(): void
+    {
+        Mail::fake();
+        Queue::fake([SendGiftCardDeliveryJob::class]);
+
+        $scenario = $this->buildScenario();
+        $batch = $this->makeBatch();
+        $this->makeActiveCard($batch);
+        $this->actingAs($scenario->customer, 'customer');
+        $base = "/api/customer/v1/{$scenario->country->site_code}";
+
+        $this->postJson("{$base}/gift-card-store/purchase", [
+            'gift_card_batch_id' => $batch->id,
+            'country_payment_gateway_id' => $scenario->countryPaymentGateways['wallet']->id,
+        ])->assertStatus(201);
+
+        // Same state as a bank transfer that nobody has approved yet.
+        $purchase = GiftCardPurchase::firstOrFail();
+        $purchase->order->update(['payment_status' => OrderPaymentStatus::Pending->value]);
+
+        $this->getJson("{$base}/gift-card-store/my-purchases")
+            ->assertOk()
+            ->assertDontSee($purchase->giftCard->code);
+
+        $this->postJson("{$base}/gift-card-store/resend/{$purchase->id}")->assertStatus(422);
+
+        app(GiftCardPurchaseService::class)->deliverCard($purchase->fresh());
+        Mail::assertNothingSent();
+
+        // Even with a correct PIN the card is not spendable until paid.
+        $this->postJson("{$base}/gift-card-wallet/redeem-gift-card", [
+            'code' => $purchase->giftCard->code,
+            'pin' => '1234',
+        ])->assertStatus(422);
+        $this->assertSame('active', $purchase->giftCard->fresh()->status);
+    }
+
+    public function test_pin_guessing_locks_the_card(): void
+    {
+        $scenario = $this->buildScenario();
+        $card = $this->makeActiveCard($this->makeBatch());
+        $this->actingAs($scenario->customer, 'customer');
+        $url = "/api/customer/v1/{$scenario->country->site_code}/gift-card-wallet/redeem-gift-card";
+
+        foreach (range(1, 5) as $i) {
+            $this->postJson($url, ['code' => $card->code, 'pin' => '0000'])->assertStatus(422);
+        }
+
+        // The right PIN no longer works once the card is locked.
+        $this->postJson($url, ['code' => $card->code, 'pin' => '1234'])->assertStatus(422);
+        $this->assertSame('active', $card->fresh()->status);
+    }
 }

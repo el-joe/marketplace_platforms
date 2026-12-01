@@ -1,0 +1,18 @@
+# App icon config (P3). Regenerate with: dart run flutter_launcher_icons
+# Sources are exported from assets/brand/logo_mark.svg (see docs/ASSETS.md).
+flutter_launcher_icons:
+  image_path: "assets/brand/icon/app_icon_1024.png"   # teal #06807F square + yellow mark, no alpha
+  android: "ic_launcher"
+  min_sdk_android: 21
+  adaptive_icon_background: "#06807F"
+  adaptive_icon_foreground: "assets/brand/icon/adaptive_foreground.png"   # mark inside the 66dp safe zone
+  adaptive_icon_monochrome: "assets/brand/icon/adaptive_monochrome.png"   # Android 13+ themed icon
+  adaptive_icon_foreground_inset: 0   # foreground PNG already sits inside the safe zone
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#06807F"
+  web:
+    generate: true
+    image_path: "assets/brand/icon/app_icon_1024.png"
+    background_color: "#06807F"
+    theme_color: "#06807F"

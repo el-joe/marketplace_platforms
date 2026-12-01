@@ -1,0 +1,224 @@
+clsSearchHint	Search cars, property, jobs…	ابحث عن سيارات، عقارات، وظائف…
+clsBrowseSections	Browse by section	تصفّح حسب القسم
+clsAdsCount	{count, plural, =1{1 ad} other{{count} ads}}	{count, plural, =0{لا إعلانات} =1{إعلان واحد} =2{إعلانان} few{{count} إعلانات} many{{count} إعلانًا} other{{count} إعلان}}
+clsNewestIn	Newest in {name}	الأحدث في {name}
+clsLatestAds	Latest ads	أحدث الإعلانات
+clsPostAd	+ Post a free ad	+ انشر إعلانًا مجانًا
+clsRent	Rent	إيجار
+clsSale	Sale	بيع
+clsAllCities	All cities	كل المدن
+clsCity	City	المدينة
+clsPrice	Price	السعر
+clsMap	Map	الخريطة
+clsMapSoonTitle	Map view is coming soon	عرض الخريطة قريبًا
+clsMapSoonBody	{count, plural, =1{1 ad in this list has a location. It is listed below.} other{{count} ads in this list have a location. They are listed below.}}	{count, plural, =0{لا توجد إعلانات لها موقع.} =1{إعلان واحد في هذه القائمة له موقع، وهو معروض أدناه.} =2{إعلانان في هذه القائمة لهما موقع، وهما معروضان أدناه.} few{{count} إعلانات في هذه القائمة لها موقع، وهي معروضة أدناه.} many{{count} إعلانًا في هذه القائمة لها موقع، وهي معروضة أدناه.} other{{count} إعلان في هذه القائمة لها موقع، وهي معروضة أدناه.}}
+clsForRent	For rent	للإيجار
+clsForSale	For sale	للبيع
+clsNegotiable	Negotiable	قابل للتفاوض
+clsExclusive	Exclusive	حصري
+clsPosted	Posted {date}	نُشر {date}
+clsDescription	Description	الوصف
+clsDetails	Details	التفاصيل
+clsViews	{count, plural, =1{1 view} other{{count} views}}	{count, plural, =0{لا مشاهدات} =1{مشاهدة واحدة} =2{مشاهدتان} few{{count} مشاهدات} many{{count} مشاهدة} other{{count} مشاهدة}}
+clsSellerAgency	Agency	وكالة
+clsSellerIndividual	Individual	فرد
+clsMemberSince	Member since {year}	عضو منذ {year}
+clsActiveAds	{count, plural, =1{1 active ad} other{{count} active ads}}	{count, plural, =0{لا إعلانات نشطة} =1{إعلان نشط واحد} =2{إعلانان نشطان} few{{count} إعلانات نشطة} many{{count} إعلانًا نشطًا} other{{count} إعلان نشط}}
+clsPositive	{pct}% positive	{pct}% تقييم إيجابي
+clsChat	Chat	محادثة
+clsChatSoon	Chatting with sellers is coming soon. Send an inquiry instead.	المحادثة مع البائعين قريبًا. أرسل استفسارًا بدلًا من ذلك.
+clsSendInquiry	Send inquiry	أرسل استفسارًا
+clsInquiryTitle	Send an inquiry	إرسال استفسار
+clsInquiryMessage	Your message	رسالتك
+clsInquiryHint	Hi, is this still available?	مرحبًا، هل ما زال متاحًا؟
+clsInquiryPhone	Phone (optional)	الهاتف (اختياري)
+clsInquirySent	Inquiry sent. The seller will contact you.	تم إرسال الاستفسار. سيتواصل معك البائع.
+clsInquiryRequired	Please write a message	يرجى كتابة رسالة
+clsSimilar	Similar ads	إعلانات مشابهة
+clsNoAds	No ads here yet	لا توجد إعلانات هنا بعد
+clsNoAdsBody	Check back soon, or post your own ad.	عُد قريبًا أو انشر إعلانك.
+clsClearFilters	Clear filters	مسح الفلاتر
+clsPriceRange	Price range	نطاق السعر
+clsMinPrice	Min	الأدنى
+clsMaxPrice	Max	الأعلى
+clsApply	Apply	تطبيق
+ctrTitle	Purchase agreement	اتفاقية الشراء
+ctrIntro	Accept this agreement before you contact the seller.	وافق على هذه الاتفاقية قبل التواصل مع البائع.
+ctrSignerName	Full name (your signature)	الاسم الكامل (توقيعك)
+ctrAccept	I have read and accept the agreement	قرأت الاتفاقية وأوافق عليها
+ctrSign	Sign and continue	وقّع وتابع
+ctrSigned	Signed by {name} on {date}	وقّعها {name} في {date}
+ctrSignedToast	Agreement signed	تم توقيع الاتفاقية
+ctrNameRequired	Type your full name	اكتب اسمك الكامل
+ctrAcceptRequired	Please accept the agreement	يرجى الموافقة على الاتفاقية
+ctrNotRequired	No agreement is needed for this ad.	لا يلزم توقيع اتفاقية لهذا الإعلان.
+myAdsTabAds	My ads	إعلاناتي
+myAdsTabInquiries	Inquiries sent	الاستفسارات المرسلة
+myAdsEmpty	You haven't posted any ads	لم تنشر أي إعلان بعد
+myAdsEmptyBody	Sell or rent out something in minutes.	بِع أو أجّر أي شيء خلال دقائق.
+myAdsInquiriesEmpty	No inquiries sent yet	لم ترسل أي استفسار بعد
+adStatusDraft	Draft	مسودة
+adStatusPendingContract	Contract needed	بانتظار العقد
+adStatusPendingReview	In review	قيد المراجعة
+adStatusActive	Active	نشط
+adStatusPaused	Paused	متوقف
+adStatusSold	Sold	تم البيع
+adStatusExpired	Expired	منتهي
+adStatusRejected	Rejected	مرفوض
+inqStatusNew	Sent	مُرسل
+inqStatusReplied	Replied	تم الرد
+inqStatusClosed	Closed	مغلق
+myAdDelete	Delete ad	حذف الإعلان
+myAdDeleteConfirm	Delete this ad?	حذف هذا الإعلان؟
+myAdDeleted	Ad deleted	تم حذف الإعلان
+myAdRejected	Rejected: {reason}	مرفوض: {reason}
+myAdEditLocked	Ads in review or live can't be edited.	لا يمكن تعديل الإعلانات قيد المراجعة أو المنشورة.
+myAdReceived	Inquiries received	الاستفسارات الواردة
+myAdNoInquiries	No inquiries received yet	لا توجد استفسارات واردة بعد
+myAdViewLive	View ad	عرض الإعلان
+postAdTitle	Post an ad	نشر إعلان
+editAdTitle	Edit ad	تعديل الإعلان
+postSection	Section	القسم
+postPurpose	Ad type	نوع الإعلان
+postTitleEn	Title (English)	العنوان (بالإنجليزية)
+postTitleAr	Title (Arabic)	العنوان (بالعربية)
+postDescEn	Description (English)	الوصف (بالإنجليزية)
+postDescAr	Description (Arabic)	الوصف (بالعربية)
+postPrice	Price	السعر
+postNegotiable	Price is negotiable	السعر قابل للتفاوض
+postCity	City	المدينة
+postPhotos	Photos	الصور
+postAddPhoto	Add photo	إضافة صورة
+postPhotosRequired	Add at least one photo	أضف صورة واحدة على الأقل
+postRequired	Required	مطلوب
+postSubmit	Post ad	انشر الإعلان
+postSave	Save changes	حفظ التغييرات
+postSubmitted	Ad submitted for review	تم إرسال الإعلان للمراجعة
+postSaved	Ad updated	تم تحديث الإعلان
+postChoose	Choose	اختر
+postNewPhotosReplace	New photos replace the current ones.	الصور الجديدة تحل محل الحالية.
+trSearchHint	Where to?	إلى أين؟
+trAll	All	الكل
+trNights	{count, plural, =1{1 night} other{{count} nights}}	{count, plural, =1{ليلة واحدة} =2{ليلتان} few{{count} ليالٍ} many{{count} ليلة} other{{count} ليلة}}
+trFrom	from	من
+trPerPerson	/ person	/ للشخص
+trSeatsLeft	{count, plural, =1{1 seat left} other{{count} seats left}}	{count, plural, =1{مقعد واحد متبقٍ} =2{مقعدان متبقيان} few{{count} مقاعد متبقية} many{{count} مقعدًا متبقيًا} other{{count} مقعد متبقٍ}}
+trSoldOut	Fully booked	محجوز بالكامل
+trBy	By {name}	بواسطة {name}
+trIncluded	What's included	ما الذي يشمله
+trChooseOption	Choose your option	اختر الخيار
+trStandard	Standard package	الباقة الأساسية
+trCapacity	{count, plural, =1{Up to 1 guest} other{Up to {count} guests}}	{count, plural, =1{لضيف واحد} =2{حتى ضيفين} few{حتى {count} ضيوف} many{حتى {count} ضيفًا} other{حتى {count} ضيف}}
+trTravellers	Travellers	المسافرون
+trTravellersCount	{count, plural, =1{1 traveller} other{{count} travellers}}	{count, plural, =1{مسافر واحد} =2{مسافران} few{{count} مسافرين} many{{count} مسافرًا} other{{count} مسافر}}
+trBookNow	Book now	احجز الآن
+trInquire	Ask a question	اطرح سؤالًا
+trAbout	About this trip	عن هذه الرحلة
+trNoPackages	No trips available	لا توجد رحلات متاحة
+trNoPackagesBody	New trips are added often. Check back soon.	نضيف رحلات جديدة باستمرار. عُد قريبًا.
+trBookTitle	Book your trip	احجز رحلتك
+trTotal	Total	الإجمالي
+trBookConfirm	Confirm booking	تأكيد الحجز
+trBooked	Booking {number} received	تم استلام الحجز {number}
+trBookedBody	The agency will review it. Upload your passport from My bookings to confirm.	ستراجعه الوكالة. ارفع جواز سفرك من «حجوزاتي» للتأكيد.
+trSignContract	Sign the travel contract	وقّع عقد السفر
+trSignatureHint	Type your full name as your signature	اكتب اسمك الكامل كتوقيع
+trSign	Sign	توقيع
+trContractSigned	Contract signed	تم توقيع العقد
+trViewBookings	My bookings	حجوزاتي
+trInquiryTitle	Ask the agency	اسأل الوكالة
+trName	Full name	الاسم الكامل
+trEmail	Email	البريد الإلكتروني
+trPhone	Phone (optional)	الهاتف (اختياري)
+trMessage	Message	الرسالة
+trInquirySent	Thanks! The agency will reply by email.	شكرًا! سترد الوكالة عبر البريد الإلكتروني.
+trLicense	License {number}	ترخيص {number}
+trDates	{from} – {to}	{from} – {to}
+trLoginToBook	Log in to book this trip	سجّل الدخول لحجز الرحلة
+mkSearchHint	Search creators & marketers	ابحث عن صنّاع المحتوى والمسوّقين
+mkTypeInfluencer	Influencers	المؤثرون
+mkTypeAffiliate	Affiliates	المسوّقون بالعمولة
+mkTypeAgency	Agencies	الوكالات
+mkTypeBroker	Brokers	الوسطاء
+mkTypeOther	Marketers	المسوّقون
+mkCampaigns	{count, plural, =1{1 campaign} other{{count} campaigns}}	{count, plural, =0{لا حملات} =1{حملة واحدة} =2{حملتان} few{{count} حملات} many{{count} حملة} other{{count} حملة}}
+mkAdsFrom	Ads from 	إعلانات من 
+mkConversions	Conversions	التحويلات
+mkCampaignsLabel	Campaigns	الحملات
+mkListings	Listings	الإعلانات
+mkFollowers	Followers	المتابعون
+mkEngagement	Engagement	التفاعل
+mkBookAd	Book an ad	احجز إعلانًا
+mkBookAdSoon	Ad booking is coming soon. Chat with the marketer to arrange it.	حجز الإعلانات قريبًا. تحدّث مع المسوّق لترتيبه.
+mkChat	Chat	محادثة
+mkPicks	{name}'s picks	اختيارات {name}
+mkNoPicks	No deals from this marketer yet	لا توجد عروض من هذا المسوّق بعد
+mkAbout	About	نبذة
+mkEmpty	No marketers yet	لا يوجد مسوّقون بعد
+lvLiveNow	Live now	مباشر الآن
+lvUpcoming	Upcoming & replays	القادم والإعادات
+lvScheduled	Scheduled	مجدول
+lvReplay	Replay	إعادة
+lvEnded	Ended	انتهى
+lvStarted	Started {time}	بدأ {time}
+lvStartsAt	Starts {time}	يبدأ {time}
+lvLikes	{count, plural, =1{1 like} other{{count} likes}}	{count, plural, =0{لا إعجابات} =1{إعجاب واحد} =2{إعجابان} few{{count} إعجابات} many{{count} إعجابًا} other{{count} إعجاب}}
+lvEmpty	No live streams right now	لا يوجد بث مباشر الآن
+lvEmptyBody	Watch here when sellers go live.	شاهد هنا عندما يبدأ البائعون البث.
+lvNotPlayable	This live stream can't be watched in the app yet.	لا يمكن مشاهدة هذا البث في التطبيق بعد.
+lvEndedNoReplay	This stream has ended and has no replay.	انتهى هذا البث ولا توجد إعادة.
+lvNotStarted	This stream hasn't started yet.	لم يبدأ هذا البث بعد.
+lvPlaybackError	We couldn't play this stream.	تعذّر تشغيل هذا البث.
+lvAudio	Audio stream	بث صوتي
+lvComments	Comments	التعليقات
+gsTitle	Gift card store	متجر بطاقات الهدايا
+gsChooseAmount	Choose an amount	اختر المبلغ
+gsHaveCard	Have a gift card?	لديك بطاقة هدايا؟
+gsRedeemCta	Redeem a card	استرداد بطاقة
+gsNawyCard	Nawy gift card	بطاقة هدايا نوي
+gsSoldOut	Sold out	نفدت الكمية
+gsQuantity	Quantity	الكمية
+gsForSomeone	Send as a gift	أرسلها كهدية
+gsRecipientName	Recipient name	اسم المستلم
+gsRecipientEmail	Recipient email	بريد المستلم
+gsMessage	Message (optional)	رسالة (اختياري)
+gsPayWith	Pay with	الدفع عبر
+gsTotal	Total	الإجمالي
+gsBuy	Buy	شراء
+gsBought	Gift card bought ({number})	تم شراء بطاقة الهدايا ({number})
+gsMyPurchases	Cards you bought	البطاقات التي اشتريتها
+gsNoPurchases	No gift cards bought yet	لم تشترِ أي بطاقة بعد
+gsDeliveryPending	Being delivered	قيد الإرسال
+gsDeliverySent	Delivered	تم الإرسال
+gsDeliveryFailed	Delivery failed	فشل الإرسال
+gsResend	Resend email	إعادة إرسال البريد
+gsResent	Email sent again	تمت إعادة إرسال البريد
+gsCode	Card code	رمز البطاقة
+gsShowCode	Show code	إظهار الرمز
+gsCopy	Copy	نسخ
+gsCopied	Copied	تم النسخ
+gsTo	To {name}	إلى {name}
+gsEmpty	No gift cards available right now	لا توجد بطاقات هدايا متاحة الآن
+gsPendingPayment	Waiting for payment confirmation	بانتظار تأكيد الدفع
+gsRedirectSoon	Card payment for gift cards is coming soon. Pay with your wallet.	الدفع بالبطاقة لبطاقات الهدايا قريبًا. ادفع من محفظتك.
+gsEmailInvalid	Enter a valid email	أدخل بريدًا إلكترونيًا صحيحًا
+gsCardTitle	Your gift card	بطاقة الهدايا
+gsWalletBalance	Wallet balance: {amount}	رصيد المحفظة: {amount}
+gsLoginToBuy	Log in to buy a gift card	سجّل الدخول لشراء بطاقة هدايا
+gsPin	PIN is sent by email with the card.	يُرسل الرقم السري مع البطاقة عبر البريد.
+acctInquiries	My inquiries	استفساراتي
+categoriesServices	More from Nawy	المزيد من نوي
+trPhoneReq	Phone	الهاتف
+lvSearchHint	Search streams	ابحث في البث
+agoMinutes	{count, plural, =1{1 min ago} other{{count} min ago}}	{count, plural, =1{منذ دقيقة} =2{منذ دقيقتين} few{منذ {count} دقائق} many{منذ {count} دقيقة} other{منذ {count} دقيقة}}
+agoHours	{count, plural, =1{1 h ago} other{{count} h ago}}	{count, plural, =1{منذ ساعة} =2{منذ ساعتين} few{منذ {count} ساعات} many{منذ {count} ساعة} other{منذ {count} ساعة}}
+agoDays	{count, plural, =1{1 day ago} other{{count} days ago}}	{count, plural, =1{منذ يوم} =2{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}
+mkOneInfluencer	Influencer	مؤثر
+mkOneAffiliate	Affiliate	مسوّق بالعمولة
+mkOneAgency	Agency	وكالة
+mkOneBroker	Broker	وسيط
+mkOneOther	Marketer	مسوّق
+lvPlay	Play	تشغيل
+lvPause	Pause	إيقاف مؤقت
+bookingUploadPassport	Upload passport photo	ارفع صورة جواز السفر
+bookingPassportSent	Passport uploaded. Your booking is confirmed.	تم رفع جواز السفر. تم تأكيد حجزك.

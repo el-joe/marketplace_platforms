@@ -123,8 +123,10 @@ class ListingDetailPerformanceTest extends TestCase
         // 56 -> 62: paid-ad placements on the PDP (paid_ad_bookings + one banners
         // query per placement, 4 of them), a second flash-sale lookup and the promo
         // badge batch each added a bulk query. Still a ceiling, not the 20 target.
+        // 62 -> 63: one SUM over warehouse_inventories for the listing's in_stock /
+        // available_quantity (customer app PDP, customer_app/docs/API_CONTRACT.md G13).
         $this->assertLessThanOrEqual(
-            62,
+            63,
             count($queries),
             'PDP issued '.count($queries)." queries, expected <= 20:\n".
                 implode("\n", array_map(fn ($q) => $q['query'], $queries))
