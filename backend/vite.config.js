@@ -36,7 +36,7 @@ export default defineConfig({
                 'resources/js/admin/flash-sales.js',
                 'resources/js/admin/flash-sale-form.js',
                 'resources/js/admin/flash-sale-detail.js',
-                'resources/js/admin/page-builder.js',
+                'resources/js/admin/page-builder-v2/index.js',
                 'resources/js/admin/coupons.js',
                 'resources/js/admin/coupons-show.js',
                 'resources/js/admin/cart-card-offers.js',

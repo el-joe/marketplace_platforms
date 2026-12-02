@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Services\PageBuilder\QuickEntriesBlock;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -136,7 +137,7 @@ class BlockTypeSeeder extends Seeder
                 'label_en' => 'Quick entries', 'label_ar' => 'مداخل سريعة',
                 'icon' => 'squares-plus', 'max_per_page' => 1,
                 'config_schema' => ['title_en', 'title_ar', 'items'],
-                'default_config' => \App\Services\PageBuilder\QuickEntriesBlock::defaultConfig(),
+                'default_config' => QuickEntriesBlock::defaultConfig(),
             ],
             [
                 'code' => 'brand_strip', 'group' => 'discovery',
@@ -181,6 +182,49 @@ class BlockTypeSeeder extends Seeder
                 'icon' => 'envelope', 'max_per_page' => 2,
                 'config_schema' => ['title_en', 'title_ar', 'subtitle_en', 'subtitle_ar'],
                 'default_config' => [],
+            ],
+            // ── Page Builder v2 kinds (mirrors 2026_12_03_100100_add_page_builder_v2_block_types) ──
+            [
+                'code' => 'ad_images_3col', 'group' => 'ads_banners',
+                'label_en' => 'Ad Images (3-col)', 'label_ar' => 'صور إعلانية ثلاثة أعمدة',
+                'icon' => 'view-columns', 'max_per_page' => null,
+                'config_schema' => ['title_en', 'title_ar', 'aspect_ratio'],
+                'default_config' => ['aspect_ratio' => '4:3'],
+            ],
+            [
+                'code' => 'app_download_banner', 'group' => 'engagement',
+                'label_en' => 'App Download Banner', 'label_ar' => 'بانر تحميل التطبيق',
+                'icon' => 'device-phone-mobile', 'max_per_page' => 2,
+                'config_schema' => ['title_en', 'title_ar', 'subtitle_en', 'subtitle_ar', 'background_color', 'app_store_url', 'play_store_url', 'phone_mockup_url', 'phone_mockup_url_ar'],
+                'default_config' => ['background_color' => '#11535F'],
+            ],
+            [
+                'code' => 'value_props', 'group' => 'engagement',
+                'label_en' => 'Value Props', 'label_ar' => 'مزايا المتجر',
+                'icon' => 'check-badge', 'max_per_page' => 2,
+                'config_schema' => ['items'],
+                'default_config' => ['items' => []],
+            ],
+            [
+                'code' => 'featured_marketers', 'group' => 'marketplace',
+                'label_en' => 'Featured Marketers', 'label_ar' => 'متاجر المشاهير المميزة',
+                'icon' => 'user-group', 'max_per_page' => 1,
+                'config_schema' => ['title_en', 'title_ar', 'max_items'],
+                'default_config' => ['max_items' => 12],
+            ],
+            [
+                'code' => 'classified_showcase', 'group' => 'marketplace',
+                'label_en' => 'Classifieds Showcase', 'label_ar' => 'عرض الإعلانات المبوبة',
+                'icon' => 'megaphone', 'max_per_page' => 1,
+                'config_schema' => ['title_en', 'title_ar', 'max_sections', 'per_section'],
+                'default_config' => ['max_sections' => 6, 'per_section' => 8],
+            ],
+            [
+                'code' => 'placement_banner', 'group' => 'marketplace',
+                'label_en' => 'Placement Banner', 'label_ar' => 'بانر موضع إعلاني',
+                'icon' => 'rectangle-group', 'max_per_page' => null,
+                'config_schema' => ['placement'],
+                'default_config' => ['placement' => 'homepage_midpage'],
             ],
         ];
 

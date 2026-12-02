@@ -10,7 +10,6 @@ import { Block } from "../types";
 import SectionTitle from "./section-title";
 import useLocale from "@/src/hooks/use-locale";
 import { pickLocalized } from "../helpers/pick-localized";
-import { sliderNavClass } from "./section-styles";
 
 // Fixed tile height per size preset (used when the block has no aspect ratio).
 // Fixed — not min/max — so every tile in the row is the same size.
@@ -21,7 +20,7 @@ const heights = {
 } as const;
 
 const rounded = {
-  rounded: "rounded-xl",
+  rounded: "rounded-lg",
   square: "rounded-none",
   circle: "rounded-full",
 } as const;
@@ -62,7 +61,6 @@ export const ImagesSlider = ({ data }: { data: Block }) => {
       <Swiper
         modules={[Navigation]}
         navigation
-        className={sliderNavClass}
         slidesPerView={Number(data?.config?.columns) / 3.3 || "auto"}
         spaceBetween={16}
         breakpoints={{
@@ -86,11 +84,11 @@ export const ImagesSlider = ({ data }: { data: Block }) => {
                 ad={i?.ad}
                 isPaid={i?.is_paid}
                 key={i?.id ?? `${rowIndex}-${itemIndex}`}
-                className="group mb-2 block"
+                className="mb-2 block"
               >
                 <span
                   className={cn(
-                    "relative block w-full overflow-hidden bg-gray-2 ring-1 ring-border-color transition-shadow duration-200 group-hover:shadow-e2",
+                    "relative block w-full overflow-hidden bg-gray-50",
                     !ratio && heights[sizePreset],
                     rounded[shape],
                   )}
@@ -115,7 +113,7 @@ export const ImagesSlider = ({ data }: { data: Block }) => {
                   />
                 </span>
                 {showLabel && !!label(i) && (
-                  <span className="mt-2 line-clamp-2 block text-center text-xs font-semibold text-light md:text-sm">
+                  <span className="mt-1.5 line-clamp-2 block text-center text-xs font-medium text-gray-800 md:text-sm">
                     {label(i)}
                   </span>
                 )}

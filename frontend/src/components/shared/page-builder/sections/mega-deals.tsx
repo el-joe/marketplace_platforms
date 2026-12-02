@@ -6,46 +6,70 @@ import getLocale from "@/src/helpers/getLocale";
 import { cn } from "@/src/lib/utils";
 import { Block } from "../types";
 import MegaDealsCard from "./mega-deals-card";
-import { ChevronRight } from "lucide-react";
-import { sectionHeadingClass } from "./section-styles";
 
 const MegaDeals = async ({ data }: { data: Block }) => {
   const t = await getTranslations("home");
   const locale = await getLocale();
+  const dir = locale === "ar" ? "rtl" : "ltr";
   return (
     <div
-      className={cn(
-        "relative flex h-full flex-col rounded-2xl p-3 lg:p-5",
-        !data?.background_color && "bg-brand-50",
-      )}
+      className="p-3 relative h-full flex flex-col"
       style={{ backgroundColor: data?.background_color as string }}
     >
-      {/* countdown: pill centred on the top edge */}
-      <div className="mb-3 flex justify-center lg:mb-4">
-        <div
-          className="flex items-center overflow-hidden rounded-full bg-brand-900 shadow-e1 [&>div]:h-8 [&>div]:gap-1 [&>div]:bg-transparent! [&>div]:px-3.5 [&>div]:text-base [&>div]:tabular-nums lg:[&>div]:text-lg [&_svg]:text-yellow"
-          dir="ltr"
+      {/* countdown */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 flex items-start">
+        <svg
+          className={cn(
+            "w-3 h-8 text-gray  block",
+            dir === "rtl" && " rotate-y-180",
+          )}
+          viewBox="0 0 12 32"
         >
-          <CountDown targetDate={data?.config?.ends_at as string} />
-        </div>
+          <path
+            d="M 0 0
+                        Q 6 0 6 6
+                        L 6 26
+                        Q 6 32 12 32
+                        V -32
+                        Z"
+            fill="var(--color-gray)"
+          ></path>
+        </svg>
+        <CountDown targetDate={data?.config?.ends_at as string} />
+        <svg
+          className={cn(
+            "w-3 h-8 text-gray -ms-0.5 block",
+            dir === "ltr" && "rotate-y-180",
+          )}
+          viewBox="0 0 12 32"
+        >
+          <path
+            d="M 0 0
+                        Q 6 0 6 6
+                        L 6 26
+                        Q 6 32 12 32
+                        V -32
+                        Z"
+            fill="var(--color-gray)"
+          ></path>
+        </svg>
       </div>
-      <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4">
-        <h3 className={cn("flex-1", sectionHeadingClass)}>
+      <div className="flex items-center justify-between mb-4 pt-5 lg:pt-0">
+        <h3 className="text-2xl font-semibold">
           {locale === "ar"
             ? data?.title?.ar || data?.config?.title_ar
             : data?.title?.en || data?.config?.title_en}
         </h3>
         {data?.config?.show_view_all && data?.config?.view_all_url && (
-          <Link href={data.config.view_all_url} className="shrink-0">
-            <Button className={"h-8 gap-1 rounded-full bg-white px-3 text-sm font-semibold capitalize text-brand-700 shadow-e1 hover:bg-brand-100 hover:text-brand-800"}>
+          <Link href={data.config.view_all_url}>
+            <Button className={"bg-gray text-white rounded-md capitalize"}>
               {t("allDeals")}
-              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
             </Button>
           </Link>
         )}
       </div>
       {/* mega deals cards */}
-      <div className="flex flex-1 flex-wrap gap-4">
+      <div className="flex gap-4 flex-wrap flex-1">
         {data?.products?.map((deal) => (
           <MegaDealsCard key={deal.slug} data={deal} />
         ))}

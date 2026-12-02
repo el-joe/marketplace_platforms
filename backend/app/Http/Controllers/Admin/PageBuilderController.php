@@ -7,10 +7,8 @@ use App\Enums\VendorListingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AdImageItem;
 use App\Models\AdminListing;
-use App\Models\Banner;
 use App\Models\BlockAnalytic;
 use App\Models\BlockClickEvent;
-use App\Models\BlockType;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Country;
@@ -34,6 +32,7 @@ use App\Services\Ads\AdBookingService;
 use App\Services\Ads\AdSlotBlockGuard;
 use App\Services\Ads\PaidAdResolver;
 use App\Services\Media\ImageOptimizer;
+use App\Services\PageBuilder\BlockContentService;
 use App\Services\PageBuilder\QuickEntriesBlock;
 use App\Services\PageBuilderService;
 use App\Services\Shared\PageCacheService;
@@ -45,9 +44,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PageBuilderController extends Controller
 {
@@ -66,24 +65,15 @@ class PageBuilderController extends Controller
     public function index()
     {
         $pages = Page::orderByDesc('updated_at')
-            ->get(['id', 'name', 'slug', 'page_type', 'app_context_key', 'country_id', 'status', 'version']);
+            ->get(['id', 'name', 'slug', 'page_type', 'app_context_key', 'country_id', 'reference_id', 'status', 'version']);
 
-        $countries = Country::orderBy('name_en')->get(['id', 'name_en', 'site_code']);
+        $countries = Country::orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'site_code']);
 
-        $blockTypes = BlockType::where('is_active', true)
-            ->orderBy('sort_order')
-            ->get()
-            ->groupBy('group');
-
-        // Preview of live slider blocks (hero_slider) with resolved image URLs, so admins
-        // can verify slide images render before publishing. Note: 'cart_banner' is not a
-        // page block type — it's served by the separate Banner/BannerService system.
-        $sliderPreviewBlocks = PageBlock::where('block_type', 'hero_slider')
-            ->where('is_visible', true)
-            ->with(['slides.desktopFile', 'slides.mobileFile', 'page:id,name,slug'])
-            ->get();
-
-        return view('admin.page-builder.index', compact('pages', 'countries', 'blockTypes', 'sliderPreviewBlocks'));
+        return view('admin.page-builder.v2.index', [
+            'pages' => $pages,
+            'countries' => $countries,
+            'canManage' => (bool) auth('admin')->user()?->hasPermissionTo('pages.manage'),
+        ]);
     }
 
     public function loadPage(Request $request)
@@ -159,6 +149,7 @@ class PageBuilderController extends Controller
         }
 
         $page->update($data + ['last_edited_by_admin_id' => $this->admin()->id]);
+        $this->pageCache->bustPage($page);
 
         return response()->json(['success' => true, 'message' => 'Page updated.']);
     }
@@ -288,10 +279,14 @@ class PageBuilderController extends Controller
         ]);
     }
 
-    public function restorePageRevision(PageRevision $revision)
+    /**
+     * Active paid-ad bookings the restore would remove answer 409 `requires_confirmation`
+     * (AdBookingConfirmationRequired) until the request carries `confirm=true`.
+     */
+    public function restorePageRevision(Request $request, PageRevision $revision)
     {
         $this->authorizeManage();
-        $this->service->restoreRevision($revision, $this->admin());
+        $this->service->restoreRevision($revision, $this->admin(), $request->boolean('confirm'));
 
         return response()->json(['success' => true, 'message' => 'Page restored to version '.$revision->version.'.']);
     }
@@ -338,6 +333,10 @@ class PageBuilderController extends Controller
         $data['is_visible'] = $data['is_visible'] ?? true;
 
         $section = PageSection::create($data);
+
+        if ($section->page) {
+            $this->pageCache->bustPage($section->page);
+        }
 
         return response()->json(['success' => true, 'data' => ['section' => $section]]);
     }
@@ -433,6 +432,8 @@ class PageBuilderController extends Controller
     {
         $this->authorizeManage();
 
+        $this->assertStructureUnlocked($block->section);
+
         $data = $request->validate([
             'column_index' => ['required', 'integer', 'min:0', 'max:10'],
         ]);
@@ -454,6 +455,8 @@ class PageBuilderController extends Controller
             'section_id' => 'nullable|uuid|exists:page_sections,id',
             'column_index' => 'nullable|integer|min:0',
         ]);
+
+        $this->assertStructureUnlocked(isset($data['section_id']) ? PageSection::find($data['section_id']) : null);
 
         $page = Page::findOrFail($data['page_id']);
         $block = $this->service->addBlock(
@@ -577,6 +580,9 @@ class PageBuilderController extends Controller
             $request->validate(QuickEntriesBlock::rules());
         }
 
+        // v2: tiles stored in the config of a template-managed block keep the template's count.
+        app(BlockContentService::class)->assertConfigItemCount($block, $data['config']);
+
         // Capture original source BEFORE saving (getOriginal works before save)
         $oldSource = is_array($block->config)
             ? ($block->config['source'] ?? null)
@@ -649,6 +655,7 @@ class PageBuilderController extends Controller
     public function removeBlock(Request $request, PageBlock $block)
     {
         $this->authorizeManage();
+        $this->assertStructureUnlocked($block->section);
 
         $bookings = $this->adSlotGuard->activeBookingsOnBlock($block);
         if ($bookings->isNotEmpty() && ! $request->boolean('confirm')) {
@@ -695,6 +702,12 @@ class PageBuilderController extends Controller
             'blocks.*.section_id' => 'nullable|uuid|exists:page_sections,id',
         ]);
 
+        // v2: blocks of template-managed sections stay where the template puts them.
+        $moved = PageBlock::with('section')->whereIn('id', array_column($data['blocks'], 'id'))->get();
+        $moved->each(fn (PageBlock $block) => $this->assertStructureUnlocked($block->section));
+        PageSection::whereIn('id', array_filter(array_column($data['blocks'], 'section_id')))->get()
+            ->each(fn (PageSection $section) => $this->assertStructureUnlocked($section));
+
         $this->service->reorderBlocks($data['blocks']);
 
         $page = isset($data['page_id']) ? Page::find($data['page_id']) : null;
@@ -722,99 +735,6 @@ class PageBuilderController extends Controller
         $this->service->restoreBlockRevision($revision, $this->admin());
 
         return response()->json(['success' => true]);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // Config form partial
-    // ─────────────────────────────────────────────────────────────────────
-
-    public function configFormPartial(Request $request)
-    {
-        $request->validate([
-            'block_type_code' => 'required|string',
-            'block_id' => 'nullable|uuid',
-        ]);
-
-        $blockType = BlockType::where('code', $request->string('block_type_code'))->firstOrFail();
-        $block = null;
-        $config = (array) ($blockType->default_config ?? []);
-
-        if ($id = $request->string('block_id')->toString()) {
-            $block = PageBlock::find($id);
-            if ($block) {
-                $config = $block->config ?? $config;
-            }
-        }
-
-        $view = 'admin.page-builder.config-forms.'.str_replace('_', '-', $blockType->code);
-
-        if (! View::exists($view)) {
-            $view = 'admin.page-builder.config-forms.generic';
-        }
-
-        $extra = [];
-        if ($blockType->code === 'product_row') {
-            $extra['categories'] = Category::orderBy('name_en')->get(['id', 'name_en', 'name_ar']);
-            $extra['flashSales'] = FlashSale::whereIn('status', ['submission_open', 'approved', 'live'])
-                ->orWhere('id', $config['flash_sale_id'] ?? null)
-                ->orderBy('name_en')->get(['id', 'name_en', 'name_ar']);
-
-            // Resolve human-readable labels so the async-select pre-populates
-            // with the name instead of the raw UUID.
-            if (! empty($config['category_id']) && empty($config['category_label'])) {
-                $config['category_label'] = Category::where('id', $config['category_id'])
-                    ->value('name_en');
-            }
-            if (! empty($config['flash_sale_id']) && empty($config['flash_sale_label'])) {
-                $config['flash_sale_label'] = FlashSale::where('id', $config['flash_sale_id'])
-                    ->value('name_en');
-            }
-        }
-        if (in_array($blockType->code, ['flash_sale', 'deal_of_day'])) {
-            $extra['flashSales'] = FlashSale::whereIn('status', ['submission_open', 'approved', 'live'])
-                ->orWhere('id', $config['flash_sale_id'] ?? null)
-                ->orderBy('name_en')->get(['id', 'name_en', 'name_ar']);
-        }
-        if ($blockType->code === 'deal_of_day') {
-            if (! empty($config['vendor_listing_id']) && empty($config['vendor_listing_label'])) {
-                $vl = VendorListing::with(['productVariant.product:id,name_en,name_ar', 'vendor:id,store_name'])
-                    ->find($config['vendor_listing_id']);
-                if ($vl) {
-                    $config['vendor_listing_label'] = trim(
-                        optional(optional($vl->productVariant)->product)->name_en
-                        .' — '.optional($vl->vendor)->store_name
-                        .' — '.number_format((float) $vl->price, 2).' '.$vl->currency,
-                        ' —'
-                    );
-                }
-            }
-            if (! empty($config['admin_listing_id']) && empty($config['admin_listing_label'])) {
-                $al = AdminListing::query()
-                    ->join('product_variants as pv', 'pv.id', '=', 'admin_listings.product_variant_id')
-                    ->join('products as p', 'p.id', '=', 'pv.product_id')
-                    ->where('admin_listings.id', $config['admin_listing_id'])
-                    ->first(['admin_listings.id', 'admin_listings.price', 'admin_listings.currency', 'p.name_en']);
-                if ($al) {
-                    $config['admin_listing_label'] = $al->name_en
-                        .' (Platform) — '.number_format((float) $al->price, 2).' '.$al->currency;
-                }
-            }
-        }
-        if ($blockType->code === 'full_banner') {
-            $extra['banners'] = Banner::with(['files' => fn ($q) => $q->where('file_type', 'banner_desktop_en')])
-                ->orderBy('name')->get(['id', 'name']);
-            $extra['bannerPreviews'] = $extra['banners']->mapWithKeys(function (Banner $banner) {
-                $image = $banner->files->first();
-
-                return [$banner->id => $image ? Storage::disk($image->storage_type ?: 'public')->url($image->path) : null];
-            });
-        }
-
-        return response()->view($view, array_merge([
-            'blockType' => $blockType,
-            'block' => $block,
-            'config' => $config,
-        ], $extra));
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -874,6 +794,10 @@ class PageBuilderController extends Controller
             'visible_until' => 'nullable|date',
         ]);
 
+        if (empty($data['id'])) {
+            app(BlockContentService::class)->assertCanAddItem($block);
+        }
+
         $slide = $this->service->saveSlide($block, $data['id'] ?? null, $data);
         $this->pageCache->bustBlock($block);
 
@@ -884,6 +808,9 @@ class PageBuilderController extends Controller
     {
         $this->authorizeManage();
         $block = $slide->pageBlock;
+        if ($block) {
+            app(BlockContentService::class)->assertCanRemoveItem($block);
+        }
 
         $rank = $block ? $this->adSlotGuard->slideVisualRank($slide) : null;
         $bookings = ($block && $rank) ? $this->adSlotGuard->activeBookingsAtPosition($block->id, $rank) : collect();
@@ -940,17 +867,14 @@ class PageBuilderController extends Controller
             DB::afterCommit(fn () => $this->adSlotGuard->onItemsReordered($block, $rankedIds));
         });
 
+        $this->pageCache->bustBlock($block);
+
         return response()->json(['success' => true]);
     }
 
     // ─────────────────────────────────────────────────────────────────────
     // Ad images
     // ─────────────────────────────────────────────────────────────────────
-
-    public function getAdImagesManagerPanel(PageBlock $block)
-    {
-        return view('admin.page-builder.config-forms.partials.ad-images-manager', ['block' => $block]);
-    }
 
     public function getAdImages(PageBlock $block)
     {
@@ -968,8 +892,18 @@ class PageBuilderController extends Controller
             'position' => 'nullable|integer|min:0',
             'file_id_en' => 'nullable|integer|exists:files,id|required_without:file_id_ar',
             'file_id_ar' => 'nullable|integer|exists:files,id|required_without:file_id_en',
+            'mobile_file_id_en' => 'nullable|integer|exists:files,id',
+            'mobile_file_id_ar' => 'nullable|integer|exists:files,id',
             'title_en' => 'nullable|string|max:255',
             'title_ar' => 'nullable|string|max:255',
+            'subtitle_en' => 'nullable|string|max:255',
+            'subtitle_ar' => 'nullable|string|max:255',
+            'badge_label_en' => 'nullable|string|max:100',
+            'badge_label_ar' => 'nullable|string|max:100',
+            'cta_label_en' => 'nullable|string|max:80',
+            'cta_label_ar' => 'nullable|string|max:80',
+            'text_color' => 'nullable|string|max:7',
+            'text_position' => 'nullable|string|max:20',
             'link_url' => 'nullable|string|max:500',
             'link_open_new_tab' => 'nullable|boolean',
             'alt_text_en' => 'nullable|string|max:255',
@@ -980,7 +914,12 @@ class PageBuilderController extends Controller
             'is_paid' => 'nullable|boolean',
         ]);
 
+        if (empty($data['id'])) {
+            app(BlockContentService::class)->assertCanAddItem($block);
+        }
+
         $item = $this->service->saveAdImage($block, $data['id'] ?? null, $data);
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['item' => $item]);
     }
@@ -989,6 +928,9 @@ class PageBuilderController extends Controller
     {
         $this->authorizeManage();
         $block = $adImage->pageBlock;
+        if ($block) {
+            app(BlockContentService::class)->assertCanRemoveItem($block);
+        }
 
         $rank = $block ? $this->adSlotGuard->adImageVisualRank($adImage) : null;
         $bookings = ($block && $rank) ? $this->adSlotGuard->activeBookingsAtPosition($block->id, $rank) : collect();
@@ -1033,7 +975,7 @@ class PageBuilderController extends Controller
         $q = trim((string) $request->query('q', ''));
 
         $rows = ProductVariant::query()
-            ->with('product:id,name_en,name_ar')
+            ->with('product:id,name_en,name_ar,slug')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(fn ($sub) => $sub
                     ->whereHas('product', fn ($p) => Bilingual::whereLike($p, 'name', $q))
@@ -1046,6 +988,7 @@ class PageBuilderController extends Controller
             'results' => $rows->map(fn ($v) => [
                 'id' => $v->id,
                 'text' => trim(localized($v->product).' — '.$v->sku, ' —'),
+                'path' => $v->product?->slug ? '/products/'.$v->product->slug : null,
             ])->values(),
         ]);
     }
@@ -1058,10 +1001,14 @@ class PageBuilderController extends Controller
             ->when($q !== '', fn ($query) => Bilingual::whereLike($query, 'name', $q))
             ->orderBy(Bilingual::column('name'))
             ->limit(20)
-            ->get(['id', 'name_en', 'name_ar']);
+            ->get(['id', 'name_en', 'name_ar', 'slug']);
 
         return response()->json([
-            'results' => $rows->map(fn ($c) => ['id' => $c->id, 'text' => localized($c)])->values(),
+            'results' => $rows->map(fn ($c) => [
+                'id' => $c->id,
+                'text' => localized($c),
+                'path' => $c->slug ? '/'.ltrim((string) $c->slug, '/') : null,
+            ])->values(),
         ]);
     }
 
@@ -1071,12 +1018,17 @@ class PageBuilderController extends Controller
 
         $rows = CustomPage::query()
             ->where('is_active', true)
+            ->with('slugRecord')
             ->when($q !== '', fn ($query) => Bilingual::whereLike($query, 'name', $q))
             ->limit(20)
             ->get(['id', 'name_en', 'name_ar']);
 
         return response()->json([
-            'results' => $rows->map(fn ($p) => ['id' => $p->id, 'text' => localized($p)])->values(),
+            'results' => $rows->map(fn ($p) => [
+                'id' => $p->id,
+                'text' => localized($p),
+                'path' => $p->slugRecord?->slug_url ? '/'.ltrim((string) $p->slugRecord->slug_url, '/') : null,
+            ])->values(),
         ]);
     }
 
@@ -1095,6 +1047,7 @@ class PageBuilderController extends Controller
             'results' => $brands->map(fn ($b) => [
                 'id' => $b->id,
                 'text' => localized($b),
+                'path' => "/browse/brand/{$b->id}",
             ]),
         ]);
     }
@@ -1131,6 +1084,7 @@ class PageBuilderController extends Controller
             'results' => $rows->map(fn ($fs) => [
                 'id' => $fs->id,
                 'text' => localized($fs),
+                'path' => '/deals',
                 'name_ar' => $fs->name_ar,
                 'sale_starts_at' => optional(admin_tz($fs->sale_starts_at))->translatedFormat('M d, Y'),
                 'status' => $fs->status?->value,
@@ -1219,6 +1173,8 @@ class PageBuilderController extends Controller
             DB::afterCommit(fn () => $this->adSlotGuard->onItemsReordered($block, $rankedIds));
         });
 
+        $this->pageCache->bustBlock($block);
+
         return response()->json(['success' => true]);
     }
 
@@ -1256,6 +1212,7 @@ class PageBuilderController extends Controller
         ]);
 
         $item = $this->service->addBlockProduct($block, $data['product_variant_id'], $this->admin(), (int) ($data['tab_index'] ?? 0));
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['item' => $item]);
     }
@@ -1263,7 +1220,9 @@ class PageBuilderController extends Controller
     public function removeBlockProduct(PageBlockProduct $blockProduct)
     {
         $this->authorizeManage();
+        $block = $blockProduct->pageBlock;
         $blockProduct->delete();
+        $this->bustBlockCache($block);
 
         return response()->json(['success' => true]);
     }
@@ -1279,6 +1238,7 @@ class PageBuilderController extends Controller
         ]);
 
         $this->service->reorderBlockProducts($data['products']);
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['success' => true]);
     }
@@ -1310,6 +1270,7 @@ class PageBuilderController extends Controller
         ]);
 
         $item = $this->service->addBlockCategory($block, $data['category_id']);
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['item' => $item]);
     }
@@ -1317,7 +1278,9 @@ class PageBuilderController extends Controller
     public function removeBlockCategory(PageBlockCategory $blockCategory)
     {
         $this->authorizeManage();
+        $block = $blockCategory->pageBlock;
         $blockCategory->delete();
+        $this->bustBlockCache($block);
 
         return response()->json(['success' => true]);
     }
@@ -1333,6 +1296,7 @@ class PageBuilderController extends Controller
         ]);
 
         $this->service->reorderBlockCategories($data['categories']);
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['success' => true]);
     }
@@ -1364,6 +1328,7 @@ class PageBuilderController extends Controller
         ]);
 
         $item = $this->service->addBlockSeller($block, $data['seller_id']);
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['item' => $item]);
     }
@@ -1371,7 +1336,9 @@ class PageBuilderController extends Controller
     public function removeBlockSeller(PageBlockSeller $blockSeller)
     {
         $this->authorizeManage();
+        $block = $blockSeller->pageBlock;
         $blockSeller->delete();
+        $this->bustBlockCache($block);
 
         return response()->json(['success' => true]);
     }
@@ -1387,6 +1354,7 @@ class PageBuilderController extends Controller
         ]);
 
         $this->service->reorderBlockSellers($data['sellers']);
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['success' => true]);
     }
@@ -1436,6 +1404,7 @@ class PageBuilderController extends Controller
         ]);
 
         $brand = Brand::find($data['brand_id']);
+        $this->pageCache->bustBlock($block);
 
         return response()->json([
             'item' => [
@@ -1452,7 +1421,9 @@ class PageBuilderController extends Controller
     public function removeBlockBrand(PageBlockBrand $blockBrand): JsonResponse
     {
         $this->authorizeManage();
+        $block = $blockBrand->pageBlock;
         $blockBrand->delete();
+        $this->bustBlockCache($block);
 
         return response()->json(['success' => true]);
     }
@@ -1472,6 +1443,8 @@ class PageBuilderController extends Controller
                 ->where('page_block_id', $block->id)
                 ->update(['position' => $item['position']]);
         }
+
+        $this->pageCache->bustBlock($block);
 
         return response()->json(['success' => true]);
     }
@@ -1608,6 +1581,24 @@ class PageBuilderController extends Controller
     private function admin()
     {
         return auth('admin')->user();
+    }
+
+    private function bustBlockCache(?PageBlock $block): void
+    {
+        if ($block) {
+            $this->pageCache->bustBlock($block);
+        }
+    }
+
+    /**
+     * Page Builder v2: the structure of a template-managed section comes from its template, so the
+     * pre-v2 "add / remove / move block" endpoints refuse to touch it.
+     */
+    private function assertStructureUnlocked(?PageSection $section): void
+    {
+        if ($section?->isTemplateManaged()) {
+            throw ValidationException::withMessages(['section' => [__('admin.page_builder.v2.errors.structure_locked')]]);
+        }
     }
 
     private function authorizeManage(): void

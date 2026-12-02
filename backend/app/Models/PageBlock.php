@@ -16,6 +16,7 @@ class PageBlock extends Model
     protected $fillable = [
         'page_id',
         'section_id',
+        'slot_key',
         'block_type',
         'app_context_key',
         'position',

@@ -7,7 +7,11 @@ use App\Models\Country;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\VendorListing;
+use App\Services\CachedListingResolver;
+use App\Services\Customer\CategoryService;
+use App\Services\Customer\UnifiedCategoryService;
 use App\Support\ListingCacheVersion;
+use Illuminate\Cache\TaggableStore;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -25,17 +29,17 @@ class PageCacheService
 
     public static function blockKey(string $blockId, string $countryId): string
     {
-        return "page_block:v" . ListingCacheVersion::current() . ":{$blockId}:{$countryId}";
+        return 'page_block:v'.ListingCacheVersion::current().":{$blockId}:{$countryId}";
     }
 
     public static function appConfigKey(string $countryId): string
     {
-        return "app_config_v" . ListingCacheVersion::current() . "_{$countryId}";
+        return 'app_config_v'.ListingCacheVersion::current()."_{$countryId}";
     }
 
     public static function browseKey(string $pageType, string $countryId, string $nodeId): string
     {
-        return "browse_page_blocks:v" . ListingCacheVersion::current() . ":{$pageType}:{$countryId}:{$nodeId}";
+        return 'browse_page_blocks:v'.ListingCacheVersion::current().":{$pageType}:{$countryId}:{$nodeId}";
     }
 
     /** Invalidate every listing-derived storefront cache at once. */
@@ -98,19 +102,23 @@ class PageCacheService
      */
     private function bustSkeleton(Page $page): void
     {
-        if (Cache::getStore() instanceof \Illuminate\Cache\TaggableStore) {
+        if (Cache::getStore() instanceof TaggableStore) {
             Cache::tags(["page:{$page->id}"])->flush();
+
             return;
         }
 
         foreach (['all', 'desktop', 'mobile', 'app'] as $deviceTarget) {
             foreach (['guest', 'authenticated'] as $audience) {
-                Cache::forget(\App\Services\Shared\PageBuilderService::skeletonCacheKey(
-                    $page,
-                    (string) $page->country_id,
-                    $deviceTarget,
-                    $audience,
-                ));
+                foreach ([false, true] as $app) {
+                    Cache::forget(PageBuilderService::skeletonCacheKey(
+                        $page,
+                        (string) $page->country_id,
+                        $deviceTarget,
+                        $audience,
+                        $app,
+                    ));
+                }
             }
         }
     }
@@ -127,7 +135,7 @@ class PageCacheService
     public function bustVendorListing(VendorListing $listing): void
     {
         // Buy-box resolution
-        app(\App\Services\CachedListingResolver::class)->bustVendorListing($listing);
+        app(CachedListingResolver::class)->bustVendorListing($listing);
         $this->bustAllListingCaches();
 
         // PDP delivery options — all zones, same product+country
@@ -142,7 +150,7 @@ class PageCacheService
      */
     public function bustAdminListing(AdminListing $listing): void
     {
-        app(\App\Services\CachedListingResolver::class)->bustAdminListing($listing);
+        app(CachedListingResolver::class)->bustAdminListing($listing);
         $this->bustAllListingCaches();
 
         $this->bustProductDeliveryOptions($listing->productVariant?->product_id, $listing->country_id);
@@ -169,7 +177,7 @@ class PageCacheService
         // Database cache driver: keys are stored in the `cache` table
         try {
             \DB::table('cache')
-                ->where('key', 'like', config('cache.prefix') . $prefix . '%')
+                ->where('key', 'like', config('cache.prefix').$prefix.'%')
                 ->delete();
         } catch (\Throwable) {
             // Silently skip if cache driver doesn't support raw table access
@@ -211,8 +219,8 @@ class PageCacheService
             ->each(fn ($id) => Cache::forget(self::blockKey($id, $countryId)));
 
         // Increment category version to invalidate category_tree and unified_nav
-        \App\Services\Customer\CategoryService::flushCache();
-        \App\Services\Customer\UnifiedCategoryService::flushCache();
+        CategoryService::flushCache();
+        UnifiedCategoryService::flushCache();
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────

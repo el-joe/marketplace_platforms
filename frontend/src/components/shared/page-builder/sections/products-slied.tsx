@@ -9,7 +9,6 @@ import { Block } from "../types";
 import { chunks } from "../helpers/chunks-arr";
 import SectionTitle from "./section-title";
 import SpotlightCard from "./spotlight-card";
-import { sliderNavClass } from "./section-styles";
 
 export const ProductsSlider = ({ data }: { data: Block }) => {
   const locale = useLocale();
@@ -46,7 +45,6 @@ export const ProductsSlider = ({ data }: { data: Block }) => {
       <Swiper
         modules={isMultiRow ? [Navigation, Grid] : [Navigation]}
         navigation
-        className={sliderNavClass}
         slidesPerView={Number(data.config.items_per_row) / 2.6 || 8}
         spaceBetween={isSpecial ? 12 : 8}
         {...(isMultiRow

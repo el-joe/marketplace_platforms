@@ -29,12 +29,18 @@ class PageRevision extends Model
         'page_id',
         'version',
         'blocks_snapshot',
+        'sections_snapshot',
+        'children_snapshot',
+        'page_snapshot',
         'published_by_admin_id',
         'publish_reason',
     ];
 
     protected $casts = [
         'blocks_snapshot' => 'array',
+        'sections_snapshot' => 'array',
+        'children_snapshot' => 'array',
+        'page_snapshot' => 'array',
         'version' => 'integer',
     ];
 

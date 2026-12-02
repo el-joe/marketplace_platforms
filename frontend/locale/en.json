@@ -1538,7 +1538,72 @@
   "pageBuilder": {
     "announcement": "Announcement",
     "logo": "Logo",
-    "goToSlide": "Go to slide {number}"
+    "goToSlide": "Go to slide {number}",
+    "previous": "Previous",
+    "next": "Next",
+    "express": "express",
+    "percentOff": "{percent}% OFF",
+    "addToCart": "Add to cart",
+    "addToWishlist": "Add to wishlist",
+    "sponsored": "Sponsored",
+    "viewAll": "View all",
+    "seeMore": "See more",
+    "shopNow": "Shop now",
+    "endsIn": "Ends in",
+    "flashSale": "Flash sale",
+    "megaDeals": "Mega deals",
+    "inFocus": "In focus",
+    "topPicks": "Top picks",
+    "dealOfTheDay": "Deal of the day",
+    "viewDeal": "View deal",
+    "youSave": "You save",
+    "claimed": "{percent}% claimed",
+    "ratingsCount": "({count} ratings)",
+    "trendingSearches": "Trending searches",
+    "playVideo": "Play video",
+    "featuredMarketers": "Celebrity stores",
+    "visitStore": "Visit store",
+    "followers": "{count} followers",
+    "classifieds": "Classifieds",
+    "countdown": {
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Mins",
+      "seconds": "Secs"
+    },
+    "quickEntries": {
+      "celebrityStores": "Shop what the stars love",
+      "globalCategories": "Brands from around the world",
+      "classifieds": "Buy and sell near you",
+      "deals": "New offers every morning"
+    },
+    "newsletter": {
+      "title": "Get the best offers first",
+      "placeholder": "Enter your email address",
+      "emailLabel": "Email address",
+      "subscribe": "Subscribe",
+      "success": "You are subscribed. Thank you!",
+      "error": "We could not subscribe you. Please try again."
+    },
+    "app": {
+      "chip": "Mobile app",
+      "downloadOn": "Download on the",
+      "appStore": "App Store",
+      "getItOn": "Get it on",
+      "googlePlay": "Google Play"
+    },
+    "preview": {
+      "title": "Page preview",
+      "bar": "Preview — not live",
+      "barHint": "This is how the page will look. Visitors do not see it until it is published.",
+      "hidden": "Hidden",
+      "hiddenHint": "Hidden section: visitors do not see it",
+      "empty": "This page has no sections to show yet.",
+      "invalidTitle": "This preview link is no longer valid",
+      "invalidBody": "Preview links expire after 30 minutes. Open the preview again from the page builder to get a new link.",
+      "errorTitle": "The preview could not be loaded",
+      "errorBody": "Something went wrong while loading this preview. Please try again in a moment."
+    }
   },
   "helpSheet": {
     "back": "Back",

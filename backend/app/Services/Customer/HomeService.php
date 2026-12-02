@@ -45,7 +45,7 @@ class HomeService
      *
      * @return array<string, array<string, mixed>|null>
      */
-    private function placementBanners(Country $country): array
+    public function placementBanners(Country $country): array
     {
         $request = request();
         $audience = auth('customer')->check() ? 'logged_in' : 'guest';
@@ -53,9 +53,6 @@ class HomeService
             ?? $request?->cookie('session_id')
             ?? ($request?->hasSession() ? $request->session()->getId() : null);
 
-        return array_map(
-            fn (string $code) => $this->placementAds->resolve($code, $country, $audience, $sessionId),
-            self::HOME_PLACEMENTS,
-        );
+        return $this->placementAds->resolveMany(self::HOME_PLACEMENTS, $country, $audience, $sessionId);
     }
 }

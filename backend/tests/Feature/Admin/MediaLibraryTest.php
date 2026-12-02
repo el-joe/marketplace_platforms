@@ -3,7 +3,6 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Admin;
-use App\Models\BlockType;
 use App\Models\Country;
 use App\Models\CustomPage;
 use App\Models\File;
@@ -208,30 +207,18 @@ class MediaLibraryTest extends TestCase
 
     // ── Screens render the shared field ────────────────────────────────────
 
-    public function test_page_builder_modals_and_drawer_render_the_media_field(): void
+    public function test_page_builder_screen_points_its_image_fields_at_the_media_library(): void
     {
-        $this->actingAs($this->pageBuilderAdmin(), 'admin')
+        // The v2 builder renders its forms in JS; image fields upload through the page-builder
+        // endpoints and list "recent uploads" from the shared media library.
+        $this->withoutVite()->actingAs($this->pageBuilderAdmin(), 'admin')
             ->get(route('admin.page-builder.index'))
             ->assertOk()
-            ->assertSee('id="slide-media-field"', false)
-            ->assertSee('id="slide-mobile-file-id-ar"', false)
-            ->assertSee('id="ad-image-media-field"', false)
-            ->assertSee('id="sd-background-image-url-en"', false)
+            ->assertSee(json_encode(route('admin.media.library')), false)
+            ->assertSee(json_encode(route('admin.page-builder.slides.upload-image')), false)
+            ->assertSee(json_encode(route('admin.page-builder.ad-images.upload-image')), false)
+            ->assertSee(json_encode(route('admin.page-builder.promo-tiles.upload-image')), false)
             ->assertDontSee('data-slide-upload', false);
-    }
-
-    public function test_promo_tiles_config_form_prefills_saved_urls_in_the_media_field(): void
-    {
-        BlockType::create(['code' => 'promo_tiles', 'label_en' => 'Promo tiles', 'label_ar' => 'بطاقات', 'group' => 'content', 'icon' => 'photo', 'is_active' => true]);
-        $block = $this->block('promo_tiles');
-        $block->update(['config' => ['tiles' => [['image_url' => '/storage/page-builder/promo-tiles/legacy.png', 'image_url_ar' => 'https://cdn.example/ar.png']]]]);
-
-        $this->actingAs($this->pageBuilderAdmin(), 'admin')
-            ->get(route('admin.page-builder.config-form', ['block_type_code' => 'promo_tiles', 'block_id' => $block->id]))
-            ->assertOk()
-            ->assertSee('name="tiles[0][image_url_en]" value="/storage/page-builder/promo-tiles/legacy.png"', false)
-            ->assertSee('name="tiles[0][image_url_ar]" value="https://cdn.example/ar.png"', false)
-            ->assertSee('name="tiles[__IDX__][image_url_en]"', false);
     }
 
     public function test_custom_page_form_shows_the_current_image(): void

@@ -13,7 +13,6 @@ import { useHeroSlider } from "../helpers/use-hero-slider";
 import { cn } from "@/src/lib/utils";
 import SlideCaption from "./slide-caption";
 import { pickLocalized } from "../helpers/pick-localized";
-import { sliderNavClass } from "./section-styles";
 
 type Props = {
   data: Block;
@@ -78,7 +77,7 @@ export default function HeroSlider({ data }: Props) {
         onSlideChange={onSlideChange}
         // Mobile: noon-style card carousel — the active banner is centered with
         // the neighbours peeking on both sides. Desktop keeps the full-width banner.
-        className={cn("pt-3! pb-2! md:py-0! h-full md:max-h-100 swiper-hidden-navigation", sliderNavClass)}
+        className="pt-3! pb-2! md:py-0! h-full md:max-h-100 swiper-hidden-navigation"
         centeredSlides
         spaceBetween={12}
         slidesPerView={1.22}
@@ -103,7 +102,7 @@ export default function HeroSlider({ data }: Props) {
               isExternal={banner.is_external}
               ad={banner.ad}
               isPaid={banner.is_paid}
-              className="h-full overflow-hidden rounded-2xl bg-gray-2 shadow-e2 aspect-(--slide-ratio) md:aspect-auto md:rounded-2xl md:bg-transparent md:shadow-none"
+              className="h-full overflow-hidden rounded-[18px] bg-gray-2 shadow-[0_6px_18px_rgba(31,35,51,0.12)] aspect-(--slide-ratio) md:aspect-auto md:rounded-none md:bg-transparent md:shadow-none md:overflow-visible"
             >
               {/* Mobile only: a blurred copy fills the card behind the banner, so a
                   banner whose shape differs from the card is never stretched or cropped. */}
@@ -165,7 +164,7 @@ export default function HeroSlider({ data }: Props) {
       })}
       </Swiper>
       {!!data?.config?.show_dots && realSlidesCount > 1 && (
-        <div className="flex justify-center items-center gap-1.5 pb-2 md:pb-0 md:absolute md:bottom-3 md:start-1/2 md:z-10 md:w-fit md:-translate-x-1/2 md:rounded-full md:bg-white/85 md:px-2.5 md:py-1.5 md:shadow-e1 md:backdrop-blur-sm rtl:md:translate-x-1/2">
+        <div className="flex justify-center items-center gap-1.5 pb-2 md:pb-0 md:absolute md:bottom-1 md:inset-x-0 md:z-10">
           {Array.from({ length: realSlidesCount }).map((_, index) => (
             <button
               key={index}
@@ -175,8 +174,8 @@ export default function HeroSlider({ data }: Props) {
               className={cn(
                 "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
                 index === activeIndex
-                  ? "w-4.5 bg-brand-600 md:w-6"
-                  : "w-1.5 bg-border-color hover:bg-brand-200",
+                  ? "w-4.5 bg-primary md:w-6 md:bg-main"
+                  : "w-1.5 bg-border-color md:w-6",
               )}
             />
           ))}

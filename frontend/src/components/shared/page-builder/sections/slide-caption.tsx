@@ -36,7 +36,7 @@ export default function SlideCaption({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute inset-0 flex flex-col justify-end gap-1 p-4 md:justify-center md:gap-2 md:px-16 lg:px-20",
+        "pointer-events-none absolute inset-0 flex flex-col justify-end gap-1 p-4 md:justify-center md:gap-2 md:px-12",
         align,
       )}
       style={{
@@ -45,17 +45,17 @@ export default function SlideCaption({
       }}
     >
       {title && (
-        <p className="line-clamp-2 max-w-[90%] text-lg font-bold leading-tight drop-shadow-sm md:max-w-[50%] md:text-3xl xl:text-4xl">
+        <p className="line-clamp-2 max-w-[90%] text-lg font-extrabold leading-tight drop-shadow md:max-w-[50%] md:text-4xl">
           {title}
         </p>
       )}
       {subtitle && (
-        <p className="line-clamp-2 max-w-[90%] text-xs font-medium opacity-90 drop-shadow-sm md:max-w-[50%] md:text-base xl:text-lg">
+        <p className="line-clamp-2 max-w-[90%] text-xs font-medium drop-shadow md:max-w-[50%] md:text-lg">
           {subtitle}
         </p>
       )}
       {ctaLabel && (
-        <span className="mt-1 inline-block rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-gray-900 shadow-e1 md:mt-3 md:px-6 md:py-2.5 md:text-sm">
+        <span className="mt-1 inline-block rounded-full bg-white px-4 py-1.5 text-xs font-bold text-gray-900 md:mt-3 md:px-6 md:py-2 md:text-sm">
           {ctaLabel}
         </span>
       )}

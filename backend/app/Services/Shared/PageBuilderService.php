@@ -2,14 +2,18 @@
 
 namespace App\Services\Shared;
 
-use App\Services\PageBuilder\QuickEntriesBlock;
+use App\Enums\ClassifiedPlacement;
 use App\Enums\VendorGlobalStatus;
 use App\Enums\VendorListingStatus;
+use App\Models\AdImageItem;
 use App\Models\AdminListing;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Country;
+use App\Models\File;
 use App\Models\FlashSale;
+use App\Models\FlashSaleSubmission;
+use App\Models\HomepageFeaturedMarketer;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\PageBlockBrand;
@@ -17,14 +21,21 @@ use App\Models\PageBlockProduct;
 use App\Models\PageSection;
 use App\Models\Product;
 use App\Models\ProductCountrySetting;
+use App\Models\Setting;
 use App\Models\VendorListing;
 use App\Services\Ads\PaidAdInjector;
+use App\Services\Ads\PlacementAdService;
 use App\Services\BannerService;
 use App\Services\Customer\CategoryService;
+use App\Services\Customer\ClassifiedSectionService;
 use App\Services\Customer\ListingQueryService;
 use App\Services\Customer\PromoBadgeResolver;
 use App\Services\Customer\UnifiedListingQueryService;
 use App\Services\Media\ListingImageResolver;
+use App\Services\PageBuilder\Kinds\PlacementBannerKind;
+use App\Services\PageBuilder\QuickEntriesBlock;
+use App\Services\PageBuilder\Templates\SectionSettings;
+use App\Services\PageBuilder\Templates\SectionTemplateRegistry;
 use App\Support\Bilingual;
 use App\Support\HtmlSanitizer;
 use App\Support\SafeCache;
@@ -53,10 +64,21 @@ class PageBuilderService
 
     private Collection $vendorListingsByVariant;
 
+    /** Categories referenced by product blocks (`config.category_id`), loaded once per render. */
+    private Collection $categoriesById;
+
+    /** @var array<string, ?FlashSale> flash sales resolved during this render, keyed by id ('' = the live one) */
+    private array $flashSales = [];
+
+    /** @var list<array<string, mixed>>|null featured marketers of the country, resolved once per render */
+    private ?array $featuredMarketers = null;
+
     public function __construct(
         private readonly ListingQueryService $listingQuery,
         private readonly UnifiedListingQueryService $unifiedQuery,
         private readonly PaidAdInjector $adInjector,
+        private readonly PlacementAdService $placementAds,
+        private readonly SectionTemplateRegistry $templates,
     ) {}
 
     /**
@@ -90,6 +112,7 @@ class PageBuilderService
         }
 
         $sessionId = request()?->header('X-Session-Id') ?? request()?->cookie('session_id');
+        $isApp = $this->isAppRequest(request());
 
         // enhancement.md P-20 task 3: cache the whole rendered skeleton (every
         // block EXCEPT personalised/dynamic fragments — ads and wishlist state
@@ -101,12 +124,12 @@ class PageBuilderService
         // draft-only block edit (which does not change `version`) also busts
         // it, per task 3's explicit invalidation requirement.
         $cacheTtl = $this->skeletonCacheTtl($page);
-        $cacheKey = self::skeletonCacheKey($page, $country->id, $deviceTarget, $audience);
+        $cacheKey = self::skeletonCacheKey($page, $country->id, $deviceTarget, $audience, $isApp);
 
         $skeleton = SafeCache::tags(["page:{$page->id}"])->remember(
             $cacheKey,
             $cacheTtl,
-            fn () => $this->buildSkeleton($page, $country, $deviceTarget, $audience),
+            fn () => $this->buildSkeleton($page, $country, $deviceTarget, $audience, ['app' => $isApp]),
         );
 
         return $this->injectDynamicFragments($skeleton, $country, $sessionId);
@@ -115,20 +138,52 @@ class PageBuilderService
     /**
      * R5: admin preview of any page (draft, scheduled or published) with the same
      * block filtering and hydration the storefront gets. Not cached, no paid-ad injection.
+     *
+     * @param  array{app?: bool, hidden_sections?: bool, all_blocks?: bool}  $options
+     *                                                                                 `hidden_sections` also returns disabled / out-of-schedule / other-device sections (each flagged `is_hidden`);
+     *                                                                                 `all_blocks` additionally ignores block visibility, schedule, device and audience (admin canvas).
      */
-    public function previewSkeleton(Page $page, string $deviceTarget = 'desktop', string $audience = 'guest'): array
+    public function previewSkeleton(Page $page, string $deviceTarget = 'desktop', string $audience = 'guest', array $options = []): array
     {
-        return $this->buildSkeleton($page, $page->country, $deviceTarget, $audience);
+        return $this->finalizeSkeleton(
+            $this->buildSkeleton($page, $page->country, $deviceTarget, $audience, $options),
+        );
     }
 
     /**
-     * (page_id, version, country, device_target, audience) -> cache key.
+     * Signed storefront preview (SPEC §7): same payload as resolve(), never cached, with the
+     * per-visitor fragments (paid ads, placement banners) injected like a real visit.
+     *
+     * @param  array{app?: bool, hidden_sections?: bool}  $options
+     */
+    public function previewForStorefront(Page $page, string $deviceTarget = 'desktop', string $audience = 'guest', array $options = []): array
+    {
+        $sessionId = request()?->header('X-Session-Id') ?? request()?->cookie('session_id');
+
+        return $this->injectDynamicFragments(
+            $this->buildSkeleton($page, $page->country, $deviceTarget, $audience, $options),
+            $page->country,
+            $sessionId,
+        );
+    }
+
+    /**
+     * (page_id, version, country, device_target, audience, client) -> cache key.
      * Locale isn't part of the key: every bilingual field is returned as an
      * {ar, en} pair already, so the payload is identical across locales.
+     * The mobile app gets its own entry because `device_target = app` sections/blocks are app-only.
      */
-    public static function skeletonCacheKey(Page $page, string $countryId, string $deviceTarget, string $audience): string
+    public static function skeletonCacheKey(Page $page, string $countryId, string $deviceTarget, string $audience, bool $app = false): string
     {
-        return "home_render:{$page->id}:{$page->version}:{$countryId}:{$deviceTarget}:{$audience}";
+        return "home_render:{$page->id}:{$page->version}:{$countryId}:{$deviceTarget}:{$audience}".($app ? ':app' : '');
+    }
+
+    /**
+     * The Flutter app identifies itself as `NawyApp/<version> (Mobile; Android|iOS)`.
+     */
+    public function isAppRequest(?Request $request): bool
+    {
+        return $request !== null && str_starts_with((string) $request->header('User-Agent', ''), 'NawyApp/');
     }
 
     /**
@@ -162,18 +217,25 @@ class PageBuilderService
      * to cache and share across every visitor with the same
      * (country, device_target, audience).
      */
-    private function buildSkeleton(Page $page, Country $country, string $deviceTarget, string $audience): array
+    private function buildSkeleton(Page $page, Country $country, string $deviceTarget, string $audience, array $options = []): array
     {
         $now = now();
+        $allBlocks = (bool) ($options['all_blocks'] ?? false);
+        $includeHiddenSections = $allBlocks || (bool) ($options['hidden_sections'] ?? false);
+        $devices = array_values(array_unique(['all', $deviceTarget, ...(($options['app'] ?? false) ? ['app'] : [])]));
+
+        $this->flashSales = [];
+        $this->featuredMarketers = null;
 
         $blocks = $page->blocks()
-            ->where('is_visible', true)
-            ->where(fn ($q) => $q->whereNull('visible_from')->orWhere('visible_from', '<=', $now))
-            ->where(fn ($q) => $q->whereNull('visible_until')->orWhere('visible_until', '>', $now))
-            ->whereIn('device_target', ['all', $deviceTarget])
-            // R6: callers pass 'authenticated' for signed-in customers, while blocks store 'logged_in'.
-            ->whereIn('audience', ['all', $audience === 'authenticated' ? 'logged_in' : $audience])
-            ->where(fn ($q) => $q->whereNull('country_override')->orWhere('country_override', $country->id))
+            ->when(! $allBlocks, fn ($q) => $q
+                ->where('is_visible', true)
+                ->where(fn ($q) => $q->whereNull('visible_from')->orWhere('visible_from', '<=', $now))
+                ->where(fn ($q) => $q->whereNull('visible_until')->orWhere('visible_until', '>', $now))
+                ->whereIn('device_target', $devices)
+                // R6: callers pass 'authenticated' for signed-in customers, while blocks store 'logged_in'.
+                ->whereIn('audience', ['all', $audience === 'authenticated' ? 'logged_in' : $audience])
+                ->where(fn ($q) => $q->whereNull('country_override')->orWhere('country_override', $country->id)))
             ->orderBy('position')
             ->with([
                 'slides' => fn ($q) => $q->where('is_active', true)
@@ -195,10 +257,27 @@ class PageBuilderService
             ])
             ->get();
 
-        $sections = PageSection::where('page_id', $page->id)
-            ->where('is_visible', true)
-            ->orderBy('position')
-            ->get();
+        $allSections = PageSection::where('page_id', $page->id)->orderBy('position')->get();
+
+        // Section-level visibility, schedule and device targeting (SPEC §7).
+        $isLive = fn (PageSection $section): bool => $section->is_visible
+            && ($section->visible_from === null || $section->visible_from <= $now)
+            && ($section->visible_until === null || $section->visible_until > $now)
+            && in_array($section->device_target ?: 'all', $devices, true);
+
+        $sections = $includeHiddenSections ? $allSections : $allSections->filter($isLive)->values();
+
+        $this->attachItemFiles($blocks);
+
+        $categoryIds = $blocks
+            ->map(fn (PageBlock $b) => $b->config['category_id'] ?? null)
+            ->filter()
+            ->unique()
+            ->values();
+
+        $this->categoriesById = $categoryIds->isEmpty()
+            ? collect()
+            : Category::whereIn('id', $categoryIds)->get()->keyBy('id');
 
         // ── Pass 1: collect every ID needed by ALL visible blocks up front ──
         // (enhancement.md P-20 task 1) so pass 2 below can bulk-load each
@@ -286,54 +365,16 @@ class PageBuilderService
 
         $blocksBySection = $blocks->groupBy('section_id');
 
-        $sectionsData = $sections->map(function ($section) use ($blocksBySection, $country) {
-            $sectionBlocks = $blocksBySection->get($section->id, collect());
-
-            // For column-layout sections, group blocks by column_index
-            if ($section->layout === 'columns') {
-                $columns = collect($sectionBlocks)
-                    ->groupBy('column_index')
-                    ->sortKeys()
-                    ->map(fn ($colBlocks) => $colBlocks->map(fn (PageBlock $b) => $this->hydrateBlock($b, $country))->values()->all()
-                    )->values()->all();
-
-                return [
-                    'id' => $section->id,
-                    'name' => $section->name,
-                    'name_i18n' => Bilingual::pair($section, 'name'),
-                    'position' => $section->position,
-                    'layout' => 'columns',
-                    'columns_config' => is_string($section->columns_config)
-                        ? json_decode($section->columns_config, true)
-                        : $section->columns_config,
-                    'background_color' => $section->background_color,
-                    'background_image_url' => Bilingual::pair($section, 'background_image_url'),
-                    'background_image_type' => $section->background_image_type ?? 'section',
-                    'columns' => $columns,   // array of column arrays
-                    'blocks' => [],         // empty for column-layout sections
-                ];
-            }
-
-            // Default: stack layout
-            return [
-                'id' => $section->id,
-                'name' => $section->name,
-                'name_i18n' => Bilingual::pair($section, 'name'),
-                'position' => $section->position,
-                'layout' => 'stack',
-                'columns_config' => is_string($section->columns_config)
-                    ? json_decode($section->columns_config, true)
-                    : $section->columns_config,
-                'background_color' => $section->background_color,
-                'background_image_url' => Bilingual::pair($section, 'background_image_url'),
-                'background_image_type' => $section->background_image_type ?? 'section',
-                'columns' => [],
-                'blocks' => $sectionBlocks
-                    ->map(fn (PageBlock $b) => $this->hydrateBlock($b, $country))
-                    ->values()
-                    ->all(),
-            ];
-        })->values()->all();
+        $sectionsData = $sections
+            ->map(fn (PageSection $section) => $this->buildSection(
+                $section,
+                $blocksBySection->get($section->id, collect()),
+                $country,
+                ! $isLive($section),
+            ))
+            ->filter()
+            ->values()
+            ->all();
 
         return [
             'page_id' => $page->id,
@@ -356,28 +397,214 @@ class PageBuilderService
     }
 
     /**
+     * One section of the payload: v2 fields (`template`, `settings`, `slots`) plus the pre-v2 projection
+     * (`layout`, `columns_config`, `columns`, `blocks`). The projection is stored as slot keys
+     * (`_columns` / `_blocks`) and materialised by finalizeSkeleton(), so a block is hydrated — and cached — once.
+     *
+     * Returns null when no slot is renderable (every block hidden, out of schedule or for another device).
+     *
+     * @param  Collection<int, PageBlock>  $sectionBlocks
+     * @return array<string, mixed>|null
+     */
+    private function buildSection(PageSection $section, Collection $sectionBlocks, Country $country, bool $isHidden): ?array
+    {
+        if ($sectionBlocks->isEmpty()) {
+            return null;
+        }
+
+        $template = $this->templates->find($section->template_key);
+        $settings = SectionSettings::normalize($section->settings);
+
+        $slots = [];
+        $columnOf = [];
+        foreach ($sectionBlocks->values() as $index => $block) {
+            $key = $block->slot_key ?: 'block_'.($index + 1);
+            if (isset($slots[$key])) {
+                $key .= '_'.$block->id;
+            }
+
+            $hydrated = $this->hydrateBlock($block, $country);
+            $slot = $template?->slot((string) $block->slot_key);
+
+            if ($slot !== null && $slot->isHidden('title')) {
+                // The section heading replaces the block's own title; mirror it for pre-v2 clients.
+                $hydrated['title'] = ['ar' => $settings['title_ar'] ?: null, 'en' => $settings['title_en'] ?: null];
+                $hydrated['config'] = array_merge((array) ($hydrated['config'] ?? []), [
+                    'title_en' => $settings['title_en'] ?: null,
+                    'title_ar' => $settings['title_ar'] ?: null,
+                ]);
+            }
+            if ($slot !== null && ! empty($settings['cta_url']) && array_key_exists('view_all_url', $hydrated)) {
+                $hydrated['view_all_url'] = $settings['cta_url'];
+                $hydrated['config'] = array_merge((array) ($hydrated['config'] ?? []), [
+                    'show_view_all' => true,
+                    'view_all_url' => $settings['cta_url'],
+                ]);
+            }
+
+            $slots[$key] = $hydrated;
+            $columnOf[$key] = (int) $block->column_index;
+        }
+
+        $templated = $template !== null && ! $template->isLegacy();
+
+        if ($templated) {
+            // Slots in template order (anything unexpected goes last).
+            $ordered = [];
+            foreach ($template->slots() as $slot) {
+                if (isset($slots[$slot->key])) {
+                    $ordered[$slot->key] = $slots[$slot->key];
+                }
+            }
+            $slots = $ordered + $slots;
+        }
+
+        $projection = $templated ? $template->legacyProjection() : ['layout' => $section->layout === 'columns' ? 'columns' : 'stack'];
+        $columnsConfig = $section->columnsConfigArray();
+        $columns = [];
+        $stack = [];
+
+        if (($projection['layout'] ?? 'stack') === 'columns') {
+            if ($templated) {
+                $known = array_merge(...array_values($projection['columns'] ?? [[]]));
+                $groups = $projection['columns'] ?? [];
+                $groups[] = array_values(array_diff(array_keys($slots), $known));
+                foreach ($groups as $slotKeys) {
+                    $present = array_values(array_filter($slotKeys, fn (string $key) => isset($slots[$key])));
+                    if ($present !== []) {
+                        $columns[] = $present;
+                    }
+                }
+                if ($section->layout !== 'columns' || $columnsConfig === null) {
+                    $columnsConfig = $template->legacyColumnsConfig();
+                }
+            } else {
+                $byColumn = [];
+                foreach ($columnOf as $key => $columnIndex) {
+                    $byColumn[$columnIndex][] = $key;
+                }
+                ksort($byColumn);
+                $columns = array_values($byColumn);
+            }
+        } else {
+            $stack = array_keys($slots);
+        }
+
+        return [
+            'id' => $section->id,
+            'name' => $section->name,
+            'name_i18n' => Bilingual::pair($section, 'name'),
+            'position' => $section->position,
+            'template' => $section->template_key,
+            'template_version' => (int) ($section->template_version ?? 1),
+            'device_target' => $section->device_target ?: 'all',
+            'settings' => SectionSettings::present($section->settings),
+            'slots' => $slots,
+            'layout' => ($projection['layout'] ?? 'stack') === 'columns' ? 'columns' : 'stack',
+            'columns_config' => $columnsConfig,
+            'background_color' => $section->background_color,
+            'background_image_url' => Bilingual::pair($section, 'background_image_url'),
+            'background_image_type' => $section->background_image_type ?? 'section',
+            '_columns' => $columns,
+            '_blocks' => $stack,
+            ...($isHidden ? ['is_hidden' => true] : []),
+        ];
+    }
+
+    /**
+     * Bulk-load the image files of every slide and ad image of the page in ONE query and hand them to the
+     * relations the URL accessors read, so image URLs never query per item.
+     *
+     * @param  Collection<int, PageBlock>  $blocks
+     */
+    private function attachItemFiles(Collection $blocks): void
+    {
+        $slideRelations = [
+            'desktopFileEn' => 'desktop_file_id_en', 'desktopFileAr' => 'desktop_file_id_ar',
+            'mobileFileEn' => 'mobile_file_id_en', 'mobileFileAr' => 'mobile_file_id_ar',
+        ];
+        $itemRelations = [
+            'fileEn' => 'file_id_en', 'fileAr' => 'file_id_ar',
+            'mobileFileEn' => 'mobile_file_id_en', 'mobileFileAr' => 'mobile_file_id_ar',
+        ];
+
+        $ids = [];
+        foreach ($blocks as $block) {
+            foreach ($block->slides as $slide) {
+                foreach ($slideRelations as $column) {
+                    $ids[] = $slide->{$column};
+                }
+            }
+            foreach ($block->adImageItems as $item) {
+                foreach ($itemRelations as $column) {
+                    $ids[] = $item->{$column};
+                }
+            }
+        }
+
+        $ids = array_values(array_unique(array_filter($ids)));
+        $files = $ids === [] ? collect() : File::whereIn('id', $ids)->get()->keyBy('id');
+
+        foreach ($blocks as $block) {
+            foreach ($block->slides as $slide) {
+                foreach ($slideRelations as $relation => $column) {
+                    $slide->setRelation($relation, $files->get($slide->{$column}));
+                }
+            }
+            foreach ($block->adImageItems as $item) {
+                foreach ($itemRelations as $relation => $column) {
+                    $item->setRelation($relation, $files->get($item->{$column}));
+                }
+            }
+        }
+    }
+
+    /**
      * Walk the (possibly cached) skeleton and inject personalised/dynamic
-     * fragments — sponsored ads (PaidAdInjector) and, in the future, wishlist
-     * state — AFTER the cached payload is read. This is what keeps
+     * fragments — sponsored ads (PaidAdInjector), placement banners and, in the
+     * future, wishlist state — AFTER the cached payload is read. This is what keeps
      * per-visitor state out of the shared cache entry (task 3).
      */
     private function injectDynamicFragments(array $skeleton, Country $country, ?string $sessionId): array
     {
-        $inject = fn (array $block) => $this->adInjector->injectFlat($block, $country->id, $sessionId);
+        $placementAudience = auth('customer')->check() ? 'logged_in' : 'guest';
 
+        return $this->finalizeSkeleton($skeleton, function (array $block) use ($country, $sessionId, $placementAudience): array {
+            if (($block['block_type'] ?? null) === 'placement_banner') {
+                $banner = $this->placementAds->resolve((string) $block['placement'], $country, $placementAudience, $sessionId);
+                $block['banners'] = $banner ? [$banner] : [];
+
+                return $block;
+            }
+
+            return $this->adInjector->injectFlat($block, $country->id, $sessionId);
+        });
+    }
+
+    /**
+     * Turn the internal skeleton into the response shape: apply `$transform` once per block, then
+     * materialise each section's pre-v2 projection (`columns` / `blocks`) from its slots.
+     *
+     * @param  (\Closure(array<string, mixed>): array<string, mixed>)|null  $transform
+     */
+    private function finalizeSkeleton(array $skeleton, ?\Closure $transform = null): array
+    {
         foreach ($skeleton['sections'] as &$section) {
-            if (! empty($section['columns'])) {
-                foreach ($section['columns'] as &$column) {
-                    $column = array_values(array_map($inject, $column));
-                }
+            if ($transform !== null) {
+                $section['slots'] = array_map($transform, $section['slots']);
             }
-            if (! empty($section['blocks'])) {
-                $section['blocks'] = array_values(array_map($inject, $section['blocks']));
-            }
+
+            $pick = fn (array $keys): array => array_values(array_map(fn (string $key) => $section['slots'][$key], $keys));
+
+            $section['columns'] = array_map($pick, $section['_columns'] ?? []);
+            $section['blocks'] = $pick($section['_blocks'] ?? []);
+            unset($section['_columns'], $section['_blocks']);
         }
         unset($section);
 
-        $skeleton['blocks'] = array_values(array_map($inject, $skeleton['blocks']));
+        if ($transform !== null) {
+            $skeleton['blocks'] = array_values(array_map($transform, $skeleton['blocks']));
+        }
 
         return $skeleton;
     }
@@ -406,6 +633,7 @@ class PageBuilderService
                 // with only a mobile (or only a desktop) upload still shows on every device it
                 // targets; a device it does not target gets null so the storefront hides it there.
                 $urls = app(BannerService::class)->resolvedImageUrls($banner);
+                $override = fn (string $key): ?string => trim((string) ($b->config[$key] ?? '')) !== '' ? (string) $b->config[$key] : null;
 
                 if (array_filter($urls)) {
                     $data['banner'] = [
@@ -421,9 +649,13 @@ class PageBuilderService
                         'link_url' => $banner->cta_url,
                         'link_type' => $banner->link_type?->value,
                         'link_reference_id' => $banner->link_reference_id,
-                        'title' => ['ar' => $banner->title_ar, 'en' => $banner->title_en],
-                        'subtitle' => ['ar' => $banner->subtitle_ar, 'en' => $banner->subtitle_en],
-                        'cta_label' => ['ar' => $banner->cta_label_ar, 'en' => $banner->cta_label_en],
+                        // The block may override the banner's own copy and add an eyebrow chip (v2).
+                        'title' => ['ar' => $override('title_ar') ?? $banner->title_ar, 'en' => $override('title_en') ?? $banner->title_en],
+                        'subtitle' => ['ar' => $override('subtitle_ar') ?? $banner->subtitle_ar, 'en' => $override('subtitle_en') ?? $banner->subtitle_en],
+                        'cta_label' => ['ar' => $override('cta_label_ar') ?? $banner->cta_label_ar, 'en' => $override('cta_label_en') ?? $banner->cta_label_en],
+                        'badge' => ['ar' => $override('badge_label_ar'), 'en' => $override('badge_label_en')],
+                        'text_color' => $override('text_color'),
+                        'text_position' => $override('text_position'),
                         // Alt text falls back to the admin's internal banner name.
                         'alt_text' => [
                             'ar' => $banner->title_ar ?: $banner->title_en ?: $banner->name,
@@ -479,6 +711,7 @@ class PageBuilderService
                 'mobile_url' => Bilingual::pair($s, 'mobile_url'),
                 'title' => Bilingual::pair($s, 'title'),
                 'subtitle' => Bilingual::pair($s, 'subtitle'),
+                'badge' => ['ar' => $s->badge_label_ar, 'en' => $s->badge_label_en],
                 'cta_label' => Bilingual::pair($s, 'cta_label'),
                 'cta_url' => $s->cta_url,
                 'cta_open_new_tab' => $s->cta_open_new_tab,
@@ -503,6 +736,7 @@ class PageBuilderService
                 'show_title_overlay' => $i->show_title_overlay,
                 'aspect_ratio' => $i->aspect_ratio,
                 'is_paid' => (bool) $i->is_paid,
+                ...$this->adImageExtras($i),
             ])->values()->all();
         }
 
@@ -594,6 +828,8 @@ class PageBuilderService
                     'slug' => $bb->brand->slug,
                     'logo_url' => $bb->brand->logo_url,
                     'browse_url' => "/browse/brand/{$bb->brand->id}",
+                    // The storefront has no brand page: a brand opens its search results.
+                    'storefront_url' => '/search?q='.rawurlencode((string) ($bb->brand->name_en ?: $bb->brand->name_ar)),
                 ])
                 ->values()
                 ->all();
@@ -655,8 +891,7 @@ class PageBuilderService
                     'image_url' => Bilingual::pair($img, 'file_url'),
                     'link_url' => $img->link_url,
                     'title' => ['ar' => $img->title_ar, 'en' => $img->title_en],
-                    'subtitle' => ['ar' => $img->subtitle_ar, 'en' => $img->subtitle_en],
-                    'badge' => ['ar' => $img->badge_label_ar, 'en' => $img->badge_label_en],
+                    ...$this->adImageExtras($img),
                 ])->all();
 
             $data['title'] = ['ar' => $cfg['title_ar'] ?? null, 'en' => $cfg['title_en'] ?? null];
@@ -683,6 +918,7 @@ class PageBuilderService
             $data['tiles'] = collect($cfg['tiles'] ?? [])->map(fn ($tile) => [
                 'label' => ['ar' => $tile['label_ar'] ?? null,      'en' => $tile['label_en'] ?? null],
                 'badge' => ['ar' => $tile['badge_label_ar'] ?? null, 'en' => $tile['badge_label_en'] ?? null],
+                'cta_label' => ['ar' => $tile['cta_label_ar'] ?? null, 'en' => $tile['cta_label_en'] ?? null],
                 'image_url' => [
                     'en' => $tile['image_url_en'] ?? $tile['image_url'] ?? null,
                     'ar' => $tile['image_url_ar'] ?? ($tile['image_url_en'] ?? $tile['image_url'] ?? null),
@@ -701,8 +937,8 @@ class PageBuilderService
                 'image_url' => Bilingual::pair($img, 'file_url'),
                 'link_url' => $img->link_url,
                 'title' => ['ar' => $img->title_ar, 'en' => $img->title_en],
-                'subtitle' => ['ar' => $img->subtitle_ar, 'en' => $img->subtitle_en],
                 'is_paid' => (bool) $img->is_paid,
+                ...$this->adImageExtras($img),
             ])->all();
         }
 
@@ -721,9 +957,62 @@ class PageBuilderService
             $data['title'] = ['ar' => $cfg['title_ar'] ?? null, 'en' => $cfg['title_en'] ?? null];
             $data['subtitle'] = ['ar' => $cfg['subtitle_ar'] ?? null, 'en' => $cfg['subtitle_en'] ?? null];
             $data['background_color'] = $cfg['background_color'] ?? '#FEE200';
-            $data['app_store_url'] = $cfg['app_store_url'] ?? null;
-            $data['play_store_url'] = $cfg['play_store_url'] ?? null;
+            $data['badge'] = ['ar' => $cfg['badge_label_ar'] ?? null, 'en' => $cfg['badge_label_en'] ?? null];
+            // The block's own links win; otherwise Admin → Settings → Business. No link = no badge on the storefront.
+            $data['app_store_url'] = $this->storeUrl($cfg['app_store_url'] ?? null, 'app_store_url');
+            $data['play_store_url'] = $this->storeUrl($cfg['play_store_url'] ?? null, 'play_store_url');
             $data['phone_mockup_url'] = $cfg['phone_mockup_url'] ?? null;
+        }
+
+        if ($b->block_type === 'value_props') {
+            $data['items'] = collect($b->config['items'] ?? [])
+                ->filter(fn ($item) => is_array($item))
+                ->map(fn (array $item) => [
+                    'icon' => $item['icon'] ?? null,
+                    'title' => ['en' => $item['title_en'] ?? null, 'ar' => $item['title_ar'] ?? null],
+                    'text' => ['en' => $item['text_en'] ?? null, 'ar' => $item['text_ar'] ?? null],
+                ])
+                ->values()
+                ->all();
+        }
+
+        if ($b->block_type === 'featured_marketers') {
+            $cfg = $b->config ?? [];
+            $data['title'] = ['ar' => $cfg['title_ar'] ?? null, 'en' => $cfg['title_en'] ?? null];
+            $data['marketers'] = array_slice(
+                $this->featuredMarketers($country),
+                0,
+                max(1, min(20, (int) ($cfg['max_items'] ?? 12))),
+            );
+        }
+
+        if ($b->block_type === 'classified_showcase') {
+            $cfg = $b->config ?? [];
+            $data['title'] = ['ar' => $cfg['title_ar'] ?? null, 'en' => $cfg['title_en'] ?? null];
+            $data['sections'] = app(ClassifiedSectionService::class)->sections(
+                $country,
+                ClassifiedPlacement::Home,
+                max(1, min(12, (int) ($cfg['max_sections'] ?? 6))),
+                max(1, min(24, (int) ($cfg['per_section'] ?? 8))),
+                $this->listingQuery,
+            );
+        }
+
+        if ($b->block_type === 'placement_banner') {
+            // Placement banners depend on the visitor (audience, paid-ad rotation), so the cached
+            // skeleton only names the placement; injectDynamicFragments() fills `banners`.
+            $data['placement'] = PlacementBannerKind::placementCode($b->config['placement'] ?? null);
+            $data['banners'] = [];
+        }
+
+        if ($b->block_type === 'flash_sale') {
+            $sale = $this->flashSaleFor($b->config['flash_sale_id'] ?? null, $country);
+            $data['sale'] = $sale ? [
+                'id' => $sale->id,
+                'title' => ['en' => $sale->name_en, 'ar' => $sale->name_ar],
+                'ends_at' => $sale->sale_ends_at?->toIso8601String(),
+                'seconds_remaining' => $sale->sale_ends_at ? max(0, (int) now()->diffInSeconds($sale->sale_ends_at, false)) : null,
+            ] : null;
         }
 
         if (empty($data['products']) && in_array($b->block_type, ['product_row', 'flash_sale', 'deal_of_day'], true)) {
@@ -733,7 +1022,114 @@ class PageBuilderService
             }
         }
 
+        if ($b->block_type === 'product_row') {
+            $data['view_all_url'] = $this->productRowViewAllUrl($b->config ?? []);
+        }
+
+        // `config.ends_at` is stored as an app-timezone "Y-m-d H:i:s"; clients need an unambiguous instant.
+        if (in_array($b->block_type, ['countdown_timer', 'countdown_deal', 'deal_of_day', 'mega_deals'], true)) {
+            $data['ends_at_iso'] = $this->isoDate($b->config['ends_at'] ?? null);
+        }
+
         return $data;
+    }
+
+    /**
+     * An app-store link: the block's own, else the Settings row; null when neither is a usable URL.
+     */
+    private function storeUrl(mixed $blockUrl, string $settingKey): ?string
+    {
+        // Setting::get() is cached per key and invalidated when an admin saves the setting.
+        foreach ([$blockUrl, Setting::get($settingKey)] as $candidate) {
+            $url = is_string($candidate) ? trim($candidate) : '';
+            if (preg_match('#^https?://#i', $url)) {
+                return $url;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * ISO-8601 (with offset) form of a config date-time such as `ends_at`; null when empty or unparsable.
+     */
+    private function isoDate(mixed $value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value)->toIso8601String();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * v2 fields every ad image item exposes (SPEC §7), on top of the pre-v2 keys.
+     *
+     * @return array<string, mixed>
+     */
+    private function adImageExtras(AdImageItem $item): array
+    {
+        return [
+            'subtitle' => ['ar' => $item->subtitle_ar, 'en' => $item->subtitle_en],
+            'badge' => ['ar' => $item->badge_label_ar, 'en' => $item->badge_label_en],
+            'cta_label' => ['ar' => $item->cta_label_ar, 'en' => $item->cta_label_en],
+            'mobile_url' => ['ar' => $item->mobile_url_ar, 'en' => $item->mobile_url_en],
+            'text_color' => $item->text_color,
+            'text_position' => $item->text_position,
+        ];
+    }
+
+    /**
+     * Same rows and item shape as the public `GET featured-marketers` endpoint.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function featuredMarketers(Country $country): array
+    {
+        return $this->featuredMarketers ??= HomepageFeaturedMarketer::query()
+            ->live($country->id)
+            ->whereHas('marketer', fn ($q) => $q->where('global_status', 'active'))
+            ->with(['marketer:id,name', 'marketer.marketerProfile.avatarFile'])
+            ->latest('starts_at')
+            ->limit(20)
+            ->get()
+            ->unique('marketer_id')
+            ->values()
+            ->map(fn (HomepageFeaturedMarketer $row) => [
+                'name' => $row->marketer?->name,
+                'slug' => $row->marketer?->marketerProfile?->profile_slug,
+                'avatar_url' => $row->marketer?->marketerProfile?->avatarFile?->url,
+                'source' => $row->source_type,
+                'until' => $row->ends_at?->toIso8601String(),
+            ])
+            ->all();
+    }
+
+    /**
+     * Where "View all" of a product row leads: the admin's own link, else the row's category,
+     * brand or the deals page. Storefront paths (the storefront adds the /{country}-{locale} prefix).
+     *
+     * @param  array<string, mixed>  $config
+     */
+    private function productRowViewAllUrl(array $config): ?string
+    {
+        if (! empty($config['view_all_url'])) {
+            return (string) $config['view_all_url'];
+        }
+
+        if (! empty($config['category_id']) && ($category = $this->categoriesById->get($config['category_id']))) {
+            return '/'.ltrim((string) $category->slug, '/');
+        }
+
+        if (! empty($config['brand_id'])) {
+            return "/browse/brand/{$config['brand_id']}";
+        }
+
+        return ($config['source'] ?? null) === 'flash_sale' ? '/deals' : null;
     }
 
     /**
@@ -778,18 +1174,22 @@ class PageBuilderService
             ->with(['variants', 'images']);
 
         if (! empty($config['category_id'])) {
-            $rootCat = Category::find($config['category_id']);
+            $rootCat = $this->categoriesById->get($config['category_id']);
             $categoryIds = $rootCat
                 ? app(CategoryService::class)->getDescendantIds($rootCat)
                 : [$config['category_id']];
             $query->whereIn('category_id', $categoryIds);
         }
 
+        if (! empty($config['brand_id'])) {
+            $query->where('brand_id', $config['brand_id']);
+        }
+
         match ($source) {
             'new_arrivals' => $query->orderByDesc('published_at')->orderByDesc('created_at'),
             'top_rated' => $query->orderByRating(),
             'trending' => $query->orderByDesc('view_count')->orderByDesc('total_sold'),
-            'category' => $query->orderByDesc('total_sold'),
+            'category', 'brand' => $query->orderByDesc('total_sold'),
             // No personalization engine yet; fall back to a rating/sales blend.
             'personalized' => $query->orderByRating()->orderByDesc('total_sold'),
             default => $query->orderByDesc('total_sold'), // best_sellers
@@ -821,18 +1221,7 @@ class PageBuilderService
 
     private function productsFromFlashSale(?string $flashSaleId, Country $country, int $maxProducts): array
     {
-        $countryCheck = function ($q) use ($country) {
-            return $q->where('country_id', $country->id)->orWhereNull('country_id');
-        };
-
-        $sale = $flashSaleId
-            ? FlashSale::where('id', $flashSaleId)->where($countryCheck)->first()
-            : FlashSale::where($countryCheck)
-                ->where('status', 'live')
-                ->where('sale_starts_at', '<=', now())
-                ->where('sale_ends_at', '>', now())
-                ->orderBy('sale_ends_at')
-                ->first();
+        $sale = $this->flashSaleFor($flashSaleId, $country);
 
         if (! $sale) {
             return [];
@@ -853,13 +1242,61 @@ class PageBuilderService
         return $submissions
             ->sortBy(fn ($s) => self::BUY_BOX_ORDER[$s->vendorListing->global_system_type->value] ?? 3)
             ->take($maxProducts)
-            ->map(fn ($s) => $this->listingQuery->toMixedCardShape(
-                $s->vendorListing,
-                $s->vendorListing->productVariant->product,
-                $country,
-            ))
+            ->map(fn ($s) => [
+                ...$this->listingQuery->toMixedCardShape(
+                    $s->vendorListing,
+                    $s->vendorListing->productVariant->product,
+                    $country,
+                ),
+                'deal_progress' => $this->dealProgress($s),
+            ])
             ->values()
             ->all();
+    }
+
+    /**
+     * How much of a flash-sale allocation is sold ("62% claimed"). Only when the submission has a
+     * real cap; null otherwise (the storefront then shows no progress bar).
+     *
+     * @return array{sold: int, total: int, claimed_percent: int}|null
+     */
+    private function dealProgress(FlashSaleSubmission $submission): ?array
+    {
+        $total = (int) $submission->max_quantity_total;
+
+        if ($total <= 0) {
+            return null;
+        }
+
+        $sold = max(0, min($total, (int) $submission->quantity_sold));
+
+        return ['sold' => $sold, 'total' => $total, 'claimed_percent' => (int) round($sold / $total * 100)];
+    }
+
+    /**
+     * The flash sale a block shows: the chosen one, or (no id) the sale that is live for the country.
+     * Resolved once per render per id.
+     */
+    private function flashSaleFor(?string $flashSaleId, Country $country): ?FlashSale
+    {
+        $key = (string) $flashSaleId;
+
+        if (array_key_exists($key, $this->flashSales)) {
+            return $this->flashSales[$key];
+        }
+
+        $countryCheck = function ($q) use ($country) {
+            return $q->where('country_id', $country->id)->orWhereNull('country_id');
+        };
+
+        return $this->flashSales[$key] = $flashSaleId
+            ? FlashSale::where('id', $flashSaleId)->where($countryCheck)->first()
+            : FlashSale::where($countryCheck)
+                ->where('status', 'live')
+                ->where('sale_starts_at', '<=', now())
+                ->where('sale_ends_at', '>', now())
+                ->orderBy('sale_ends_at')
+                ->first();
     }
 
     /**

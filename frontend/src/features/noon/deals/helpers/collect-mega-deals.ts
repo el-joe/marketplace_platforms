@@ -9,11 +9,22 @@ export function collectMegaDeals(sections: PageBuilderSection[]): {
   title: Name | null;
   products: Product[];
 } {
-  const blocks: Block[] = sections.flatMap((section) => [
-    ...(section.blocks ?? []),
-    ...(section.columns ?? []).flat(),
-  ]);
-  const megaDeals = blocks.filter((block) => block?.block_type === "mega_deals");
+  // v2 sections carry their blocks in `slots`; `blocks` / `columns` are the
+  // pre-v2 projection of the same objects, so a block is counted once by id.
+  const byId = new Map<string, Block>();
+  for (const section of sections) {
+    const blocks = [
+      ...Object.values(section.slots ?? {}),
+      ...(section.blocks ?? []),
+      ...(section.columns ?? []).flat(),
+    ];
+    for (const block of blocks) {
+      if (block?.block_type === "mega_deals" && !byId.has(block.id)) {
+        byId.set(block.id, block);
+      }
+    }
+  }
+  const megaDeals = [...byId.values()];
 
   const seen = new Set<string>();
   const products: Product[] = [];
