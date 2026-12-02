@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import AccountPageHeader from "@/src/components/account/account-page-header";
 import Form from "./form";
 import ProfileFormFields from "./form/fields";
 import type { ICustomerProfile } from "@/types";
@@ -12,12 +13,11 @@ export default async function Profile({ profile }: { profile: ICustomerProfile }
   
   return (
     <>
-      <div>
-        <h1 className="text-[28px] font-bold  text-light">
-          {t("profileTitle")}
-        </h1>
-        <p className="text-sm text-gray mt-1">{t("profileSubtitle")}</p>
-      </div>
+      <AccountPageHeader
+        title={t("profileTitle")}
+        subtitle={t("profileSubtitle")}
+        className="mb-4"
+      />
 
       <Form profile={profile}>
         <ProfileFormFields />

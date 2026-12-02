@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Share2, Check, PhoneCall } from "lucide-react";
+import { Share2, Check } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 
 interface SellerBannerProps {
@@ -23,9 +23,9 @@ export default function SellerBanner({ storeName }: SellerBannerProps) {
     <div className="relative w-full">
       {/* Patterned Banner Background */}
       <div
-        className="relative h-44 sm:h-52 w-full overflow-hidden bg-[#faf4dc] border-b border-gray-200"
+        className="relative h-40 sm:h-48 w-full overflow-hidden bg-brand-50"
         style={{
-          backgroundImage: `radial-gradient(#e8ddbe 1px, transparent 1px), radial-gradient(#e8ddbe 1px, #faf4dc 1px)`,
+          backgroundImage: `radial-gradient(var(--brand-200) 1px, transparent 1px), radial-gradient(var(--brand-200) 1px, var(--brand-50) 1px)`,
           backgroundSize: `24px 24px`,
           backgroundPosition: `0 0, 12px 12px`,
         }}
@@ -33,7 +33,7 @@ export default function SellerBanner({ storeName }: SellerBannerProps) {
         {/* Subtle decorative Noon-style illustration watermark overlay */}
         <div className="absolute inset-0 opacity-15 pointer-events-none flex justify-around items-center">
           <svg
-            className="w-full h-full text-[#c5b57d]"
+            className="w-full h-full text-brand-300"
             viewBox="0 0 800 200"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -87,7 +87,7 @@ export default function SellerBanner({ storeName }: SellerBannerProps) {
             onClick={handleShare}
             variant="outline"
             size="sm"
-            className="bg-white hover:bg-gray-50 text-[#3866df] border-gray-300 shadow-sm rounded-md px-3 py-1.5 text-xs font-semibold tracking-wider flex items-center gap-1.5 transition-all"
+            className="bg-white hover:bg-brand-50 text-brand-700 border-border shadow-e1 rounded-lg px-3 py-1.5 text-xs font-semibold tracking-wider flex items-center gap-1.5 transition-all"
           >
             <span>{copied ? "COPIED" : "SHARE"}</span>
             {copied ? (
@@ -101,18 +101,15 @@ export default function SellerBanner({ storeName }: SellerBannerProps) {
 
       {/* Overlapping Seller Logo */}
       <div className="container relative">
-        <div className="absolute -bottom-12 sm:-bottom-14 left-4 sm:left-6 z-10">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#fde000] border-4 border-white shadow-md flex flex-col items-center justify-center p-2 text-center select-none">
-            {/* Phone/Bubble Badge Icon */}
-            <div className="w-7 h-7 rounded-full bg-[#0066cc] flex items-center justify-center text-white mb-0.5 shadow-xs">
-              <PhoneCall className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-[13px] sm:text-sm font-black tracking-tight text-gray-900 leading-tight">
-              CallMate
-            </span>
-            <span className="text-[9px] font-medium text-gray-700 tracking-tighter">
-              – telecom –
-            </span>
+        {/* Store mark: the store's initial on brand teal. This replaces a
+            hard-coded placeholder logo ("CallMate – telecom –") that showed
+            on every seller page; the seller API sends no logo. */}
+        <div className="absolute -bottom-12 sm:-bottom-14 start-4 sm:start-6 z-10">
+          <div
+            aria-hidden
+            className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-brand-600 border-4 border-white shadow-e2 flex items-center justify-center text-4xl sm:text-5xl font-bold text-white select-none"
+          >
+            {storeName?.trim().charAt(0).toUpperCase() || "N"}
           </div>
         </div>
       </div>

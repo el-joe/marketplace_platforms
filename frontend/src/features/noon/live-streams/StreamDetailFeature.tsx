@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import useLocale from '@/src/hooks/use-locale';
 import Image from 'next/image';
+import EmptyStateCard from '@/src/components/shared/empty-state-card';
 import Link from 'next/link';
 import { getStream, postComment, postLike } from './api';
 import { ensureEcho, useLiveStreamViewer, type ConnectionState } from './useLiveStreamViewer';
@@ -296,8 +297,8 @@ export default function StreamDetailFeature({ streamId }: { streamId: string }) 
   );
 
   if (!stream) return (
-    <div className="container py-24 text-center text-gray-400">
-      <p className="text-xl font-medium">{t('notFound')}</p>
+    <div className="container py-8">
+      <EmptyStateCard art="error-generic" title={t('notFound')} />
     </div>
   );
 
@@ -305,18 +306,18 @@ export default function StreamDetailFeature({ streamId }: { streamId: string }) 
   const thumbUrl = stream.thumbnail_url ? getImageURL(stream.thumbnail_url) : null;
 
   return (
-    <div className="container py-6 space-y-4">
+    <div className="container py-4 lg:py-6 space-y-4">
 
       {/* Title + status badge row */}
       <div className="flex items-center gap-3 flex-wrap">
-        <h1 className="text-xl font-bold text-gray-900 flex-1">{title}</h1>
+        <h1 className="text-xl lg:text-2xl font-bold text-light flex-1">{title}</h1>
         {isRecorded && (
           <span className="bg-primary-100 text-primary-700 text-xs font-semibold px-3 py-1 rounded-full">
             {stream.media_type === 'video' ? '🎬' : '📻'} {t('radioChannel')}
           </span>
         )}
         {isRecorded && stream.playback && miniPlayer.activeId !== streamId && (
-          <button onClick={() => miniPlayer.open(streamId)} className="bg-gray-900 text-white text-xs font-semibold px-3 py-1 rounded-full">
+          <button onClick={() => miniPlayer.open(streamId)} className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1 rounded-full transition-colors">
             ⧉ {t('radioMiniPlay')}
           </button>
         )}
@@ -326,7 +327,7 @@ export default function StreamDetailFeature({ streamId }: { streamId: string }) 
           </span>
         )}
         {stream.status === 'scheduled' && (
-          <span className="bg-yellow-100 text-yellow-800 text-xs font-semibold px-3 py-1 rounded-full">
+          <span className="bg-brand-50 text-brand-800 text-xs font-semibold px-3 py-1 rounded-full">
             {t('statusScheduled')} {stream.scheduled_at ? <LocalDateTime value={stream.scheduled_at} /> : ''}
           </span>
         )}
@@ -425,7 +426,7 @@ export default function StreamDetailFeature({ streamId }: { streamId: string }) 
             ))}
 
             {showLive && (
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+              <div className="absolute bottom-3 inset-x-3 flex items-center justify-between">
                 <span className="bg-black/60 text-white text-xs px-2.5 py-1 rounded-full">
                   👁 {stream.total_viewers.toLocaleString()} {t('watching')}
                 </span>
@@ -447,7 +448,7 @@ export default function StreamDetailFeature({ streamId }: { streamId: string }) 
           )}
 
           {(stream.description.en || stream.description.ar) && (
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
+            <div className="bg-white rounded-2xl shadow-e1 p-4">
               <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
                 {stream.description[locale] || stream.description.en}
               </p>
@@ -457,7 +458,7 @@ export default function StreamDetailFeature({ streamId }: { streamId: string }) 
 
         {/* Chat / Comments column */}
         <div
-          className="bg-white rounded-xl border border-gray-200 flex flex-col overflow-hidden"
+          className="bg-white rounded-2xl shadow-e1 flex flex-col overflow-hidden"
           style={{ height: '520px' }}
         >
           <div className="px-4 py-3 border-b border-gray-100 font-semibold text-gray-800 text-sm">

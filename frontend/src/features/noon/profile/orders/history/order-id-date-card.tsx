@@ -16,10 +16,10 @@ export default async function OrderIdDateCard({
   const t = await getTranslations("profile");
 
   return (
-    <Card className="flex items-center justify-between border border-border p-6">
+    <Card className="rounded-[14px] flex flex-col gap-1 border border-gray-borders p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
       <p className="font-medium">
         {idLabel ?? t("orderIdPrefix")}{" "}
-        <span className="font-bold">{orderId}</span>
+        <span className="font-semibold" dir="ltr">{orderId}</span>
       </p>
       <p className="text-sm text-gray">
         {t("orderDatePrefix")} {format(new Date(orderDate), "d MMM yyyy")}

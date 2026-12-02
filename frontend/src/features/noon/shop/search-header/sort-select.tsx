@@ -32,7 +32,7 @@ const SortSelect = () => {
       items={sortOptions}
       onSelect={(item) => setFilter("sort", item.value)}
       triggerButton={
-        <Button variant="outline" className="gap-1.5">
+        <Button variant="outline" className="h-10 gap-1.5 rounded-lg bg-white">
           <span className="text-gray">{t("sortBy")}:</span>
           <span>{currentLabel}</span>
           <ChevronDownIcon className="size-4" />

@@ -2076,5 +2076,8 @@
     "countdown": "{d}ي {h}:{m}:{s}",
     "notAvailable": "هذه الحملة غير متاحة.",
     "noProducts": "لا توجد منتجات في هذه الحملة بعد."
+  },
+  "accountShell": {
+    "menuLabel": "قائمة الحساب"
   }
 }

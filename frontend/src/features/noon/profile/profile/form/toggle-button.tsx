@@ -22,10 +22,10 @@ export default function ToggleButton({
       aria-checked={role === "radio" ? active : undefined}
       aria-pressed={role === "radio" ? undefined : active}
       className={cn(
-        "h-12 px-5 rounded-lg border flex items-center gap-2 font-medium cursor-pointer",
+        "h-11 px-4 rounded-[10px] border flex items-center gap-2 text-sm font-medium cursor-pointer transition-colors",
         active
-          ? "border-blue-3 text-blue-3 bg-blue-3/5"
-          : "border-input text-foreground",
+          ? "border-brand-600 text-brand-700 bg-brand-50"
+          : "border-gray-borders text-primary hover:border-brand-300",
       )}
     >
       {children}

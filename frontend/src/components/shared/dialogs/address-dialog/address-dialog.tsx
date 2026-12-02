@@ -150,12 +150,11 @@ const AddressDialog = ({ triggerButton, open, onClose }: props) => {
               <div className="flex flex-col items-center h-80 overflow-auto">
                 <div className="relative">
                   <Image
-                    src={
-                      "https://f.nooncdn.com/s/app/com/noon/design-system/empty-states/collectionsV2-new.svg"
-                    }
-                    width={266}
-                    height={266}
-                    alt="empty result"
+                    // R15: local Nawy empty-state art (was hot-linked from the noon CDN)
+                    src={"/images/redesign/empty-states/no-deliveries.webp"}
+                    width={200}
+                    height={200}
+                    alt=""
                   />
                 </div>
                 <p className="mb-2 font-bold text-center max-w-60">

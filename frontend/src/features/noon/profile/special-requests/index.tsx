@@ -4,8 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import { Button } from "@/src/components/ui/button";
+import AccountPageHeader from "@/src/components/account/account-page-header";
+import AccountEmptyState from "@/src/components/account/account-empty-state";
 import { Skeleton } from "@/src/components/ui/skeleton";
 import useLocale from "@/src/hooks/use-locale";
 import { getSpecialRequests } from "./api/special-requests.actions";
@@ -24,30 +26,33 @@ export default function SpecialRequests() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">{t("myRequests")}</h1>
-        <Button
-          render={<Link href="/special-requests/create" />}
-          nativeButton={false}
-          className="h-10 rounded-md bg-blue-3 px-5 text-white"
-        >
-          {t("newRequest")}
-        </Button>
-      </div>
+      <AccountPageHeader
+        title={t("myRequests")}
+        className="mb-2"
+        actions={
+          <Button
+            render={<Link href="/special-requests/create" />}
+            nativeButton={false}
+            className="h-10 rounded-[10px] bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700"
+          >
+            {t("newRequest")}
+          </Button>
+        }
+      />
 
-      {isLoading && [1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+      {isLoading && [1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-[14px]" />)}
 
       {!isLoading && !data?.data?.length && (
-        <p className="py-16 text-center text-sm text-gray">{t("empty")}</p>
+        <AccountEmptyState title={t("empty")} />
       )}
 
       {data?.data?.map((r) => (
         <div
           key={r.id}
-          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-4"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-gray-borders bg-white p-4 md:px-5"
         >
-          <Link href={`/special-requests/${r.id}`} className="flex-1 space-y-1">
-            <span className="block text-sm font-medium">
+          <Link href={`/special-requests/${r.id}`} className="min-w-0 flex-1 basis-56 space-y-1">
+            <span className="block text-sm font-semibold text-primary">
               {(locale === "ar" && r.title_ar) || r.title_en}
             </span>
             <span className="block text-xs text-gray">
@@ -59,9 +64,9 @@ export default function SpecialRequests() {
             </span>
             <span className="block text-xs text-gray">{r.created_at.slice(0, 10)}</span>
           </Link>
-          <Badge variant={STATUS_VARIANT[r.status] ?? "gray"}>
+          <StatusBadge tone={toneFromVariant(STATUS_VARIANT[r.status] ?? "gray")}>
             {t(`status.${r.status}`)}
-          </Badge>
+          </StatusBadge>
           {r.status !== "closed" && (
             <Button
               variant="outline"

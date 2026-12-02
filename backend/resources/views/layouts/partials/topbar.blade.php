@@ -168,7 +168,9 @@
                 </div>
                 <a href="{{ \Illuminate\Support\Facades\Route::has('admin.profile.edit') ? route('admin.profile.edit') : '#' }}"
                     class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('common.profile') }}</a>
-                <a href="{{ \Illuminate\Support\Facades\Route::has('vendor.dashboard') ? route('vendor.dashboard') : '#' }}"
+                {{-- R18 (owner-approved): opens the web vendor panel (partner.*), which asks for a vendor login
+                     if needed. The old target name did not resolve on the web panel. --}}
+                <a href="{{ \Illuminate\Support\Facades\Route::has('partner.dashboard') ? route('partner.dashboard') : '#' }}"
                     class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('admin.switch_to_vendor') }}</a>
                 <div class="border-t border-gray-100 my-1"></div>
                 <form method="POST"

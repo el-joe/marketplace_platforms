@@ -12,6 +12,8 @@ import {
   resolveApiFilters,
 } from "@/src/helpers/resolveApiFilters";
 import MobileFiltersSheet from "@/src/features/noon/shop/filter/mobile-view";
+import { getCategoriesTreeService } from "@/src/layout/noon/header/api/get";
+import { ICategoryNavTree } from "@/src/layout/noon/header/types";
 
 const TOTAL_PAGES = 5;
 
@@ -41,6 +43,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
   let topBanner: ShopResponse["data"]["top_banner"] = null;
   let categoryName = isSearch && sp.q ? sp.q : formatCategoryName(categorySlug);
   let canonicalSlug: string | null = null;
+  let resolvedEntity = false;
 
   try {
     const queryParams = new URLSearchParams();
@@ -91,6 +94,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
     // Prefer the resolved entity's own localized name (works identically for a
     // category or a custom page — the API returns the same shape either way)
     // over the slug-guessed fallback set above.
+    resolvedEntity = !!res.data?.category || !!res.data?.page_builder;
     canonicalSlug = isSearch ? null : (res.data?.category?.slug ?? null);
     if (!isSearch && res.data?.category?.name) {
       categoryName = res.data.category.name[locale] || categoryName;
@@ -106,6 +110,22 @@ export default async function ShopPage({ params, searchParams }: Props) {
     totalPages = 1;
   }
 
+  // R13 (owner-approved): an unknown path such as /celebrities or /classifieds
+  // used to render this catch-all as an empty grid with HTTP 200 (soft 404).
+  // The API answers 200 with `category: null` for an unknown slug, and also for
+  // some real categories whose slug record is missing, so a slug is only
+  // treated as unknown when it is absent from the category tree as well.
+  if (
+    !isSearch &&
+    slug &&
+    !resolvedEntity &&
+    products.length === 0 &&
+    Object.keys(sp).length === 0 &&
+    !(await isKnownCategorySlug(decodeURIComponent(slug)))
+  ) {
+    notFound();
+  }
+
   // A merged (X-04) or renamed category answers with its canonical slug: 301 there.
   if (slug && canonicalSlug && canonicalSlug !== decodeURIComponent(slug)) {
     const qs = new URLSearchParams(sp).toString();
@@ -115,10 +135,10 @@ export default async function ShopPage({ params, searchParams }: Props) {
   }
 
   return (
-    <main className="container flex flex-col gap-4 py-4 lg:flex-row lg:gap-6">
+    <main className="container flex flex-col gap-4 py-4 lg:flex-row lg:items-start lg:gap-6 lg:py-6">
       {hasFilters && (
         <aside
-          className="hidden lg:block lg:w-[250px] h-[calc(100vh-100px)] sticky top-[100px] overflow-y-auto scrollbar-hide shrink-0"
+          className="hidden lg:block lg:w-[264px] max-h-[calc(100vh-120px)] sticky top-[112px] overflow-y-auto scrollbar-hide shrink-0 rounded-xl bg-white p-4 shadow-e1"
           dir={locale === "ar" ? "rtl" : "ltr"}
         >
           <FilterSidebar
@@ -128,10 +148,14 @@ export default async function ShopPage({ params, searchParams }: Props) {
         </aside>
       )}
 
-      <MobileFiltersSheet
-        facets={facets as ShopResponse["data"]["facets"]}
-        locale={locale}
-      />
+      {/* The toolbar already renders this same sheet trigger when the page has
+          filters; showing both put two identical "Filters" buttons on mobile. */}
+      {!hasFilters && (
+        <MobileFiltersSheet
+          facets={facets as ShopResponse["data"]["facets"]}
+          locale={locale}
+        />
+      )}
 
       <div className={hasFilters ? "min-w-0 flex-1" : "w-full"}>
         <Shop
@@ -149,4 +173,21 @@ export default async function ShopPage({ params, searchParams }: Props) {
       </div>
     </main>
   );
+}
+
+/** True when `slug` is any category in the storefront tree (R13 soft-404 guard). */
+async function isKnownCategorySlug(slug: string): Promise<boolean> {
+  try {
+    const tree = await getCategoriesTreeService();
+    const walk = (nodes: ICategoryNavTree[] | undefined): boolean =>
+      !!nodes?.some(
+        (node) =>
+          node.slug === slug ||
+          walk(node.children),
+      );
+    return walk(tree);
+  } catch {
+    // If the tree cannot be loaded, keep the old behaviour (render the page).
+    return true;
+  }
 }

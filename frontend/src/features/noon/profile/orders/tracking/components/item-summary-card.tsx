@@ -19,8 +19,8 @@ export default async function ItemSummaryCard({ order }: Props) {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold text-lg">{t("itemSummary")}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-primary">{t("itemSummary")}</h2>
 
         {order.status === "delivered" && (
           <Button
@@ -34,8 +34,8 @@ export default async function ItemSummaryCard({ order }: Props) {
         )}
       </div>
 
-      <Card className="mt-3 border border-border p-6">
-        <p className="font-bold">{statusLabel}</p>
+      <Card className="rounded-[14px] mt-3 border border-gray-borders p-4 md:p-5">
+        <p className="text-sm font-semibold text-primary">{statusLabel}</p>
 
         <div className="mt-1 divide-y divide-border">
           {items.map((item) => (

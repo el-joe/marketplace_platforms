@@ -60,7 +60,7 @@
                 <div class="flex items-start gap-3">
                     <div class="w-14 h-14 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center shrink-0">
                         @if($productImage)
-                            <img src="{{ $productImage->url }}" alt="{{ $claim->product->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $productImage->url }}" alt="{{ $claim->product->localized_name }}" class="w-full h-full object-cover">
                         @else
                             <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -68,7 +68,7 @@
                         @endif
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-gray-800 truncate">{{ $claim->product->name ?? '—' }}</p>
+                        <p class="text-sm font-semibold text-gray-800 truncate">{{ $claim->product?->localized_name ?? '—' }}</p>
                         <p class="text-xs text-gray-500 mt-0.5">{{ __('partner.warranty_claims.customer') }}: {{ $initials }}</p>
                         <p class="text-xs font-mono text-gray-400 mt-0.5">{{ $claim->claim_number }}</p>
                     </div>

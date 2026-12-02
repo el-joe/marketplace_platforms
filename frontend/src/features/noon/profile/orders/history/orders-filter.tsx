@@ -22,11 +22,11 @@ export default function OrdersFilter() {
   }));
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
       <Input
-        startIcon={<Search />}
+        startIcon={<Search className="size-4.5 text-gray" />}
         placeholder={t("findItems")}
-        className="w-[246px]! rounded-none h-12 bg-white!"
+        className="w-full sm:w-[240px]! rounded-[10px] h-10 bg-white! border-gray-borders"
       />
 
       <Select
@@ -38,7 +38,7 @@ export default function OrdersFilter() {
             query: value ?? "",
           })
         }
-        triggerClass="w-[230px]! rounded-none h-12! bg-white! justify-between"
+        triggerClass="w-full sm:w-[180px]! rounded-[10px] h-10! bg-white! border-gray-borders justify-between"
         items={status}
       />
     </div>

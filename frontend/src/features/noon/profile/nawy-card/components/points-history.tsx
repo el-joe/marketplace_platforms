@@ -29,7 +29,7 @@ export default function PointsHistory({ initial, lastPage, labels }: Props) {
 
   return (
     <section className="mt-6">
-      <h2 className="text-lg font-bold text-light">{labels.title}</h2>
+      <h2 className="text-base font-semibold text-primary">{labels.title}</h2>
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="tablist">
         {HISTORY_FILTERS.map((key) => (
           <button

@@ -27,7 +27,7 @@ export default function TravelPackageCard({ pkg }: Props) {
   );
 
   return (
-    <Card className="overflow-hidden flex flex-col shadow-sm border border-border">
+    <Card className="card-product overflow-hidden flex flex-col">
       <div className="relative h-52">
         <Image
           src={pkg.thumbnail}

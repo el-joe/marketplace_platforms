@@ -6,7 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/i18n/locale_controller.dart';
 import '../../shared/widgets/empty_view.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
+import '../../shared/widgets/skeleton_list.dart';
 import 'assignments_provider.dart';
 import 'widgets/assignment_card.dart';
 
@@ -23,10 +23,14 @@ class AssignmentsListScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.deliveriesTitle),
-          bottom: TabBar(tabs: [Tab(text: l10n.tabActive), Tab(text: l10n.tabCompletedToday)]),
+          bottom: TabBar(
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            tabs: [Tab(text: l10n.tabActive), Tab(text: l10n.tabCompletedToday)],
+          ),
         ),
         body: assignmentsAsync.when(
-          loading: () => const LoadingView(),
+          loading: () => const SkeletonList(),
           error: (e, _) => ErrorView(
             message: e is ApiException ? e.message : l10n.assignmentsLoadFailed,
             onRetry: () => ref.read(assignmentsProvider.notifier).refresh(),
@@ -37,13 +41,13 @@ class AssignmentsListScreen extends ConsumerWidget {
                 onRefresh: () => ref.read(assignmentsProvider.notifier).refresh(),
                 child: dashboard.active.isEmpty
                     ? ListView(children: [
-                        const SizedBox(height: 120),
+                        const SizedBox(height: 96),
                         EmptyView(message: l10n.noActiveDeliveries, icon: Icons.local_shipping_outlined),
                       ])
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: dashboard.active.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final a = dashboard.active[index];
                           return AssignmentCard(assignment: a, onTap: () => context.push('/assignments/${a.id}'));
@@ -54,13 +58,13 @@ class AssignmentsListScreen extends ConsumerWidget {
                 onRefresh: () => ref.read(assignmentsProvider.notifier).refresh(),
                 child: dashboard.completedToday.isEmpty
                     ? ListView(children: [
-                        const SizedBox(height: 120),
+                        const SizedBox(height: 96),
                         EmptyView(message: l10n.noCompletedToday, icon: Icons.check_circle_outline),
                       ])
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: dashboard.completedToday.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final a = dashboard.completedToday[index];
                           return AssignmentCard(assignment: a, onTap: () => context.push('/assignments/${a.id}'));

@@ -12,6 +12,7 @@ import '../../shared/widgets/paged_list_view.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../../shared/widgets/status_filter_bar.dart';
 import '../../shared/widgets/t_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'bookings_repository.dart';
 
 const bookingStatuses = ['pending_documents', 'confirmed', 'completed', 'cancelled'];
@@ -67,27 +68,38 @@ class BookingCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              const IconTile(icon: Icons.book_online_outlined, size: 36),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text('${b['booking_number'] ?? '-'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LtrText('${b['booking_number'] ?? '-'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
               ),
               if (b['status'] != null) StatusChip(status: '${b['status']}'),
             ],
           ),
+          const SizedBox(height: 4),
           const SizedBox(height: 6),
           Text(
             context.field(package, 'title') ?? '-',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
             '${customer['name'] ?? '-'} · ${l10n.travelersCount(asInt(b['travelers_count']))}',
             style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
-          const SizedBox(height: 6),
+          const Padding(
+            padding: EdgeInsetsDirectional.symmetric(vertical: 8),
+            child: Divider(height: 1),
+          ),
           Row(
             children: [
+              const Icon(Icons.event_outlined, size: 14, color: AppColors.textSecondary),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   DateFormatter.date(b['created_at']),
@@ -96,7 +108,7 @@ class BookingCard extends StatelessWidget {
               ),
               Text(
                 MoneyFormatter.format(b['total_price'], asStr(b['currency'])),
-                style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
               ),
             ],
           ),

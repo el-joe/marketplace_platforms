@@ -6,8 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'notifications_provider.dart';
 import '../../core/i18n/locale_controller.dart';
 
@@ -29,7 +29,7 @@ class NotificationsScreen extends ConsumerWidget {
         ],
       ),
       body: notificationsAsync.when(
-        loading: () => const LoadingView(),
+        loading: () => const SkeletonList(leading: true),
         error: (e, _) => ErrorView(
           message: e is ApiException ? e.message : context.l10n.notificationsLoadFailed,
           onRetry: () => ref.read(notificationsProvider.notifier).refresh(),
@@ -42,7 +42,7 @@ class NotificationsScreen extends ConsumerWidget {
                   EmptyState(message: context.l10n.noNotifications, icon: Icons.notifications_none),
                 ])
               : ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
                   itemCount: paginated.items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
@@ -52,13 +52,12 @@ class NotificationsScreen extends ConsumerWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (!n.isRead)
-                            Container(
-                              width: 8,
-                              height: 8,
-                              margin: const EdgeInsetsDirectional.only(end: 10, top: 6),
-                              decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
-                            ),
+                          IconTile(
+                            icon: n.isRead ? Icons.notifications_none : Icons.notifications_active_outlined,
+                            color: n.isRead ? AppTheme.textSecondary : AppTheme.primary,
+                            size: 36,
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,6 +74,13 @@ class NotificationsScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
+                          if (!n.isRead)
+                            Container(
+                              width: 8,
+                              height: 8,
+                              margin: const EdgeInsetsDirectional.only(start: 8, top: 6),
+                              decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
+                            ),
                         ],
                       ),
                     );

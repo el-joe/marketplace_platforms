@@ -33,7 +33,7 @@
 
     @php
         // Redesign 2026-12: grouped sidebar. Route names, routeIs() patterns and every visibility
-        // condition below are identical to the previous flat list (including the hidden Bank Accounts link).
+        // condition below are identical to the previous flat list, except the Phase 2 owner-approved Team/Roles and Bank Accounts rules (see comments on those items).
         $taUser = auth()->guard('travel_agency')->user();
         $taIsAr = app()->getLocale() === 'ar';
         $taT = fn (string $en, string $ar): string => $taIsAr ? $ar : $en;
@@ -64,8 +64,10 @@
             [
                 'label' => $taT('Team', 'الفريق'),
                 'items' => [
-                    ['route' => 'travel-agency.team.index', 'active' => ['travel-agency.team.*'], 'label' => __('travel.nav.team'), 'icon' => 'user-group', 'show' => (bool) $taUser?->isOwner()],
-                    ['route' => 'travel-agency.roles.index', 'active' => ['travel-agency.roles.*'], 'label' => __('travel.nav.roles'), 'icon' => 'key', 'show' => (bool) $taUser?->isOwner()],
+                    // Phase 2 (owner-approved): same rule as the routes' TravelAgencyPermissionMiddleware
+                    // (owner, or a member holding team.view / roles.view). Was owner-only.
+                    ['route' => 'travel-agency.team.index', 'active' => ['travel-agency.team.*'], 'label' => __('travel.nav.team'), 'icon' => 'user-group', 'show' => (bool) ($taUser?->isOwner() || $taUser?->can('team.view'))],
+                    ['route' => 'travel-agency.roles.index', 'active' => ['travel-agency.roles.*'], 'label' => __('travel.nav.roles'), 'icon' => 'key', 'show' => (bool) ($taUser?->isOwner() || $taUser?->can('roles.view'))],
                 ],
             ],
             [
@@ -84,8 +86,10 @@
                 'label' => $taT('Settings', 'الإعدادات'),
                 'items' => [
                     ['route' => 'travel-agency.profile.edit', 'active' => ['travel-agency.profile.*'], 'label' => __('travel.nav.profile'), 'icon' => 'user-circle'],
-                    // Unchanged: rendered for bank_accounts.view but kept hidden (class="hidden"), exactly as before. See docs/design-refactor/impl/marketer-travel.md → Needs owner approval.
-                    ['route' => 'travel-agency.bank-accounts.index', 'active' => ['travel-agency.bank-accounts.*', 'travel-agency.change-requests.*'], 'label' => __('travel.nav.bank_accounts'), 'icon' => 'lock-closed', 'show' => (bool) $taUser?->can('bank_accounts.view'), 'hidden' => true],
+                    // Phase 2 (owner-approved): shown exactly when the page opens — feature flag on
+                    // (BankAccountController aborts 404 otherwise), owner (requireOwner) and bank_accounts.view
+                    // (route middleware). The dead class="hidden" is gone.
+                    ['route' => 'travel-agency.bank-accounts.index', 'active' => ['travel-agency.bank-accounts.*', 'travel-agency.change-requests.*'], 'label' => __('travel.nav.bank_accounts'), 'icon' => 'lock-closed', 'show' => config('features.travel_agency_bank_accounts', false) && (bool) $taUser?->isOwner() && ((bool) $taUser?->is_owner || (bool) $taUser?->can('bank_accounts.view'))],
                     ['route' => 'travel-agency.support.index', 'active' => ['travel-agency.support.*'], 'label' => __('travel.nav.support'), 'icon' => 'information-circle', 'badge' => $openTicketsCount ?? 0, 'show' => (bool) $taUser?->can('support.view')],
                 ],
             ],

@@ -68,7 +68,10 @@ export default function BreadcrumbAndHeader({
             : t("globalPageTitle", { count })}
         </h1>
 
-        {/* Sort Select */}
+        {/* Sort Select. R12 (owner-approved): shown only when a caller wires
+            onSortChange. No caller does today and the classified listing API
+            has no sort param, so the dead select stays hidden. */}
+        {onSortChange && (
         <Select
           items={SORT_OPTIONS}
           value={selectedSort}
@@ -78,6 +81,7 @@ export default function BreadcrumbAndHeader({
           }}
           triggerClass="w-42!"
         />
+        )}
       </div>
     </div>
   );

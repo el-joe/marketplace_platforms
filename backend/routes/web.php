@@ -53,6 +53,13 @@ Route::domain($adminDomain)->name('admin.')->group(function () {
     require __DIR__ . '/admin.php';
 });
 
+// R5: page-builder "Preview" button target (the editor JS links to /preview/page/{id}).
+Route::domain($adminDomain)
+    ->name('admin.')
+    ->middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone', 'admin.permission:pages.view'])
+    ->get('/preview/page/{page}', [\App\Http\Controllers\Admin\PageBuilderPreviewController::class, 'show'])
+    ->name('page-builder.preview');
+
 /*
 |--------------------------------------------------------------------------
 | Vendor Portal (public landing + registration)

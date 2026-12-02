@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { Globe2, Megaphone, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { ChevronRight, Globe2, Megaphone, Sparkles, Star, type LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import useLocale from "@/src/hooks/use-locale";
 import { trackBlockClick } from "../helpers/track-block-click";
@@ -14,12 +14,12 @@ const ICONS: Record<string, LucideIcon> = {
   custom: Sparkles,
 };
 
-/** Tile colours when the admin has not uploaded an image. */
+/** Tile colours when the admin has not uploaded an image (brand tints only). */
 const TINTS: Record<string, string> = {
-  celebrity_stores: "from-amber-100 to-amber-50 text-amber-900",
-  global_categories: "from-sky-100 to-sky-50 text-sky-900",
-  classifieds: "from-emerald-100 to-emerald-50 text-emerald-900",
-  custom: "from-violet-100 to-violet-50 text-violet-900",
+  celebrity_stores: "from-brand-100 to-brand-50 text-brand-900 border-brand-100",
+  global_categories: "from-brand-100 to-brand-50 text-brand-900 border-brand-100",
+  classifieds: "from-brand-100 to-brand-50 text-brand-900 border-brand-100",
+  custom: "from-brand-100 to-brand-50 text-brand-900 border-brand-100",
 };
 
 /**
@@ -50,8 +50,8 @@ export const QuickEntries = ({ data }: { data: Block }) => {
           const Icon = ICONS[item.key] ?? Sparkles;
           const isExternal = /^https:\/\//.test(item.href);
           const className =
-            "group relative flex min-h-[88px] flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-b p-3 text-center lg:min-h-[140px] lg:flex-row lg:justify-start lg:gap-4 lg:p-6 lg:text-start " +
-            (image ? "text-white" : (TINTS[item.key] ?? TINTS.custom));
+            "group relative flex min-h-[88px] flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border bg-gradient-to-b p-3 text-center transition-shadow duration-200 hover:shadow-e2 lg:min-h-[120px] lg:flex-row lg:justify-start lg:gap-4 lg:px-6 lg:text-start " +
+            (image ? "border-transparent text-white" : (TINTS[item.key] ?? TINTS.custom));
           const content = (
             <>
               {image && (
@@ -63,18 +63,22 @@ export const QuickEntries = ({ data }: { data: Block }) => {
                     sizes="(min-width: 1024px) 33vw, 33vw"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
-                  <span className="absolute inset-0 bg-black/35" aria-hidden />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/30 to-black/15" aria-hidden />
                 </>
               )}
               <span
-                className="relative flex size-10 items-center justify-center rounded-full bg-white/80 text-current lg:size-14"
+                className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-700 shadow-e1 lg:size-14"
                 aria-hidden
               >
                 <Icon className="size-5 lg:size-7" />
               </span>
-              <span className="relative line-clamp-2 text-xs font-bold leading-tight sm:text-sm lg:text-xl">
+              <span className="relative line-clamp-2 text-xs font-bold leading-tight sm:text-sm lg:flex-1 lg:text-lg xl:text-xl">
                 {label}
               </span>
+              <ChevronRight
+                className="relative hidden size-5 shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 lg:block rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                aria-hidden
+              />
             </>
           );
           const onClick = () => trackBlockClick(data.id, item.href);

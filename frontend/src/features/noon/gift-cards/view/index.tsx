@@ -23,12 +23,13 @@ export default async function GiftCardView({ batch }: Props) {
   ];
 
   return (
-    <div className="max-w-[1000px] container py-6">
+    <div className="bg-gray-5">
+    <div className="max-w-[1080px] container py-4 lg:py-6">
       <Breadcrumb list={breadCrumbList} />
 
       <Link
         href="/gift-cards"
-        className="flex items-center gap-2 mt-4 mb-4 text-xl font-bold"
+        className="flex w-fit items-center gap-2 mt-3 mb-2 text-xl lg:text-2xl font-bold text-light hover:text-brand-700"
       >
         {locale === "ar" ? (
           <ArrowRightIcon className="size-5" />
@@ -38,9 +39,8 @@ export default async function GiftCardView({ batch }: Props) {
         {categoryLabel}
       </Link>
 
-      <div className="border-t border-border" />
-
       <GiftCardForm batch={batch} />
+    </div>
     </div>
   );
 }

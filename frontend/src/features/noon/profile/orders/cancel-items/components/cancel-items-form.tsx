@@ -43,8 +43,8 @@ export default function CancelItemsForm({ orderNumber, items }: Props) {
   const canSubmit = selectedIds.size > 0 && !!reason && !isCancelling;
 
   return (
-    <Card className="border border-border p-6">
-      <div className="divide-y divide-border">
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
+      <div className="divide-y divide-gray-borders">
         {items.map((item) => {
           const name =
             locale === "ar" && item.name_ar ? item.name_ar : item.name_en;
@@ -60,16 +60,16 @@ export default function CancelItemsForm({ orderNumber, items }: Props) {
                 alt={name}
                 width={72}
                 height={72}
-                className="size-18 shrink-0 rounded-lg object-cover"
+                className="size-16 shrink-0 rounded-[10px] bg-gray-2 object-cover md:size-18"
               />
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-primary">{name}</p>
-                <p className="mt-2 font-bold">
+                <p className="text-sm font-semibold text-primary md:text-base">{name}</p>
+                <div className="mt-2 font-bold">
                   <Price
                     currentPrice={item.line_total}
                     size="sm"
                   />
-                </p>
+                </div>
               </div>
               <Checkbox
                 checked={selectedIds.has(item.id)}
@@ -80,12 +80,12 @@ export default function CancelItemsForm({ orderNumber, items }: Props) {
         })}
       </div>
 
-      <div className="mt-2 flex items-center justify-between border-t border-border pt-6">
+      <div className="mt-2 flex flex-col gap-3 border-t border-gray-borders pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-medium">{t("reasonForCancellation")}</p>
         <Select
           value={reason}
           onValueChange={(value) => setReason(value as ReturnReason)}
-          triggerClass="w-[320px] h-11 justify-between"
+          triggerClass="w-full sm:w-[320px] h-11 rounded-[10px] justify-between"
           items={returnReasons.map((r) => ({
             label: t(r.labelKey),
             value: r.value,
@@ -93,7 +93,7 @@ export default function CancelItemsForm({ orderNumber, items }: Props) {
         />
       </div>
 
-      <div className="mt-6 flex items-center justify-between border-t border-border pt-6">
+      <div className="mt-5 flex flex-col gap-4 border-t border-gray-borders pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-2 text-sm text-gray">
           <InfoIcon className="size-4 text-orange" />
           {t("cancellationCannotBeReversed")}
@@ -104,7 +104,7 @@ export default function CancelItemsForm({ orderNumber, items }: Props) {
           onClick={() =>
             reason && cancelItems(orderNumber, [...selectedIds], reason)
           }
-          className="h-12 rounded-md bg-blue-3 px-6 font-semibold text-white"
+          className="h-11 w-full rounded-[10px] bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700 sm:w-auto"
         >
           {t(
             selectedIds.size > 1

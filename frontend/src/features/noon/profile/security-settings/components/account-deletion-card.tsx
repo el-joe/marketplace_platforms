@@ -9,7 +9,7 @@ export default async function AccountDeletionCard() {
   return (
     <DeleteAccountDialog
       trigger={
-        <button type="button" className="block w-full hover:bg-gray-2/40">
+        <button type="button" className="block w-full transition-colors hover:bg-gray-5">
           <SettingsRow
             icon={<Trash2Icon className="size-5 text-red" />}
             title={t("accountDeletion")}

@@ -21,7 +21,7 @@ export default function SortSelect({ label, labels }: Props) {
         onChange={(event) =>
           setSort(event.target.value === "default" ? null : event.target.value)
         }
-        className="rounded-md border border-border bg-white px-2 py-1.5 text-sm"
+        className="h-10 rounded-lg border border-border bg-white px-3 text-sm font-medium"
       >
         {CATEGORY_SORTS.map((item) => (
           <option key={item} value={item}>

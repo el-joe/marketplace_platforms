@@ -68,6 +68,8 @@ return [
         'vendor_warehouse' => 'Vendor Warehouse',
         'deliver_to' => 'Deliver To',
         'address_unavailable' => 'Address not available',
+        'open_in_maps' => 'Open in Maps',
+        'open_in_maps_hint' => 'Directions to the delivery address',
         'customer' => 'Customer',
         'call' => 'Call',
         'items_count' => 'Items',

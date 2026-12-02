@@ -3,7 +3,7 @@ import { CalendarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/src/components/ui/button";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import Card from "@/src/components/shared/Card";
 import Price from "@/src/components/shared/Price";
 import { cn } from "@/src/lib/utils";
@@ -19,7 +19,7 @@ export default function UnifiedBookingCard({ booking }: Props) {
   const t = useTranslations("myBookings");
 
   return (
-    <Card className="overflow-hidden flex flex-col shadow-sm border border-border">
+    <Card className="rounded-[14px] overflow-hidden flex flex-col border border-gray-borders">
       <div className="flex flex-col gap-3 p-4 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -30,9 +30,9 @@ export default function UnifiedBookingCard({ booking }: Props) {
               {t("columns.bookingNumber")}: {booking.booking_number}
             </p>
           </div>
-          <Badge variant={bookingStatusVariant(booking.status)} className="shrink-0">
+          <StatusBadge tone={toneFromVariant(bookingStatusVariant(booking.status))} className="shrink-0">
             {t(`status.${toDisplayStatus(booking.status)}`)}
-          </Badge>
+          </StatusBadge>
         </div>
 
         <span className="inline-flex w-fit items-center gap-1 bg-gray-2 rounded-full px-2.5 py-1 text-xs font-medium text-light">

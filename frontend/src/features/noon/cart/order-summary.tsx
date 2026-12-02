@@ -7,9 +7,9 @@ export default function OrderSummary() {
   const t = useTranslations("cart");
   const { cart } = useCartContext();
   return (
-    <div className="p-4 bg-white rounded-[16px]">
+    <div className="p-5 bg-white rounded-2xl shadow-e1">
       <div className="flex gap-2 items-center mb-4">
-        <h3 className="font-bold">{t("orderSummary")}</h3>
+        <h3 className="text-lg font-bold text-light">{t("orderSummary")}</h3>
         <p className="py-1 px-2 rounded-full bg-gray-2 text-gray text-xs">
           {cart?.cart.summary.item_count} {t("items")}
         </p>

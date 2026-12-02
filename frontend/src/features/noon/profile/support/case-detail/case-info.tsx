@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import Card from "@/src/components/shared/Card";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import { Separator } from "@/src/components/ui/separator";
 import type { CaseDetails } from "../types";
 import { priorityVariant, statusVariant } from "../case-status";
@@ -23,19 +23,19 @@ export default function CaseInfo({ data }: Props) {
   const t = useTranslations("support");
 
   return (
-    <Card className="border border-border p-6 flex flex-col gap-4 lg:sticky lg:top-6">
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5 flex flex-col gap-4 lg:sticky lg:top-6">
       <div>
         <p className="text-xs text-gray uppercase tracking-wide mb-1">
           {data.mode === "ticket" ? t("columns.number") : t("columns.number")}
         </p>
-        <h2 className="text-lg font-bold text-primary">
+        <h2 className="text-base font-semibold text-primary">
           {data.mode === "ticket" ? data.ticket_number : data.dispute_number}
         </h2>
       </div>
 
-      <Badge variant={statusVariant(data.status)} className="w-fit">
+      <StatusBadge tone={toneFromVariant(statusVariant(data.status))} className="w-fit">
         {t(`status.${data.status}`)}
-      </Badge>
+      </StatusBadge>
 
       <Separator />
 
@@ -49,9 +49,9 @@ export default function CaseInfo({ data }: Props) {
           <InfoRow
             label={t("columns.priority")}
             value={
-              <Badge variant={priorityVariant(data.priority)}>
+              <StatusBadge tone={toneFromVariant(priorityVariant(data.priority))}>
                 {t(`priority.${data.priority}`)}
-              </Badge>
+              </StatusBadge>
             }
           />
         </>

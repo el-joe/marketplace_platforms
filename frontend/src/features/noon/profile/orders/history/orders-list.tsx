@@ -7,7 +7,6 @@ import {
   isNegativeStatus,
 } from "../helpers/to-order-status";
 import type { OrderListItem } from "../helpers/types";
-import Card from "@/src/components/shared/Card";
 
 type Props = {
   orders: OrderListItem[];
@@ -44,13 +43,13 @@ export default async function OrdersList({ orders }: Props) {
   };
 
   return (
-    <div className="mt-6 flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {inProgress.length > 0 && (
-        <Card className="p-6">
-          <h2 className="mb-3 text-[19px] font-bold text-light">
+        <section>
+          <h2 className="mb-3 text-base font-semibold text-primary">
             {t("inProgress")}
           </h2>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {inProgress.map((order) => (
               <OrderGroupCard
                 key={order.order_number}
@@ -58,15 +57,15 @@ export default async function OrdersList({ orders }: Props) {
               />
             ))}
           </div>
-        </Card>
+        </section>
       )}
 
       {completed.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-bold text-gray uppercase">
+          <h2 className="mb-3 text-base font-semibold text-primary">
             {t("completed")}
           </h2>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {completed.map((order) => (
               <OrderGroupCard
                 key={order.order_number}

@@ -25,12 +25,12 @@ export default async function OrderSummary({ order }: Props) {
     <div>
       <Link
         href={`/orders/${order.order_number}`}
-        className="flex items-center gap-2 text-[28px] font-bold"
+        className="flex w-fit items-center gap-2 text-xl font-bold leading-[30px] text-primary hover:text-brand-700 md:text-[22px]"
       >
         {locale === "ar" ? (
-          <ArrowRightIcon className="size-6" />
+          <ArrowRightIcon className="size-5" />
         ) : (
-          <ArrowLeftIcon className="size-6" />
+          <ArrowLeftIcon className="size-5" />
         )}
         {t("orderSummaryTitle")}
       </Link>

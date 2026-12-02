@@ -29,10 +29,9 @@ const MobileNav = () => {
       />
       <Link href={"/"} className="flex-1s">
         <Image
-          src={
-            "https://f.nooncdn.com/mpcms/EN0001/assets/ce4145f1-814e-437b-aea6-ac2985e47d4a.png"
-          }
-          alt="eid sale"
+          // R15: local Nawy mark (was a hot-linked noon "Eid sale" image)
+          src={"/images/logos/logo.webp"}
+          alt="Nawy"
           width={30}
           height={30}
           className="object-contain"

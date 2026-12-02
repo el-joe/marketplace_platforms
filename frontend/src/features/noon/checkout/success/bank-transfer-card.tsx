@@ -30,7 +30,7 @@ export default function BankTransferCard({
     useBankTransferProof(orderNumber, alreadyUploaded);
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-border shadow-xs">
+    <div className="bg-white rounded-2xl p-6 shadow-e1">
       <h3 className="text-lg font-bold text-[#404553] mb-1">
         {t("bankTransferTitle")}
       </h3>
@@ -84,7 +84,7 @@ export default function BankTransferCard({
               type="button"
               disabled={!file || isUploading}
               onClick={submitProof}
-              className="bg-[#3866df] hover:bg-[#2d52b5] text-white"
+              className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               {isUploading ? t("uploadingProof") : t("submitProof")}
             </Button>

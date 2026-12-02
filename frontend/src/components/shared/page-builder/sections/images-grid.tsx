@@ -5,6 +5,8 @@ import Image from "next/image";
 import useLocale from "@/src/hooks/use-locale";
 import { SponsoredLink } from "@/src/components/shared/sponsored-link";
 import { pickLocalized } from "../helpers/pick-localized";
+import { cn } from "@/src/lib/utils";
+import { sectionHeadingClass } from "./section-styles";
 
 export default function ImagesGrid({ data }: { data: Block }) {
   const locale = useLocale();
@@ -16,11 +18,14 @@ export default function ImagesGrid({ data }: { data: Block }) {
   if (!(isPromoTiles ? data.tiles?.length : items?.length)) return null;
   return (
     <div
-      className="flex-1 p-3"
+      className={cn(
+        "flex-1",
+        data?.background_color ? "rounded-2xl p-3 lg:p-5" : "py-1",
+      )}
       style={{ backgroundColor: data?.background_color as string }}
     >
       {!!(data?.config?.title_en || data?.config?.title_ar) && (
-        <h3 className="text-2xl mb-4 font-semibold">
+        <h3 className={cn("mb-3 lg:mb-4", sectionHeadingClass)}>
           {locale === "ar"
             ? data?.config?.title_ar || data?.config?.title_en
             : data?.config?.title_en || data?.config?.title_ar}
@@ -39,7 +44,7 @@ export default function ImagesGrid({ data }: { data: Block }) {
                   isExternal={item?.is_external}
                   ad={item?.ad}
                   isPaid={item?.is_paid}
-                  className="h-30 lg:h-40 xl:h-50 2xl:h-65"
+                  className="h-30 overflow-hidden rounded-xl bg-gray-2 transition-shadow duration-200 hover:shadow-e2 lg:h-40 lg:rounded-2xl xl:h-50 2xl:h-65"
                   style={{
                     width:
                       gridCols > 1
@@ -65,7 +70,7 @@ export default function ImagesGrid({ data }: { data: Block }) {
                 isExternal={item?.is_external}
                 ad={item?.ad}
                 isPaid={item?.is_paid}
-                className="h-30 lg:h-40 xl:h-50 2xl:h-65"
+                className="h-30 overflow-hidden rounded-xl bg-gray-2 transition-shadow duration-200 hover:shadow-e2 lg:h-40 lg:rounded-2xl xl:h-50 2xl:h-65"
                 style={{
                   width:
                     gridCols > 1

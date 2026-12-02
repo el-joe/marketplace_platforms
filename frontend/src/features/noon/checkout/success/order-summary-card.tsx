@@ -39,7 +39,7 @@ export default function OrderSummaryCard({ order }: Props) {
   const warrantyTotal = toAmount(order.warranty_total);
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-border shadow-xs flex flex-col gap-5">
+    <div className="bg-white rounded-2xl p-6 shadow-e1 flex flex-col gap-5">
       <div className="flex items-center gap-2 border-b border-border pb-3">
         <Receipt className="size-5 text-gray-700" />
         <h3 className="font-bold text-lg text-[#404553]">

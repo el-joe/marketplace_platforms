@@ -15,9 +15,9 @@ class TCard extends StatelessWidget {
       color: AppColors.card,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: Padding(
-          padding: padding ?? const EdgeInsets.all(14),
+          padding: padding ?? const EdgeInsetsDirectional.all(16),
           child: child,
         ),
       ),

@@ -32,8 +32,8 @@ const ColorOptionsList = ({
             aria-pressed={isSelected}
             onClick={() => onToggle?.(label, !isSelected)}
             className={cn(
-              "size-[25px]! rounded border border-gray-300 cursor-pointer",
-              isSelected && "ring-2 ring-offset-1 ring-primary",
+              "size-[26px]! rounded-full border border-gray-300 cursor-pointer",
+              isSelected && "ring-2 ring-offset-2 ring-brand-600",
             )}
             style={{ backgroundColor: facetValue.value.en ?? undefined }}
           />

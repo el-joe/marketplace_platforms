@@ -22,8 +22,8 @@ const ShopToolbar = async ({
   const t = await getTranslations("shop");
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-color pt-8 pb-2 mb-8">
-      <h1 className="text-sm font-medium lg:text-base">
+    <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 lg:mb-6">
+      <h1 className="text-base font-bold text-light lg:text-xl">
         {/* Exact total from the API (meta.total), so no "+" and proper plurals. */}
         {t("resultsCountFor", { count: resultsCount, name: categoryName })}
       </h1>

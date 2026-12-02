@@ -66,7 +66,7 @@ const PriceFilter = ({ priceRange }: PriceFilterProps) => {
         <Button
           type="button"
           size="sm"
-          className="h-8 px-1 text-xs text-blue-600"
+          className="h-9 rounded-md border border-brand-600 bg-white px-3 text-xs font-semibold text-brand-700 hover:bg-brand-50"
           onClick={handleApply}
         >
           {t("go")}

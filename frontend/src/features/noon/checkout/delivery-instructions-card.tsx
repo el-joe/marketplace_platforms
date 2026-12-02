@@ -23,15 +23,15 @@ export default function DeliveryInstructionsCard({
   }
 
   return (
-    <div className="p-3 rounded-2xl bg-white flex-1">
-      <h4 className="text-base font-semibold mb-2">
+    <div className="p-4 lg:p-5 rounded-2xl bg-white shadow-e1 flex-1 min-w-64">
+      <h4 className="text-base font-bold text-light mb-3">
         {t("deliveryInstructions")}
       </h4>
       <div className="flex gap-3">
         {instructions.map((s) => (
           <FieldLabel
             key={s.key}
-            className="flex items-center flex-1 p-3 bg-gray-2 rounded-lg gap-3 cursor-pointer"
+            className="flex items-center flex-1 p-3 bg-gray-5 border border-border rounded-xl gap-3 cursor-pointer text-brand-700 transition-colors hover:border-brand-300 has-[[data-checked]]:border-brand-600 has-[[data-checked]]:bg-brand-50"
           >
             {s.key === "get_items_together" ? (
               <TreesIcon />

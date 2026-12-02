@@ -14,7 +14,7 @@ export default function SellerInfoSidebar({ seller }: SellerInfoSidebarProps) {
   return (
     <aside className="w-full lg:w-[340px] xl:w-[380px] shrink-0 pt-16 sm:pt-18 pb-8">
       {/* Seller Store Name */}
-      <h1 className="text-2xl font-bold text-[#3866df] tracking-tight">
+      <h1 className="text-2xl font-bold text-brand-700 tracking-tight">
         {seller.store_name}
       </h1>
 
@@ -36,7 +36,7 @@ export default function SellerInfoSidebar({ seller }: SellerInfoSidebarProps) {
       </div>
 
       {/* Seller Rating & Customers Card */}
-      <div className="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
+      <div className="mt-6 rounded-2xl bg-white p-4 shadow-e1 border border-transparent">
         <div className="grid grid-cols-2 divide-x divide-gray-200 rtl:divide-x-reverse">
           {/* Seller Rating */}
           <div className="pe-4">
@@ -48,7 +48,7 @@ export default function SellerInfoSidebar({ seller }: SellerInfoSidebarProps) {
               <span className="text-2xl sm:text-3xl font-bold text-gray-900">
                 {seller.seller_rating.toFixed(1)}
               </span>
-              <Star className="w-4 h-4 fill-[#006300] stroke-[#006300]" />
+              <Star className="w-4 h-4 fill-brand-600 stroke-brand-600" />
             </div>
             <p className="text-[11px] text-gray-500 mt-1">
               {t("positiveRatings", { pct: seller.positive_ratings_pct })}
@@ -71,18 +71,18 @@ export default function SellerInfoSidebar({ seller }: SellerInfoSidebarProps) {
       </div>
 
       {/* Product as Described Box */}
-      <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
+      <div className="mt-4 rounded-2xl bg-white p-4 shadow-e1 border border-transparent">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs sm:text-sm font-medium text-gray-800 whitespace-nowrap">
             {t("productAsDescribed")}
           </span>
           <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#75a72d] rounded-full transition-all duration-500"
+              className="h-full bg-brand-600 rounded-full transition-all duration-500"
               style={{ width: `${seller.product_as_described_pct}%` }}
             />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-[#006300] whitespace-nowrap">
+          <span className="text-xs sm:text-sm font-bold text-brand-700 whitespace-nowrap">
             {seller.product_as_described_pct}%
           </span>
         </div>

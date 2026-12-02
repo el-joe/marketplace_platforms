@@ -17,7 +17,7 @@ export default async function CancelItems({ order }: Props) {
     <div>
       <Link
         href={`/orders/${order.order_number}`}
-        className="flex items-center gap-2 text-sm text-gray"
+        className="flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
       >
         {locale === "ar" ? (
           <ArrowRightIcon className="size-4" />
@@ -27,7 +27,7 @@ export default async function CancelItems({ order }: Props) {
         {t("backToOrderDetails")}
       </Link>
 
-      <h1 className="mt-3 text-[28px] font-bold">{t("cancelItems")}</h1>
+      <h1 className="mt-3 text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("cancelItems")}</h1>
       <p className="mt-1 text-sm text-gray">{t("cancelItemsSubtitle")}</p>
 
       <div className="mt-6">

@@ -45,13 +45,13 @@ export default function PaymentMethodSelector({
               <label
                 key={option.id}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium",
+                  "flex items-center gap-3 rounded-xl border px-3 py-3 text-sm font-medium transition-colors",
                   disabled
                     ? "cursor-not-allowed opacity-50 border-input"
                     : "cursor-pointer",
                   !disabled && selectedId === option.id
-                    ? "border-blue-3 text-blue-3 bg-blue-3/5"
-                    : "border-input",
+                    ? "border-brand-600 text-brand-800 bg-brand-50 ring-1 ring-brand-600"
+                    : "border-input hover:border-brand-300",
                 )}
               >
                 <input

@@ -11,9 +11,9 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/info_row.dart';
 import '../../shared/widgets/paged_list_view.dart';
-import '../../shared/widgets/stat_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../../shared/widgets/t_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'finance_repository.dart';
 
 /// Wallet / revenue / payouts / sales report — all read-only.
@@ -77,25 +77,39 @@ class _WalletTab extends ConsumerWidget {
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: StatCard(
-                  label: l10n.balance,
-                  value: MoneyFormatter.format(w['balance'], currency),
-                  icon: Icons.account_balance_wallet,
+          Container(
+            padding: const EdgeInsetsDirectional.all(20),
+            decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(AppRadius.card)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.account_balance_wallet, color: AppColors.onBrand, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.balance, style: TextStyle(color: AppColors.onBrand.withValues(alpha: 0.85))),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: StatCard(
-                  label: l10n.pendingBalance,
-                  value: MoneyFormatter.format(w['pending_balance'], currency),
-                  icon: Icons.hourglass_empty,
-                  color: AppColors.warning,
+                const SizedBox(height: 8),
+                Text(
+                  MoneyFormatter.format(w['balance'], currency),
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.onBrand),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Icon(Icons.hourglass_empty, color: AppColors.onBrand, size: 16),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${l10n.pendingBalance}  ${MoneyFormatter.format(w['pending_balance'], currency)}',
+                        style: const TextStyle(color: AppColors.onBrand, fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           if (w['is_frozen'] == true) ...[
             const SizedBox(height: 8),
@@ -135,7 +149,11 @@ class _WalletTab extends ConsumerWidget {
         return TCard(
           child: Row(
             children: [
-              Icon(isDebit ? Icons.south_west : Icons.north_east, color: isDebit ? AppColors.error : AppColors.success, size: 20),
+              IconTile(
+                icon: isDebit ? Icons.south_west : Icons.north_east,
+                color: isDebit ? AppColors.error : AppColors.success,
+                size: 36,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -169,7 +187,7 @@ class _RevenueTab extends ConsumerWidget {
     Future<void> refresh() => ref.refresh(revenueProvider.future);
 
     return async.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(count: 4),
       error: (e, _) => ErrorView(error: e, onRetry: refresh),
       data: (data) {
         final summary = asMapList(data['summary']);

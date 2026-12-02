@@ -34,8 +34,8 @@ export default function ScopeTabs({ scope, sort, labels, ariaLabel }: Props) {
               className={cn(
                 "whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
                 item === scope
-                  ? "border-black bg-black text-white"
-                  : "border-border bg-white text-black hover:bg-gray-50",
+                  ? "border-brand-600 bg-brand-600 text-white"
+                  : "border-border bg-white text-light hover:border-brand-300 hover:bg-brand-50",
               )}
             >
               {labels[item]}

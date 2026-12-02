@@ -61,6 +61,10 @@ Rule: one design system, one token source per platform, one lead deciding. Subag
 | D13 | 12-02 | Competitor name in classifieds copy ("Sell anything on OpenSooq") replaced by Nawy | Copy-only; brief forbids using reference brands |
 | D14 | 12-02 | Page-builder bugs (preview 404, audience mismatch, unsanitised `text_block`) documented, not fixed | They change behaviour/render output → owner approval |
 | D15 | 12-02 | Figma file created in the owner's Pro team (the other plan has a view-only seat) | Only plan with edit rights |
+| D16 | 12-02 | Phase 2: storefront PB sections restyled (owner Q1); customer_app frozen (Q2); R1–R19, visibility changes and hub screens approved (Q3) | Owner answers in chat, recorded in 12 §5 |
+| D17 | 12-02 | Hubs are new read-only landing pages that link to the existing screens; no existing screen is replaced or merged | Approval covers new pages, not replacing old ones |
+| D18 | 12-02 | `finance_admin` keeps refund approve/reject via `transactions.view` (R14 side effect) | Owner: "Keep it" |
+| D19 | 12-02 | Finance view permissions added to the seeder; `public/docs` moved behind admin login at `/docs/internal` | Owner: "Yes, do both" |
 
 ## 6. Risks
 | Risk | Mitigation |
@@ -73,3 +77,4 @@ Rule: one design system, one token source per platform, one lead deciding. Subag
 ## 7. Links
 - Figma redesign file: https://www.figma.com/design/jxBNi8Fkc8AdRNRv3X0mjc (node ids in `figma/state-ledger.json`)
 - Existing (do not overwrite): https://www.figma.com/design/h5y36xjhChPLESjy4BI0ZN
+- Phase 2 plan: [12-phase-2-gap-plan.md](12-phase-2-gap-plan.md)

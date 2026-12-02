@@ -90,7 +90,7 @@ export default function CartItem({
           <div className="flex items-start gap-3">
             {/* title */}
             <Link href={`/products/${item.listing_id}`} className="flex-1">
-              <h3 className="font-semibold flex-1 line-clamp-2">
+              <h3 className="font-semibold flex-1 line-clamp-2 text-light hover:text-brand-700">
                 {locale === "ar" ? item.product_name_ar : item.product_name_en}
               </h3>
             </Link>
@@ -104,8 +104,9 @@ export default function CartItem({
             {/* remove button */}
             <Button
               className={
-                "p-2 rounded-md bg-gray-3 text-red border border-border hidden lg:inline-flex"
+                "size-9 p-2 rounded-lg bg-white text-red border border-border hidden lg:inline-flex hover:bg-red-50 hover:border-red-200"
               }
+              aria-label={t("remove")}
               onClick={() => removeItem(item.id)}
               disabled={isMutating}
             >
@@ -113,7 +114,7 @@ export default function CartItem({
             </Button>
           </div>
           {/* variants */}
-          <p className="text-xs bg-gray-2 border border-border py-0.5 px-1 rounded-md w-fit line-clamp-1">
+          <p className="text-xs bg-gray-5 border border-border py-0.5 px-2 rounded-full w-fit line-clamp-1 text-light">
             {item.variant_name}
           </p>
           {/* small screen price */}

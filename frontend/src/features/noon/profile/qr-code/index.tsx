@@ -16,10 +16,10 @@ export default async function QrCode() {
 
   return (
     <>
-      <h1 className="text-[28px] font-bold  text-light">{t("qrCodeTitle")}</h1>
-      <p className="mt-1 text-gray">{t("qrCodeSubtitle")}</p>
+      <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("qrCodeTitle")}</h1>
+      <p className="mt-1 text-sm text-gray">{t("qrCodeSubtitle")}</p>
 
-      <Card className="mt-4 flex flex-col items-center gap-4 p-6">
+      <Card className="rounded-[14px] border border-gray-borders mt-4 flex flex-col items-center gap-4 p-6 md:p-8">
         {qrCode?.qr_url ? (
           <>
             <div className="relative size-39.5 shrink-0">

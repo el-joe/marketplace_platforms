@@ -51,7 +51,7 @@ export default function SuccessHeader({ order }: Props) {
     order.payment_status?.toLowerCase() === "completed";
 
   return (
-    <div className="bg-white rounded-2xl p-6 md:p-8 border border-border shadow-xs">
+    <div className="bg-white rounded-2xl p-6 md:p-8 shadow-e1">
       <div className="flex flex-col items-center text-center">
         {/* Animated Checkmark Circle */}
         <div className="relative mb-4">
@@ -81,7 +81,7 @@ export default function SuccessHeader({ order }: Props) {
             <button
               onClick={handleCopyOrderNumber}
               type="button"
-              className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
               title={t("copyOrderNumber")}
             >
               {copied ? (
@@ -118,7 +118,7 @@ export default function SuccessHeader({ order }: Props) {
             href={`/orders/${order.order_number}`}
             className="flex-1 min-w-40"
           >
-            <Button className="w-full bg-[#3866df] hover:bg-[#2d52b5] text-white font-bold h-12 rounded-xl text-base flex items-center justify-center gap-2 shadow-sm transition-all">
+            <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold h-12 rounded-xl text-base flex items-center justify-center gap-2 shadow-sm transition-all">
               <Truck className="size-5" />
               {t("trackOrder")}
             </Button>

@@ -71,54 +71,7 @@ window.toggleAvailability = function(url, current) {
     });
 };
 
-// ── OTP auto-submit ───────────────────────────────────────────────────────────
-
-document.addEventListener('DOMContentLoaded', () => {
-    const otpInputs = document.querySelectorAll('.otp-digit');
-    if (!otpInputs.length) return;
-
-    otpInputs.forEach((input, i) => {
-        input.addEventListener('input', e => {
-            const v = e.target.value.replace(/\D/g, '');
-            e.target.value = v.slice(0, 1);
-
-            if (v && i < otpInputs.length - 1) {
-                otpInputs[i + 1].focus();
-            }
-
-            // Auto-submit when all filled
-            const allFilled = [...otpInputs].every(el => el.value.length === 1);
-            if (allFilled) {
-                const combined = [...otpInputs].map(el => el.value).join('');
-                const hiddenInput = document.getElementById('otp-combined');
-                if (hiddenInput) {
-                    hiddenInput.value = combined;
-                    document.getElementById('deliver-form')?.dispatchEvent(new Event('otp-ready'));
-                }
-            }
-        });
-
-        input.addEventListener('keydown', e => {
-            if (e.key === 'Backspace' && !input.value && i > 0) {
-                otpInputs[i - 1].focus();
-            }
-        });
-
-        input.addEventListener('paste', e => {
-            e.preventDefault();
-            const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
-            [...otpInputs].forEach((el, idx) => {
-                el.value = pasted[idx] || '';
-            });
-            if (pasted.length >= otpInputs.length) {
-                otpInputs[otpInputs.length - 1].focus();
-                const combined = pasted.slice(0, otpInputs.length);
-                const hiddenInput = document.getElementById('otp-combined');
-                if (hiddenInput) {
-                    hiddenInput.value = combined;
-                    document.getElementById('deliver-form')?.dispatchEvent(new Event('otp-ready'));
-                }
-            }
-        });
-    });
-});
+// ── OTP inputs ────────────────────────────────────────────────────────────────
+// R9: the OTP boxes are wired once, by the inline script in delivery/assignments/show.blade.php
+// (it also feeds Alpine's `otp`). The duplicate binding that lived here was removed; nothing
+// listened to the 'otp-ready' event it dispatched.

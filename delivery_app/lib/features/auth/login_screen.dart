@@ -71,8 +71,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 48),
-                  const Icon(Icons.local_shipping, size: 64, color: AppTheme.primary),
-                  const SizedBox(height: 16),
+                  Center(
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: AppTheme.primary,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Icon(Icons.local_shipping, size: 36, color: AppTheme.onBrand),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     l10n.appTitle,
                     textAlign: TextAlign.center,
@@ -82,7 +92,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Text(
                     l10n.loginSubtitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey.shade600),
+                    style: const TextStyle(color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 40),
                   TextFormField(
@@ -111,10 +121,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(_error!, style: const TextStyle(color: AppTheme.danger)),
+                    Container(
+                      padding: const EdgeInsetsDirectional.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.danger.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.error_outline, color: AppTheme.danger, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(_error!, style: const TextStyle(color: AppTheme.danger))),
+                        ],
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 24),
-                  PrimaryButton(label: l10n.signIn, onPressed: _submit, loading: _loading),
+                  SizedBox(
+                    height: 52,
+                    child: PrimaryButton(label: l10n.signIn, onPressed: _submit, loading: _loading),
+                  ),
                 ],
               ),
             ),

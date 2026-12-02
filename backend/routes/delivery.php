@@ -46,6 +46,8 @@ Route::domain('delivery.' . config('app.domain'))
             Route::prefix('notifications')->name('notifications.')
                 ->controller(NotificationController::class)
                 ->group(function () {
+                    // R19: bell "View all" target (was a 404 on the delivery domain).
+                    Route::get('/',              'index')->name('index');
                     Route::get('/recent',        'recent')->name('recent');
                     Route::get('/unread-count',  'unreadCount')->name('unread-count');
                     Route::post('/mark-all-read','markAllRead')->name('mark-all-read');

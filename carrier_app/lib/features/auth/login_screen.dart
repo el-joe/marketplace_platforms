@@ -82,9 +82,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 48),
-                  const Icon(Icons.local_shipping, size: 64, color: AppTheme.primary),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 32),
+                  Center(
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: AppTheme.brand,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Icon(Icons.local_shipping, size: 36, color: AppTheme.onBrand),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     l10n.appTitle,
                     textAlign: TextAlign.center,
@@ -123,10 +133,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(_error!, style: const TextStyle(color: AppTheme.danger)),
+                    Container(
+                      padding: const EdgeInsetsDirectional.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.danger.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.error_outline, color: AppTheme.danger, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(_error!, style: const TextStyle(color: AppTheme.danger))),
+                        ],
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 24),
-                  PrimaryButton(label: l10n.signIn, onPressed: _submit, loading: _loading),
+                  SizedBox(
+                    height: 52,
+                    child: PrimaryButton(label: l10n.signIn, onPressed: _submit, loading: _loading),
+                  ),
                 ],
               ),
             ),

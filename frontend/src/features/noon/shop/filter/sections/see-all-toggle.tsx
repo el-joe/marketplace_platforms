@@ -22,7 +22,7 @@ const SeeAllToggle = ({
       type="button"
       variant="link"
       size="sm"
-      className="h-auto self-start p-0 text-xs text-blue"
+      className="h-auto self-start p-0 text-xs font-semibold text-brand-700"
       onClick={onToggle}
     >
       {expanded ? t("seeLess") : t("seeAll", { count: totalCount })}

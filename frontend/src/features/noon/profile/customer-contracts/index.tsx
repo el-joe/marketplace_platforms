@@ -1,3 +1,4 @@
+import AccountEmptyState from "@/src/components/account/account-empty-state";
 import { getTranslations } from "next-intl/server";
 import Pagination from "@/src/components/shared/pagination";
 import { getMyContracts } from "@/src/services/customer-contracts";
@@ -13,11 +14,11 @@ export default async function CustomerContracts({ page }: Props) {
 
   return (
     <div>
-      <h1 className="text-[28px] font-bold text-primary">{t("title")}</h1>
+      <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("title")}</h1>
       <p className="text-sm text-gray mt-1">{t("subtitle")}</p>
 
       {items.length === 0 ? (
-        <p className="py-16 text-center text-sm text-gray">{t("empty")}</p>
+        <AccountEmptyState className="mt-6" title={t("empty")} />
       ) : (
         <div className="mt-6 flex flex-col gap-3">
           {items.map((contract) => (

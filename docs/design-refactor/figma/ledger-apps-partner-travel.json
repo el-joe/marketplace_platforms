@@ -1,0 +1,51 @@
+{
+  "stream": "apps-partner-travel",
+  "fileKey": "jxBNi8Fkc8AdRNRv3X0mjc",
+  "sessionId": "8a8b22ad-3ce4-4b30-a394-824ff7255d4b",
+  "date": "2026-12-02",
+  "page": { "name": "15a Apps — Partner & Travel", "id": "20:2" },
+  "notes": "All frames 390x844, Color collection explicitly set to the Dark mode (apps are dark). Colours bound to Color variables, text uses EN/* (Inter) and AR/* (Cairo) text styles, icons are instances of the 01 Design System Heroicons components, status pills are instances of Status Badge (2:69). Travel active tab label uses ocean #38BDF8 (no variable for the travel identity accent).",
+  "reused": {
+    "Status Badge": "2:69",
+    "Icons": "3:2 (component instances)",
+    "Color variables": "VariableCollectionId:1:97 (mode Dark)",
+    "Text styles": "EN/* and AR/*"
+  },
+  "localComponents": {
+    "holder": "20:3",
+    "Apps/App Bar (Dir=LTR|RTL; Title, Action, Back, Show action, Bell)": "20:24",
+    "Apps/Section Header (Dir; Title, Action, Show action)": "20:31",
+    "Apps/List Row (Dir; Title, Subtitle, Meta, Amount, Leading, Show meta, Show status, Show amount; exposed status badge)": "20:58",
+    "Apps/Menu Tile (Dir; Label)": "20:73",
+    "Apps/Detail Row (Dir; Label, Value)": "20:80",
+    "Apps/Nav Item (State=Active|Inactive; Label)": "20:89",
+    "Apps/Skeleton Row": "20:90"
+  },
+  "frames": {
+    "partner_app": {
+      "login-en": "22:131",
+      "home-en": "22:155",
+      "home-ar": "22:304",
+      "orders-en": "22:453",
+      "order-detail-en": "23:221",
+      "order-detail-ar": "23:338",
+      "listings-products-en": "23:455",
+      "finance-en": "23:553",
+      "notifications-en": "23:663",
+      "state-loading-skeleton": "23:715",
+      "state-empty": "23:790",
+      "state-error": "23:835"
+    },
+    "travel_app": {
+      "login-en": "23:2905",
+      "dashboard-en": "23:2928",
+      "dashboard-ar": "23:3076",
+      "bookings-en": "23:3224",
+      "booking-detail-en": "23:3345",
+      "booking-detail-ar": "23:3407",
+      "finance-wallet-en": "23:3469",
+      "notifications-en": "23:3570"
+    },
+    "labels": ["23:3613", "23:3614"]
+  }
+}

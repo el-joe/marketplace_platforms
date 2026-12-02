@@ -9,14 +9,14 @@ export default function ChatList() {
   const t = useTranslations("chat");
   const { data, isLoading, isError } = useChatList();
 
-  if (isLoading) return <p className="p-6 text-sm text-gray-500">{t("loading")}</p>;
+  if (isLoading) return <p className="rounded-[14px] border border-gray-borders bg-white p-6 text-sm text-gray">{t("loading")}</p>;
   if (isError) return <p className="p-6 text-sm text-red">{t("loadFailed")}</p>;
   if (!data?.length) {
-    return <p className="p-6 text-sm text-gray-500">{t("empty")}</p>;
+    return <p className="rounded-[14px] border border-gray-borders bg-white px-6 py-12 text-center text-sm text-gray">{t("empty")}</p>;
   }
 
   return (
-    <ul className="divide-y divide-border-color rounded-2xl border border-border-color bg-white">
+    <ul className="divide-y divide-gray-borders overflow-hidden rounded-[14px] border border-gray-borders bg-white">
       {data.map((chat) => (
         <li key={chat.id}>
           <Link

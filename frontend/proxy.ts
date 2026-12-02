@@ -26,6 +26,11 @@ const PROTECTED_ROUTES = [
   "/noon-credits",
   "/gift-cards",
   "/notifications",
+  // R7 (owner-approved 2 Dec 2026): these account pages 500 (or render) for guests.
+  "/tickets",
+  "/my-contracts",
+  "/nawy-card",
+  "/chats",
 ];
 
 function isAuthenticated(request: NextRequest): boolean {

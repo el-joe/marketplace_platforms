@@ -1,4 +1,6 @@
 import { getTranslations } from "next-intl/server";
+import PageHeaderBand from "@/src/components/shared/page-header-band";
+import EmptyStateCard from "@/src/components/shared/empty-state-card";
 import getLocale from "@/src/helpers/getLocale";
 import { getHomeService } from "@/src/features/noon/home/api/get";
 import { toRenderableSections } from "@/src/components/shared/page-builder/helpers/to-renderable-sections";
@@ -23,14 +25,12 @@ export default async function Deals() {
   const heading = title?.[locale] || title?.en || tHome("dealsPageTitle");
 
   return (
-    <main className="container py-4 flex flex-col gap-4">
-      <h1 className="text-lg lg:text-2xl font-bold">{heading}</h1>
+    <main className="container py-4 lg:py-6 flex flex-col gap-4 lg:gap-6">
+      <PageHeaderBand title={heading} variant="tinted" />
       {products.length > 0 ? (
         <ProductsGrid products={products} />
       ) : (
-        <p className="py-24 text-center text-lg font-semibold text-primary">
-          {tShop("noProductsFound")}
-        </p>
+        <EmptyStateCard art="no-products" title={tShop("noProductsFound")} />
       )}
     </main>
   );

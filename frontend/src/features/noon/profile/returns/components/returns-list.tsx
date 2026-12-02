@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import OrderGroupCard from "@/src/components/shared/order-group-card";
-import Card from "@/src/components/shared/Card";
 import {
   getReturnStatusLabelKey,
   isNegativeReturnStatus,
@@ -17,8 +16,8 @@ export default async function ReturnsList({ returns }: Props) {
   const locale = await getLocale();
 
   return (
-    <Card className="mt-6 p-6">
-      <div className="flex flex-col gap-4">
+    <div>
+      <div className="flex flex-col gap-3">
         {returns.map((returnRequest) => {
           const labelKey = getReturnStatusLabelKey(returnRequest.status);
 
@@ -47,6 +46,6 @@ export default async function ReturnsList({ returns }: Props) {
           );
         })}
       </div>
-    </Card>
+    </div>
   );
 }

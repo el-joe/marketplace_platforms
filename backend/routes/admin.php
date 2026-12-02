@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdCampaignController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminGiftCardController;
+use App\Http\Controllers\Admin\AdminHubController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminListingInventoryController;
 use App\Http\Controllers\Admin\AdminListingReviewController;
@@ -142,6 +143,7 @@ use App\Http\Controllers\Admin\WarrantyPurchaseController;
 use App\Http\Controllers\Admin\WishlistOverviewController;
 use App\Http\Controllers\Api\QrCodeController;
 use App\Http\Controllers\NotificationController;
+use App\Services\NavigationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
@@ -206,6 +208,17 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
     Route::get('/dashboard/top-sellers', [DashboardController::class, 'topSellers'])->middleware('admin.permission:dashboard.view')->name('dashboard.top-sellers');
     Route::get('/dashboard/pending-items', [DashboardController::class, 'pendingItems'])->middleware('admin.permission:dashboard.view')->name('dashboard.pending-items');
     Route::get('/dashboard/low-stock', [DashboardController::class, 'lowStock'])->middleware('admin.permission:dashboard.view')->name('dashboard.low-stock');
+
+    // ─── Hubs (redesign Phase 2, owner-approved): read-only landing pages linking existing screens.
+    // Permission = any-of the linked screens' own route permissions (NavigationService::ADMIN_HUB_PERMISSIONS).
+    Route::prefix('hubs')->name('hubs.')->group(function () {
+        Route::get('/finance', [AdminHubController::class, 'finance'])->name('finance')
+            ->middleware('admin.permission:'.NavigationService::ADMIN_HUB_PERMISSIONS['finance']);
+        Route::get('/people', [AdminHubController::class, 'people'])->name('people')
+            ->middleware('admin.permission:'.NavigationService::ADMIN_HUB_PERMISSIONS['people']);
+        Route::get('/reports', [AdminHubController::class, 'reports'])->name('reports')
+            ->middleware('admin.permission:'.NavigationService::ADMIN_HUB_PERMISSIONS['reports']);
+    });
 
     // ─── Products ─────────────────────────────────────────────────────────────────
     Route::prefix('products')->name('products.')->middleware('admin.permission:products.view')->group(function () {
@@ -2290,6 +2303,12 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::get('/features/warranties', [DocsController::class, 'warranties'])->name('features.warranties');
         Route::get('/features/classifieds', [DocsController::class, 'classifieds'])->name('features.classifieds');
         Route::get('/features/travel', [DocsController::class, 'travelFeature'])->name('features.travel');
+
+        // Internal developer docs (moved out of public/docs; admin login required).
+        Route::redirect('/internal', '/docs/internal/index.html');
+        Route::get('/internal/{page}', [DocsController::class, 'internal'])
+            ->where('page', '[a-z0-9-]+\.html')
+            ->name('internal');
     });
 
 }); // end auth.admin middleware group

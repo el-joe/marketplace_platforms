@@ -9,7 +9,7 @@ export default async function ChangePasswordCard() {
   return (
     <Link
       href="/security-settings/change-password"
-      className="block hover:bg-gray-2/40"
+      className="block transition-colors hover:bg-gray-5"
     >
       <SettingsRow
         icon={<KeyRoundIcon className="size-5" />}

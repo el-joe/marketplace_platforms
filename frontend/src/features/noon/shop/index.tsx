@@ -10,6 +10,7 @@ import { PlacementBanner as PlacementBannerType } from "@/src/types/placement-ba
 import { Facets } from "@/src/features/noon/shop/types";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import EmptyStateCard from "@/src/components/shared/empty-state-card";
 
 interface Props {
   pageBuilderData: PageBuilder | null;
@@ -64,21 +65,20 @@ export default async function Shop({
         {products.length > 0 ? (
           <ProductsGrid products={products} />
         ) : (
-          <div className="flex flex-col items-center gap-3 py-24 text-center">
-            <p className="text-lg font-semibold text-primary">
-              {t("noProductsFound")}
-            </p>
-            <p className="text-sm text-gray">{t("tryAdjustingFilters")}</p>
-          </div>
+          <EmptyStateCard
+            art="no-results"
+            title={t("noProductsFound")}
+            description={t("tryAdjustingFilters")}
+          />
         )}
       </div>
       {totalPages > 1 && <Pagination totalPages={totalPages} />}
 
-      <div className="my-8 flex flex-col items-center gap-2 text-center">
-        <p className="text-sm text-gray">{t("cantFindIt")}</p>
+      <div className="my-8 flex flex-col items-center gap-3 rounded-xl border border-border bg-white p-5 text-center sm:flex-row sm:justify-between sm:text-start">
+        <p className="text-sm font-semibold text-light">{t("cantFindIt")}</p>
         <Link
           href="/special-requests/create"
-          className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white"
+          className="rounded-lg border border-brand-600 bg-white px-5 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
         >
           {t("sendSpecialRequest")}
         </Link>

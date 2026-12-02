@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import Card from "@/src/components/shared/Card";
 import LocalDateTime from "@/src/components/shared/local-date-time";
 import type { MyContractDetail } from "@/src/services/customer-contracts";
@@ -33,10 +33,10 @@ export default async function CustomerContractDetail({ contract }: Props) {
       </Link>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-[28px] font-bold text-primary">{contract.name}</h1>
-        <Badge variant={STATUS_VARIANT[contract.status]}>
+        <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{contract.name}</h1>
+        <StatusBadge tone={toneFromVariant(STATUS_VARIANT[contract.status])}>
           {t(`status.${contract.status}`)}
-        </Badge>
+        </StatusBadge>
         {contract.download_url && (
           <ContractDownloadButton
             downloadUrl={contract.download_url}
@@ -52,7 +52,7 @@ export default async function CustomerContractDetail({ contract }: Props) {
         <p className="text-sm text-gray">{t("supersededNote")}</p>
       )}
 
-      <Card className="grid grid-cols-1 gap-3 p-4 border border-border sm:grid-cols-2">
+      <Card className="rounded-[14px] grid grid-cols-1 gap-3 p-4 border border-gray-borders sm:grid-cols-2">
         {facts
           .filter(([, value]) => value)
           .map(([label, value]) => (
@@ -65,7 +65,7 @@ export default async function CustomerContractDetail({ contract }: Props) {
 
       <p className="text-xs text-gray">{t("recordedNote")}</p>
 
-      <Card className="p-4 border border-border">
+      <Card className="rounded-[14px] p-4 border border-gray-borders">
         <h2 className="mb-3 text-base font-semibold">{t("acceptedText")}</h2>
         <ContractDocument contract={contract} />
       </Card>

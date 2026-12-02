@@ -23,13 +23,13 @@ export default function ProfileForm({ children, profile }: Props) {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
         {children}
 
         <Button
           type="submit"
           disabled={!isDirty || !isValid || isSaving}
-          className="bg-blue-3 text-white uppercase font-semibold px-10 h-12 rounded-md mt-6 disabled:opacity-50"
+          className="bg-brand-600 hover:bg-brand-700 text-white uppercase font-semibold px-10 h-11 rounded-[10px] mt-2 w-full sm:w-fit disabled:opacity-50"
           isLoading={isSaving}
           text={t("updateProfile")}
         />

@@ -15,12 +15,12 @@ export default function Cart() {
   const { cart, isLoading } = useCartContext();
   const isEmpty = !!cart?.cart.items.length;
   return (
-    <div className="bg-gray-4 py-4 lg:py-8">
+    <div className="bg-gray-5 py-4 pb-24 md:pb-8 lg:py-8">
       <div className="max-w-304 mx-auto">
         {isLoading ? (
           <div className="flex flex-col gap-4 w-full">
             {Array.from({ length: 6 }).map((e, i) => (
-              <Skeleton key={i} className="w-full h-32" />
+              <Skeleton key={i} className="w-full h-32 rounded-2xl" />
             ))}
           </div>
         ) : !isEmpty ? (

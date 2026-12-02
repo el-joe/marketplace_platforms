@@ -20,6 +20,7 @@ use App\Models\PageRevision;
 use App\Models\PageSection;
 use App\Models\SliderSlide;
 use App\Models\Vendor;
+use App\Support\HtmlSanitizer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -146,7 +147,8 @@ class PageBuilderService
         $slug = $base;
         $suffix = 1;
 
-        while (Page::where('country_id', $countryId)->where('slug', $slug)->exists()) {
+        // R2: soft-deleted pages still hold their slug in the unique index, so check them too.
+        while (Page::withTrashed()->where('country_id', $countryId)->where('slug', $slug)->exists()) {
             $suffix++;
             $slug = "{$base}-{$suffix}";
         }
@@ -195,6 +197,15 @@ class PageBuilderService
 
     public function updateBlockConfig(PageBlock $block, array $config, string $changeType, Admin $admin): int
     {
+        // R1: text_block HTML is admin-authored rich text; clean it on save like static pages do.
+        if ($block->block_type === 'text_block') {
+            foreach (['content_html_en', 'content_html_ar'] as $key) {
+                if (isset($config[$key]) && is_string($config[$key]) && trim($config[$key]) !== '') {
+                    $config[$key] = HtmlSanitizer::clean($config[$key]) ?? '';
+                }
+            }
+        }
+
         return DB::transaction(function () use ($block, $config, $changeType, $admin) {
             $block->config = $config;
             $block->updated_by_admin_id = $admin->id;

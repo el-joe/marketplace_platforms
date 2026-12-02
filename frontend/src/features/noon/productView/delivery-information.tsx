@@ -32,7 +32,7 @@ export default function DeliveryInformation({ deliveryOptions }: Props) {
   }, [deliveryOptions, selectedDelivery, setSelectedDelivery]);
   return (
     <>
-      <h5 className="md:text-gray font-semibold uppercase md:capitalize text-sm md:text-base mb-2 md:mb-3">
+      <h5 className="font-bold uppercase md:capitalize text-sm md:text-base text-light mb-2 md:mb-3">
         {t("deliveryInformation")}
       </h5>
       <div className="flex flex-col">
@@ -57,9 +57,10 @@ export default function DeliveryInformation({ deliveryOptions }: Props) {
             >
               <div
                 className={cn(
-                  "p-2 flex items-center border border-border gap-2 rounded-md",
-                  !isSelected &&
-                    " cursor-pointer hover:bg-main bg-light-blue border-light-blue",
+                  "p-3 flex items-center border gap-2 rounded-xl transition-colors",
+                  isSelected
+                    ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
+                    : "cursor-pointer border-border bg-white hover:border-brand-300 hover:bg-brand-50/50",
                 )}
                 onClick={() => setSelectedDelivery(option.shipping_method_id)}
               >
@@ -69,7 +70,14 @@ export default function DeliveryInformation({ deliveryOptions }: Props) {
               width={80}
               height={30}
             /> */}
-                <p className="text-xs md:text-sm text-gray-3 px-3 py-1 bg-gray font-bold rounded-lg ">
+                <p
+                  className={cn(
+                    "text-xs md:text-sm px-3 py-1 font-bold rounded-full",
+                    isSelected
+                      ? "bg-brand-600 text-white"
+                      : "bg-gray-2 text-light",
+                  )}
+                >
                   {option.badge_label[locale] || option.name[locale]}
                 </p>
                 <p className="text-sm md:text-base">
@@ -77,7 +85,7 @@ export default function DeliveryInformation({ deliveryOptions }: Props) {
                   <span className="font-semibold">{formattedDeliveryDate}</span>
                 </p>
                 {!!option.order_before_seconds && isSelected && (
-                  <p className="text-fg-red bg-light-red p-1 text-sm rounded-sm ms-auto">
+                  <p className="text-fg-red bg-light-red px-2 py-1 text-xs md:text-sm font-semibold rounded-full ms-auto">
                     {t("orderIn")}{" "}
                     {formatSecondsToHM(option.order_before_seconds)}
                   </p>

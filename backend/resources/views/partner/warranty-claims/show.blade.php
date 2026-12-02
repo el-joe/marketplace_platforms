@@ -33,7 +33,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div class="min-w-0">
-                <h1 class="text-lg font-bold text-gray-900">{{ $claim->product->name ?? '—' }}</h1>
+                <h1 class="text-lg font-bold text-gray-900">{{ $claim->product?->localized_name ?? '—' }}</h1>
                 <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                     <span class="font-mono">{{ $claim->claim_number }}</span>
                     <span>·</span>

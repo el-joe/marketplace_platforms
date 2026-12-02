@@ -15,7 +15,7 @@ export default async function AddressesList({ addresses }: Props) {
   const t = await getTranslations("profile");
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 md:gap-4 sm:grid-cols-2">
       <AddNewAddressTile label={t("addNewAddress")} />
 
       {addresses.map((item) => (
@@ -32,7 +32,7 @@ export default async function AddressesList({ addresses }: Props) {
               trigger={
                 <button
                   type="button"
-                  className="shrink-0 cursor-pointer text-sm font-semibold text-blue-3"
+                  className="shrink-0 cursor-pointer text-sm font-semibold text-brand-700"
                 >
                   {t("verifyNow")}
                 </button>

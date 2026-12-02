@@ -9,7 +9,7 @@ type Props = {
 
 export default function OtherDevicesList({ devices }: Props) {
   return (
-    <Card className="divide-y divide-border overflow-hidden">
+    <Card className="rounded-[14px] border border-gray-borders divide-y divide-border overflow-hidden">
       {devices.map((device) => (
         <DeviceRow
           key={device.id}

@@ -9,7 +9,8 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/empty_view.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
+import '../../shared/widgets/list_row.dart';
+import '../../shared/widgets/skeleton_list.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'agents_provider.dart';
 
@@ -41,13 +42,15 @@ class _AgentsListScreenState extends ConsumerState<AgentsListScreen> {
       appBar: AppBar(title: Text(l10n.navAgents)),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.addAgent,
+        backgroundColor: AppTheme.brand,
+        foregroundColor: AppTheme.onBrand,
         onPressed: () => context.push('/agents/new'),
         child: const Icon(Icons.add),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
             child: Column(
               children: [
                 TextField(
@@ -63,11 +66,11 @@ class _AgentsListScreenState extends ConsumerState<AgentsListScreen> {
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
-                  height: 36,
+                  height: 40,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: _statuses.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final status = _statuses[index];
                       final label = status.isEmpty ? l10n.all : statusLabel(l10n, status);
@@ -88,7 +91,7 @@ class _AgentsListScreenState extends ConsumerState<AgentsListScreen> {
           ),
           Expanded(
             child: agentsAsync.when(
-              loading: () => const LoadingView(),
+              loading: () => const SkeletonList(),
               error: (e, _) => ErrorView(
                 message: e is ApiException ? e.message : l10n.agentsLoadFailed,
                 onRetry: () => ref.read(agentsProvider.notifier).refresh(),
@@ -98,25 +101,29 @@ class _AgentsListScreenState extends ConsumerState<AgentsListScreen> {
                   : RefreshIndicator(
                       onRefresh: () => ref.read(agentsProvider.notifier).refresh(),
                       child: ListView.separated(
-                        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
+                        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 88),
                         itemCount: paginated.items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final agent = paginated.items[index];
                           return DCard(
                             onTap: () => context.push('/agents/${agent.id}'),
+                            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 14),
                             child: Row(
                               children: [
+                                ListLeading(initialsOf: agent.name),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(agent.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                      const SizedBox(height: 4),
+                                      const SizedBox(height: 2),
                                       Text(agent.email ?? agent.phone ?? '-',
+                                          textDirection: TextDirection.ltr,
                                           style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                       if (agent.zone?.name != null) ...[
-                                        const SizedBox(height: 4),
+                                        const SizedBox(height: 2),
                                         Text(l10n.zoneLabel(agent.zone!.name!),
                                             style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                       ],
@@ -124,6 +131,7 @@ class _AgentsListScreenState extends ConsumerState<AgentsListScreen> {
                                   ),
                                 ),
                                 StatusChip(status: agent.status),
+                                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
                               ],
                             ),
                           );

@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Card from "@/src/components/shared/Card";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import OrderItemRow from "../../history/order-item-row";
 import { isInProgressStatus } from "../../helpers/to-order-status";
 import type { OrderDetail } from "../../helpers/types";
@@ -18,12 +18,12 @@ export default async function ItemSummaryCard({ order }: Props) {
 
   return (
     <div>
-      <h2 className="font-bold text-lg">{t("itemSummary")}</h2>
+      <h2 className="text-base font-semibold text-primary">{t("itemSummary")}</h2>
 
-      <Card className="mt-3 border border-border p-6">
+      <Card className="rounded-[14px] mt-3 border border-gray-borders p-4 md:p-5">
         {isInProgressStatus(order.status) && (
           <div className="flex items-center gap-3">
-            <Badge variant="green">{statusLabel}</Badge>
+            <StatusBadge tone={toneFromVariant("green")}>{statusLabel}</StatusBadge>
           </div>
         )}
 

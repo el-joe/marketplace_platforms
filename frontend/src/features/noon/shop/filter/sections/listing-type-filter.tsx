@@ -36,7 +36,7 @@ const ListingTypeFilter = () => {
               className={[
                 "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors",
                 isSelected
-                  ? "bg-primary/10 font-semibold text-primary"
+                  ? "bg-brand-50 font-semibold text-brand-800"
                   : "text-primary hover:bg-gray-2",
               ].join(" ")}
               aria-pressed={isSelected}
@@ -44,11 +44,11 @@ const ListingTypeFilter = () => {
               <span
                 className={[
                   "inline-flex h-4 w-4 shrink-0 rounded-full border-2 items-center justify-center",
-                  isSelected ? "border-primary" : "border-gray-400",
+                  isSelected ? "border-brand-600" : "border-gray-400",
                 ].join(" ")}
               >
                 {isSelected && (
-                  <span className="h-2 w-2 rounded-full bg-primary" />
+                  <span className="h-2 w-2 rounded-full bg-brand-600" />
                 )}
               </span>
               {t(opt.labelKey as Parameters<typeof t>[0])}

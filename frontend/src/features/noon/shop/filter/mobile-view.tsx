@@ -29,7 +29,7 @@ const MobileFiltersSheet = ({ facets, locale }: FilterSidebarProps) => {
     <Sheet>
       <SheetTrigger
         render={
-          <Button variant="outline" className="lg:hidden gap-1.5">
+          <Button variant="outline" className="lg:hidden h-10 gap-1.5 rounded-lg bg-white">
             <SlidersHorizontalIcon className="size-4" />
             {t("filters")}
           </Button>
@@ -40,7 +40,7 @@ const MobileFiltersSheet = ({ facets, locale }: FilterSidebarProps) => {
         showCloseButton={false}
         className="overflow-y-auto p-4"
       >
-        <SheetHeader className="sticky top-0 z-10 flex-row items-center justify-between bg-popover p-0">
+        <SheetHeader className="sticky top-0 z-10 -mx-4 -mt-4 mb-2 flex-row items-center justify-between border-b border-border bg-popover px-4 py-3">
           <SheetTitle>{t("filters")}</SheetTitle>
           <SheetClose render={<Button variant="ghost" size="icon-sm" />}>
             <XIcon />

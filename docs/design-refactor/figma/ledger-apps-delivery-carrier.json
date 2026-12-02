@@ -1,0 +1,42 @@
+{
+  "stream": "apps-delivery-carrier",
+  "fileKey": "jxBNi8Fkc8AdRNRv3X0mjc",
+  "date": "2026-12-02",
+  "page": { "name": "15b Apps — Delivery & Carrier", "id": "22:2" },
+  "reused_from_01_design_system": {
+    "variables": ["Color/* (Light for delivery, Dark mode explicit on carrier frames)", "Primitives green/600 (delivery accent)", "Primitives amber/600 (carrier accent)"],
+    "text_styles": ["EN/* (Inter)", "AR/* (Cairo)"],
+    "components": { "Button": "2:50", "Status Badge": "2:69", "Icon/*": "3:5…3:80" }
+  },
+  "local_components": {
+    "Apps/Nav Tab": { "id": "22:19", "variants": { "Delivery/Default": "22:3", "Delivery/Active": "22:7", "Carrier/Default": "22:11", "Carrier/Active": "22:15" } },
+    "Delivery/Task Card": { "id": "22:78", "variants": { "LTR": "22:20", "RTL": "22:49" } },
+    "Carrier/List Row": { "id": "22:103", "variants": { "LTR": "22:79", "RTL": "22:91" }, "props": ["Show icon#24:0", "Show initials#24:3"] },
+    "Apps/KPI Tile": { "id": "22:116", "variants": { "LTR": "22:104", "RTL": "22:110" } }
+  },
+  "frames": {
+    "delivery_app": {
+      "Login — EN": "23:1524",
+      "Home (task queue) — EN": "23:1558",
+      "Deliveries (Active · Completed today) — EN": "23:1852",
+      "Delivery detail + sticky action bar — EN": "23:5312",
+      "Proof — OTP sheet — EN": "23:5450",
+      "Earnings summary — EN": "23:5484",
+      "Notifications — EN": "23:5556",
+      "Home (task queue) — AR-RTL": "23:1705",
+      "Delivery detail + sticky action bar — AR-RTL": "23:5384"
+    },
+    "carrier_app": {
+      "Login — EN": "24:3987",
+      "Monitoring dashboard — EN": "24:4023",
+      "Assignments — EN": "24:4313",
+      "Agents list — EN": "24:4438",
+      "Agent detail — EN": "24:4650",
+      "Notifications — EN": "24:4717",
+      "Monitoring dashboard — AR-RTL": "24:4168",
+      "Agents list — AR-RTL": "24:4544"
+    }
+  },
+  "frame_size": "390x844",
+  "notes": "No existing page or node was edited. Carrier frames use the Color collection's Dark mode (Figma Nawy/Dark), code keeps its slate canvas. picked_up is shown with the Info badge tone because the Status Badge set has no violet tone; code keeps violet #7C3AED."
+}

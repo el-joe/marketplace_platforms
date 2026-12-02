@@ -57,7 +57,7 @@ export default async function Rating({
       </div>
       <div className="pe-3 hidden lg:block">
         <div className="flex items-center gap-1 mb-3">
-          <div className="w-6 h-6 rounded-full bg-main grid place-items-center border">
+          <div className="w-6 h-6 rounded-full bg-brand-50 text-brand-700 grid place-items-center">
             <StarIcon className="w-4 h-4" />
           </div>
           <p className="font-semibold">{t("HowDoIReviewThisProduct?")}</p>
@@ -66,7 +66,7 @@ export default async function Rating({
           {t("HowDoIReviewThisProductDescription")}
         </p>
         <div className="flex items-center gap-1 mt-5 mb-3">
-          <div className="w-6 h-6 rounded-full bg-main grid place-items-center border">
+          <div className="w-6 h-6 rounded-full bg-brand-50 text-brand-700 grid place-items-center">
             <StarIcon className="w-4 h-4" />
           </div>
           <p className="font-semibold">{t("WhereDoTeReviewsComeFrom?")}</p>

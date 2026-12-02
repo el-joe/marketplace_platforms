@@ -12,7 +12,12 @@
 @php
     $isActive = request()->routeIs($route) || ($match && request()->routeIs(...(array) $match));
     $href = Route::has($route) ? route($route) : '#';
+    // Phase 2 (owner-approved visibility change): a staff member who would be refused by the route's own
+    // vendor.can middleware no longer sees the link (VendorPermissionMiddleware redirected them back).
+    $canOpen = ! Route::has($route) || app(\App\Services\NavigationService::class)->vendorCanOpenRoute($route);
 @endphp
+
+@if($canOpen)
 
 {{-- Redesign 2026-12: classes `nav-item nav-subitem` + data-nav-search feed the menu search in
      resources/js/components/layout.js; data-nav-active is what <x-partner-nav-group> checks to auto-open. --}}
@@ -30,3 +35,4 @@
         <span class="pn-item-badge sidebar-badge">{{ $badge }}</span>
     @endif
 </a>
+@endif

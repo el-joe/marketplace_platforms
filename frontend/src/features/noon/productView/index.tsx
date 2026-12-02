@@ -38,6 +38,7 @@ export default async function ProductView({ slug }: { slug: string }) {
   return (
     <>
       {productData.cross_sell_ad && <AdBar ad={productData.cross_sell_ad} />}
+      <div className="bg-gray-5 pb-10 pt-1">
       <div className="container">
         <WarrantySelectionProvider productData={productData}>
           <CustomMeasurementsProvider
@@ -56,7 +57,7 @@ export default async function ProductView({ slug }: { slug: string }) {
                 href: `/${e.slug}`,
               })),
             ]}
-            containerClasses="pb-3"
+            containerClasses="py-3"
           />
           {productData.top_banner && (
             <div className="mb-3">
@@ -65,9 +66,9 @@ export default async function ProductView({ slug }: { slug: string }) {
           )}
           <SmallScreenHeader product={productData} />
           {/* top three cols (images overview, core info & shipping options..., add to cart box) */}
-          <div className="grid grid-cols-1 lg:grid-cols-22 md:gap-3 lg:gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-22 gap-3 lg:gap-6 items-start">
             {/* product images preview - col one */}
-            <div className="lg:col-span-8 lg:sticky top-28">
+            <div className="lg:col-span-8 lg:sticky top-28 rounded-2xl bg-white p-2 md:p-3 shadow-e1">
               <ProductImagesPreview product={productData} />
               {/* M2-10 virtual try-on (shown only when the category has a live try-on type) */}
               <TryOn
@@ -85,7 +86,7 @@ export default async function ProductView({ slug }: { slug: string }) {
               </TryOn>
             </div>
             {/* col two */}
-            <div className="lg:col-span-9">
+            <div className="lg:col-span-9 rounded-2xl bg-white p-4 lg:p-6 shadow-e1">
               <BaseInfo product={productData} />
               <SmallScreenPrice product={productData} />
               {/* small screen coupons */}
@@ -159,12 +160,13 @@ export default async function ProductView({ slug }: { slug: string }) {
               )}
             </div>
             {/* col three */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 lg:sticky top-28">
               {/* seller data */}
               <SellerCard productData={productData} />
               <PlacementBanner banner={productData.banner} variant="product" />
             </div>
           </div>
+          <section className="mt-6 rounded-2xl bg-white px-4 pb-6 lg:px-6 shadow-e1">
           <ProductOverview
             overviewData={{
               highlights: productData.product.highlights,
@@ -172,31 +174,46 @@ export default async function ProductView({ slug }: { slug: string }) {
               specification: productData.product.specifications,
             }}
           />
-          <RatingAndReviews reviews={productData.reviews} />
+          </section>
+          <section className="mt-6 rounded-2xl bg-white px-4 lg:px-6 shadow-e1">
+            <RatingAndReviews reviews={productData.reviews} />
+          </section>
+          {/* Product rails: each sits on its own white surface; an empty rail
+              renders nothing, so its wrapper collapses (empty:hidden). */}
+          <div className="mt-6 rounded-2xl bg-white shadow-e1 empty:hidden [&>.container]:px-4 lg:[&>.container]:px-6">
           <CarouselProducts title={t("customersAlsoViewed")} />
+          </div>
           {!!productData.related_products.length && (
+            <div className="mt-6 rounded-2xl bg-white shadow-e1 empty:hidden [&>.container]:px-4 lg:[&>.container]:px-6">
             <CarouselProducts
               title={t("relatedProducts")}
               items={productData.related_products}
             />
+            </div>
           )}
           {!!productData.more_from_brand.length && (
+            <div className="mt-6 rounded-2xl bg-white shadow-e1 empty:hidden [&>.container]:px-4 lg:[&>.container]:px-6">
             <CarouselProducts
               title={`${t("moreFrom")} ${productData.product.brand?.name.en ?? ""}`}
               items={productData.more_from_brand}
             />
+            </div>
           )}
           {!!productData.previously_browsed.length && (
+            <div className="mt-6 rounded-2xl bg-white shadow-e1 empty:hidden [&>.container]:px-4 lg:[&>.container]:px-6">
             <CarouselProducts
               title={t("previouslyBrowsed")}
               items={productData.previously_browsed}
             />
+            </div>
           )}
           {!!productData.top_picks.length && (
+            <div className="mt-6 rounded-2xl bg-white shadow-e1 empty:hidden [&>.container]:px-4 lg:[&>.container]:px-6">
             <CarouselProducts
               title={t("topPicksForYou")}
               items={productData.top_picks}
             />
+            </div>
           )}
           {/* floating add to cart button for small screens */}
           <FloatingCartButton
@@ -212,6 +229,7 @@ export default async function ProductView({ slug }: { slug: string }) {
           <AddedToCartSheet productData={productData} />
           </CustomMeasurementsProvider>
         </WarrantySelectionProvider>
+      </div>
       </div>
     </>
   );

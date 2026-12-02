@@ -26,6 +26,7 @@ use App\Services\Customer\PromoBadgeResolver;
 use App\Services\Customer\UnifiedListingQueryService;
 use App\Services\Media\ListingImageResolver;
 use App\Support\Bilingual;
+use App\Support\HtmlSanitizer;
 use App\Support\SafeCache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -112,6 +113,15 @@ class PageBuilderService
     }
 
     /**
+     * R5: admin preview of any page (draft, scheduled or published) with the same
+     * block filtering and hydration the storefront gets. Not cached, no paid-ad injection.
+     */
+    public function previewSkeleton(Page $page, string $deviceTarget = 'desktop', string $audience = 'guest'): array
+    {
+        return $this->buildSkeleton($page, $page->country, $deviceTarget, $audience);
+    }
+
+    /**
      * (page_id, version, country, device_target, audience) -> cache key.
      * Locale isn't part of the key: every bilingual field is returned as an
      * {ar, en} pair already, so the payload is identical across locales.
@@ -161,7 +171,8 @@ class PageBuilderService
             ->where(fn ($q) => $q->whereNull('visible_from')->orWhere('visible_from', '<=', $now))
             ->where(fn ($q) => $q->whereNull('visible_until')->orWhere('visible_until', '>', $now))
             ->whereIn('device_target', ['all', $deviceTarget])
-            ->whereIn('audience', ['all', $audience])
+            // R6: callers pass 'authenticated' for signed-in customers, while blocks store 'logged_in'.
+            ->whereIn('audience', ['all', $audience === 'authenticated' ? 'logged_in' : $audience])
             ->where(fn ($q) => $q->whereNull('country_override')->orWhere('country_override', $country->id))
             ->orderBy('position')
             ->with([
@@ -383,7 +394,7 @@ class PageBuilderService
             'position' => $b->position,
             'device_target' => $b->device_target,
             'background_color' => ($b->config['background_color'] ?? null),
-            'config' => $b->config,
+            'config' => $b->block_type === 'text_block' ? $this->sanitizeTextBlockConfig($b->config ?? []) : $b->config,
         ];
 
         if ($b->block_type === 'full_banner' && ! empty($b->config['banner_id'])) {
@@ -907,6 +918,22 @@ class PageBuilderService
     public function isProductInActiveMegaDeal(string $productId, Country $country): bool
     {
         return $this->activeMegaDealProductIds([$productId], $country)->isNotEmpty();
+    }
+
+    /**
+     * R1: text_block HTML is rendered as raw HTML by the storefront, so clean it
+     * with the allow-list sanitizer before it leaves the API (covers rows saved
+     * before on-save sanitising existed and revision restores).
+     */
+    private function sanitizeTextBlockConfig(array $config): array
+    {
+        foreach (['content_html_en', 'content_html_ar'] as $key) {
+            if (isset($config[$key]) && is_string($config[$key]) && trim($config[$key]) !== '') {
+                $config[$key] = HtmlSanitizer::clean($config[$key]) ?? '';
+            }
+        }
+
+        return $config;
     }
 
     /**

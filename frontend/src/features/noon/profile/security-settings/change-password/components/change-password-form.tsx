@@ -27,7 +27,7 @@ export default function ChangePasswordForm() {
         aria-live="polite"
       >
         <CircleCheckIcon className="size-10 text-green-600" aria-hidden />
-        <h2 className="text-lg font-bold">{t("passwordChangedTitle")}</h2>
+        <h2 className="text-base font-semibold text-primary">{t("passwordChangedTitle")}</h2>
         <p className="text-secondary">{t("passwordChangedMessage")}</p>
         <Button
           className="h-12 bg-gray-2 w-full max-w-sm"

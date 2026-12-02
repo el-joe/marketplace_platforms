@@ -68,7 +68,7 @@ export default function BookingDetails({ booking }: Props) {
       />
 
       <div className="mt-3 flex items-center justify-between">
-        <h1 className="text-[28px] font-bold text-primary">
+        <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">
           {booking.package.title?.[locale]}
         </h1>
 
@@ -100,12 +100,12 @@ export default function BookingDetails({ booking }: Props) {
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
         {/* ── Sidebar ── */}
-        <Card className="border border-border p-6 flex flex-col gap-4 lg:sticky lg:top-6">
+        <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5 flex flex-col gap-4 lg:sticky lg:top-6">
           <div>
             <p className="text-xs text-gray uppercase tracking-wide mb-1">
               {t("myBookings.columns.bookingNumber")}
             </p>
-            <h2 className="text-lg font-bold text-primary">
+            <h2 className="text-base font-semibold text-primary">
               {booking.booking_number}
             </h2>
           </div>
@@ -195,7 +195,7 @@ export default function BookingDetails({ booking }: Props) {
         {/* ── Main content ── */}
         <div className="flex flex-col gap-6">
           {/* Package card */}
-          <Card className="border border-border overflow-hidden p-0">
+          <Card className="rounded-[14px] border border-gray-borders overflow-hidden p-0">
             <div className="relative h-56 w-full">
               <Image
                 src={booking.package.cover_image}
@@ -206,7 +206,7 @@ export default function BookingDetails({ booking }: Props) {
             </div>
 
             <div className="p-6">
-              <h2 className="text-lg font-bold text-primary">
+              <h2 className="text-base font-semibold text-primary">
                 {booking.package.title?.[locale]}
               </h2>
               <p className="text-sm text-gray mt-1">
@@ -226,7 +226,7 @@ export default function BookingDetails({ booking }: Props) {
 
           {/* Bookable unit card */}
           {hasUnit && (
-            <Card className="border border-border overflow-hidden p-0">
+            <Card className="rounded-[14px] border border-gray-borders overflow-hidden p-0">
               {booking.bookable_unit!.primary_photo_url && (
                 <div className="relative h-40 w-full">
                   <Image
@@ -261,7 +261,7 @@ export default function BookingDetails({ booking }: Props) {
 
           {/* Unit days breakdown */}
           {hasUnitDays && (
-            <Card className="border border-border p-6">
+            <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
               <h3 className="text-base font-bold text-primary mb-4">{t("unitDaysBreakdown")}</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">

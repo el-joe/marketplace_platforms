@@ -122,7 +122,9 @@ class TeamController extends Controller
             $query->withTrashed();
         }
 
-        if ($request->filled('search')) {
+        // R11: the datatable endpoint sends DataTables' own `search` array (handled by the datatable
+        // helper); only the export's plain-string `search` filters here.
+        if ($request->filled('search') && is_string($request->query('search'))) {
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")

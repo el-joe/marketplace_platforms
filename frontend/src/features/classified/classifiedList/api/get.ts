@@ -31,11 +31,17 @@ const locationQuery = (filters?: ClassifiedLocationFilters) => {
 export const getClassifiedsService = ({
   category = "all",
   filters,
+  price,
 }: {
   category?: string;
   filters?: ClassifiedLocationFilters;
+  /** R12: the top filter bar's price range (API params min_price / max_price). */
+  price?: { min_price?: string; max_price?: string };
 }) => {
-  const qs = locationQuery(filters).toString();
+  const params = locationQuery(filters);
+  if (price?.min_price) params.set("min_price", price.min_price);
+  if (price?.max_price) params.set("max_price", price.max_price);
+  const qs = params.toString();
   return fetchInstance<{ data: IClassifiedsList }>(
     `/browse/classified/${category}${qs ? `?${qs}` : ""}`,
     { method: "GET" },

@@ -31,17 +31,17 @@ const SellerCard = ({ productData }: Props) => {
   const { seller } = productData;
 
   return (
-    <div className="border border-border rounded-md mb-6">
+    <div className="rounded-2xl bg-white shadow-e1 mb-6 overflow-hidden">
       {/* "sold by" info */}
       <div className="p-4">
         {/* Nawy platform listings have no seller page (id null): link to Nawy Options instead. */}
         <Link href={seller.id ? `/seller/${seller.id}` : "/nawy-options"}>
           <div className="flex items-center gap-2">
-            <div className="flex pace-items-center bg-gray-2 rounded-lg p-2">
+            <div className="flex place-items-center bg-brand-50 text-brand-700 rounded-lg p-2">
               <StoreIcon />
             </div>
             <div className="text-sm">
-              <p className="flex hover:text-blue-2 transition">
+              <p className="flex hover:text-brand-700 transition">
                 {t("soldBy")}
                 <span className="font-bold ps-1">{seller.store_name}</span>
                 {locale === "ar" ? (
@@ -66,14 +66,14 @@ const SellerCard = ({ productData }: Props) => {
             </div>
           </div>
           <div className="flex flex-col gap-2 items-stretch mt-4">
-            <div className="flex items-center justify-between bg-gray-2 py-1 px-2 text-gray text-sm rounded-md">
+            <div className="flex items-center justify-between bg-gray-5 py-1.5 px-3 text-gray text-sm rounded-lg">
               <p>{t("itemAsShown")}</p>
               <p className="text-green font-bold">
                 {seller.vendor_details?.item_as_shown_pct}%
               </p>
             </div>
             {seller.vendor_details?.partner_since_years && (
-              <div className="flex items-center justify-between bg-gray-2 py-1 px-2 text-gray text-sm rounded-md">
+              <div className="flex items-center justify-between bg-gray-5 py-1.5 px-3 text-gray text-sm rounded-lg">
                 <p>{t("partnerSince")}</p>
                 <p className="text-green font-bold">
                   {/* {seller.vendor_details?.partner_since_years}+ Y */}
@@ -81,7 +81,7 @@ const SellerCard = ({ productData }: Props) => {
                 </p>
               </div>
             )}
-            <div className="flex items-center justify-between bg-gray-2 py-1 px-2 text-gray text-sm rounded-md">
+            <div className="flex items-center justify-between bg-gray-5 py-1.5 px-3 text-gray text-sm rounded-lg">
               <p>{t("greatRecentRating")}</p>
             </div>
           </div>{" "}
@@ -90,7 +90,7 @@ const SellerCard = ({ productData }: Props) => {
         {productData.other_sellers.length && (
           <MoreOffersSheet
             trigger={
-              <Button className="py-1 px-2 border border-border flex justify-between items-center rounded-md mt-4 w-full">
+              <Button className="h-10 py-1 px-3 border border-border bg-white flex justify-between items-center rounded-lg mt-4 w-full hover:border-brand-300 hover:bg-brand-50">
                 <p className="text-sm text-gray">
                   {t("moreOffersFromOtherSellers")}
                 </p>
@@ -127,7 +127,7 @@ const SellerCard = ({ productData }: Props) => {
                       type="button"
                       className="flex items-center gap-2 mb-3 cursor-pointer hover:underline text-start"
                     >
-                      <ShieldCheckIcon className="w-5 h-5 text-gray shrink-0" />
+                      <ShieldCheckIcon className="w-5 h-5 text-brand-600 shrink-0" />
                       <p>
                         {Number(seller?.vendor_details?.warranty_months) >= 12
                           ? t("yearManufacturerWarranty", {
@@ -151,7 +151,7 @@ const SellerCard = ({ productData }: Props) => {
                       type="button"
                       className="flex items-center gap-2 mb-3 cursor-pointer hover:underline text-start"
                     >
-                      <Redo2Icon className="w-5 h-5 text-gray shrink-0" />
+                      <Redo2Icon className="w-5 h-5 text-brand-600 shrink-0" />
                       <p>{t("easyAndHassleFreeReturns")}</p>
                     </button>
                   }
@@ -159,7 +159,7 @@ const SellerCard = ({ productData }: Props) => {
               )}
               {seller.vendor_details?.secure_payments_enabled && (
                 <div className="flex items-center gap-2">
-                  <ShieldCheckIcon className="w-5 h-5 text-gray shrink-0" />
+                  <ShieldCheckIcon className="w-5 h-5 text-brand-600 shrink-0" />
                   <p>{t("securePayments")}</p>
                 </div>
               )}

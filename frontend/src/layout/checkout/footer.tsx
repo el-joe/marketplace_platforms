@@ -5,7 +5,7 @@ import React from "react";
 export default async function CheckoutFooter() {
   const t = await getTranslations("checkout");
   return (
-    <footer className="bg-gray-4 pb-10">
+    <footer className="border-t border-border bg-white pb-10">
       <div className="max-w-304 mx-auto py-4 px-3 lg:px-0">
         <p className="text-gray mb-6 text-sm">
           {t("footerAssistanceNumber$", { number: "8 8 0 8 8" })}

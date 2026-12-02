@@ -101,11 +101,15 @@
 
     {{-- Bottom section --}}
     <div class="border-t border-gray-800 px-2 py-3 space-y-1 flex-shrink-0">
-        <a href="{{ \Illuminate\Support\Facades\Route::has('admin.settings.index') ? route('admin.settings.index') : '#' }}"
-            class="nav-item {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}">
-            <x-heroicon name="cog-6-tooth" class="nav-item-icon" />
-            <span class="sidebar-label">{{ __('common.settings') }}</span>
-        </a>
+        {{-- Phase 2 (owner-approved visibility change): shown only to admins who pass the route's own
+             admin.permission middleware (settings.view); everyone else got a 403 from this link. --}}
+        @if(app(NavigationService::class)->adminCanOpenRoute('admin.settings.index'))
+            <a href="{{ route('admin.settings.index') }}"
+                class="nav-item {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}">
+                <x-heroicon name="cog-6-tooth" class="nav-item-icon" />
+                <span class="sidebar-label">{{ __('common.settings') }}</span>
+            </a>
+        @endif
         {{-- Portal Content lives in the permission-filtered NavigationService menu above (portal_content.view). --}}
         <a href="{{ \Illuminate\Support\Facades\Route::has('admin.profile.edit') ? route('admin.profile.edit') : '#' }}"
             class="nav-item">

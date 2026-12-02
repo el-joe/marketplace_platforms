@@ -22,12 +22,12 @@ export default async function NawyCard({ summary, history, purchases }: Props) {
 
   return (
     <>
-      <h1 className="text-[28px] font-bold text-light">{t("title")}</h1>
-      <p className="mt-1 text-gray">{t("subtitle")}</p>
+      <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("title")}</h1>
+      <p className="mt-1 text-sm text-gray">{t("subtitle")}</p>
 
       <div className="mt-4 flex flex-col lg:flex-row gap-4 items-start">
         <LoyaltyCard summary={summary} />
-        <Card className="w-full lg:flex-1 p-4 space-y-2 text-sm">
+        <Card className="rounded-[14px] border border-gray-borders w-full lg:flex-1 p-4 space-y-2 text-sm">
           <p className="font-semibold text-light">{t("howItWorks")}</p>
           <p className="text-gray">
             {t("earnRule", {

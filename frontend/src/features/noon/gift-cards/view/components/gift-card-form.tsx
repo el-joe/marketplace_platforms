@@ -50,14 +50,12 @@ export default function GiftCardForm({ batch }: Props) {
   } = useFormActions(batch);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 mt-6">
+    <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 mt-4 items-start">
       <SelectedThemePreview image={selectedImage} />
 
-      <div className="hidden lg:block w-px bg-border self-stretch" />
-
-      <div className="flex-1">
-        <h2 className="font-bold text-lg mb-3">{t("giftCardDetails")}</h2>
-        <Card className="flex flex-col gap-6">
+      <div className="flex-1 w-full">
+        <h2 className="font-bold text-lg text-light mb-3">{t("giftCardDetails")}</h2>
+        <Card className="flex flex-col gap-6 p-4 lg:p-6 shadow-e1">
           <ThemeSelector
             images={images}
             selectedIndex={selectedThemeIndex}

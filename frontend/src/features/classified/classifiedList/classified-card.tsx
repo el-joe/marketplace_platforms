@@ -4,11 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   Heart,
-  MessageCircle,
-  Phone,
   MapPin,
   Camera,
-  CheckCircle2,
   Calendar,
   Fuel,
   Gauge,
@@ -32,7 +29,6 @@ export default function ClassifiedCard({ listing }: ClassifiedCardProps) {
   const tContract = useTranslations("classifiedHeaderDetails");
   const locale = useLocale();
   const [isFavorite, setIsFavorite] = useState(false);
-  const [phoneRevealed, setPhoneRevealed] = useState(false);
 
   // Real listing attributes (e.g. year/make/model/condition/mileage/fuel_type)
   // come from the classified_listings.attributes JSON column via the card
@@ -42,12 +38,6 @@ export default function ClassifiedCard({ listing }: ClassifiedCardProps) {
   const specs = Object.values(listing.attributes ?? {}).map((label) => ({
     label,
   }));
-
-  // TODO(P-26 gap): the classified detail/card API does not expose a
-  // seller phone number (privacy — buyers contact sellers via the inquiry/
-  // chat flow instead). There is no "reveal phone" endpoint yet, so this
-  // card cannot show a real number. Fall back to the chat/inquiry CTA only.
-  const displayPhone = t("contactViaChat");
 
   const title = locale === "ar" ? listing?.title_ar : listing.title_en;
   const timeAgo = listing.created_at;
@@ -76,13 +66,8 @@ export default function ClassifiedCard({ listing }: ClassifiedCardProps) {
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 640px) 112px, 256px"
           />
-          {/* Verified User Badge */}
-          {true && (
-            <div className="absolute top-1.5 start-1.5 flex items-center gap-1 rounded-full bg-brand-700/90 px-1.5 py-0.5 text-[10px] font-medium text-white shadow-xs sm:top-2 sm:start-2 sm:px-2 sm:text-[11px]">
-              <CheckCircle2 className="size-3 text-white" />
-              <span className="hidden sm:inline">{t("verifiedUser")}</span>
-            </div>
-          )}
+          {/* R12 (owner-approved): the hard-coded "Verified user" badge was
+              removed; the card API has no seller-verification flag. */}
 
           {/* Exclusive Contract Badge */}
           {listing.exclusive_contract && (
@@ -158,25 +143,10 @@ export default function ClassifiedCard({ listing }: ClassifiedCardProps) {
 
           {/* Action buttons */}
           <div className="mt-2 flex flex-wrap items-center justify-end gap-2 sm:mt-0">
-            {/* Phone call button */}
-            <button
-              type="button"
-              onClick={() => setPhoneRevealed(!phoneRevealed)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-brand-700 sm:text-sm"
-            >
-              <Phone className="size-3.5 rtl:rotate-240" />
-              <span dir="ltr">{displayPhone}</span>
-            </button>
-
-            {/* Chat button */}
-            <button
-              type="button"
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-color px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-2 sm:text-sm"
-            >
-              <MessageCircle className="size-3.5 text-brand-600" />
-              <span>{t("chat")}</span>
-            </button>
-
+            {/* R12 (owner-approved): the "Contact via chat" and "Chat" buttons were
+                removed. They had no API behind them (no phone-reveal endpoint, no
+                chat handler) and sat inside the card link, so a click only opened
+                the ad; the ad page keeps the real contact and chat actions. */}
             {/* Favorite / Heart button */}
             <button
               type="button"

@@ -56,10 +56,10 @@ export default function Notifications() {
   if (isLoading) {
     return (
       <>
-        <h1 className="text-[28px] font-bold  text-light">
+        <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">
           {t("notificationsTitle")}
         </h1>
-        <Card className="mt-4 p-6">
+        <Card className="rounded-[14px] border border-gray-borders mt-4 p-4 md:p-5">
           <Skeleton className="h-6 w-48 mb-4" />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[1, 2, 3].map((i) => (
@@ -73,12 +73,12 @@ export default function Notifications() {
 
   return (
     <>
-      <h1 className="text-[28px] font-bold  text-light">
+      <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">
         {t("notificationsTitle")}
       </h1>
 
-      <Card className="mt-4 p-6">
-        <h2 className="text-lg font-bold">{t("marketingPreferences")}</h2>
+      <Card className="rounded-[14px] border border-gray-borders mt-4 p-4 md:p-5">
+        <h2 className="text-base font-semibold text-primary">{t("marketingPreferences")}</h2>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <PreferenceToggle
@@ -121,7 +121,7 @@ function PreferenceToggle({
   onCheckedChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="flex h-14 items-center justify-between gap-2 rounded-lg border border-border px-4">
+    <div className="flex h-14 items-center justify-between gap-2 rounded-[10px] border border-gray-borders px-4">
       <span className="flex items-center gap-2 font-medium">
         {icon}
         {label}

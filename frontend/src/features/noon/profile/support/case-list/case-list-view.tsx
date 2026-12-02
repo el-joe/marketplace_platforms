@@ -66,7 +66,7 @@ function CaseListViewBase<TRow>({
 
   return (
     <div>
-      <h1 className="text-[28px] font-bold text-primary">{t(titleKey)}</h1>
+      <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t(titleKey)}</h1>
       <p className="text-sm text-gray mt-1">{t(subtitleKey)}</p>
 
       <div className="mt-6">

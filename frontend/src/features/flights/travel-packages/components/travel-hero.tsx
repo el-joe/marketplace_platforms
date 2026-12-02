@@ -15,7 +15,7 @@ export default async function TravelHero({ featuredPackage }: Props) {
       {featuredPackage?.thumbnail && (
         <Image
           src={featuredPackage.thumbnail}
-          alt={featuredPackage.destination_city}
+          alt={featuredPackage.destination_city ?? ""}
           fill
           className="object-cover opacity-40"
           priority

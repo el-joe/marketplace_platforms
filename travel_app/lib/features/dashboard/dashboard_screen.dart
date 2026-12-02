@@ -14,6 +14,7 @@ import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/stat_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../../shared/widgets/t_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import '../bookings/bookings_list_screen.dart';
 import '../packages/packages_list_screen.dart';
 import 'dashboard_repository.dart';
@@ -34,13 +35,13 @@ class DashboardScreen extends ConsumerWidget {
         actions: const [NotificationBell()],
       ),
       body: dashboardAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(count: 5),
         error: (error, _) => ErrorView(error: error, onRetry: refresh),
         data: (data) => RefreshIndicator(
           onRefresh: refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
             children: [
               if (agency != null)
                 TCard(
@@ -68,7 +69,7 @@ class DashboardScreen extends ConsumerWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.5,
+                childAspectRatio: 1.4,
                 children: [
                   StatCard(label: l10n.activePackages, value: '${data.activePackages}', icon: Icons.flight_takeoff),
                   StatCard(label: l10n.totalBookings, value: '${data.totalBookings}', icon: Icons.book_online),
@@ -95,6 +96,19 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                 ],
               ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _QuickNavChip(label: l10n.allBookings, icon: Icons.book_online, onTap: () => context.go('/bookings')),
+                  _QuickNavChip(label: l10n.inquiries, icon: Icons.mail_outline, onTap: () => context.push('/inquiries')),
+                  _QuickNavChip(label: l10n.campaigns, icon: Icons.campaign_outlined, onTap: () => context.push('/campaigns')),
+                  _QuickNavChip(label: l10n.reports, icon: Icons.bar_chart, onTap: () => context.push('/reports')),
+                  _QuickNavChip(label: l10n.performance, icon: Icons.insights, onTap: () => context.push('/performance')),
+                  _QuickNavChip(label: l10n.navFinance, icon: Icons.account_balance_wallet_outlined, onTap: () => context.go('/finance')),
+                ],
+              ),
               const SizedBox(height: 20),
               _SectionHeader(title: l10n.recentBookings, onSeeAll: () => context.go('/bookings')),
               const SizedBox(height: 8),
@@ -102,7 +116,7 @@ class DashboardScreen extends ConsumerWidget {
                 EmptyState(message: l10n.noRecentBookings)
               else
                 for (final booking in data.recentBookings)
-                  Padding(padding: const EdgeInsets.only(bottom: 8), child: BookingCard(booking: booking)),
+                  Padding(padding: const EdgeInsetsDirectional.only(bottom: 8), child: BookingCard(booking: booking)),
               const SizedBox(height: 20),
               _SectionHeader(title: l10n.recentPackages, onSeeAll: () => context.go('/packages')),
               const SizedBox(height: 8),
@@ -126,7 +140,7 @@ class DashboardScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               ClipRRect(
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
                                 child: NetImage(packageImage(pkg), height: 80, width: double.infinity),
                               ),
                               Padding(
@@ -161,11 +175,13 @@ class DashboardScreen extends ConsumerWidget {
               else
                 for (final inquiry in data.recentInquiries)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsetsDirectional.only(bottom: 8),
                     child: TCard(
                       onTap: () => context.push('/inquiries'),
                       child: Row(
                         children: [
+                          const IconTile(icon: Icons.mail_outline, size: 36),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,19 +200,6 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _QuickNavChip(label: l10n.allBookings, icon: Icons.book_online, onTap: () => context.go('/bookings')),
-                  _QuickNavChip(label: l10n.inquiries, icon: Icons.mail_outline, onTap: () => context.push('/inquiries')),
-                  _QuickNavChip(label: l10n.campaigns, icon: Icons.campaign_outlined, onTap: () => context.push('/campaigns')),
-                  _QuickNavChip(label: l10n.reports, icon: Icons.bar_chart, onTap: () => context.push('/reports')),
-                  _QuickNavChip(label: l10n.performance, icon: Icons.insights, onTap: () => context.push('/performance')),
-                  _QuickNavChip(label: l10n.navFinance, icon: Icons.account_balance_wallet_outlined, onTap: () => context.go('/finance')),
-                ],
-              ),
             ],
           ),
         ),
@@ -216,7 +219,7 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+        Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
         TextButton(onPressed: onSeeAll, child: Text(context.l10n.seeAll)),
       ],
     );
@@ -234,9 +237,12 @@ class _QuickNavChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return ActionChip(
       avatar: Icon(icon, size: 18, color: AppColors.primary),
-      label: Text(label),
+      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       onPressed: onTap,
       backgroundColor: AppColors.card,
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 6, vertical: 4),
     );
   }
 }

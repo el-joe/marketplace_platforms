@@ -30,7 +30,7 @@ export default async function ManageDevices() {
         {t("backToSecuritySettings")}
       </Link>
 
-      <h1 className="mt-2 text-[28px] font-bold">{t("manageDevicesTitle")}</h1>
+      <h1 className="mt-2 text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("manageDevicesTitle")}</h1>
       <p className="mt-1 text-sm text-gray">{t("manageDevicesHint")}</p>
 
       {thisDevice && (

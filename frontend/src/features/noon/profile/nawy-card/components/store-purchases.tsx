@@ -12,8 +12,8 @@ export default async function StorePurchases({ purchases }: Props) {
 
   return (
     <section className="mt-6">
-      <h2 className="text-lg font-bold text-light">{t("storePurchases")}</h2>
-      <Card className="mt-3 divide-y divide-border">
+      <h2 className="text-base font-semibold text-primary">{t("storePurchases")}</h2>
+      <Card className="rounded-[14px] border border-gray-borders mt-3 divide-y divide-border">
         {purchases.map((sale) => {
           const meta = [
             sale.sale_number,

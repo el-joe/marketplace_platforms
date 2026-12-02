@@ -68,6 +68,8 @@ return [
         'vendor_warehouse' => 'مستودع البائع',
         'deliver_to' => 'التسليم إلى',
         'address_unavailable' => 'العنوان غير متوفر',
+        'open_in_maps' => 'فتح في الخرائط',
+        'open_in_maps_hint' => 'الاتجاهات إلى عنوان التوصيل',
         'customer' => 'العميل',
         'call' => 'اتصال',
         'items_count' => 'العناصر',

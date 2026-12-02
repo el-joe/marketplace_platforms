@@ -7,10 +7,10 @@ import '../../core/api/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'dashboard_provider.dart';
 import '../../core/i18n/locale_controller.dart';
 
@@ -22,12 +22,9 @@ class HomeScreen extends ConsumerWidget {
     final dashboardAsync = ref.watch(dashboardProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.dashboard),
-        actions: const [NotificationBell(), SizedBox(width: 8)],
-      ),
+      appBar: AppBar(title: Text(context.l10n.dashboard), actions: const [NotificationBell(), SizedBox(width: 8)]),
       body: dashboardAsync.when(
-        loading: () => const LoadingView(),
+        loading: () => const SkeletonList(count: 5),
         error: (e, _) => ErrorView(
           message: e is ApiException ? e.message : context.l10n.dashboardLoadFailed,
           onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
@@ -35,55 +32,68 @@ class HomeScreen extends ConsumerWidget {
         data: (dashboard) => RefreshIndicator(
           onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
             children: [
               _StatsGrid(dashboard: dashboard),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               const _QuickLinks(),
-              const SizedBox(height: 20),
-              Text(context.l10n.revenueLast7Days, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
-              _RevenueChart(dashboard: dashboard),
-              const SizedBox(height: 20),
-              _PerformanceCard(dashboard: dashboard),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Text(context.l10n.recentOrders, style: Theme.of(context).textTheme.titleMedium),
-                  const Spacer(),
-                  TextButton(onPressed: () => context.go('/orders'), child: Text(context.l10n.seeAll)),
-                ],
+              SectionHeader(
+                title: context.l10n.recentOrders,
+                actionLabel: context.l10n.seeAll,
+                onAction: () => context.go('/orders'),
               ),
-              const SizedBox(height: 4),
-              ..._recentOrders(dashboard).map((o) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: PCard(
-                      onTap: () {
-                        final number = o['sub_order_number'];
-                        if (number != null) context.push('/orders/$number');
-                      },
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('${o['sub_order_number'] ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 4),
-                                Text(
-                                  MoneyFormatter.format((o['vendor_payout'] as num?), dashboard['currency'] as String?),
-                                  style: const TextStyle(color: AppTheme.textSecondary),
-                                ),
-                              ],
-                            ),
+              ..._recentOrders(dashboard).map(
+                (o) => Padding(
+                  padding: const EdgeInsetsDirectional.only(bottom: 10),
+                  child: PCard(
+                    onTap: () {
+                      final number = o['sub_order_number'];
+                      if (number != null) context.push('/orders/$number');
+                    },
+                    child: Row(
+                      children: [
+                        const IconTile(icon: Icons.receipt_long_outlined),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              LtrText(
+                                '${o['sub_order_number'] ?? '-'}',
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                MoneyFormatter.format((o['vendor_payout'] as num?), dashboard['currency'] as String?),
+                                style: const TextStyle(color: AppTheme.textSecondary),
+                              ),
+                            ],
                           ),
-                          if (o['status'] != null) StatusChip(status: '${o['status']}'),
-                        ],
-                      ),
+                        ),
+                        if (o['status'] != null) StatusChip(status: '${o['status']}'),
+                      ],
                     ),
-                  )),
+                  ),
+                ),
+              ),
               if (_recentOrders(dashboard).isEmpty)
-                PCard(child: Text(context.l10n.noRecentOrders, style: const TextStyle(color: AppTheme.textSecondary))),
+                PCard(
+                  child: Row(
+                    children: [
+                      const IconTile(icon: Icons.receipt_long_outlined, color: AppTheme.textSecondary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(context.l10n.noRecentOrders, style: const TextStyle(color: AppTheme.textSecondary)),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 12),
+              SectionHeader(title: context.l10n.revenueLast7Days),
+              _RevenueChart(dashboard: dashboard),
+              const SizedBox(height: 16),
+              _PerformanceCard(dashboard: dashboard),
             ],
           ),
         ),
@@ -113,7 +123,7 @@ class _StatsGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,
       crossAxisSpacing: 12,
-      childAspectRatio: 1.6,
+      childAspectRatio: 1.45,
       children: [
         _StatCard(
           label: l10n.todaysRevenue,
@@ -188,31 +198,34 @@ class _QuickLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 92,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _links.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final link = _links[index];
-          return SizedBox(
-            width: 84,
-            child: PCard(
-              onTap: () => context.push(link.path),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(link.icon, color: AppTheme.primary),
-                  const SizedBox(height: 8),
-                  Text(_label(context, link.label), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11)),
-                ],
-              ),
+    return GridView.count(
+      crossAxisCount: 4,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 0.98,
+      children: [
+        for (final link in _links)
+          PCard(
+            onTap: () => context.push(link.path),
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 4, vertical: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(link.icon, color: AppTheme.primary, size: 24),
+                const SizedBox(height: 6),
+                Text(
+                  _label(context, link.label),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.2),
+                ),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 }
@@ -228,19 +241,7 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
-          Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-        ],
-      ),
-    );
+    return KpiTile(label: label, value: value, icon: icon, color: color, onTap: onTap);
   }
 }
 
@@ -255,45 +256,59 @@ class _RevenueChart extends StatelessWidget {
     final days = raw is List ? raw.cast<Map<String, dynamic>>() : <Map<String, dynamic>>[];
 
     if (days.isEmpty) {
-      return PCard(child: Text(context.l10n.noRevenueData, style: const TextStyle(color: AppTheme.textSecondary)));
+      return PCard(
+        child: Text(context.l10n.noRevenueData, style: const TextStyle(color: AppTheme.textSecondary)),
+      );
     }
 
     final maxAmount = days.map((d) => (d['amount'] as num?)?.toDouble() ?? 0).fold<double>(0, (a, b) => a > b ? a : b);
 
+    // Time axis stays left-to-right in Arabic too (08-mobile-ux-spec §1.3).
     return PCard(
       child: SizedBox(
         height: 160,
-        child: BarChart(
-          BarChartData(
-            maxY: maxAmount <= 0 ? 10 : maxAmount * 1.2,
-            gridData: const FlGridData(show: false),
-            borderData: FlBorderData(show: false),
-            titlesData: FlTitlesData(
-              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  getTitlesWidget: (value, meta) {
-                    final index = value.toInt();
-                    if (index < 0 || index >= days.length) return const SizedBox.shrink();
-                    final date = days[index]['date'] as String? ?? '';
-                    final short = date.length >= 10 ? date.substring(8, 10) : date;
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(short, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 10)),
-                    );
-                  },
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: BarChart(
+            BarChartData(
+              maxY: maxAmount <= 0 ? 10 : maxAmount * 1.2,
+              gridData: const FlGridData(show: false),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    getTitlesWidget: (value, meta) {
+                      final index = value.toInt();
+                      if (index < 0 || index >= days.length) return const SizedBox.shrink();
+                      final date = days[index]['date'] as String? ?? '';
+                      final short = date.length >= 10 ? date.substring(8, 10) : date;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(short, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 10)),
+                      );
+                    },
+                  ),
                 ),
               ),
+              barGroups: List.generate(days.length, (i) {
+                final amount = (days[i]['amount'] as num?)?.toDouble() ?? 0;
+                return BarChartGroupData(
+                  x: i,
+                  barRods: [
+                    BarChartRodData(
+                      toY: amount,
+                      color: AppTheme.primary,
+                      width: 16,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                    ),
+                  ],
+                );
+              }),
             ),
-            barGroups: List.generate(days.length, (i) {
-              final amount = (days[i]['amount'] as num?)?.toDouble() ?? 0;
-              return BarChartGroupData(x: i, barRods: [
-                BarChartRodData(toY: amount, color: AppTheme.primary, width: 16, borderRadius: BorderRadius.circular(4)),
-              ]);
-            }),
           ),
         ),
       ),
@@ -316,8 +331,14 @@ class _PerformanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.performance30Days, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
+          Row(
+            children: [
+              const IconTile(icon: Icons.insights_outlined, size: 32),
+              const SizedBox(width: 10),
+              Expanded(child: Text(l10n.performance30Days, style: Theme.of(context).textTheme.titleMedium)),
+            ],
+          ),
+          const SizedBox(height: 8),
           _perfRow(l10n.onTimeShipRate, perf['on_time_ship_rate'] != null ? '${perf['on_time_ship_rate']}%' : '-'),
           _perfRow(l10n.cancellationRate, perf['cancellation_rate'] != null ? '${perf['cancellation_rate']}%' : '-'),
           _perfRow(l10n.averageRating, perf['avg_rating'] != null ? '${perf['avg_rating']}' : '-'),
@@ -327,16 +348,5 @@ class _PerformanceCard extends StatelessWidget {
     );
   }
 
-  Widget _perfRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(color: AppTheme.textSecondary)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
+  Widget _perfRow(String label, String value) => DetailRow(label: label, value: value);
 }

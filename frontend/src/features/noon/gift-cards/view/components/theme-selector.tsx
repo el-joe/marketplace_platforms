@@ -40,8 +40,8 @@ export default function ThemeSelector({ images, selectedIndex, onSelect }: Props
               type="button"
               onClick={() => onSelect(index)}
               className={cn(
-                "block w-full aspect-600/370 p-2 rounded-md border cursor-pointer",
-                selectedIndex === index ? "border-blue-3" : "border-transparent",
+                "block w-full aspect-600/370 p-1.5 rounded-lg border-2 cursor-pointer transition-colors",
+                selectedIndex === index ? "border-brand-600" : "border-transparent hover:border-brand-200",
               )}
             >
               <div className="relative w-full h-full overflow-hidden rounded-sm">

@@ -26,14 +26,14 @@ export default async function OrderInvoiceView({ invoice }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-center justify-between print:hidden">
-        <h1 className="text-2xl font-bold">{t("invoiceTitle")}</h1>
+        <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("invoiceTitle")}</h1>
         <PrintButton label={t("printInvoice")} />
       </div>
 
-      <Card className="border border-border p-6">
+      <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
           <div>
-            <h2 className="text-xl font-bold">{t("invoiceTitle")}</h2>
+            <h2 className="text-lg font-bold text-primary">{t("invoiceTitle")}</h2>
             <p className="text-sm text-gray">
               {t("invoiceOrderNumber")}: {invoice.order_number}
             </p>

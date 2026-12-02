@@ -51,7 +51,7 @@ export default function Checkout() {
     return (
       <div className="h-screen overflow-hidden flex flex-col container py-12 gap-4">
         {Array.from({ length: 8 }).map((e, i) => (
-          <Skeleton key={i} className="min-h-60" />
+          <Skeleton key={i} className="min-h-60 rounded-2xl" />
         ))}
         <EmptyCartDialog open />
       </div>
@@ -67,7 +67,7 @@ export default function Checkout() {
     return (
       <div className="h-screen overflow-hidden flex flex-col container py-12 gap-4">
         {Array.from({ length: 8 }).map((e, i) => (
-          <Skeleton key={i} className="min-h-60" />
+          <Skeleton key={i} className="min-h-60 rounded-2xl" />
         ))}
       </div>
     );
@@ -76,7 +76,7 @@ export default function Checkout() {
     return (
       <div className="h-screen overflow-hidden flex flex-col container py-12 gap-4">
         {Array.from({ length: 8 }).map((e, i) => (
-          <Skeleton key={i} className="min-h-60" />
+          <Skeleton key={i} className="min-h-60 rounded-2xl" />
         ))}
         <LocationDialog open />
       </div>
@@ -84,8 +84,8 @@ export default function Checkout() {
   }
 
   return (
-    <div className="bg-gray-4">
-      <div className="container py-10">
+    <div className="bg-gray-5">
+      <div className="container py-6 lg:py-10">
         <div className="max-w-304 mx-auto">
           {checkoutData?.checkout_banner && (
             <div className="mb-4 px-4 lg:px-0">
@@ -136,7 +136,7 @@ export default function Checkout() {
               )}
             </div>
             {/* right col */}
-            <div className="flex flex-col gap-8 flex-1 md:flex-[.5] sticky top-25">
+            <div className="flex flex-col gap-4 flex-1 md:flex-[.5] md:sticky top-25">
               <PaymentSummary
                 checkoutSummary={{
                   ...checkoutData?.order_summary,
@@ -147,7 +147,7 @@ export default function Checkout() {
               {/* place order button */}
               <Button
                 className={
-                  "bg-blue text-white h-15 w-full rounded-[16px] text-xl"
+                  "bg-blue hover:bg-blue-3 text-white h-14 w-full rounded-xl text-lg font-bold shadow-e1"
                 }
                 disabled={
                   isCreatingOrder ||

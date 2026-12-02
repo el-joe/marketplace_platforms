@@ -47,12 +47,12 @@ export default function OrderReceiverCard({
     activeReceiver?.phone || defaultAddress?.recipient_phone || "";
 
   return (
-    <div className="p-3 rounded-2xl bg-white flex-1">
-      <h4 className="text-base font-semibold mb-2">
+    <div className="p-4 lg:p-5 rounded-2xl bg-white shadow-e1 flex-1 min-w-64">
+      <h4 className="text-base font-bold text-light mb-3">
         {t("whoWillReceiveThisOrder")}?
       </h4>
-      <div className="flex items-center p-3 bg-gray-2 rounded-lg gap-3">
-        <PhoneIcon className="size-5 shrink-0 text-gray-700" />
+      <div className="flex items-center p-3 bg-gray-5 border border-border rounded-xl gap-3">
+        <PhoneIcon className="size-5 shrink-0 text-brand-600" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold truncate">{receiverName}</p>
           <p className="text-gray text-sm">{receiverPhone}</p>

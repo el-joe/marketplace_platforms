@@ -7,6 +7,7 @@ import {
   TabsTrigger,
 } from "@/src/components/ui/tabs";
 import { getAddresses } from "@/src/services/address";
+import AccountPageHeader from "@/src/components/account/account-page-header";
 import AddressesList from "./list";
 import AddressesEmptyState from "./empty-state";
 
@@ -17,16 +18,16 @@ export default async function Addresses() {
 
   return (
     <>
-      <h1 className="text-[28px] font-bold  text-light">
-        {t("addressesTitle")}
-      </h1>
-      <p className="text-sm text-gray mt-1">{t("addressesSubtitle")}</p>
+      <AccountPageHeader
+        title={t("addressesTitle")}
+        subtitle={t("addressesSubtitle")}
+      />
 
-      <Card className="mt-3 p-4">
+      <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
         <Tabs defaultValue="address">
           <TabsList
             variant="line"
-            className="border-b border-border w-full justify-start"
+            className="border-b border-gray-borders w-full justify-start"
           >
             <TabsTrigger value="address" className="flex-none">
               {t("addressTab")}

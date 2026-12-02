@@ -10,8 +10,8 @@ export default function SelectedThemePreview({ image }: Props) {
 
   return (
     <div>
-      <h2 className="font-bold text-lg mb-3">{t("selectedTheme")}</h2>
-      <div className="relative w-[282px] h-[170px] overflow-hidden rounded-xl shadow">
+      <h2 className="font-bold text-lg text-light mb-3">{t("selectedTheme")}</h2>
+      <div className="relative w-full max-w-[340px] aspect-600/370 overflow-hidden rounded-2xl shadow-e2 lg:w-[340px]">
         <Image src={image} alt="" fill sizes="282px" className="object-cover" />
       </div>
     </div>

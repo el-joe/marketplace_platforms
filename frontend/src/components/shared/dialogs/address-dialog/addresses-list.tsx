@@ -30,12 +30,11 @@ export default function AddressesList({
       ) : !data?.length || !isLogged ? (
         <div className="mx-auto text-center">
           <Image
-            src={
-              "https://f.nooncdn.com/s/app/com/noon/design-system/empty-states/addressesV2-new.svg"
-            }
-            width={266}
-            height={266}
-            alt="empty result"
+            // R15: local Nawy empty-state art (was hot-linked from the noon CDN)
+            src={"/images/redesign/empty-states/no-deliveries.webp"}
+            width={200}
+            height={200}
+            alt=""
             className="mx-auto"
           />
           <p className="mb-2 font-bold">{t("noSavedAddresses")}</p>

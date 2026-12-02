@@ -20,7 +20,7 @@ const Pagination = ({ totalPages }: Props) => {
         onClick={() => goToPage(currentPage - 1)}
         disabled={currentPage === 1}
         aria-disabled={currentPage === 1}
-        className={`flex size-8 items-center justify-center rounded-lg border border-border-color ${
+        className={`flex size-9 items-center justify-center rounded-lg border border-border-color bg-white ${
           currentPage === 1
             ? "pointer-events-none opacity-50"
             : "hover:bg-gray-2"
@@ -37,10 +37,11 @@ const Pagination = ({ totalPages }: Props) => {
           key={page}
           type="button"
           onClick={() => goToPage(page)}
-          className={`bg-transparent border border-border-color flex items-center justify-center text-sm duration-300 rounded-[2px] px-2 py-[10px] ${
+          aria-current={page === currentPage ? "page" : undefined}
+          className={`flex size-9 items-center justify-center rounded-lg border text-sm font-semibold transition-colors duration-200 ${
             page === currentPage
-              ? "border-blue! text-blue! font-bold"
-              : "hover:border-black"
+              ? "border-brand-600 bg-brand-600 text-white"
+              : "border-border-color bg-white hover:border-brand-300 hover:bg-brand-50"
           }`}
         >
           {page}
@@ -51,7 +52,7 @@ const Pagination = ({ totalPages }: Props) => {
         onClick={() => goToPage(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-disabled={currentPage === totalPages}
-        className={`flex size-8 items-center justify-center rounded-lg border border-border-color ${
+        className={`flex size-9 items-center justify-center rounded-lg border border-border-color bg-white ${
           currentPage === totalPages
             ? "pointer-events-none opacity-50"
             : "hover:bg-gray-2"

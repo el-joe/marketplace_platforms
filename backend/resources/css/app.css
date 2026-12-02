@@ -146,6 +146,7 @@
 @import './redesign/portal.css';
 @import './redesign/pos.css';
 @import './redesign/page-builder.css';
+@import './redesign/admin.css';
 
 /* ---------- Base layout chrome ---------- */
 html,

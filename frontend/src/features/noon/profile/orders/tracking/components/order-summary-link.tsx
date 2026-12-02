@@ -16,14 +16,14 @@ export default async function OrderSummaryLink({ orderNumber }: Props) {
 
   return (
     <Link href={`/orders/${orderNumber}/summary`}>
-      <Card className="flex items-center justify-between border border-border p-6 hover:bg-muted">
+      <Card className="rounded-[14px] flex items-center justify-between border border-gray-borders p-4 md:p-5 transition-colors hover:border-brand-200 gap-3">
         <div>
-          <h2 className="font-bold text-lg">{t("viewOrderInvoiceSummary")}</h2>
+          <h2 className="text-base font-semibold text-primary">{t("viewOrderInvoiceSummary")}</h2>
           <p className="text-sm text-gray">{t("findInvoiceShippingDetails")}</p>
         </div>
         <ChevronRightIcon
           className={cn(
-            "size-5 text-gray",
+            "size-5 shrink-0 text-gray",
             locale === "ar" ? "rotate-180" : "",
           )}
         />

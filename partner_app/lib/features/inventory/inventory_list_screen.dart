@@ -6,9 +6,9 @@ import '../../core/api/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'inventory_provider.dart';
 import '../../core/i18n/locale_controller.dart';
 
@@ -28,7 +28,7 @@ class InventoryListScreen extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 FilterChip(
@@ -47,7 +47,7 @@ class InventoryListScreen extends ConsumerWidget {
           ),
           Expanded(
             child: inventoryAsync.when(
-              loading: () => const LoadingView(),
+              loading: () => const SkeletonList(leading: true),
               error: (e, _) => ErrorView(
                 message: e is ApiException ? e.message : context.l10n.inventoryLoadFailed,
                 onRetry: () => ref.read(inventoryProvider.notifier).refresh(),
@@ -60,7 +60,7 @@ class InventoryListScreen extends ConsumerWidget {
                         EmptyState(message: context.l10n.noInventoryRecords, icon: Icons.inventory_2_outlined),
                       ])
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
                         itemCount: paginated.items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
@@ -76,6 +76,11 @@ class InventoryListScreen extends ConsumerWidget {
                             onTap: () => context.push('/inventory/${inv['id']}/movements'),
                             child: Row(
                               children: [
+                                IconTile(
+                                  icon: isLow ? Icons.warning_amber_outlined : Icons.inventory_2_outlined,
+                                  color: isLow ? AppTheme.error : AppTheme.primary,
+                                ),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,11 +96,11 @@ class InventoryListScreen extends ConsumerWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Text(context.l10n.availableCount(available),
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          color: isLow ? AppTheme.error : AppTheme.textPrimary,
-                                        )),
+                                    TagPill(
+                                      label: context.l10n.availableCount(available),
+                                      color: isLow ? AppTheme.error : AppTheme.success,
+                                    ),
+                                    const SizedBox(height: 4),
                                     Text(context.l10n.reservedCount(inv['quantity_reserved'] ?? 0),
                                         style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                   ],

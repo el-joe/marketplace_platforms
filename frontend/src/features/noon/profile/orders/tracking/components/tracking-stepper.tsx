@@ -22,32 +22,34 @@ export default async function TrackingStepper({ order }: Props) {
   };
 
   return (
-    <div className="flex items-start">
+    <ol className="flex flex-col md:flex-row md:items-start">
       {trackingSteps.map((step, index) => {
         const isReached = index <= currentIndex;
         const Icon = step.icon;
 
         return (
-          <div
+          <li
             key={step.stage}
-            className="flex flex-1 items-center last:flex-none"
+            aria-current={index === currentIndex ? "step" : undefined}
+            className="flex flex-col md:flex-1 md:flex-row md:items-start md:last:flex-none"
           >
-            <div className="flex flex-col items-center text-center">
+            <div className="flex items-center gap-3 md:w-24 md:flex-col md:gap-0 md:text-center">
               <span
                 className={cn(
-                  "flex size-9 items-center justify-center rounded-full",
+                  "flex size-9 shrink-0 items-center justify-center rounded-full",
                   isReached
-                    ? "bg-light-green text-green"
-                    : "bg-gray-2 text-light",
+                    ? "bg-brand-600 text-white"
+                    : "bg-gray-2 text-gray",
                 )}
               >
                 <Icon className="size-4.5" />
               </span>
+              <div className="md:mt-2">
               <p
                 className={cn(
-                  "mt-2 text-sm",
+                  "text-sm",
                   index === currentIndex
-                    ? "font-bold text-primary"
+                    ? "font-semibold text-primary"
                     : "text-gray",
                 )}
               >
@@ -58,7 +60,7 @@ export default async function TrackingStepper({ order }: Props) {
                   className={cn(
                     "text-xs",
                     index === currentIndex
-                      ? "font-semibold text-green"
+                      ? "font-semibold text-brand-700"
                       : "text-gray",
                   )}
                 >
@@ -68,19 +70,21 @@ export default async function TrackingStepper({ order }: Props) {
                   />
                 </p>
               )}
+              </div>
             </div>
 
             {index < trackingSteps.length - 1 && (
               <div
+                aria-hidden="true"
                 className={cn(
-                  "mx-2 h-1 flex-1 rounded-full",
-                  index < currentIndex ? "bg-green" : "bg-gray-2",
+                  "ms-[17px] my-1 h-5 w-0.5 rounded-full md:mx-1 md:mt-[17px] md:h-0.5 md:w-auto md:flex-1",
+                  index < currentIndex ? "bg-brand-600" : "bg-gray-2",
                 )}
               />
             )}
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }

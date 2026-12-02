@@ -23,9 +23,9 @@ export default async function DeliveryAddressCard({
   const canUpdateAddress = !isNegative && !hasShippedOrLater(status);
 
   return (
-    <Card className="border border-border p-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold text-lg">{t("deliveryAddressLabel")}</h2>
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-primary">{t("deliveryAddressLabel")}</h2>
 
         {canUpdateAddress && (
           <Button
@@ -45,7 +45,7 @@ export default async function DeliveryAddressCard({
           {address.street_address}, {address.area}, {address.city},{" "}
           {address.country}
         </p>
-        <p className="mt-1 text-gray">{address.recipient_phone}</p>
+        <p className="mt-1 text-gray"><bdi dir="ltr">{address.recipient_phone}</bdi></p>
       </div>
     </Card>
   );

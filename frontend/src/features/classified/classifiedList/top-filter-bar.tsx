@@ -4,13 +4,17 @@ import React, { useState } from "react";
 import {
   ChevronDown,
   LocateFixedIcon,
-  SlidersHorizontal,
   XIcon,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { ClassifiedCity } from "./api/get";
+import {
+  CLASSIFIED_PRICE_PARAMS,
+  CLASSIFIED_PRICE_RANGES,
+  priceRangeFromParams,
+} from "./helpers/price-ranges";
 
 const RADIUS_OPTIONS = [5, 10, 25, 50];
 const DEFAULT_RADIUS = "25";
@@ -25,11 +29,13 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [price, setPrice] = useState("");
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
   const cityId = searchParams.get("city_id") ?? "";
+  // R12 (owner-approved): the price select now filters through the listing
+  // API's existing min_price / max_price params (it only set local state before).
+  const price = priceRangeFromParams(searchParams);
   const nearMeActive = !!searchParams.get("lat") && !!searchParams.get("lng");
   const radius = searchParams.get("radius_km") ?? DEFAULT_RADIUS;
 
@@ -40,6 +46,16 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
     { value: "1m-2m", label: t("priceRange1m2m") },
     { value: "2m+", label: t("above2m") },
   ];
+
+  const applyPrice = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    CLASSIFIED_PRICE_PARAMS.forEach((key) => params.delete(key));
+    const range = CLASSIFIED_PRICE_RANGES[value];
+    if (range?.min) params.set("min_price", range.min);
+    if (range?.max) params.set("max_price", range.max);
+    const qs = params.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname);
+  };
 
   // A city and a point+radius are alternative ways to narrow by place, so setting one clears the other.
   const applyLocation = (next: Record<string, string>) => {
@@ -83,7 +99,7 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
   return (
     <div className="mb-4">
       <div className="w-full overflow-hidden rounded-xl border border-border-color bg-white shadow-e1">
-        <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-border-color">
+        <div className="grid grid-cols-2 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border-color">
           {/* City */}
           <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-brand-50/50 transition-colors">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase text-gray-500 mb-0.5">
@@ -155,14 +171,14 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
           </div>
 
           {/* Price / السعر */}
-          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-brand-50/50 transition-colors">
+          <div className="relative col-span-2 md:col-span-1 p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-brand-50/50 transition-colors">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase text-gray-500 mb-0.5">
               <span>{t("price")}</span>
               <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
             </div>
             <select
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              onChange={(e) => applyPrice(e.target.value)}
               className="w-full bg-transparent text-sm font-medium text-gray-900 outline-hidden cursor-pointer appearance-none"
             >
               <option value="" disabled hidden>
@@ -176,19 +192,8 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
             </select>
           </div>
 
-          {/* Filters / فلترة */}
-          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-brand-50/50 transition-colors">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase text-gray-500 mb-0.5">
-              <span className="flex items-center gap-1">
-                <SlidersHorizontal className="w-3 h-3 text-gray-500" />
-                {t("filters")}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-            </div>
-            <span className="text-xs text-gray-500 truncate">
-              {t("moreOptions")}
-            </span>
-          </div>
+          {/* R12 (owner-approved): the "Filters / More options" cell was removed:
+              it had no handler and no filter drawer exists for classifieds. */}
         </div>
       </div>
       {locationError && (

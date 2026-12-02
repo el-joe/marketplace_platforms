@@ -1,0 +1,18 @@
+{
+  "stream": "admin-ia",
+  "fileKey": "jxBNi8Fkc8AdRNRv3X0mjc",
+  "page": { "name": "16 Admin — Hubs", "id": "23:4251" },
+  "components": {
+    "Hub Link Tile (component set, Dir=LTR|RTL; props Title, Description, Count, Show count)": "23:4274",
+    "Hub Link Tile / Dir=LTR": "23:4252",
+    "Hub Link Tile / Dir=RTL": "23:4263"
+  },
+  "frames": {
+    "Admin / Finance hub — EN LTR 1440": "23:4526",
+    "Admin / Finance hub — AR RTL 1440": "23:4850",
+    "Admin / Finance hub — AR RTL 390": "23:7578",
+    "Admin / People directory — EN LTR 1440": "23:6965",
+    "Admin / Reports hub — EN LTR 1440": "23:7205"
+  },
+  "reused": ["KPI Card 5:121", "Icon/* 3:5–3:80", "Color/Spacing/Radius variables", "EN/* and AR/* text styles", "admin rail + top bar cloned from 02 Admin Panel 6:288 / 6:2 (copies; originals untouched)"]
+}

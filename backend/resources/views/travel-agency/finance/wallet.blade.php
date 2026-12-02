@@ -13,6 +13,14 @@
         <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-red-800 text-sm">{{ session('error') }}</div>
     @endif
 
+    {{-- R11: an agency with no packages has no wallet row yet (the controller passes null); show an empty state instead of a 500. --}}
+    @if(! $wallet)
+    <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-6 text-white shadow-lg">
+        <p class="text-sm font-medium text-blue-200 mb-1">{{ __('travel.finance.wallet_title') }}</p>
+        <p class="text-4xl font-extrabold tracking-tight">{{ number_format(0, 2) }}</p>
+        <p class="text-sm text-blue-200 mt-2">{{ __('travel.finance.wallet_not_started') }}</p>
+    </div>
+    @else
     {{-- Balance Card --}}
     <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-6 text-white shadow-lg">
         <p class="text-sm font-medium text-blue-200 mb-1">{{ __('travel.finance.wallet_title') }}</p>
@@ -58,6 +66,7 @@
         </form>
     </div>
     @endunless
+    @endif
 
     {{-- Withdrawal History --}}
     @if($withdrawalRequests->isNotEmpty())
@@ -100,7 +109,7 @@
         @empty
             <div class="px-5 py-8 text-center text-sm text-gray-400">{{ __('partner.wallet.no_transactions_yet') }}</div>
         @endforelse
-        @if($transactions->hasPages())
+        @if($transactions instanceof \Illuminate\Contracts\Pagination\Paginator && $transactions->hasPages())
             <div class="px-5 py-3 border-t border-gray-100">{{ $transactions->links() }}</div>
         @endif
     </div>

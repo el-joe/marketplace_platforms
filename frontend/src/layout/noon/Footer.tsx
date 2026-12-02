@@ -21,13 +21,14 @@ const SOCIAL_ICONS: Record<string, string> = {
   twitter: "/images/Twitter-X-social.svg",
 };
 
+// R15: local store badges (were hot-linked from the noon CDN).
 const APP_STORE_ICONS: Record<string, string> = {
-  app_store:
-    "https://f.nooncdn.com/s/app/com/common/images/logos/app-store.svg",
-  google_play:
-    "https://f.nooncdn.com/s/app/com/common/images/logos/google-play.svg",
-  huawei: "https://f.nooncdn.com/s/app/com/noon/images/Huawei-icon.png",
+  app_store: "/images/redesign/store-badges/app-store.svg",
+  google_play: "/images/redesign/store-badges/google-play.svg",
+  huawei: "/images/redesign/store-badges/app-gallery.svg",
 };
+
+const isNoonCdn = (url: string) => /(^|\/\/)[a-z0-9.-]*nooncdn\.com\//i.test(url);
 
 type FooterColumn = {
   id: string;
@@ -135,7 +136,9 @@ const Footer = async () => {
                   <Link href={link.url ?? "/"} key={link.id}>
                     <Image
                       src={
-                        link.icon ??
+                        // R15: seeded footer rows still point at the noon CDN;
+                        // those fall back to the local badges.
+                        (link.icon && !isNoonCdn(link.icon) ? link.icon : null) ??
                         APP_STORE_ICONS[link.platform ?? ""] ??
                         APP_STORE_ICONS.app_store
                       }

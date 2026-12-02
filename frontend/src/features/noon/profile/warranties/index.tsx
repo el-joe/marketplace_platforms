@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import AccountPageHeader from "@/src/components/account/account-page-header";
+import AccountEmptyState from "@/src/components/account/account-empty-state";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/src/components/ui/skeleton";
@@ -15,34 +16,42 @@ export default function MyWarranties() {
     queryFn: () => getWarrantyPurchases(1),
   });
 
+  const header = <AccountPageHeader title={t("myWarranties")} />;
+
   if (isLoading) {
     return (
-      <div className="space-y-3">
-        {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-28 rounded-xl" />
-        ))}
-      </div>
+      <>
+        {header}
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-28 rounded-[14px]" />
+          ))}
+        </div>
+      </>
     );
   }
 
   if (!data?.items?.length) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center text-center">
-        <Image src="/images/profile/claims.svg" alt="" width={321} height={231} />
-
-        <h2 className="mt-6 text-2xl font-bold text-light">
-          {t("noWarrantyPurchases")}
-        </h2>
-        <p className="mt-1 text-sm text-gray">{t("noWarrantyPurchasesMessage")}</p>
-      </div>
+      <>
+        {header}
+        <AccountEmptyState
+          image="/images/profile/claims.svg"
+          title={t("noWarrantyPurchases")}
+          message={t("noWarrantyPurchasesMessage")}
+        />
+      </>
     );
   }
 
   return (
-    <div className="space-y-3">
-      {data.items.map((purchase) => (
-        <WarrantyCard key={purchase.id} purchase={purchase} />
-      ))}
-    </div>
+    <>
+      {header}
+      <div className="space-y-3">
+        {data.items.map((purchase) => (
+          <WarrantyCard key={purchase.id} purchase={purchase} />
+        ))}
+      </div>
+    </>
   );
 }

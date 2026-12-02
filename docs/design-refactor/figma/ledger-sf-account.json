@@ -1,0 +1,44 @@
+{
+  "stream": "sf-account",
+  "fileKey": "jxBNi8Fkc8AdRNRv3X0mjc",
+  "page": { "name": "14 Storefront — Account", "id": "23:3615" },
+  "pageTitle": "23:3616",
+  "componentsSection": "23:6964",
+  "components": {
+    "Account/Sidebar/LTR": "23:6560",
+    "Account/Sidebar/RTL": "23:6762",
+    "Account/Order card/LTR": "23:6721",
+    "Account/Order card/RTL": "23:6923",
+    "Account/Mobile menu bar/LTR": "23:6743",
+    "Account/Mobile menu bar/RTL": "23:6945"
+  },
+  "screens": {
+    "Orders list — EN 1440": "24:3229",
+    "Order detail — EN 1440": "24:3442",
+    "Profile form — EN 1440": "24:3634",
+    "Returns — empty state — EN 1440": "24:3829",
+    "Orders list — AR 1440": "24:5870",
+    "Order detail — AR 1440": "24:6083",
+    "Profile form — AR 1440": "24:6275",
+    "Returns — empty state — AR 1440": "24:6470",
+    "Orders list — EN 390": "26:1333",
+    "Account menu open — EN 390": "26:1443",
+    "Order detail — EN 390": "26:1590",
+    "Profile form — EN 390": "26:1687",
+    "Orders list — AR 390": "27:1605",
+    "Account menu open — AR 390": "27:1715",
+    "Order detail — AR 390": "27:1862",
+    "Profile form — AR 390": "27:1959"
+  },
+  "reusedFromDesignSystem": {
+    "Nav Item": "4:18 (Theme=Light, State=Default/Active, Dir=LTR/RTL)",
+    "Status Badge": "2:69 (Tone=Success/Neutral)",
+    "Button": "2:50 (Primary/Secondary, Medium)",
+    "Input": "2:90 (Default/Disabled)",
+    "Empty State": "4:91",
+    "Icons": "Icon/* 3:5–3:80 (stand-ins; code uses Lucide equivalents)",
+    "variables": "Color bg/*, text/*, border/*, teal/*, neutral/*",
+    "textStyles": "EN/* (Inter) and AR/* (Cairo)"
+  },
+  "notes": "Header/footer/bottom nav are placeholders: the storefront shell is unchanged. Existing pages and nodes were not edited."
+}

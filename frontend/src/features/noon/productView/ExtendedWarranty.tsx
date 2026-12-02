@@ -20,7 +20,7 @@ import { useExtendedWarrantyActions } from "./helpers/use-extended-warranty-acti
 import { Spinner } from "@/src/components/ui/spinner";
 
 const FALLBACK_WARRANTY_IMAGE =
-  "https://f.nooncdn.com/noon-cdn/s/app/com/noon/images/external-warranty/images/extended_warranty_v4.png";
+  "/images/blue-shield.avif"; // R15: local asset (was hot-linked from the noon CDN)
 
 export default function ExtendedWarranty({
   warrantiesData,

@@ -13,13 +13,13 @@ const SpotlightCard = ({ data }: { data: Product }) => {
   return (
     <Link
       href={`/products/${data?.url_param}`}
-      className="w-38 lg:w-48 xl:w-96 rounded-md overflow-hidden flex flex-col gap-1 lg:gap-2 bg-gray-2 h-full"
+      className="group w-38 lg:w-48 xl:w-96 rounded-2xl overflow-hidden flex flex-col border border-border-color bg-white h-full transition-[box-shadow,border-color] duration-200 hover:border-brand-200 hover:shadow-e2"
     >
       {/* card top (image, label, cart button ) */}
-      <div className="relative bg-white">
+      <div className="relative bg-gray-2">
         {/* top right label */}
         {data?.category_name?.[locale] && (
-          <div className="absolute top-0 right-0 bg-green-2 text-white px-2 py-0.5 text-[9px] lg:text-sm rounded-bl-md">
+          <div className="absolute top-2 start-2 z-1 max-w-[calc(100%-1rem)] line-clamp-1 rounded-full bg-brand-800 text-white px-2 py-0.5 text-[10px] font-semibold lg:text-xs">
             {data.category_name?.[locale]}
           </div>
         )}
@@ -36,12 +36,12 @@ const SpotlightCard = ({ data }: { data: Product }) => {
           alt={locale === "ar" ? data.name_ar : data?.name_en}
           width={400}
           height={700}
-          className="h-36 lg:h-44 object-contain"
+          className="h-36 lg:h-44 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
       {/* card body (title, price) */}
-      <div className="p-2 flex flex-col gap-0.5 lg:gap-2">
-        <h3 className="text-sm lg:text-base line-clamp-2">
+      <div className="p-3 flex flex-col gap-1 lg:gap-2 lg:p-3.5">
+        <h3 className="text-sm font-medium leading-snug text-primary lg:text-base line-clamp-2">
           {locale === "ar" ? data.name_ar : data?.name_en}
         </h3>
         <Price

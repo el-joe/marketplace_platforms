@@ -24,61 +24,80 @@ class AssignmentCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                assignment.subOrderNumber ?? '#${assignment.id}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  assignment.subOrderNumber ?? '#${assignment.id}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               StatusChip(status: assignment.status),
             ],
           ),
-          const SizedBox(height: 8),
-          if (assignment.recipientName != null)
+          if (assignment.recipientName != null) ...[
+            const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.person_outline, size: 16, color: Colors.grey),
-                const SizedBox(width: 4),
-                Expanded(child: Text(assignment.recipientName!, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          if (assignment.deliveryAddressLine != null) ...[
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(Icons.location_on_outlined, size: 16, color: Colors.grey),
-                const SizedBox(width: 4),
+                const Icon(Icons.person_outline, size: 18, color: AppTheme.textSecondary),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    assignment.deliveryAddressLine!,
+                    assignment.recipientName!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.grey),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
             ),
           ],
-          const SizedBox(height: 8),
+          if (assignment.deliveryAddressLine != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.location_on_outlined, size: 18, color: AppTheme.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    assignment.deliveryAddressLine!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
           Row(
             children: [
               if (assignment.isCod)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppTheme.warning.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    assignment.effectiveCodAmount != null && assignment.currency != null
-                        ? l10n.codAmount(MoneyFormatter.format(assignment.effectiveCodAmount, assignment.currency))
-                        : l10n.codLabel,
-                    style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w600),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppTheme.warning.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      assignment.effectiveCodAmount != null && assignment.currency != null
+                          ? l10n.codAmount(MoneyFormatter.format(assignment.effectiveCodAmount, assignment.currency))
+                          : l10n.codLabel,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, color: AppTheme.warning, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               const Spacer(),
+              const Icon(Icons.schedule, size: 14, color: AppTheme.textSecondary),
+              const SizedBox(width: 4),
               Text(
                 DateFormatter.relative(assignment.assignedAt),
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
               ),
             ],
           ),

@@ -38,11 +38,11 @@ export default function MainContent({ categories }: Props) {
     <div className="pt-4 flex-1">
       {/* category header */}
       {!selectedCategory ? (
-        <h3 className="font-bold">{t("recentlyViewedCategories")}</h3>
+        <h3 className="text-base lg:text-lg font-bold text-light">{t("recentlyViewedCategories")}</h3>
       ) : (
-        <h3 className="font-bold">{selectedCategory.name?.[locale]}</h3>
+        <h3 className="text-base lg:text-lg font-bold text-light">{selectedCategory.name?.[locale]}</h3>
       )}
-      {!selectedCategory && <h3 className="font-bold">{t("nawyToPPicks")}</h3>}
+      {!selectedCategory && <h3 className="text-base lg:text-lg font-bold text-light">{t("nawyToPPicks")}</h3>}
       {/* category items */}
       <div className="flex gap-2 flex-wrap mt-2">
         {/* show all categories when none is selected */}
@@ -58,7 +58,7 @@ export default function MainContent({ categories }: Props) {
               src={selectedCategory.image_url}
               name={selectedCategory.name?.[locale] ?? ""}
               sizes="96px"
-              className="size-24 bg-white"
+              className="size-24 bg-white rounded-xl shadow-e1"
             />
           </div>
         )}
@@ -109,7 +109,7 @@ const CategoryItem = ({ category }: { category: ICategoryNavTree }) => {
         src={category?.image_url}
         name={category?.name?.[locale] ?? ""}
         sizes="(min-width: 768px) 25vw, 33vw"
-        className="w-full bg-white"
+        className="w-full bg-white rounded-xl shadow-e1"
       />
       <p className="text-[9px] sm:text-sm md:text-base font-medium text-center">
         {category?.name?.[locale]}

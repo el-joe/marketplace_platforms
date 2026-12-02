@@ -8,7 +8,7 @@ import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/empty_view.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
+import '../../shared/widgets/skeleton_list.dart';
 import 'notifications_provider.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -30,7 +30,7 @@ class NotificationsScreen extends ConsumerWidget {
         ],
       ),
       body: notificationsAsync.when(
-        loading: () => const LoadingView(),
+        loading: () => const SkeletonList(),
         error: (e, _) => ErrorView(
           message: e is ApiException ? e.message : l10n.notificationsLoadFailed,
           onRetry: () => ref.read(notificationsProvider.notifier).refresh(),
@@ -39,42 +39,58 @@ class NotificationsScreen extends ConsumerWidget {
           onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
               ? ListView(children: [
-                  const SizedBox(height: 120),
+                  const SizedBox(height: 96),
                   EmptyView(message: l10n.noNotifications, icon: Icons.notifications_none),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: paginated.items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final n = paginated.items[index];
                     return DCard(
+                      padding: const EdgeInsets.all(14),
                       onTap: n.isRead ? null : () => ref.read(notificationsProvider.notifier).markRead(n.id),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (!n.isRead)
-                            Container(
-                              width: 8,
-                              height: 8,
-                              margin: const EdgeInsetsDirectional.only(end: 10),
-                              decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: n.isRead ? AppTheme.surface : AppTheme.primary.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
                             ),
+                            child: Icon(
+                              Icons.notifications_none,
+                              size: 20,
+                              color: n.isRead ? AppTheme.textSecondary : AppTheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(n.title ?? l10n.notificationFallback,
-                                    style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold)),
+                                    style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.w700)),
                                 if (n.body.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(n.body, style: TextStyle(color: Colors.grey.shade600)),
+                                  const SizedBox(height: 2),
+                                  Text(n.body, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                                 ],
                                 const SizedBox(height: 4),
                                 Text(DateFormatter.relative(n.createdAt),
-                                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                               ],
                             ),
                           ),
+                          if (!n.isRead)
+                            Container(
+                              width: 8,
+                              height: 8,
+                              margin: const EdgeInsetsDirectional.only(start: 8, top: 6),
+                              decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
+                            ),
                         ],
                       ),
                     );

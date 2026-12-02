@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/locale_controller.dart';
+import '../../core/theme/app_theme.dart';
 
 class ErrorView extends StatelessWidget {
   final String message;
@@ -16,12 +17,26 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.grey),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey)),
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(color: AppTheme.danger.withValues(alpha: 0.08), shape: BoxShape.circle),
+              child: const Icon(Icons.error_outline, size: 36, color: AppTheme.danger),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 15),
+            ),
             if (onRetry != null) ...[
-              const SizedBox(height: 16),
-              OutlinedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(160, 48)),
+                icon: const Icon(Icons.refresh),
+                label: Text(context.l10n.retry),
+              ),
             ],
           ],
         ),

@@ -8,7 +8,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
+import '../../shared/widgets/section_header.dart';
+import '../../shared/widgets/skeleton_list.dart';
+import '../../shared/widgets/sticky_action_bar.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../../shared/models/dashboard.dart';
 import '../assignments/assignments_provider.dart';
@@ -38,7 +40,7 @@ class DashboardScreen extends ConsumerWidget {
         ],
       ),
       body: dashboardAsync.when(
-        loading: () => const LoadingView(),
+        loading: () => const SkeletonList(count: 4),
         error: (e, _) => ErrorView(
           message: e is ApiException ? e.message : l10n.dashboardLoadFailed,
           onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
@@ -50,22 +52,28 @@ class DashboardScreen extends ConsumerWidget {
             children: [
               if (locationError != null)
                 Container(
-                  margin: const EdgeInsetsDirectional.only(bottom: 16),
-                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsetsDirectional.only(bottom: 12),
+                  padding: const EdgeInsetsDirectional.all(14),
                   decoration: BoxDecoration(
                     color: AppTheme.danger.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                    border: Border.all(color: AppTheme.danger.withValues(alpha: 0.24)),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.location_off, color: AppTheme.danger),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(locationError, style: const TextStyle(color: AppTheme.danger))),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          locationError,
+                          style: const TextStyle(color: AppTheme.danger, fontWeight: FontWeight.w500),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               _ShiftCard(dashboard: dashboard),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -109,11 +117,21 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              Text(l10n.pendingAssignments, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
+              SectionHeader(title: l10n.pendingAssignments, count: dashboard.pendingAssignments.length),
+              const SizedBox(height: 8),
               if (dashboard.pendingAssignments.isEmpty)
-                DCard(child: Text(l10n.noPendingAssignments))
+                DCard(
+                  child: Row(
+                    children: [
+                      const IconChip(icon: Icons.inbox_outlined, color: AppTheme.textSecondary, size: 36),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(l10n.noPendingAssignments, style: const TextStyle(color: AppTheme.textSecondary)),
+                      ),
+                    ],
+                  ),
+                )
               else
                 ...dashboard.pendingAssignments.map(
                   (a) => Padding(
@@ -152,12 +170,47 @@ class _ShiftCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              StatusChip(status: dashboard.status),
-              const Spacer(),
-              if (isOnShift)
-                Row(
+              IconChip(
+                icon: Icons.power_settings_new,
+                color: isOnShift ? AppTheme.success : AppTheme.textSecondary,
+                size: 48,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(dashboard.isAvailable ? l10n.available : l10n.onBreak),
+                    StatusChip(status: dashboard.status),
+                    if (dashboard.zone != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.zoneLabel(dashboard.zone?.name ?? '-'),
+                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (isOnShift) ...[
+            const SizedBox(height: 12),
+            // 56px availability control (same Switch + handler as before).
+            Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
+              decoration: BoxDecoration(
+                color: AppTheme.surface,
+                borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+              ),
+              child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        dashboard.isAvailable ? l10n.available : l10n.onBreak,
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                      ),
+                    ),
                     Switch(
                       value: dashboard.isAvailable,
                       onChanged: busy
@@ -177,11 +230,9 @@ class _ShiftCard extends ConsumerWidget {
                             },
                     ),
                   ],
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (dashboard.zone != null) Text(l10n.zoneLabel(dashboard.zone?.name ?? '-')),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
@@ -246,13 +297,26 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DCard(
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color),
-          const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+          IconChip(icon: icon, color: color, size: 32),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
         ],
       ),
     );

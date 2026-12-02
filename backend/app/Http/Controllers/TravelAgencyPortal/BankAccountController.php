@@ -62,7 +62,11 @@ class BankAccountController extends Controller
 
     public function index(): View
     {
-        abort_unless(config('features.travel_agency_bank_accounts', false), 404);
+        // R11: the page is still linked while the feature flag is off; explain instead of a bare 404.
+        if (! config('features.travel_agency_bank_accounts', false)) {
+            return view('travel-agency.bank-accounts.unavailable');
+        }
+
         $this->requireOwner();
 
         $accounts = TravelAgencyBankAccount::where('travel_agency_id', $this->agencyId())

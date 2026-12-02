@@ -9,6 +9,8 @@ use App\Enums\ReturnRequestStatus;
 use App\Enums\SupportTicketStatus;
 use App\Enums\TravelPackageStatus;
 use App\Enums\VendorGlobalStatus;
+use App\Http\Middleware\CheckAdminPermission;
+use App\Http\Middleware\VendorPermissionMiddleware;
 use App\Models\AdminListing;
 use App\Models\BookableUnit;
 use App\Models\CartCardOffer;
@@ -43,6 +45,50 @@ class NavigationService
      * Cache TTL for badge counts in seconds.
      */
     protected const BADGE_CACHE_TTL = 60;
+
+    /**
+     * Phase 2 admin hubs (owner-approved 2026-12-02): read-only landing pages that group existing
+     * screens. The value is the any-of permission used by BOTH the hub route middleware
+     * (routes/admin.php) and the hub's menu entry: exactly the union of the permissions the
+     * linked screens' routes enforce, so whoever can open at least one linked screen can open the hub.
+     *
+     * @var array<string, string>
+     */
+    public const ADMIN_HUB_PERMISSIONS = [
+        'finance' => 'payouts.view|delivery.view|wallets.view|transactions.view|ledger.view|analytics.view|warranty_plans.view|product_link_commission.view|subscriptions.view',
+        'people' => 'customers.view|vendors.view|marketers.view|travel.view|delivery.view|shipping_companies.view|store_staff.manage|admins.view|roles.view',
+        'reports' => 'analytics.view|ai.view|marketer_campaigns.view|payouts.view|pos_reports.view|fbn_min_price.view|products.view|portal_analytics.view|activity-log.view',
+    ];
+
+    /**
+     * Screens each hub links to, by section. Every link reuses the existing menu item (same label,
+     * icon, route and params) and is shown only when the viewer passes that route's own
+     * admin.permission middleware (see adminCanOpenRoute()).
+     *
+     * @var array<string, array<string, list<string>>>
+     */
+    public const ADMIN_HUB_SECTIONS = [
+        'finance' => [
+            'money_out' => ['admin.payouts.index', 'admin.delivery.payouts.index', 'admin.wallets.withdrawals', 'admin.wallets.index'],
+            'money_in' => ['admin.transactions.index', 'admin.transactions.refunds.index', 'admin.ledger.index', 'admin.delivery.cod-settlements.index', 'admin.wallets.cod-settlements'],
+            'finance_reports' => ['admin.reports.financial.index', 'admin.warranty-purchases.index', 'admin.product-link-commission.index'],
+            'subscriptions' => ['admin.subscriptions.index', 'admin.subscriptions.plans.index', 'admin.subscriptions.invoices.index'],
+        ],
+        'people' => [
+            'buyers' => ['admin.customers.index'],
+            'sellers' => ['admin.vendors.index', 'admin.vendor-applications.index', 'admin.marketers.index', 'admin.travel.agencies.index'],
+            'delivery' => ['admin.delivery.agents.index', 'admin.shipping-companies.index'],
+            'in_store' => ['admin.store-staff.index'],
+            'platform_team' => ['admin.admins.index', 'admin.roles.index'],
+        ],
+        'reports' => [
+            'overview' => ['admin.analytics.index', 'admin.ai.index'],
+            'finance' => ['admin.reports.financial.index', 'admin.marketer-campaigns.financials'],
+            'operations' => ['admin.carrier-scorecard.index', 'admin.pos-reports.index', 'admin.fbn.minimum-prices.index'],
+            'catalog' => ['admin.bestsellers.index', 'admin.portal-analytics.index'],
+            'audit' => ['admin.activity-log.index'],
+        ],
+    ];
 
     /**
      * URL of the first admin page the current user may open (null if none).
@@ -1180,7 +1226,7 @@ class NavigationService
     {
         $layout = [
             'overview' => ['label' => __('admin.nav.overview'), 'icon' => 'home', 'flat' => true, 'routes' => [
-                'admin.dashboard', 'admin.analytics.index', 'admin.ai.index',
+                'admin.dashboard', 'admin.analytics.index', 'admin.ai.index', 'admin.hubs.reports', 'admin.hubs.people',
             ]],
             'orders' => ['label' => __('admin.nav.ia_orders'), 'icon' => 'shopping-cart', 'routes' => [
                 'admin.orders.index', 'admin.returns.index', 'admin.disputes.index', 'admin.warranty-claims.index',
@@ -1208,7 +1254,7 @@ class NavigationService
                 'admin.shipping-subsidies.index', 'admin.shipping-subsidies.alerts.index',
             ]],
             'finance' => ['label' => __('admin.nav.ia_finance'), 'icon' => 'banknotes', 'routes' => [
-                'admin.payouts.index', 'admin.delivery.payouts.index', 'admin.transactions.index', 'admin.ledger.index',
+                'admin.hubs.finance', 'admin.payouts.index', 'admin.delivery.payouts.index', 'admin.transactions.index', 'admin.ledger.index',
                 'admin.reports.financial.index', 'admin.wallets.index', 'admin.wallets.withdrawals', 'admin.delivery.cod-settlements.index',
                 'admin.wallets.cod-settlements', 'admin.warranty-purchases.index', 'admin.product-link-commission.index', 'admin.subscriptions.index',
                 'admin.subscriptions.plans.index', 'admin.subscriptions.invoices.index',
@@ -1252,19 +1298,7 @@ class NavigationService
             ]],
         ];
 
-        // Pages that already exist and are permission-gated but had no menu entry (audit A §2.4).
-        // Permission = the route's own admin.permission middleware, so visibility equals access.
-        $newEntryPoints = [
-            ['label' => __('admin.nav.ia_bestsellers'), 'route' => 'admin.bestsellers.index', 'icon' => 'star', 'permission' => 'products.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_fbt'), 'route' => 'admin.fbt.index', 'icon' => 'squares-plus', 'permission' => 'products.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_refunds'), 'route' => 'admin.transactions.refunds.index', 'icon' => 'arrow-uturn-left', 'permission' => 'transactions.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_withdrawals'), 'route' => 'admin.wallets.withdrawals', 'icon' => 'wallet', 'permission' => 'wallets.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_wallet_cod_settlements'), 'route' => 'admin.wallets.cod-settlements', 'icon' => 'scale', 'permission' => 'wallets.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_banner_placements'), 'route' => 'admin.banners.placements', 'icon' => 'view-columns', 'permission' => 'banners.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_international_shipping_rates'), 'route' => 'admin.international-shipping-rates.index', 'icon' => 'globe-alt', 'permission' => 'settings.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_exchange_rates'), 'route' => 'admin.currency-exchange-rates.index', 'icon' => 'arrow-path', 'permission' => 'settings.view', 'badge' => null],
-            ['label' => __('admin.nav.ia_travel_change_requests'), 'route' => 'admin.travel.change-requests.index', 'icon' => 'pencil-square', 'permission' => 'travel_agency_change_requests.view', 'badge' => null],
-        ];
+        $newEntryPoints = $this->adminNewEntryPoints();
 
         $originalByRoute = [];
         foreach ($groups as $groupIndex => $group) {
@@ -1279,22 +1313,26 @@ class NavigationService
         }
 
         $placed = [];
+        $placedKeys = [];
         $result = [];
         foreach ($layout as $key => $definition) {
             $items = [];
-            $keysInGroup = [];
             $sourceGroup = null;
             foreach ($definition['routes'] as $route) {
                 foreach ($originalByRoute[$route] ?? [] as $index => $entry) {
                     $marker = $route.'#'.$index;
                     $itemKey = $this->navigationItemKey($entry['item']);
-                    // Each original entry is placed once. An exact duplicate of the original menu
-                    // (same route + params, e.g. product-link commission) may sit in two groups, as before.
-                    if (isset($placed[$marker]) || isset($keysInGroup[$itemKey])) {
+                    if (isset($placed[$marker])) {
                         continue;
                     }
+                    // Phase 2 (owner-approved): an exact duplicate (same route + params + permission, e.g.
+                    // Product link / QR commission) is shown once, in the first group that lists it.
+                    // Same permission, so every viewer still has the destination exactly once.
                     $placed[$marker] = true;
-                    $keysInGroup[$itemKey] = true;
+                    if (isset($placedKeys[$itemKey])) {
+                        continue;
+                    }
+                    $placedKeys[$itemKey] = true;
                     $items[] = $entry['item'];
                     $sourceGroup ??= $entry['group'];
                 }
@@ -1314,8 +1352,8 @@ class NavigationService
             $result[$key] = $group;
         }
 
-        // Safety net: anything not mapped above (including every Documentation item and every
-        // remaining duplicate) stays in a group with its original name, so no destination is lost.
+        // Safety net: anything not mapped above (including every Documentation item) stays in a
+        // group with its original name, so no destination is lost.
         foreach ($groups as $groupIndex => $group) {
             $leftovers = [];
             foreach ($group['items'] as $item) {
@@ -1340,6 +1378,32 @@ class NavigationService
         }
 
         return array_values($result);
+    }
+
+    /**
+     * Menu entries that are not in the original definition: pages that already existed but had no
+     * menu path (Phase 1, audit A §2.4) and the Phase 2 hubs. Permission = the route's own
+     * admin.permission middleware, so visibility equals access.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function adminNewEntryPoints(): array
+    {
+        return [
+            ['label' => __('admin_hubs.finance.nav'), 'route' => 'admin.hubs.finance', 'icon' => 'squares-2x2', 'permission' => self::ADMIN_HUB_PERMISSIONS['finance'], 'badge' => null],
+            ['label' => __('admin_hubs.people.nav'), 'route' => 'admin.hubs.people', 'icon' => 'user-group', 'permission' => self::ADMIN_HUB_PERMISSIONS['people'], 'badge' => null],
+            ['label' => __('admin_hubs.reports.nav'), 'route' => 'admin.hubs.reports', 'icon' => 'chart-bar-square', 'permission' => self::ADMIN_HUB_PERMISSIONS['reports'], 'badge' => null],
+
+            ['label' => __('admin.nav.ia_bestsellers'), 'route' => 'admin.bestsellers.index', 'icon' => 'star', 'permission' => 'products.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_fbt'), 'route' => 'admin.fbt.index', 'icon' => 'squares-plus', 'permission' => 'products.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_refunds'), 'route' => 'admin.transactions.refunds.index', 'icon' => 'arrow-uturn-left', 'permission' => 'transactions.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_withdrawals'), 'route' => 'admin.wallets.withdrawals', 'icon' => 'wallet', 'permission' => 'wallets.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_wallet_cod_settlements'), 'route' => 'admin.wallets.cod-settlements', 'icon' => 'scale', 'permission' => 'wallets.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_banner_placements'), 'route' => 'admin.banners.placements', 'icon' => 'view-columns', 'permission' => 'banners.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_international_shipping_rates'), 'route' => 'admin.international-shipping-rates.index', 'icon' => 'globe-alt', 'permission' => 'settings.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_exchange_rates'), 'route' => 'admin.currency-exchange-rates.index', 'icon' => 'arrow-path', 'permission' => 'settings.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_travel_change_requests'), 'route' => 'admin.travel.change-requests.index', 'icon' => 'pencil-square', 'permission' => 'travel_agency_change_requests.view', 'badge' => null],
+        ];
     }
 
     /**
@@ -1385,7 +1449,9 @@ class NavigationService
                     return false;
                 }
 
-                return method_exists($user, 'can') ? $user->can($item['permission']) : false;
+                // "a|b" = any-of, the same syntax and check as the admin.permission route middleware
+                // (CheckAdminPermission::handle → canAny). A single name behaves exactly as can().
+                return method_exists($user, 'canAny') ? $user->canAny(explode('|', $item['permission'])) : false;
             }));
 
             if (! empty($items)) {
@@ -1395,6 +1461,94 @@ class NavigationService
         }
 
         return $filtered;
+    }
+
+    /**
+     * Whether the signed-in admin passes every admin.permission middleware on a named route, i.e.
+     * whether opening the link would be allowed (same canAny() check as CheckAdminPermission).
+     */
+    public function adminCanOpenRoute(string $routeName): bool
+    {
+        $user = Auth::guard('admin')->user();
+
+        return $user !== null && $this->passesRoutePermissions(
+            $routeName,
+            ['admin.permission', CheckAdminPermission::class],
+            fn (string $permissions): bool => $user->canAny(explode('|', $permissions)),
+        );
+    }
+
+    /**
+     * Whether the signed-in vendor staff member passes every vendor.can middleware on a named partner
+     * route (same can() check as VendorPermissionMiddleware). Vendor-type and agreement middleware
+     * are not evaluated here: the partner sidebar already mirrors the vendor type with its own flags.
+     */
+    public function vendorCanOpenRoute(string $routeName): bool
+    {
+        $vendorAdmin = Auth::guard('vendor')->user();
+
+        return $vendorAdmin !== null && $this->passesRoutePermissions(
+            $routeName,
+            ['vendor.can', VendorPermissionMiddleware::class],
+            fn (string $permission): bool => $vendorAdmin->can($permission),
+        );
+    }
+
+    /**
+     * Hub sections for the admin hub pages: each section lists the existing menu items (same label,
+     * icon, route, params) whose route the viewer may open. Empty sections are dropped.
+     *
+     * @return list<array{key: string, items: list<array<string, mixed>>}>
+     */
+    public function adminHubSections(string $hub): array
+    {
+        $itemsByRoute = [];
+        foreach (array_merge($this->buildAdminNavigationGroups(), [['items' => $this->adminNewEntryPoints()]]) as $group) {
+            foreach ($group['items'] as $item) {
+                if (empty($item['route_params'])) {
+                    $itemsByRoute[$item['route']] ??= $item;
+                }
+            }
+        }
+
+        $sections = [];
+        foreach (self::ADMIN_HUB_SECTIONS[$hub] ?? [] as $key => $routes) {
+            $items = [];
+            foreach ($routes as $route) {
+                if (isset($itemsByRoute[$route]) && Route::has($route) && $this->adminCanOpenRoute($route)) {
+                    $items[] = $itemsByRoute[$route];
+                }
+            }
+            if ($items !== []) {
+                $sections[] = ['key' => $key, 'items' => $items];
+            }
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @param  list<string>  $middlewareNames  alias and class name of the permission middleware
+     * @param  \Closure(string): bool  $check
+     */
+    private function passesRoutePermissions(string $routeName, array $middlewareNames, \Closure $check): bool
+    {
+        $route = Route::getRoutes()->getByName($routeName);
+        if ($route === null) {
+            return false;
+        }
+
+        foreach ($route->gatherMiddleware() as $middleware) {
+            if (! is_string($middleware) || ! str_contains($middleware, ':')) {
+                continue;
+            }
+            [$name, $parameter] = explode(':', $middleware, 2);
+            if (in_array($name, $middlewareNames, true) && ! $check($parameter)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

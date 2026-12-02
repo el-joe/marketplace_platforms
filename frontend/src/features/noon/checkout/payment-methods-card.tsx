@@ -29,8 +29,8 @@ export default function PaymentMethodsCard({
   const locale = useLocale();
 
   return (
-    <div className="p-3 bg-white rounded-2xl">
-      <h3 className="text-base font-semibold mb-3">{t("payWith")}</h3>
+    <div className="p-4 lg:p-5 bg-white rounded-2xl shadow-e1">
+      <h3 className="text-base font-bold text-light mb-3">{t("payWith")}</h3>
       {codOnlyMessage && (
         <p className="text-sm text-gray mb-3">{codOnlyMessage}</p>
       )}
@@ -46,7 +46,7 @@ export default function PaymentMethodsCard({
           return (
             <div
               key={m.id}
-              className={`${m.id === selectedPaymentMethod && !isDisabled ? "bg-light-green border border-blue-2" : "bg-gray-2"} ${isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} p-3 flex items-center gap-3 rounded-xl`}
+              className={`${m.id === selectedPaymentMethod && !isDisabled ? "bg-brand-50 border-brand-600 ring-1 ring-brand-600" : "bg-white border-border hover:border-brand-300"} ${isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} border p-3 flex items-center gap-3 rounded-xl transition-colors`}
               onClick={() => !isDisabled && setPaymentMethod(m.id)}
             >
               {m?.image_url ? (

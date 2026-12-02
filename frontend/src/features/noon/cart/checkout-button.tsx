@@ -18,7 +18,7 @@ export default function CheckoutButton() {
     <>
       <Button
         className={
-          "bg-blue w-full text-white h-15 rounded-[16px] text-xl z-40 md:z-0 fixed md:relative bottom-16 md:bottom-0 left-1/2 -translate-x-1/2"
+          "bg-blue hover:bg-blue-3 w-[calc(100%-2rem)] md:w-full text-white h-14 rounded-xl text-lg font-bold shadow-e2 md:shadow-none z-40 md:z-0 fixed md:relative bottom-17 md:bottom-0 left-1/2 -translate-x-1/2"
         }
         disabled={loading}
         onClick={() =>

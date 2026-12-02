@@ -65,7 +65,7 @@ export default function SellerReviewsList({
             onClick={toggleTranslateAll}
             variant="outline"
             size="sm"
-            className="bg-[#edf2fd] hover:bg-[#e2ebfc] text-[#3866df] border-transparent text-xs font-medium px-3 py-1.5 h-auto rounded-md flex items-center gap-1.5 w-fit"
+            className="bg-brand-50 hover:bg-brand-100 text-brand-700 border-transparent text-xs font-medium px-3 py-1.5 h-auto rounded-md flex items-center gap-1.5 w-fit"
           >
             <Languages className="w-3.5 h-3.5" />
             <span>
@@ -138,7 +138,7 @@ export default function SellerReviewsList({
                   <button
                     type="button"
                     onClick={() => toggleTranslate(review.id)}
-                    className="text-xs text-[#3866df] hover:underline font-medium"
+                    className="text-xs text-brand-700 hover:underline font-medium"
                   >
                     {isTranslated ? "Show original" : "Translate to English"}
                   </button>
@@ -164,7 +164,7 @@ export default function SellerReviewsList({
       <div className="mt-8">
         <Button
           variant="outline"
-          className="border-[#3866df] text-[#3866df] hover:bg-[#edf2fd] rounded-lg px-6 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-1 transition-colors"
+          className="border-[#3866df] text-brand-700 hover:bg-[#edf2fd] rounded-lg px-6 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-1 transition-colors"
         >
           <span>{t("viewAllReviews")}</span>
           <ChevronRight className="w-4 h-4 rtl:rotate-180" />

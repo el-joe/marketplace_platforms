@@ -25,7 +25,7 @@ export default async function OrderItemRow({
   const name = locale === "ar" && item.name_ar ? item.name_ar : item.name_en;
 
   return (
-    <div className="flex items-start gap-4 py-4 not-first:border-t border-border">
+    <div className="flex flex-wrap items-start gap-3 md:flex-nowrap md:gap-4 py-4 not-first:border-t border-gray-borders">
       {leading}
 
       <Image
@@ -37,11 +37,11 @@ export default async function OrderItemRow({
         alt={name}
         width={72}
         height={72}
-        className="rounded-lg object-cover size-18 shrink-0"
+        className="rounded-[10px] bg-gray-2 object-cover size-16 md:size-18 shrink-0"
       />
 
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-primary">{name}</p>
+        <p className="text-sm font-semibold text-primary md:text-base">{name}</p>
         <p className="text-sm text-gray mt-1">
           {t("qtyLabel", { count: item.quantity })}
         </p>
@@ -54,20 +54,20 @@ export default async function OrderItemRow({
         {item.can_claim_warranty && (
           <Link
             href={`/warranty-claims/create?order_item_id=${item.id}`}
-            className="text-xs font-medium text-blue-600 hover:underline flex items-center gap-1 mt-1"
+            className="text-xs font-semibold text-brand-700 hover:underline flex items-center gap-1 mt-1"
           >
             <ShieldCheck className="size-3.5" />
             {t("fileWarrantyClaim")}
           </Link>
         )}
-        <p className="font-bold mt-2">
+        <div className="font-bold mt-2">
           <Price currentPrice={item.line_total} size="sm" />
-        </p>
+        </div>
       </div>
 
       {showItemId && (
-        <div className="flex flex-col items-end gap-2 shrink-0">
-          <span className="text-xs text-gray">
+        <div className="flex basis-full flex-col items-start gap-2 ps-[76px] md:basis-auto md:shrink-0 md:items-end md:ps-0">
+          <span className="break-all text-xs text-gray">
             {t("itemIdLabel")} {item.id}
           </span>
         </div>

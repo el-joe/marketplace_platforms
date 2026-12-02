@@ -22,7 +22,7 @@ export default async function RatingAndReviews({
 
   return (
     <>
-      <h3 className="py-5 text-2xl font-bold text-light">
+      <h3 className="pt-6 pb-4 text-xl lg:text-2xl font-bold text-light">
         {t("productRatings&Reviews")}
       </h3>
       <Separator />

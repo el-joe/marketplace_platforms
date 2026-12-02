@@ -25,8 +25,8 @@ export default function CouponInputCard() {
   const [couponInputValue, setCouponInputValue] = useState<string>("");
 
   return (
-    <div className="p-4 rounded-[16px] bg-white">
-      <h3 className="font-bold mb-3">{t("gotACoupon")}</h3>
+    <div className="p-5 rounded-2xl bg-white shadow-e1">
+      <h3 className="font-bold text-light mb-3">{t("gotACoupon")}</h3>
       {!!cart?.cart.coupon ? (
         <div>
           <div className="flex gap-2 items-center bg-light-green text-green border border-green rounded-lg px-3 py-2">

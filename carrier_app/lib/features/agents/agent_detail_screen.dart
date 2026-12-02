@@ -10,6 +10,7 @@ import '../../shared/models/agent.dart';
 import '../../shared/models/zone.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/error_view.dart';
+import '../../shared/widgets/list_row.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'agents_provider.dart';
@@ -52,14 +53,23 @@ class AgentDetailScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
+                        ListLeading(initialsOf: agent.name, size: 56),
+                        const SizedBox(width: 14),
                         Expanded(
-                          child: Text(agent.name,
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(agent.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 6),
+                              StatusChip(status: agent.status),
+                            ],
+                          ),
                         ),
-                        StatusChip(status: agent.status),
                       ],
                     ),
                     const SizedBox(height: 12),
+                    const Divider(height: 1),
+                    const SizedBox(height: 6),
                     if (agent.email != null) _InfoRow(icon: Icons.email_outlined, label: agent.email!),
                     if (agent.phone != null) _InfoRow(icon: Icons.phone_outlined, label: agent.phone!),
                     if (agent.vehicleType != null)
@@ -72,34 +82,43 @@ class AgentDetailScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               DCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(l10n.zone, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        ),
-                        TextButton(
-                          onPressed: () => _showChangeZoneSheet(context, ref, agent),
-                          child: Text(l10n.changeZone),
-                        ),
-                      ],
+                    const Icon(Icons.map_outlined, color: AppTheme.primary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.zone,
+                            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(agent.zone?.name ?? l10n.unassigned, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        ],
+                      ),
                     ),
-                    Text(agent.zone?.name ?? l10n.unassigned, style: const TextStyle(color: AppTheme.textSecondary)),
+                    TextButton(
+                      onPressed: () => _showChangeZoneSheet(context, ref, agent),
+                      child: Text(l10n.changeZone),
+                    ),
                   ],
                 ),
               ),
               if (agent.emergencyContactName != null || agent.emergencyContactPhone != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 DCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.emergencyContact, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 8),
+                      Text(
+                        l10n.emergencyContact,
+                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
                       if (agent.emergencyContactName != null)
                         _InfoRow(icon: Icons.person_outline, label: agent.emergencyContactName!),
                       if (agent.emergencyContactPhone != null)
@@ -108,7 +127,7 @@ class AgentDetailScreen extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               Row(
                 children: [
                   Expanded(
@@ -259,11 +278,11 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsetsDirectional.only(top: 8),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: AppTheme.textSecondary),
-          const SizedBox(width: 8),
+          Icon(icon, size: 18, color: AppTheme.textSecondary),
+          const SizedBox(width: 10),
           Expanded(child: Text(label, style: const TextStyle(color: AppTheme.textSecondary))),
         ],
       ),

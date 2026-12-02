@@ -22,10 +22,10 @@ export default async function ChangePassword() {
         {t("backToSecuritySettings")}
       </Link>
 
-      <h1 className="mt-2 text-[28px] font-bold">{t("changePasswordTitle")}</h1>
+      <h1 className="mt-2 text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("changePasswordTitle")}</h1>
       <p className="mt-1 text-sm text-gray">{t("changePasswordPageHint")}</p>
 
-      <Card className="mt-6 p-6">
+      <Card className="rounded-[14px] border border-gray-borders mt-6 p-4 md:p-5">
         <ChangePasswordForm />
       </Card>
     </>

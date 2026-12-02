@@ -28,9 +28,12 @@ export async function DynamicLayout({ section }: { section: PageBuilderSection }
     <div className="container">
       <section
         className={cn(
-          "w-full mb-6a",
-          section?.position > 0 && "mb-1",
-          section.position === 0 && "mb-1 lg:mb-0",
+          // Rhythm: blocks pad 12px (mobile) / 20px (desktop) top and bottom, so
+          // two neighbouring sections sit 24px / 40px apart (Figma page 12).
+          "w-full",
+          section.position === 0 && "mb-2 lg:mb-4",
+          (section.background_color || hasSectionBg || hasHeaderBg) &&
+            "my-2 overflow-hidden rounded-2xl lg:my-4",
         )}
         style={{
           backgroundColor: section.background_color ?? undefined,
@@ -57,12 +60,10 @@ export async function DynamicLayout({ section }: { section: PageBuilderSection }
           <div
             className={cn(
               "flex w-full",
-              section?.columns.length > 2 && "gap-2",
-              section.position === 1 &&
-                (hasHeaderBg ? "py-2 lg:pb-0" : "py-3 lg:py-0"),
-              section.position > 1 &&
-                (hasHeaderBg ? "pb-3 xl:pb-6 pt-1" : "py-6"),
-              section.background_color && "px-4",
+              section?.columns.length > 1 && "gap-3 lg:gap-4",
+              section.position >= 1 &&
+                (hasHeaderBg ? "pt-2 pb-3 lg:pb-5" : "py-3 lg:py-5"),
+              section.background_color && "px-3 lg:px-5",
             )}
           >
             {section.columns.map((block, i) => {
@@ -99,13 +100,9 @@ export async function DynamicLayout({ section }: { section: PageBuilderSection }
                   // empty: a block that renders nothing (no products, no slides)
                   // must not leave its vertical padding behind.
                   "w-full empty:hidden",
-                  section.position === 1 &&
-                    (hasHeaderBg
-                      ? "pb-3 lg:pb-0 pt-3 lg:pt-0"
-                      : "py-6 lg:py-0"),
-                  section.position > 1 &&
-                    (hasHeaderBg ? "pb-3 xl:pb-6 pt-1" : "py-6"),
-                  section.background_color && "px-4",
+                  section.position >= 1 &&
+                    (hasHeaderBg ? "pt-2 pb-3 lg:pb-5" : "py-3 lg:py-5"),
+                  section.background_color && "px-3 lg:px-5",
                   b.device_target === "desktop"
                     ? "hidden lg:block"
                     : b.device_target === "mobile"

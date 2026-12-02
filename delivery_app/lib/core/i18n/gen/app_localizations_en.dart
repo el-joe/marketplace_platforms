@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callCustomer => 'Call customer';
 
   @override
+  String get openInMaps => 'Open in maps';
+
+  @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override

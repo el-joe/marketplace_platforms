@@ -34,7 +34,7 @@ class WarrantyClaimController extends Controller
         }
 
         $claims = $this->buildClaimsQuery($request)
-            ->with(['customer:id,name', 'product:id,name'])
+            ->with(['customer:id,name', 'product:id,name_en,name_ar'])
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -100,7 +100,7 @@ class WarrantyClaimController extends Controller
         $claim->load([
             'messages' => fn ($q) => $q->where('is_internal_note', false)->oldest('created_at'),
             'customer:id,name',
-            'product:id,name',
+            'product:id,name_en,name_ar',
         ]);
 
         return view('partner.warranty-claims.show', compact('claim'));

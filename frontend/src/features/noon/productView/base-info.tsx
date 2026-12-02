@@ -73,7 +73,7 @@ export default function BaseInfo({ product }: Props) {
         <div className="flex items-center gap-3 flex-wrap">
           <Link
             href={`/brands/${product.product.brand.slug}`}
-            className="flex items-center gap-1 text-blue!"
+            className="flex items-center gap-1 text-brand-700! hover:text-brand-800!"
           >
             {/* <BadgeCheckIcon size={"18px"} /> */}
             <p className="text-lg font-semibold">
@@ -119,7 +119,7 @@ export default function BaseInfo({ product }: Props) {
         </div>
       )}
       {/* product name + variant name */}
-      <h3 className="text-xl mt-2 mb-2 font-bold">
+      <h3 className="text-xl lg:text-2xl leading-snug mt-2 mb-2 font-bold text-light">
         {product?.variant?.variant_name?.[locale] ||
           product?.product?.name?.[locale]}
       </h3>
@@ -129,13 +129,13 @@ export default function BaseInfo({ product }: Props) {
         <ProductDetailsRate rating={product?.product?.rating_avg} />
         <Link
           href={"#reviews"}
-          className="text-blue! font-semibold border-s ps-2"
+          className="text-brand-700! font-semibold border-s ps-2 hover:underline"
         >
           {product?.product?.rating_count} {t("ratings")}
         </Link>
       </div>
       {/* price */}
-      <div className="flex mt-8 mb-2 gap-2 flex-wrap">
+      <div className="flex mt-5 mb-2 gap-2 flex-wrap items-center rounded-xl bg-gray-5 p-4">
         <Price
           size="xl"
           currentPrice={product.listing.price}
@@ -158,11 +158,11 @@ export default function BaseInfo({ product }: Props) {
         <QuantityOfferChips product={product} className="w-full" />
         <Link
           href={`/bestseller/${product.product.category.slug}`}
-          className="bg-gray-2 px-3 py-2 mt-2 flex items-center gap-2 rounded-md w-full font-bold"
+          className="bg-white border border-border px-3 py-2 mt-2 flex items-center gap-2 rounded-lg w-full text-sm font-bold transition hover:border-brand-200"
         >
           <CircleStarIcon className="size-6 fill-purple-500 text-white" />{" "}
           {t("exploreOtherBestsellerIn")}
-          <span className="text-blue-2">
+          <span className="text-brand-700">
             {product.product.category.name[locale]}
           </span>
           {locale === "ar" ? (
@@ -176,7 +176,7 @@ export default function BaseInfo({ product }: Props) {
       {product.best_seller_badge && (
         <Link
           href={product.best_seller_badge.link_url}
-          className="p-2 bg-gray-2 flex rounded-md items-center gap-2 text-sm"
+          className="p-2 bg-gray-5 flex rounded-lg items-center gap-2 text-sm"
         >
           <div className="flex">
             <span className="w-5 h-5 rounded-full bg-badge-1">
@@ -187,7 +187,7 @@ export default function BaseInfo({ product }: Props) {
             {t("bestSellerRank", { rank: product.best_seller_badge.rank })}
           </p>
           <p>{t("bestSellerIn")}</p>
-          <p className="text-blue! font-semibold">
+          <p className="text-brand-700! font-semibold">
             {locale === "ar"
               ? product.best_seller_badge.category_name_ar
               : product.best_seller_badge.category_name_en}

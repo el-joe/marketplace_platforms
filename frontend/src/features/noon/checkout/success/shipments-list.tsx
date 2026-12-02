@@ -64,7 +64,7 @@ function ShipmentCard({
     subOrder.vendor?.toLowerCase().includes("nawy");
 
   return (
-    <div className="bg-white rounded-2xl border border-border shadow-xs overflow-hidden">
+    <div className="bg-white rounded-2xl shadow-e1 overflow-hidden">
       {/* Shipment Header */}
       <div className="bg-gray-50/80 px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">

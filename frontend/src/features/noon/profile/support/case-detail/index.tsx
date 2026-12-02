@@ -62,15 +62,15 @@ export default function CaseDetailPage({ data }: Props) {
         ]}
       />
 
-      <h1 className="text-[28px] font-bold text-primary mt-3">
+      <h1 className="mt-3 text-xl font-bold leading-[30px] text-primary md:text-[22px]">
         {summary.title}
       </h1>
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
         <CaseInfo data={{ ...data, messages }} />
 
-        <Card className="border border-border p-6">
-          <h2 className="text-lg font-bold text-primary mb-5">
+        <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
+          <h2 className="text-base font-semibold text-primary mb-4">
             {t("conversation")}
           </h2>
           <MessageTimeline messages={messages} />

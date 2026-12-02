@@ -57,7 +57,7 @@ export default function CreateWarrantyClaim() {
 
   if (!orderItemId) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center text-center">
+      <div className="flex flex-col items-center justify-center rounded-[14px] border border-gray-borders bg-white px-6 py-12 text-center">
         <Image
           src="/images/profile/claims.svg"
           alt=""
@@ -65,13 +65,13 @@ export default function CreateWarrantyClaim() {
           height={231}
         />
 
-        <h2 className="mt-6 text-2xl font-bold">{t("noClaimableItems")}</h2>
+        <h2 className="mt-4 text-lg font-bold text-primary">{t("noClaimableItems")}</h2>
         <p className="mt-1 text-sm text-gray">{t("noClaimableItemsMessage")}</p>
 
         <Button
           render={<Link href="/warranty-claims" />}
           nativeButton={false}
-          className="mt-6 h-12 rounded-md bg-blue-3 px-8 font-semibold text-white uppercase"
+          className="mt-5 h-11 rounded-[10px] bg-brand-600 px-8 font-semibold text-white uppercase hover:bg-brand-700"
         >
           {t("backToExistingClaims")}
         </Button>
@@ -93,14 +93,14 @@ export default function CreateWarrantyClaim() {
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-6 py-8">
+    <div className="max-w-2xl space-y-5 rounded-[14px] border border-gray-borders bg-white p-4 md:p-6">
       <div className="flex items-center gap-2">
-        <ShieldCheck className="size-5 text-blue" />
-        <h1 className="text-xl font-bold">{t("fileWarrantyClaim")}</h1>
+        <ShieldCheck className="size-5 text-brand-600" />
+        <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{t("fileWarrantyClaim")}</h1>
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">{t("issueType")}</label>
+        <label className="text-sm font-semibold text-light">{t("issueType")}</label>
         <Select
           value={issueType}
           onValueChange={(value) => {
@@ -117,7 +117,7 @@ export default function CreateWarrantyClaim() {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">{t("issueDescription")}</label>
+        <label className="text-sm font-semibold text-light">{t("issueDescription")}</label>
         <Textarea
           placeholder={t("issueDescriptionPlaceholder")}
           value={description}
@@ -133,7 +133,7 @@ export default function CreateWarrantyClaim() {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">
+        <label className="text-sm font-semibold text-light">
           {t("evidenceFiles")}{" "}
           <span className="font-normal text-gray">({t("optional")})</span>
         </label>
@@ -151,7 +151,7 @@ export default function CreateWarrantyClaim() {
       </div>
 
       {validationError && (
-        <div className="flex items-center gap-2 rounded-md border border-red bg-light-red px-3 py-2">
+        <div className="flex items-center gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3 py-2">
           <AlertCircle className="size-4 shrink-0 text-red" />
           <p className="text-sm text-red">{validationError}</p>
         </div>
@@ -169,7 +169,7 @@ export default function CreateWarrantyClaim() {
         <Button
           onClick={handleSubmit}
           disabled={submit.isPending}
-          className="flex-1 bg-blue-3 font-semibold text-white"
+          className="flex-1 bg-brand-600 font-semibold text-white hover:bg-brand-700"
         >
           {submit.isPending ? t("submitting") : t("submitClaim")}
         </Button>

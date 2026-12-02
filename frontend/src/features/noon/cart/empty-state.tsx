@@ -20,7 +20,7 @@ export default function EmptyState() {
   const banner = cart?.cart_banner;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 px-4 lg:px-0">
       {/* Admin-managed via Banners → placement "Cart Page Banner"; the bundled artwork is the fallback. */}
       {hasPlacementBannerImage(banner, locale) ? (
         <PlacementBanner
@@ -40,7 +40,7 @@ export default function EmptyState() {
         </Link>
       )}
       {/* Explicit text CTA: the artwork alone did not read as clickable to QA (client retest R8). */}
-      <div className="flex flex-col items-center gap-3 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-2xl bg-white px-6 py-8 text-center shadow-e1">
         <p className="text-lg font-semibold">{t("emptyCartTitle")}</p>
         <Link
           href={EMPTY_CART_FALLBACK_HREF}
@@ -53,7 +53,7 @@ export default function EmptyState() {
           {t("emptyCartCta")}
         </Link>
       </div>
-      <div className="rounded-[16px] bg-white">
+      <div className="rounded-2xl bg-white shadow-e1 empty:hidden">
         <CarouselProducts title={t("bestsellersForYou")} />
       </div>
     </div>

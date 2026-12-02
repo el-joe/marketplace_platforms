@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import 't_card.dart';
+import 'ui_kit.dart';
 
 class StatCard extends StatelessWidget {
   const StatCard({super.key, required this.label, required this.value, this.icon, this.color});
@@ -17,11 +18,13 @@ class StatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (icon != null) Icon(icon, color: color ?? AppColors.primary, size: 20),
-          const SizedBox(height: 8),
+          if (icon != null) IconTile(icon: icon!, color: color ?? AppColors.primary, size: 32),
+          const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 2),
           Text(

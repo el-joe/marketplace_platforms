@@ -9,7 +9,8 @@ import '../../shared/models/dashboard.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/language_picker.dart';
-import '../../shared/widgets/loading_view.dart';
+import '../../shared/widgets/list_row.dart';
+import '../../shared/widgets/skeleton_list.dart';
 import '../../shared/widgets/permission_gate.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../auth/auth_provider.dart';
@@ -37,7 +38,7 @@ class DashboardScreen extends ConsumerWidget {
         ],
       ),
       body: dashboardAsync.when(
-        loading: () => const LoadingView(),
+        loading: () => const SkeletonList(padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16)),
         error: (e, _) => ErrorView(
           message: e is ApiException ? e.message : l10n.dashboardLoadFailed,
           onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
@@ -48,98 +49,84 @@ class DashboardScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               _CompanyHeader(company: dashboard.company),
-              const SizedBox(height: 20),
-              Text(l10n.navAgents, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.statTotal,
-                      value: '${dashboard.agentsCount.total}',
-                      icon: Icons.groups_outlined,
-                      color: AppTheme.primary,
-                    ),
+              _StatGroup(
+                title: l10n.navAgents,
+                stats: [
+                  _StatCard(
+                    label: l10n.statTotal,
+                    value: '${dashboard.agentsCount.total}',
+                    icon: Icons.groups_outlined,
+                    color: AppTheme.primary,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.statOnShift,
-                      value: '${dashboard.agentsCount.onShift}',
-                      icon: Icons.badge_outlined,
-                      color: AppTheme.success,
-                    ),
+                  _StatCard(
+                    label: l10n.statOnShift,
+                    value: '${dashboard.agentsCount.onShift}',
+                    icon: Icons.badge_outlined,
+                    color: AppTheme.success,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.statAvailable,
-                      value: '${dashboard.agentsCount.available}',
-                      icon: Icons.check_circle_outline,
-                      color: AppTheme.warning,
-                    ),
+                  _StatCard(
+                    label: l10n.statAvailable,
+                    value: '${dashboard.agentsCount.available}',
+                    icon: Icons.check_circle_outline,
+                    color: AppTheme.warning,
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Text(l10n.todaysAssignments, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.statCompleted,
-                      value: '${dashboard.todayAssignments.completed}',
-                      icon: Icons.check_circle_outline,
-                      color: AppTheme.success,
-                    ),
+              _StatGroup(
+                title: l10n.todaysAssignments,
+                stats: [
+                  _StatCard(
+                    label: l10n.statCompleted,
+                    value: '${dashboard.todayAssignments.completed}',
+                    icon: Icons.check_circle_outline,
+                    color: AppTheme.success,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.statInTransit,
-                      value: '${dashboard.todayAssignments.inTransit}',
-                      icon: Icons.local_shipping_outlined,
-                      color: AppTheme.primary,
-                    ),
+                  _StatCard(
+                    label: l10n.statInTransit,
+                    value: '${dashboard.todayAssignments.inTransit}',
+                    icon: Icons.local_shipping_outlined,
+                    color: AppTheme.primary,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      label: l10n.statFailed,
-                      value: '${dashboard.todayAssignments.failed}',
-                      icon: Icons.cancel_outlined,
-                      color: AppTheme.danger,
-                    ),
+                  _StatCard(
+                    label: l10n.statFailed,
+                    value: '${dashboard.todayAssignments.failed}',
+                    icon: Icons.cancel_outlined,
+                    color: AppTheme.danger,
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              Text(l10n.quickActions, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
+              SectionHeader(title: l10n.quickActions),
               _QuickActionsGrid(),
-              const SizedBox(height: 24),
-              Text(l10n.recentAssignments, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
+              SectionHeader(title: l10n.recentAssignments),
               if (dashboard.recentAssignments.isEmpty)
                 DCard(child: Text(l10n.noRecentAssignments, style: const TextStyle(color: AppTheme.textSecondary)))
               else
                 ...dashboard.recentAssignments.map(
                   (a) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsetsDirectional.only(bottom: 10),
                     child: DCard(
                       onTap: ref.watch(permissionsProvider).contains('view_orders')
                           ? () => context.push('/assignments/${a.id}')
                           : null,
+                      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
                       child: Row(
                         children: [
+                          const ListLeading(),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(a.subOrderNumber ?? '-', style: const TextStyle(fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 4),
-                                Text(a.agentName ?? l10n.unassigned, style: const TextStyle(color: AppTheme.textSecondary)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  a.agentName ?? l10n.unassigned,
+                                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                                ),
                               ],
                             ),
                           ),
@@ -172,17 +159,17 @@ class _CompanyHeader extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: AppTheme.primary.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
             ),
-            child: const Icon(Icons.local_shipping, color: AppTheme.primary),
+            child: const Icon(Icons.local_shipping_outlined, color: AppTheme.primary),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(company.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                const SizedBox(height: 4),
+                Text(company.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+                const SizedBox(height: 6),
                 if (company.status != null) StatusChip(status: company.status!),
               ],
             ),
@@ -193,6 +180,39 @@ class _CompanyHeader extends StatelessWidget {
   }
 }
 
+class _StatGroup extends StatelessWidget {
+  final String title;
+  final List<Widget> stats;
+
+  const _StatGroup({required this.title, required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    return DCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < stats.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: stats[i]),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One compact stat inside a [_StatGroup]: semantic dot/icon, value, label.
 class _StatCard extends StatelessWidget {
   final String label;
   final String value;
@@ -203,16 +223,33 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
-          Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: color, size: 16),
+            const SizedBox(width: 6),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+      ],
     );
   }
 }
@@ -290,12 +327,27 @@ class _QuickActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DCard(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 14),
+      child: Row(
         children: [
-          Icon(icon, color: AppTheme.primary),
-          const SizedBox(height: 8),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppTheme.primary.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: AppTheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ),
         ],
       ),
     );

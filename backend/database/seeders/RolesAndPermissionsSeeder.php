@@ -61,6 +61,10 @@ class RolesAndPermissionsSeeder extends Seeder
                 'permissions' => [
                     'dashboard.view', 'orders.view', 'orders.refund',
                     'settings.payment_gateways',
+                    // Finance screens' route permissions (R14, 2026-12-02; existing installs:
+                    // migration 2026_12_02_320000_grant_finance_admin_finance_view_permissions).
+                    'payouts.view', 'transactions.view', 'ledger.view',
+                    'wallets.view', 'subscriptions.view', 'analytics.view',
                 ],
             ],
             [

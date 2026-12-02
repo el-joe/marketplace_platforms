@@ -5,7 +5,12 @@
     // prints data-nav-active="1" from the same request()->routeIs() check that styles it as active
     // (previously this searched for the old active class string `bg-yellow-400/10`).
     $hasActiveChild = str_contains($slot->toHtml(), 'data-nav-active="1"');
+    // Phase 2: <x-partner-nav-item> renders nothing for a route the staff member cannot open; a group
+    // left with no links is not rendered (same rule as the admin menu's empty groups).
+    $hasItems = str_contains($slot->toHtml(), 'pn-item nav-item');
 @endphp
+
+@if($hasItems)
 
 {{-- Open/close is toggled by the `.nav-group-header` handler in resources/js/components/layout.js
      (session-only, nothing persisted); the menu search there also opens groups with matches. --}}
@@ -22,3 +27,4 @@
         </div>
     </div>
 </div>
+@endif

@@ -1,0 +1,20 @@
+{
+  "stream": "sf-sections",
+  "fileKey": "jxBNi8Fkc8AdRNRv3X0mjc",
+  "sessionId": "1e13763c-c098-4385-85b1-d6e85ef0ca8d",
+  "page": { "name": "12 Storefront — Page-builder sections", "id": "21:2" },
+  "boards": {
+    "Desktop 1440 · EN · LTR": "23:5620",
+    "Mobile 390 · EN · LTR": "23:6206",
+    "Desktop 1440 · AR · RTL": "24:621",
+    "Mobile 390 · AR · RTL": "24:1207"
+  },
+  "sectionsPerBoard": ["01 hero-slider (+13 slide-caption)", "06 quick-entries", "10 products-slied (+12 section-title)", "05 category-pills", "07 flash-sale", "08 mega-deals (+09 mega-deals-card, countdown)", "11 spotlight-card", "02 banner", "03 images-grid", "04 images-slider", "12 section-title variants", "13 slide-caption alignments", "14 html-content"],
+  "reused": {
+    "variables": ["Color: bg/surface, bg/subtle, bg/brand, bg/brand-soft, text/primary, text/secondary, text/muted, text/on-brand, text/brand, text/success, border/default", "Primitives: teal/50,100,800,900, neutral/100,300, white, yellow/500, yellow/50", "Radius: lg, xl, full"],
+    "textStyles": ["EN/* and AR/* Display, H1, H2, H3, Body, Body Strong, Small, Caption, Caption Strong, Micro"],
+    "effectStyles": ["Elevation/e1 Card", "Elevation/e2 Popover"],
+    "components": ["Button (Secondary/Small) 2:20", "Icon/plus 3:38", "Icon/chevron-down 3:41 (rotated, mirrored in RTL)", "Icon/photo 3:74", "Icon/storefront 3:44", "Icon/globe 3:47", "Icon/megaphone 3:17", "Icon/truck 3:80"]
+  },
+  "notes": "Images are neutral placeholders (no product photos imported). No existing page or node was edited."
+}

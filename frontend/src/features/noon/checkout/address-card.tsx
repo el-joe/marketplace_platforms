@@ -17,8 +17,8 @@ export default function AddressCard({
   const { addresses } = useAddressesContext();
   const selectedAddress = addresses?.find((a) => `${a.id}` === `${addressId}`);
   return (
-    <div className="p-3 rounded-2xl bg-white flex gap-3 items-center">
-      <div className="bg-gray-2 text-black min-w-10 h-10 rounded-lg grid place-items-center">
+    <div className="p-4 lg:p-5 rounded-2xl bg-white shadow-e1 flex gap-3 items-center">
+      <div className="bg-brand-50 text-brand-700 min-w-10 h-10 rounded-lg grid place-items-center">
         {selectedAddress?.address_type === "home" ? (
           <HomeIcon className="size-4" />
         ) : selectedAddress?.address_type === "work" ? (

@@ -35,7 +35,7 @@ export default function TrustFeatures() {
   ];
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-border shadow-xs">
+    <div className="bg-white rounded-2xl p-6 shadow-e1">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {features.map((feature, idx) => {
           const Icon = feature.icon;

@@ -18,15 +18,29 @@ class ErrorView extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsetsDirectional.all(24),
           child: Column(
             children: [
-              const Icon(Icons.error_outline, size: 48, color: AppColors.error),
-              const SizedBox(height: 12),
-              Text(errorMessage(error), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.14), shape: BoxShape.circle),
+                child: const Icon(Icons.error_outline, size: 40, color: AppColors.error),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                errorMessage(error),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+              ),
               if (onRetry != null) ...[
                 const SizedBox(height: 16),
-                OutlinedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+                OutlinedButton.icon(
+                  onPressed: onRetry,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(140, 44)),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: Text(context.l10n.retry),
+                ),
               ],
             ],
           ),

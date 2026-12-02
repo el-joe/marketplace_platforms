@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/paged_list_view.dart';
 import '../../shared/widgets/t_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'notifications_repository.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -58,15 +59,12 @@ class NotificationsScreen extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsetsDirectional.only(end: 10, top: 6),
-                  decoration: BoxDecoration(
-                    color: read ? Colors.transparent : AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
+                IconTile(
+                  icon: read ? Icons.notifications_none : Icons.notifications_active_outlined,
+                  color: read ? AppColors.textSecondary : AppColors.primary,
+                  size: 36,
                 ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,6 +80,15 @@ class NotificationsScreen extends ConsumerWidget {
                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                       ),
                     ],
+                  ),
+                ),
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsetsDirectional.only(start: 8, top: 6),
+                  decoration: BoxDecoration(
+                    color: read ? Colors.transparent : AppColors.primary,
+                    shape: BoxShape.circle,
                   ),
                 ),
               ],

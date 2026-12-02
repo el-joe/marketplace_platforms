@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import { Button } from "@/src/components/ui/button";
 import { Skeleton } from "@/src/components/ui/skeleton";
 import useLocale from "@/src/hooks/use-locale";
@@ -20,23 +20,23 @@ export default function SpecialRequestDetail({ id }: { id: string }) {
     queryFn: () => getSpecialRequest(id),
   });
 
-  if (isLoading || !r) return <Skeleton className="h-64 rounded-xl" />;
+  if (isLoading || !r) return <Skeleton className="h-64 rounded-[14px]" />;
 
   const pick = (ar: string | null, en: string | null) =>
     (locale === "ar" && ar) || en || "—";
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-white p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">{pick(r.title_ar, r.title_en)}</h1>
-        <Badge variant={STATUS_VARIANT[r.status] ?? "gray"}>
+    <div className="space-y-4 rounded-[14px] border border-gray-borders bg-white p-4 md:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">{pick(r.title_ar, r.title_en)}</h1>
+        <StatusBadge tone={toneFromVariant(STATUS_VARIANT[r.status] ?? "gray")}>
           {t(`status.${r.status}`)}
-        </Badge>
+        </StatusBadge>
       </div>
       <p className="whitespace-pre-line text-sm">
         {pick(r.description_ar, r.description_en)}
       </p>
-      <dl className="grid grid-cols-2 gap-3 text-sm">
+      <dl className="grid grid-cols-[minmax(0,10rem)_1fr] gap-x-4 gap-y-3 border-t border-gray-borders pt-4 text-sm">
         <dt className="text-gray">{t("category")}</dt>
         <dd>{r.category ? pick(r.category.name_ar, r.category.name_en) : "—"}</dd>
         <dt className="text-gray">{t("city")}</dt>

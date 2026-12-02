@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import AccountPageHeader from "@/src/components/account/account-page-header";
 import OrdersEmptyState from "./history/orders-empty-state";
 import OrdersList from "./history/orders-list";
 import OrdersFilter from "./history/orders-filter";
@@ -18,12 +19,7 @@ export default async function Orders({ status }: Props) {
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-[28px] font-bold  text-light">
-          {t("ordersTitle")}
-        </h1>
-        <OrdersFilter />
-      </div>
+      <AccountPageHeader title={t("ordersTitle")} actions={<OrdersFilter />} />
 
       {orders.length === 0 ? (
         <OrdersEmptyState />

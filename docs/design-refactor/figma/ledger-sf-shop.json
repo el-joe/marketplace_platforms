@@ -1,0 +1,40 @@
+{
+  "stream": "sf-shop",
+  "fileKey": "jxBNi8Fkc8AdRNRv3X0mjc",
+  "page": { "name": "13 Storefront — Listing/PDP/Cart/Checkout", "id": "23:4349" },
+  "reused": {
+    "Button": "2:50",
+    "Empty State": "4:91",
+    "textStyles": "EN/* + AR/* (page 01 Design System)",
+    "effectStyles": "Elevation/e1 Card, Elevation/e2 Popover",
+    "variables": "Color (bg/*, text/*, border/*), Radius (radius/*)"
+  },
+  "localComponents": {
+    "SF/Product Card": { "set": "23:4418", "Dir=LTR": "23:4350", "Dir=RTL": "23:4384" },
+    "SF/Header": { "set": "23:4525", "LTR Desktop": "23:4419", "RTL Desktop": "23:4457", "LTR Mobile": "23:4495", "RTL Mobile": "23:4510" }
+  },
+  "notes": "25:3918",
+  "screens": {
+    "Listing — Desktop EN": "23:7652",
+    "Listing — Mobile EN": "23:8160",
+    "Listing — Mobile AR": "23:8450",
+    "PDP — Desktop EN": "24:2355",
+    "PDP — Mobile EN": "24:2827",
+    "PDP — Mobile AR": "24:2941",
+    "Cart — Desktop EN": "24:4777",
+    "Cart — Mobile EN": "24:4988",
+    "Cart — Mobile AR": "24:5151",
+    "Cart — Empty Desktop EN": "24:5314",
+    "Checkout — Desktop EN": "24:5533",
+    "Checkout — Mobile AR": "24:5671",
+    "Checkout success — Desktop EN": "24:5806",
+    "Seller — Desktop EN": "25:1334",
+    "Gift cards — Desktop EN": "25:1635",
+    "Gift card detail — Mobile AR": "25:1727",
+    "Live streams — Desktop EN": "25:1790",
+    "Travel — Desktop EN": "25:1911",
+    "Nawy Options — Mobile EN": "25:2033",
+    "Category hub — Mobile EN": "25:2200",
+    "Deals / Campaign — Desktop EN (empty state)": "25:2279"
+  }
+}

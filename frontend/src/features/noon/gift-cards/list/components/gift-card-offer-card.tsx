@@ -14,7 +14,7 @@ export default function GiftCardOfferCard({ giftCard, title }: Props) {
   return (
     <Link
       href={`/gift-cards/${giftCard.id}`}
-      className="flex h-[220px] flex-col gap-3 p-3 transition-shadow hover:shadow-md"
+      className="card-product flex h-[230px] flex-col gap-3 p-3"
     >
       <div className="relative w-full flex-1 overflow-hidden rounded-lg bg-gray-2">
         <Image
@@ -27,7 +27,7 @@ export default function GiftCardOfferCard({ giftCard, title }: Props) {
       </div>
 
       <div>
-        <p className="truncate text-sm font-bold">{title}</p>
+        <p className="truncate text-sm font-bold text-light">{title}</p>
         <Price
           currentPrice={Number(giftCard.amount)}
           currency={giftCard.currency_code as CurrencyCode}

@@ -16,26 +16,13 @@ import {
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import React from "react";
-import { Navigation } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
 import { IProductDetails } from "../types";
 import getStarSColorByCount from "../helpers/get-stars-color-by-count";
 import useFilterReviews from "../helpers/use-filter-reviews";
 
-const customerPhotos = [
-  "https://f.nooncdn.com/review/0a0884b6-e511-469e-8ed3-d82eec385fa8-1772700833-1.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-1.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-2.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-3.png",
-  "https://f.nooncdn.com/review/0a0884b6-e511-469e-8ed3-d82eec385fa8-1772700833-1.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-1.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-2.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-3.png",
-  "https://f.nooncdn.com/review/0a0884b6-e511-469e-8ed3-d82eec385fa8-1772700833-1.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-1.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-2.png",
-  "https://f.nooncdn.com/review/0a0e1cfd-e532-4bd7-a952-946439e42775-1771333788-3.png",
-];
+// R12 (owner-approved): the 12 hot-linked noon "customer photos" that showed
+// on every product were removed. The reviews API sends no media yet.
+
 
 type Props = {
   reviews: IProductDetails["reviews"]["items"];
@@ -61,29 +48,24 @@ export default function Reviews({ reviews }: Props) {
   ];
   if (!reviews.length) {
     return (
-      <div className=" flex flex-col items-center justify-center gap-3">
+      <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-gray-5 px-6 py-10 text-center">
         <Image
           src={"/images/no-reviews-found.svg"}
           alt=""
           width={140}
           height={90}
         />
-        <p>{t("noReviewsFound")}</p>
+        <p className="text-sm font-semibold text-light">{t("noReviewsFound")}</p>
       </div>
     );
   }
   return (
     <div className="lg:ps-6">
       {/* reviews header */}
-      <div className="flex items-center gap-2 mb-5">
-        <h3 className="hidden lg:block text-base xl:text-xl font-bold">
+      <div className="flex flex-wrap items-center gap-2 mb-5">
+        <h3 className="text-lg xl:text-xl font-bold">
           {t("allReviews")}
-          <span className="text-gray">({reviews.length})</span>
-        </h3>
-        {/* small screen heading "all images" */}
-        <h3 className="lg:hidden text-xl font-bold">
-          {t("allReviewsImages")}
-          <span className="text-gray">({reviews.length})</span>
+          <span className="ms-1 text-gray font-semibold">({reviews.length})</span>
         </h3>
         <Button
           className={
@@ -117,37 +99,13 @@ export default function Reviews({ reviews }: Props) {
           />
         </Field>
       </div>
-      {/* all customer photos */}
-      <Swiper
-        modules={[Navigation]}
-        navigation
-        slidesPerView={"auto"}
-        className="w-full! mb-5!"
-        spaceBetween={12}
-      >
-        {customerPhotos.map((photo, i) => (
-          <SwiperSlide key={i} className="w-fit!">
-            <Image
-              src={photo}
-              alt="product photo"
-              width={120}
-              height={120}
-              className="rounded-lg aspect-square w-24 lg:w-30"
-            />
-          </SwiperSlide>
-        ))}
-      </Swiper>
-      <h3 className="lg:hidden text-xl font-bold mb-3">
-        {t("allReviews")}
-        <span className="text-gray">(185)</span>
-      </h3>
       {/* reviews list */}
       {filteredReviews.map((review) => (
         <React.Fragment key={review.id}>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-4">
             {/* review head */}
             <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-full bg-gray-2 grid place-items-center text-gray">
+              <div className="w-11 h-11 shrink-0 rounded-full bg-brand-50 grid place-items-center font-bold text-brand-700">
                 {review.reviewer_name.split("")[0]}
               </div>
               <div>
@@ -158,10 +116,13 @@ export default function Reviews({ reviews }: Props) {
                   {new Date(review.created_at).toLocaleDateString()}
                 </p>
               </div>
-              <div className="px-1 rounded-full flex items-center gap-1 bg-gray-2 text-light text-xs">
-                <CircleCheckIcon className="w-4" />
-                <p className="">{t("verifiedPurchase")}</p>
-              </div>
+              {/* R12: only when the API says the reviewer bought it */}
+              {review.is_verified_purchase && (
+                <div className="px-2 py-0.5 rounded-full flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-semibold">
+                  <CircleCheckIcon className="w-4" />
+                  <p className="">{t("verifiedPurchase")}</p>
+                </div>
+              )}
             </div>
             {/* rating */}
             <ProductDetailsRate rating={review.rating} size="xs" />
@@ -206,7 +167,7 @@ export default function Reviews({ reviews }: Props) {
               <ThumbsUpIcon /> {t("helpful")} ({review.helpful_count})
             </Button>
           </div>
-          <Separator className={"last:hidden my-4"} />
+          <div className="h-3 last:hidden" aria-hidden />
         </React.Fragment>
       ))}
     </div>

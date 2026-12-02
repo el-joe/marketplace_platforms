@@ -11,8 +11,8 @@ export default function SavingsAdnBenefitsCard() {
   const t = useTranslations("cart");
   const locale = useLocale();
   return (
-    <div className="p-4 rounded-[16px] bg-white">
-      <h3 className="font-bold mb-3">{t("savingsAndBenefits")}</h3>
+    <div className="p-5 rounded-2xl bg-white shadow-e1">
+      <h3 className="font-bold text-light mb-3">{t("savingsAndBenefits")}</h3>
       <div className="flex gap-2 items-stretch">
         {cart?.savings_and_benefits?.installments.map((e) => (
           <div

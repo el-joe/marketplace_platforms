@@ -11,6 +11,7 @@ import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/info_row.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../../shared/widgets/t_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'bookings_repository.dart';
 
 class BookingDetailScreen extends ConsumerWidget {
@@ -27,7 +28,7 @@ class BookingDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.bookingDetails)),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(count: 4),
         error: (e, _) => ErrorView(error: e, onRetry: refresh),
         data: (b) {
           final package = asMap(b['package']);
@@ -35,18 +36,22 @@ class BookingDetailScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: refresh,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
               children: [
                 TCard(
+                  padding: const EdgeInsetsDirectional.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              '${b['booking_number'] ?? '-'}',
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: LtrText(
+                                '${b['booking_number'] ?? '-'}',
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
                             ),
                           ),
                           if (b['status'] != null) StatusChip(status: '${b['status']}'),
@@ -55,7 +60,7 @@ class BookingDetailScreen extends ConsumerWidget {
                       const SizedBox(height: 10),
                       Text(
                         MoneyFormatter.format(b['total_price'], asStr(b['currency'])),
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary),
+                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.primary),
                       ),
                     ],
                   ),
@@ -84,7 +89,7 @@ class BookingDetailScreen extends ConsumerWidget {
                     onTap: () => context.push('/packages/${package['id']}'),
                     child: Row(
                       children: [
-                        const Icon(Icons.flight_takeoff, color: AppColors.primary),
+                        const IconTile(icon: Icons.flight_takeoff, size: 36),
                         const SizedBox(width: 12),
                         Expanded(child: Text(context.field(package, 'title') ?? '-')),
                         const Icon(Icons.chevron_right, color: AppColors.textSecondary),
@@ -98,8 +103,8 @@ class BookingDetailScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         InfoRow(label: l10n.name, value: asStr(customer['name'])),
-                        InfoRow(label: l10n.email, value: asStr(customer['email'])),
-                        InfoRow(label: l10n.phone, value: asStr(customer['phone'])),
+                        InfoRow(label: l10n.email, value: asStr(customer['email']), ltrValue: true),
+                        InfoRow(label: l10n.phone, value: asStr(customer['phone']), ltrValue: true),
                       ],
                     ),
                   ),

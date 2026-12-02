@@ -8,10 +8,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_view.dart';
-import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'listings_provider.dart';
 import '../../core/i18n/locale_controller.dart';
 
@@ -31,7 +31,7 @@ class ListingsListScreen extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 10),
             child: TextField(
               style: const TextStyle(color: AppTheme.textPrimary),
               decoration: InputDecoration(hintText: context.l10n.searchListings, prefixIcon: const Icon(Icons.search), isDense: true),
@@ -41,7 +41,7 @@ class ListingsListScreen extends ConsumerWidget {
           ),
           Expanded(
             child: listingsAsync.when(
-              loading: () => const LoadingView(),
+              loading: () => const SkeletonList(leading: true),
               error: (e, _) => ErrorView(
                 message: e is ApiException ? e.message : context.l10n.listingsLoadFailed,
                 onRetry: () => ref.read(listingsProvider.notifier).refresh(),
@@ -54,7 +54,7 @@ class ListingsListScreen extends ConsumerWidget {
                         EmptyState(message: context.l10n.noListingsFound, icon: Icons.inventory_2_outlined),
                       ])
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
                         itemCount: paginated.items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
@@ -64,7 +64,7 @@ class ListingsListScreen extends ConsumerWidget {
                             child: Row(
                               children: [
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(AppTheme.radiusControl),
                                   child: l['thumbnail'] != null
                                       ? CachedNetworkImage(
                                           imageUrl: '${l['thumbnail']}',
@@ -76,8 +76,8 @@ class ListingsListScreen extends ConsumerWidget {
                                       : Container(
                                           width: 56,
                                           height: 56,
-                                          color: AppTheme.background,
-                                          child: const Icon(Icons.image_outlined, color: AppTheme.textSecondary),
+                                          color: AppTheme.primary.withValues(alpha: 0.12),
+                                          child: const Icon(Icons.image_outlined, color: AppTheme.primary),
                                         ),
                                 ),
                                 const SizedBox(width: 12),
@@ -90,13 +90,13 @@ class ListingsListScreen extends ConsumerWidget {
                                           style: const TextStyle(fontWeight: FontWeight.w600)),
                                       const SizedBox(height: 4),
                                       Text(MoneyFormatter.format(l['price'] as num?, l['currency'] as String?),
-                                          style: const TextStyle(color: AppTheme.success)),
+                                          style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                                       const SizedBox(height: 2),
                                       Text(context.l10n.soldCount(l['total_sold'] ?? 0), style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                     ],
                                   ),
                                 ),
-                                if (l['status'] != null) StatusChip(status: '${l['status']}'),
+                                if (l['status'] != null) ...[const SizedBox(width: 8), StatusChip(status: '${l['status']}')],
                               ],
                             ),
                           );

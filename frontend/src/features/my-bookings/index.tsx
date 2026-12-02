@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { getUnifiedBookings } from "./api/my-bookings.actions";
+import AccountPageHeader from "@/src/components/account/account-page-header";
 import BookingsTabs from "./components/tabs";
 
 export default async function MyBookings() {
@@ -8,10 +9,9 @@ export default async function MyBookings() {
 
   return (
     <div>
-      <h1 className="text-[28px] font-bold text-primary">{t("title")}</h1>
-      <p className="text-sm text-gray mt-1">{t("subtitle")}</p>
+      <AccountPageHeader title={t("title")} subtitle={t("subtitle")} />
 
-      <div className="mt-6">
+      <div>
         <BookingsTabs data={data} />
       </div>
     </div>

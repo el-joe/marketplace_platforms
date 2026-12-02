@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import type { Dispute, SupportTicket } from "./types";
 import { priorityVariant, statusVariant } from "./case-status";
 
@@ -35,9 +35,9 @@ export function createTicketColumns(t: Translate): ColumnDef<SupportTicket>[] {
       cell: (info) => {
         const priority = info.getValue<string>();
         return (
-          <Badge variant={priorityVariant(priority)}>
+          <StatusBadge tone={toneFromVariant(priorityVariant(priority))}>
             {t(`priority.${priority}`)}
-          </Badge>
+          </StatusBadge>
         );
       },
     },
@@ -47,7 +47,7 @@ export function createTicketColumns(t: Translate): ColumnDef<SupportTicket>[] {
       cell: (info) => {
         const status = info.getValue<string>();
         return (
-          <Badge variant={statusVariant(status)}>{t(`status.${status}`)}</Badge>
+          <StatusBadge tone={toneFromVariant(statusVariant(status))}>{t(`status.${status}`)}</StatusBadge>
         );
       },
     },
@@ -92,7 +92,7 @@ export function createDisputeColumns(t: Translate): ColumnDef<Dispute>[] {
       cell: (info) => {
         const status = info.getValue<string>();
         return (
-          <Badge variant={statusVariant(status)}>{t(`status.${status}`)}</Badge>
+          <StatusBadge tone={toneFromVariant(statusVariant(status))}>{t(`status.${status}`)}</StatusBadge>
         );
       },
     },

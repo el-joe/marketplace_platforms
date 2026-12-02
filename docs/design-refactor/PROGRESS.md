@@ -39,3 +39,17 @@ Legend: [x] done · [~] in progress · [ ] pending · [!] stopped for preservati
 - [x] Route diff (0 removed/renamed by the redesign) + navigation reachability crawl (all panels, AR + EN)
 - [x] Browser regression (AR/EN, 1440/390) per panel — 2 layout regressions found and fixed, 0 open
 - [x] `10-testing-report.md`, `09-implementation-notes.md`, `11-final-report.md`
+
+## Phase 2 — storefront pages, page-builder sections, app screens (re-issued brief, 12-02 evening)
+- [x] Gap analysis + plan: `12-phase-2-gap-plan.md`
+- [x] Owner decisions Q1–Q3 (12 §5): Q1 yes, Q2 customer_app untouched, Q3 all approved
+- [x] Figma pages 12, 13, 14, 15a, 15b, 16 (ledgers in `figma/ledger-*.json`)
+- [x] S1 PB sections: Figma page 12 + code, lead-reviewed (`impl/p2-sf-sections.md`)
+- [x] S2 listing · S3 PDP · S4 cart/checkout · S6 misc + R7, R8, R12, R13, R15, R16: Figma 13 + code, lead-reviewed (`impl/p2-sf-shop.md`). OPEN: /gift-cards intermittent 500 (backend cache), footer payment icons still noon URLs in DB
+- [x] S5 account shell + 27 routes: Figma 14 + code, lead-reviewed (`impl/p2-sf-account.md`)
+- [x] M1 partner + M4 travel: Figma 15a + code, lead-reviewed (`impl/p2-apps-partner-travel.md`)
+- [x] M2 delivery + M3 carrier: Figma 15b + code, lead-reviewed (`impl/p2-apps-delivery-carrier.md`); needs on-device check (GPS, camera proof, maps launch)
+- [x] Lead QA: combined tsc clean, PHP lint clean, route diff (+6 expected routes, 0 removed by Phase 2), Chrome pass storefront AR desktop + EN phone; report `13-phase-2-report.md`
+- [x] admin-ia: visibility, R14 (additive migration), R18, Finance/People/Reports hubs, Figma 16 — lead-reviewed (`impl/p2-admin-ia.md`). seeder updated (D19); refund side effect: owner kept it (D18)
+- [x] backend-fixes: R1–R6, R9–R11, R17 (dev-server only fix in public/index.php), R19 — lead-reviewed (`impl/p2-backend-fixes.md`). `public/docs` moved behind admin login (D19); OPEN: admin WarrantyClaimController has the same column bug (not in R11)
+- [x] All 7 streams finished and lead-reviewed (12-02)

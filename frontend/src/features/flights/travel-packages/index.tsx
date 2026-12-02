@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import EmptyStateCard from "@/src/components/shared/empty-state-card";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import TravelPackageCard from "./components/package-card";
@@ -94,13 +95,12 @@ export default async function TravelPackagesListing({ searchParams }: Props) {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-16 flex flex-col items-center gap-3 text-center">
-          <span className="text-6xl">✈️</span>
-          <p className="font-semibold text-lg text-primary">
-            {t("noPackagesFound")}
-          </p>
-          <p className="text-sm text-gray">{t("tryAdjustingFilter")}</p>
-        </div>
+        <EmptyStateCard
+          art="no-bookings"
+          className="mt-6"
+          title={t("noPackagesFound")}
+          description={t("tryAdjustingFilter")}
+        />
       ) : (
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {items.map((pkg) => (

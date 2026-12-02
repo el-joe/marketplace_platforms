@@ -30,6 +30,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get callCustomer => 'الاتصال بالعميل';
 
   @override
+  String get openInMaps => 'فتح في الخرائط';
+
+  @override
   String get errorGeneric => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
 
   @override

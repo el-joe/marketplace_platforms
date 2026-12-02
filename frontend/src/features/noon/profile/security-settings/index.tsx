@@ -9,11 +9,11 @@ export default async function SecuritySettings() {
 
   return (
     <>
-      <h1 className="text-[28px] font-bold  text-light">
+      <h1 className="text-xl font-bold leading-[30px] text-primary md:text-[22px]">
         {t("securitySettingsTitle")}
       </h1>
 
-      <Card className="mt-4 divide-y divide-border overflow-hidden">
+      <Card className="rounded-[14px] border border-gray-borders mt-4 divide-y divide-gray-borders overflow-hidden">
         <ChangePasswordCard />
         <ManageDevicesCard />
         <AccountDeletionCard />

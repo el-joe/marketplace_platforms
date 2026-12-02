@@ -45,9 +45,9 @@ const Shipment = ({
   );
 
   return (
-    <div className="bg-white rounded-2xl">
-      <div className="flex gap-2 items-center p-3">
-        <h3 className="text-base font-semibold">
+    <div className="bg-white rounded-2xl shadow-e1">
+      <div className="flex gap-2 items-center px-4 pt-4 pb-2 lg:px-5">
+        <h3 className="text-base font-bold text-light">
           {t("shipment")} {index}
         </h3>
         <p className="py-1 px-2 rounded-full bg-gray-2 text-gray text-xs">

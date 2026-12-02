@@ -9,10 +9,14 @@ const ProfileLayout = async ({ children }: { children: React.ReactNode }) => {
 
   return (
     <>
-      <div className="container py-6 bg-gray-100">
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-8 items-start">
-          <ProfileSidebar />
-          <div>{children}</div>
+      <div className="bg-gray-5">
+        <div className="container py-4 md:py-6">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
+            <ProfileSidebar />
+            <div className="min-w-0" data-account-main>
+              {children}
+            </div>
+          </div>
         </div>
       </div>
       <LowerFooter

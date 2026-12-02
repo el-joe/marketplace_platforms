@@ -1,7 +1,7 @@
 import { CalendarIcon, FileTextIcon, MapPinIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Badge } from "@/src/components/ui/badge";
+import StatusBadge, { toneFromVariant } from "@/src/components/account/status-badge";
 import { buttonVariants } from "@/src/components/ui/button";
 import Card from "@/src/components/shared/Card";
 import LocalDateTime from "@/src/components/shared/local-date-time";
@@ -25,15 +25,15 @@ export default function ContractCard({ contract }: Props) {
   ].join(" · ");
 
   return (
-    <Card className="flex flex-col gap-3 p-4 border border-border shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <Card className="rounded-[14px] flex flex-col gap-3 p-4 border border-gray-borders sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-bold text-base text-primary truncate">
             {contract.name}
           </h3>
-          <Badge variant={STATUS_VARIANT[contract.status]}>
+          <StatusBadge tone={toneFromVariant(STATUS_VARIANT[contract.status])}>
             {t(`status.${contract.status}`)}
-          </Badge>
+          </StatusBadge>
         </div>
         <p className="text-sm text-light truncate">
           {listingLine}

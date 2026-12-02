@@ -1,0 +1,132 @@
+# Phase 2 admin-ia — admin menu before/after (generated 2026-12-02T16:15:22Z)
+# Scripts: docs/design-refactor/evidence/navcheck.php (orig vs new per admin, EN+AR) + per-entry dump diff + hub/route check.
+
+## navcheck.php BEFORE (baseline, before any admin-ia change)
+01a232f4-0f4f-7396-8731-9dddc6c908f0 en roles=super_admin orig=149 new=158 missing=0 added=admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+01a232f4-0f4f-7396-8731-9dddc6c908f0 ar roles=super_admin orig=149 new=158 missing=0 added=admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+01a233c3-de09-70a7-b5b5-0ad82e98606e en roles= orig=24 new=24 missing=0 added= groups=1
+01a233c3-de09-70a7-b5b5-0ad82e98606e ar roles= orig=24 new=24 missing=0 added= groups=1
+150a1d19-b353-4bb1-b317-f943fde166a4 en roles=operations_admin,finance_admin,marketing_admin orig=54 new=54 missing=0 added= groups=9
+150a1d19-b353-4bb1-b317-f943fde166a4 ar roles=operations_admin,finance_admin,marketing_admin orig=54 new=54 missing=0 added= groups=9
+24bae899-08b2-4086-9290-1554ebeb4eaa en roles=marketing_admin orig=37 new=37 missing=0 added= groups=4
+24bae899-08b2-4086-9290-1554ebeb4eaa ar roles=marketing_admin orig=37 new=37 missing=0 added= groups=4
+8712ebcf-bcf9-4dc3-9ba3-194904651ac0 en roles=super_admin orig=149 new=158 missing=0 added=admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+8712ebcf-bcf9-4dc3-9ba3-194904651ac0 ar roles=super_admin orig=149 new=158 missing=0 added=admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+e1394c22-7608-47bb-85cf-c3ca42e177cc en roles=operations_admin orig=43 new=43 missing=0 added= groups=7
+e1394c22-7608-47bb-85cf-c3ca42e177cc ar roles=operations_admin orig=43 new=43 missing=0 added= groups=7
+
+## navcheck.php AFTER
+01a232f4-0f4f-7396-8731-9dddc6c908f0 en roles=super_admin orig=149 new=160 missing=1 added=admin.hubs.reports;admin.hubs.people;admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+  MISSING: admin.product-link-commission.index|[]|Product link / QR commission|product_link_commission.view
+01a232f4-0f4f-7396-8731-9dddc6c908f0 ar roles=super_admin orig=149 new=160 missing=1 added=admin.hubs.reports;admin.hubs.people;admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+  MISSING: admin.product-link-commission.index|[]|عمولة رابط/باركود المنتج|product_link_commission.view
+01a233c3-de09-70a7-b5b5-0ad82e98606e en roles= orig=24 new=24 missing=0 added= groups=1
+01a233c3-de09-70a7-b5b5-0ad82e98606e ar roles= orig=24 new=24 missing=0 added= groups=1
+01a23782-816e-73e5-8820-a6f42f821b52 en roles=finance_admin orig=37 new=42 missing=0 added=admin.hubs.reports;admin.transactions.refunds.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements groups=5
+01a23782-816e-73e5-8820-a6f42f821b52 ar roles=finance_admin orig=37 new=42 missing=0 added=admin.hubs.reports;admin.transactions.refunds.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements groups=5
+150a1d19-b353-4bb1-b317-f943fde166a4 en roles=operations_admin,finance_admin,marketing_admin orig=64 new=70 missing=0 added=admin.hubs.reports;admin.hubs.people;admin.transactions.refunds.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements groups=11
+150a1d19-b353-4bb1-b317-f943fde166a4 ar roles=operations_admin,finance_admin,marketing_admin orig=64 new=70 missing=0 added=admin.hubs.reports;admin.hubs.people;admin.transactions.refunds.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements groups=11
+24bae899-08b2-4086-9290-1554ebeb4eaa en roles=marketing_admin orig=37 new=39 missing=0 added=admin.hubs.reports;admin.hubs.people groups=4
+24bae899-08b2-4086-9290-1554ebeb4eaa ar roles=marketing_admin orig=37 new=39 missing=0 added=admin.hubs.reports;admin.hubs.people groups=4
+8712ebcf-bcf9-4dc3-9ba3-194904651ac0 en roles=super_admin orig=149 new=160 missing=1 added=admin.hubs.reports;admin.hubs.people;admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+  MISSING: admin.product-link-commission.index|[]|Product link / QR commission|product_link_commission.view
+8712ebcf-bcf9-4dc3-9ba3-194904651ac0 ar roles=super_admin orig=149 new=160 missing=1 added=admin.hubs.reports;admin.hubs.people;admin.transactions.refunds.index;admin.bestsellers.index;admin.fbt.index;admin.international-shipping-rates.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements;admin.banners.placements;admin.travel.change-requests.index;admin.currency-exchange-rates.index groups=16
+  MISSING: admin.product-link-commission.index|[]|عمولة رابط/باركود المنتج|product_link_commission.view
+e1394c22-7608-47bb-85cf-c3ca42e177cc en roles=operations_admin orig=43 new=45 missing=0 added=admin.hubs.reports;admin.hubs.people groups=7
+e1394c22-7608-47bb-85cf-c3ca42e177cc ar roles=operations_admin orig=43 new=45 missing=0 added=admin.hubs.reports;admin.hubs.people groups=7
+
+## Per-account diff of the rendered menu (route + params + label, incl. bottom Settings link), before -> after
+## Every '-' line is justified in docs/design-refactor/impl/p2-admin-ia.md §3 (route denies this user, or exact duplicate still shown once).
+== 01a232f4 super_admin ar: before=159 after=161
+  + ADDED   admin.hubs.finance
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+  - REMOVED admin.product-link-commission.index (x1)
+== 01a232f4 super_admin en: before=159 after=161
+  + ADDED   admin.hubs.finance
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+  - REMOVED admin.product-link-commission.index (x1)
+== 01a233c3 none ar: before=25 after=24
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+== 01a233c3 none en: before=25 after=24
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+== 150a1d19 operations_admin+finance_admin+marketing_admin ar: before=55 after=70
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+  + ADDED   admin.analytics.index
+  + ADDED   admin.carrier-scorecard.index
+  + ADDED   admin.hubs.finance
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+  + ADDED   admin.ledger.index
+  + ADDED   admin.payouts.index
+  + ADDED   admin.reports.financial.index
+  + ADDED   admin.subscriptions.index
+  + ADDED   admin.subscriptions.invoices.index
+  + ADDED   admin.subscriptions.plans.index
+  + ADDED   admin.transactions.index
+  + ADDED   admin.transactions.refunds.index
+  + ADDED   admin.wallets.cod-settlements
+  + ADDED   admin.wallets.index
+  + ADDED   admin.wallets.withdrawals
+== 150a1d19 operations_admin+finance_admin+marketing_admin en: before=55 after=70
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+  + ADDED   admin.analytics.index
+  + ADDED   admin.carrier-scorecard.index
+  + ADDED   admin.hubs.finance
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+  + ADDED   admin.ledger.index
+  + ADDED   admin.payouts.index
+  + ADDED   admin.reports.financial.index
+  + ADDED   admin.subscriptions.index
+  + ADDED   admin.subscriptions.invoices.index
+  + ADDED   admin.subscriptions.plans.index
+  + ADDED   admin.transactions.index
+  + ADDED   admin.transactions.refunds.index
+  + ADDED   admin.wallets.cod-settlements
+  + ADDED   admin.wallets.index
+  + ADDED   admin.wallets.withdrawals
+== 24bae899 marketing_admin ar: before=38 after=39
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+== 24bae899 marketing_admin en: before=38 after=39
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+== 8712ebcf super_admin ar: before=159 after=161
+  + ADDED   admin.hubs.finance
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+  - REMOVED admin.product-link-commission.index (x1)
+== 8712ebcf super_admin en: before=159 after=161
+  + ADDED   admin.hubs.finance
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+  - REMOVED admin.product-link-commission.index (x1)
+== e1394c22 operations_admin ar: before=44 after=45
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+== e1394c22 operations_admin en: before=44 after=45
+  - REMOVED SETTINGS-LINK(bottom) admin.settings.index (x1)
+  + ADDED   admin.hubs.people
+  + ADDED   admin.hubs.reports
+
+## Local finance_admin-only test admin 01a23782 (created after the baseline): menu with pre-migration role permissions vs now
+before: 28 entries (Overview, Orders, Documentation), 0 Finance entries; Settings link shown (route 403)
+01a23782-816e-73e5-8820-a6f42f821b52 en roles=finance_admin orig=37 new=42 missing=0 added=admin.hubs.reports;admin.transactions.refunds.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements groups=5
+01a23782-816e-73e5-8820-a6f42f821b52 ar roles=finance_admin orig=37 new=42 missing=0 added=admin.hubs.reports;admin.transactions.refunds.index;admin.hubs.finance;admin.wallets.withdrawals;admin.wallets.cod-settlements groups=5
+
+## Hub access == hub has at least one openable link; Settings link == settings.view (adminCanOpenRoute)
+01a232f4-0f4f-7396-8731-9dddc6c908f0 super_admin perms=247 | finance open=Y links=15 | people open=Y links=10 | reports open=Y links=10 | settings=Y
+01a233c3-de09-70a7-b5b5-0ad82e98606e none perms=0 | finance open=n links=0 | people open=n links=0 | reports open=n links=0 | settings=n
+01a23782-816e-73e5-8820-a6f42f821b52 finance_admin perms=10 | finance open=Y links=11 | people open=n links=0 | reports open=Y links=4 | settings=n
+150a1d19-b353-4bb1-b317-f943fde166a4 operations_admin+finance_admin+marketing_admin perms=45 | finance open=Y links=11 | people open=Y links=3 | reports open=Y links=5 | settings=n
+24bae899-08b2-4086-9290-1554ebeb4eaa marketing_admin perms=24 | finance open=n links=0 | people open=Y links=1 | reports open=Y links=2 | settings=n
+8712ebcf-bcf9-4dc3-9ba3-194904651ac0 super_admin perms=247 | finance open=Y links=15 | people open=Y links=10 | reports open=Y links=10 | settings=Y
+e1394c22-7608-47bb-85cf-c3ca42e177cc operations_admin perms=16 | finance open=n links=0 | people open=Y links=2 | reports open=Y links=1 | settings=n
+finance: any-of entries not used by a link: 
+people: any-of entries not used by a link: 
+reports: any-of entries not used by a link: 

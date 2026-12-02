@@ -46,7 +46,7 @@ export default function PaymentTransactionCard({ transaction }: Props) {
   const typeLabel = TYPE_LABEL[transaction.type] ?? transaction.type;
 
   return (
-    <Card className="p-5 flex flex-col gap-3">
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-sm">{typeLabel}</p>
@@ -80,7 +80,7 @@ export default function PaymentTransactionCard({ transaction }: Props) {
       {transaction.order_number && (
         <Link
           href={`/orders/${transaction.order_number}`}
-          className="text-xs text-blue-2 hover:underline"
+          className="text-xs font-semibold text-brand-700 hover:underline"
         >
           {t("orderLabel")} #{transaction.order_number}
         </Link>

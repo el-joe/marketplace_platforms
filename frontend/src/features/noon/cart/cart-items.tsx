@@ -14,7 +14,7 @@ export default function CartItems() {
     <>
       {cart?.shipping_groups?.map((group, index) => (
         <div
-          className="relative rounded-[16px] overflow-hidden"
+          className="relative rounded-2xl overflow-hidden shadow-e1"
           key={group.shipping_method?.id ?? `group-${index}`}
         >
           <div

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import AccountPageHeader from "@/src/components/account/account-page-header";
 import ChatList from "@/src/features/noon/chat/components/chat-list";
 
 export default async function ChatsPage() {
@@ -6,7 +7,7 @@ export default async function ChatsPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold">{t("title")}</h1>
+      <AccountPageHeader title={t("title")} className="mb-4" />
       <ChatList />
     </div>
   );

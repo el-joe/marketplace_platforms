@@ -57,7 +57,7 @@ export default function ProductImagesPreview({ product }: Props) {
           {product.product.images.map((image, i) => (
             <SwiperSlide
               key={i}
-              className="w-fit! h-15! cursor-pointer opacity-45 border-2 rounded-md overflow-hidden"
+              className="w-fit! h-15! cursor-pointer opacity-55 border-2 border-transparent rounded-lg overflow-hidden bg-gray-5 transition [&.swiper-slide-thumb-active]:opacity-100 [&.swiper-slide-thumb-active]:border-brand-600"
             >
               <Image
                 src={image.url || "/images/no-image-available-icon.jpg"}
@@ -70,12 +70,12 @@ export default function ProductImagesPreview({ product }: Props) {
           ))}
         </Swiper>
       </div>
-      <div className=" relative w-full md:w-10/12 group h-full">
+      <div className=" relative w-full md:w-10/12 group h-full overflow-hidden rounded-xl">
         {/* wishlist button */}
         <Button
           variant={"ghost"}
           className={
-            "hidden md:block absolute top-0 md:top-1 lg:top-2 p-0! right-1 lg:right-2 z-10 rounded-full aspect-square"
+            "hidden md:grid place-items-center absolute top-0 md:top-2 lg:top-3 p-0! size-10 end-2 lg:end-3 z-10 rounded-full bg-white shadow-e1 hover:bg-brand-50"
           }
           disabled={isMutating}
           onClick={() => {
@@ -89,14 +89,14 @@ export default function ProductImagesPreview({ product }: Props) {
             <Spinner />
           ) : (
             <HeartIcon
-              className={`size-4 md:size-6 ${isWishlisted ? "text-[#0b5893] fill-[#0b5893]" : ""} `}
+              className={`size-4 md:size-6 ${isWishlisted ? "text-brand-600 fill-brand-600" : ""} `}
             />
           )}
         </Button>
         {/* navigation buttons */}
         <button
           ref={prevRef}
-          className="hidden md:flex absolute top-1/2 inset-s-0 z-10 cursor-pointer bg-black text-white px-1.5 py-5 rounded-e-sm opacity-0 group-hover:opacity-35 transition"
+          className="hidden md:grid place-items-center absolute top-1/2 -translate-y-1/2 inset-s-2 z-10 cursor-pointer size-9 rounded-full bg-white text-light shadow-e2 opacity-0 group-hover:opacity-100 transition"
         >
           {locale === "ar" ? (
             <ChevronRight className="size-4" />
@@ -106,7 +106,7 @@ export default function ProductImagesPreview({ product }: Props) {
         </button>
         <button
           ref={nextRef}
-          className="hidden md:flex absolute top-1/2 inset-e-0 z-10 cursor-pointer bg-black text-white px-1.5 py-5 rounded-s-sm opacity-0 group-hover:opacity-35 transition"
+          className="hidden md:grid place-items-center absolute top-1/2 -translate-y-1/2 inset-e-2 z-10 cursor-pointer size-9 rounded-full bg-white text-light shadow-e2 opacity-0 group-hover:opacity-100 transition"
         >
           {locale === "ar" ? (
             <ChevronLeft className="size-4" />

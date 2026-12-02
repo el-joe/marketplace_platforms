@@ -17,7 +17,7 @@ export default function BookingsTabs({ data }: Props) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 border-b border-border">
+      <div className="flex flex-wrap gap-2 border-b border-gray-borders">
         {BOOKING_TABS.map((type) => (
           <button
             key={type}
@@ -36,9 +36,9 @@ export default function BookingsTabs({ data }: Props) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-6 text-center text-sm text-gray">{t("noResults")}</p>
+        <p className="mt-4 rounded-[14px] border border-gray-borders bg-white px-6 py-12 text-center text-sm text-gray">{t("noResults")}</p>
       ) : (
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
           {filtered.map((booking) => (
             <UnifiedBookingCard key={`${booking.type}-${booking.id}`} booking={booking} />
           ))}

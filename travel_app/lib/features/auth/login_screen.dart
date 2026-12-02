@@ -53,15 +53,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsetsDirectional.all(24),
             child: Form(
               key: _formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.flight_takeoff, size: 56, color: AppColors.primary),
-                  const SizedBox(height: 12),
+                  Center(
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(20)),
+                      child: const Icon(Icons.flight_takeoff, size: 36, color: AppColors.onBrand),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     l10n.appTitle,
                     textAlign: TextAlign.center,
@@ -71,14 +78,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(labelText: l10n.email),
+                    decoration: InputDecoration(labelText: l10n.email, prefixIcon: const Icon(Icons.email_outlined)),
                     validator: (v) => (v == null || v.isEmpty) ? l10n.emailRequired : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: InputDecoration(labelText: l10n.password),
+                    decoration: InputDecoration(labelText: l10n.password, prefixIcon: const Icon(Icons.lock_outline)),
                     validator: (v) => (v == null || v.isEmpty) ? l10n.passwordRequired : null,
                   ),
                   if (authState.error != null) ...[

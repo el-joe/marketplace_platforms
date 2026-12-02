@@ -18,8 +18,8 @@ export default async function OrderDetailsCard({ order }: Props) {
   const fees = shipping + cod_fee;
 
   return (
-    <Card className="border border-border p-6">
-      <h2 className="font-bold text-lg">{t("orderDetailsLabel")}</h2>
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
+      <h2 className="text-base font-semibold text-primary">{t("orderDetailsLabel")}</h2>
 
       <div className="mt-4 flex items-center justify-between text-sm">
         <p className="text-gray">
@@ -39,9 +39,9 @@ export default async function OrderDetailsCard({ order }: Props) {
       {discount > 0 && (
         <div className="mt-2 flex items-center justify-between text-sm">
           <p className="text-gray">{t("discountLabel")}</p>
-          <p className="text-green">
+          <div className="text-green">
             -<Price currentPrice={discount} size="xs" />
-          </p>
+          </div>
         </div>
       )}
 

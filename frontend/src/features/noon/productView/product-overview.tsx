@@ -21,7 +21,7 @@ export default async function ProductOverview({ overviewData }: props) {
   const rightColumn = overviewData.specification.slice(middleIndex);
   return (
     <>
-      <h3 className="py-5 text-2xl mt-8 font-bold text-light">
+      <h3 className="pt-6 pb-4 text-xl lg:text-2xl font-bold text-light">
         {t("productOverview")}
       </h3>
       {/* overview */}
@@ -30,13 +30,13 @@ export default async function ProductOverview({ overviewData }: props) {
         dangerouslySetInnerHTML={{
           __html: overviewData.overview[locale] as string,
         }}
-        className="pt-8 pb-5 text-secondary"
+        className="pt-6 pb-5 text-secondary leading-relaxed"
       />
       {/* highlights */}
       {!!overviewData.highlights.length && (
         <>
-          <h5 className="text-sm text-light uppercase">{t("highlights")}</h5>
-          <ul className="pt-8 pb-5 text-secondary list-disc ps-6 ">
+          <h5 className="text-sm font-semibold text-light uppercase">{t("highlights")}</h5>
+          <ul className="pt-3 pb-5 text-secondary list-disc ps-6 marker:text-brand-600">
             {overviewData.highlights.map((ov) => (
               <li key={ov.id} className="not-last:mb-1">
                 {ov.text[locale]}
@@ -48,16 +48,16 @@ export default async function ProductOverview({ overviewData }: props) {
       {/* specifications table */}
       {!!overviewData.specification.length && (
         <>
-          <h5 className="text-sm text-light uppercase mb-3">
+          <h5 className="text-sm font-semibold text-light uppercase mb-3">
             {t("specification")}
           </h5>
-          <div className="md:flex gap-x-4 flex-wrap text-xs md:text-sm xl:text-base">
+          <div className="md:flex gap-x-4 gap-y-3 flex-wrap text-xs md:text-sm">
             {/*left col  */}
-            <div className="md:w-[calc((100%-16px)/2)]">
+            <div className="md:w-[calc((100%-16px)/2)] overflow-hidden rounded-xl border border-border">
               {leftColumn.map((sp) => (
                 <div
                   key={sp.id}
-                  className="even:bg-gray-5 odd:bg-gray-4 flex p-3 gap-3"
+                  className="even:bg-white odd:bg-gray-5 flex px-4 py-3 gap-3"
                 >
                   <p className="w-[45%] md:w-[30%] text-light ">
                     {sp.key[locale]}
@@ -67,11 +67,11 @@ export default async function ProductOverview({ overviewData }: props) {
               ))}
             </div>
             {/*right col  */}
-            <div className="md:w-[calc((100%-16px)/2)]">
+            <div className="md:w-[calc((100%-16px)/2)] overflow-hidden rounded-xl border border-border">
               {rightColumn.map((sp) => (
                 <div
                   key={sp.id}
-                  className="even:bg-gray-5 odd:bg-gray-4 flex p-3 gap-3"
+                  className="even:bg-white odd:bg-gray-5 flex px-4 py-3 gap-3"
                 >
                   <p className="w-[45%] md:w-[30%] text-light ">
                     {sp.key[locale]}

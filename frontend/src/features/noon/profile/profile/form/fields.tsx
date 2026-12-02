@@ -22,42 +22,42 @@ export default async function ProfileFormFields() {
 
   return (
     <>
-      <Card className="mt-6 p-6">
-        <h2 className="font-bold text-lg">{t("contactInformation")}</h2>
+      <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
+        <h2 className="text-base font-semibold text-primary">{t("contactInformation")}</h2>
 
-        <div className="grid grid-cols-3 gap-4 mt-4">
+        <div className="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-3">
           <FormInput
             name="email"
             label={t("email")}
-            className="h-12 bg-gray-2!"
+            className="h-11 rounded-[10px] bg-gray-2!"
             readOnly
           />
 
           <div>
-            <FormInput name="phone" label={t("phoneNumber")} className="h-12" />
+            <FormInput name="phone" label={t("phoneNumber")} className="h-11 rounded-[10px]" />
             <p className="text-xs text-gray mt-1.5">{t("addPhoneHint")}</p>
           </div>
         </div>
       </Card>
 
-      <Card className="mt-4 p-6">
-        <h2 className="font-bold text-lg mb-4">{t("personalInformation")}</h2>
+      <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
+        <h2 className="text-base font-semibold text-primary mb-4">{t("personalInformation")}</h2>
 
-        <div className="grid grid-cols-3 gap-6">
-          <FormInput name="firstName" label={t("firstName")} className="h-12" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">
+          <FormInput name="firstName" label={t("firstName")} className="h-11 rounded-[10px]" />
 
-          <FormInput name="lastName" label={t("lastName")} className="h-12" />
+          <FormInput name="lastName" label={t("lastName")} className="h-11 rounded-[10px]" />
         </div>
 
-        <div className="grid grid-cols-3 gap-6 my-8">
+        <div className="grid grid-cols-1 gap-4 my-5 sm:grid-cols-2 lg:grid-cols-3 md:gap-5 md:my-6">
           <div>
             <FormInput
               label={t("birthday")}
               type="date"
               name="date_of_birth"
-              className="h-12"
+              className="h-11 rounded-[10px]"
             />
-            <div className="text-xs text-green mt-1.5 flex items-center gap-2">
+            <div className="text-xs text-emerald-700 mt-1.5 flex items-center gap-2">
               <Image
                 src={"/images/profile/bd-discount-icon.svg"}
                 alt=""
@@ -76,12 +76,12 @@ export default async function ProfileFormFields() {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-6 items-end">
+        <div className="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 lg:grid-cols-3 md:gap-5">
           <FormSelect
             name="nationality"
             label={t("nationality")}
             items={nationalityItems}
-            triggerClass="w-full h-12! rounded-lg justify-between px-3"
+            triggerClass="w-full h-11! rounded-[10px] justify-between px-3"
           />
         </div>
       </Card>

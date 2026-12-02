@@ -32,7 +32,7 @@ export default function PriceSummary({
       <Button
         disabled={disabled}
         onClick={onSubmit}
-        className="w-full h-12 rounded-md bg-blue-3 font-semibold text-white uppercase disabled:opacity-50"
+        className="w-full h-12 rounded-xl bg-brand-600 font-bold text-white uppercase shadow-e1 transition-colors hover:bg-brand-700 disabled:opacity-50"
       >
         {isSubmitting ? t("purchasing") : t("proceedToBuy")}
       </Button>

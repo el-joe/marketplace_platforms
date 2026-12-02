@@ -41,7 +41,7 @@ export default function CheckoutSuccess({
   }
 
   return (
-    <div className="bg-[#f7f7fa] min-h-[calc(100vh-160px)] py-8 md:py-12">
+    <div className="bg-gray-5 min-h-[calc(100vh-160px)] py-8 md:py-12">
       <div className="container max-w-304 mx-auto px-4">
         <div className="flex flex-col gap-6">
           {/* Top Success Banner / Header */}

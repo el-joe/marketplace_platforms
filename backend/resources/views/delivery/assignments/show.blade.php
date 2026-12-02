@@ -41,14 +41,37 @@
 
     {{-- ── Map: pickup → delivery ──────────────────────────────────────────────── --}}
     @if($assignment->subOrder?->order)
-        {{-- Redesign: no map library is wired to #route-map, so the old "Loading map…" never resolved. Shown as unavailable instead (ids kept). --}}
-        <div class="d-card d-map-placeholder mb-4 p-0 overflow-hidden rounded-2xl" style="height: 112px;" id="route-map">
-            <div class="flex h-full items-center justify-center gap-3 px-4 text-sm text-gray-500" id="map-placeholder">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-gray-400 ring-1 ring-gray-200" aria-hidden="true">
-                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 9m0 8V9m0 0L9 7"/></svg>
-                </span>
-                <span><span class="font-semibold text-gray-700">{{ __('delivery.nav.map') }}</span> · {{ __('carrier.agents.unavailable') }}</span>
-            </div>
+        {{-- R10: there is no map library, so #route-map is an "Open in Maps" card (ids kept) that deep-links
+             to Google Maps using the address snapshot's coordinates, or its text address when no coordinates. --}}
+        @php
+            $mapSnap = is_array($assignment->subOrder->order->shipping_address_snapshot) ? $assignment->subOrder->order->shipping_address_snapshot : [];
+            $mapCity = $mapSnap['city'] ?? null;
+            $mapCity = is_array($mapCity) ? ($mapCity[app()->getLocale()] ?? $mapCity['en'] ?? $mapCity['ar'] ?? null) : $mapCity;
+            $mapQuery = is_numeric($mapSnap['latitude'] ?? null) && is_numeric($mapSnap['longitude'] ?? null)
+                ? $mapSnap['latitude'].','.$mapSnap['longitude']
+                : implode(', ', array_filter([$mapSnap['street_address'] ?? $mapSnap['street'] ?? null, $mapSnap['area'] ?? null, $mapCity, is_string($mapSnap['country'] ?? null) ? $mapSnap['country'] : null]));
+            $mapUrl = $mapQuery !== '' ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($mapQuery) : null;
+        @endphp
+        <div class="d-card d-map-placeholder mb-4 p-0 overflow-hidden rounded-2xl" id="route-map">
+            @if($mapUrl)
+                <a href="{{ $mapUrl }}" target="_blank" rel="noopener noreferrer" class="flex min-h-16 items-center gap-3 px-4 py-3 text-sm" id="map-placeholder" data-open-in-maps>
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-600 ring-1 ring-green-100" aria-hidden="true">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 9m0 8V9m0 0L9 7"/></svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block font-semibold text-gray-800">{{ __('delivery.assignments.open_in_maps') }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('delivery.assignments.open_in_maps_hint') }}</span>
+                    </span>
+                    <svg class="size-4 shrink-0 text-gray-400 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                </a>
+            @else
+                <div class="flex min-h-16 items-center gap-3 px-4 py-3 text-sm text-gray-500" id="map-placeholder">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-gray-400 ring-1 ring-gray-200" aria-hidden="true">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 9m0 8V9m0 0L9 7"/></svg>
+                    </span>
+                    <span>{{ __('delivery.assignments.address_unavailable') }}</span>
+                </div>
+            @endif
         </div>
     @endif
 

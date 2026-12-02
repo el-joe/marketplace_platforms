@@ -56,8 +56,8 @@ export default async function PaymentDetailsCard({
   const locale = await getLocale();
 
   return (
-    <Card className="border border-border p-6">
-      <h2 className="font-bold text-lg">{t("paymentDetailsLabel")}</h2>
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
+      <h2 className="text-base font-semibold text-primary">{t("paymentDetailsLabel")}</h2>
 
       <Badge variant="green" className="mt-4">
         <BanknoteIcon className="size-3.5" />

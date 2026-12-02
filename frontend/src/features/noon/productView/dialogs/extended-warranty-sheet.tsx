@@ -17,7 +17,7 @@ import Price from "@/src/components/shared/Price";
 import { Warranty } from "../types/product-details";
 
 const FALLBACK_WARRANTY_IMAGE =
-  "https://f.nooncdn.com/noon-cdn/s/app/com/noon/images/external-warranty/images/extended_warranty_v4.png";
+  "/images/blue-shield.avif"; // R15: local asset (was hot-linked from the noon CDN)
 
 type Props = {
   open: boolean;

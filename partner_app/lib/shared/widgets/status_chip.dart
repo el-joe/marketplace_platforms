@@ -75,14 +75,26 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final config = _config(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 3, 10, 3),
       decoration: BoxDecoration(
-        color: config.color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
+        color: config.color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: config.color.withValues(alpha: 0.32)),
       ),
-      child: Text(
-        config.label,
-        style: TextStyle(color: config.color, fontSize: 12, fontWeight: FontWeight.w600),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: config.color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            config.label,
+            style: TextStyle(color: config.color, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ],
       ),
     );
   }

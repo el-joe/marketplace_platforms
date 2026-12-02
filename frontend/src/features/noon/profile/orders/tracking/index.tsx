@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import AccountPageHeader from "@/src/components/account/account-page-header";
 import OrderIdDateCard from "../history/order-id-date-card";
 import TrackingStatusCard from "./components/tracking-status-card";
 import DeliveryAddressCard from "./components/delivery-address-card";
@@ -19,9 +20,14 @@ export default async function OrderTracking({ order }: Props) {
 
   return (
     <div>
-      <h1 className="text-[28px] font-bold">{t("trackingDetails")}</h1>
+      <AccountPageHeader
+        title={t("trackingDetails")}
+        backHref="/orders"
+        backLabel={t("ordersTitle")}
+        className="mb-4"
+      />
 
-      <div className="mt-4">
+      <div>
         <OrderIdDateCard
           orderId={order.order_number}
           orderDate={order.placed_at}

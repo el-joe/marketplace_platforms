@@ -9,17 +9,17 @@ type Props = {
 
 export default async function TransactionsList({ transactions }: Props) {
   return (
-    <Card className="mt-4 divide-y divide-border">
+    <Card className="rounded-[14px] border border-gray-borders mt-4 divide-y divide-gray-borders">
       {transactions.map((transaction) => {
         const isCredit = transaction.type === "credit";
 
         return (
           <div
             key={transaction.id}
-            className="flex items-center justify-between px-6 py-4"
+            className="flex items-center justify-between gap-3 px-4 py-4 md:px-5"
           >
             <div>
-              <p className="font-medium">{transaction.description}</p>
+              <p className="text-sm font-semibold text-primary">{transaction.description}</p>
               <p className="text-sm text-gray mt-1">
                 {format(
                   new Date(transaction.created_at),
@@ -27,13 +27,13 @@ export default async function TransactionsList({ transactions }: Props) {
                 )}
               </p>
             </div>
-            <p className={isCredit ? "text-green" : "text-red"}>
+            <div className={`shrink-0 ${isCredit ? "text-emerald-700" : "text-red-700"}`}>
               {isCredit ? "+" : "-"}
               <Price
                 currentPrice={transaction.amount}
                 size="sm"
               />
-            </p>
+            </div>
           </div>
         );
       })}

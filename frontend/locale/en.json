@@ -2076,5 +2076,8 @@
     "countdown": "{d}d {h}:{m}:{s}",
     "notAvailable": "This campaign is not available.",
     "noProducts": "No products in this campaign yet."
+  },
+  "accountShell": {
+    "menuLabel": "Account menu"
   }
 }

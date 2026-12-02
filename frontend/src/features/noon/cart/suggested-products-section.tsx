@@ -15,7 +15,7 @@ export default function SuggestedProductsSection() {
   }
 
   return (
-    <div className="rounded-[16px] bg-white hidden lg:block px-4 pb-4">
+    <div className="rounded-2xl bg-white shadow-e1 hidden lg:block px-5 pb-5">
       <h2 className="text-light flex-1 font-bold text-lg md:text-xl xl:text-2xl my-4">
         {t("suggestedProducts")}
       </h2>

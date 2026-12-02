@@ -23,7 +23,7 @@ type ClassifiedsListProps = {
   categorySlug?: string;
   /** The category the route already resolved (single source for breadcrumb, header and selection). */
   category?: IClassifiedBrowseCategory | null;
-  /** Raw URL search params; only the location filters are used. */
+  /** Raw URL search params; the location filters and the price range are used. */
   location?: Record<string, string>;
 };
 
@@ -40,7 +40,11 @@ export default async function ClassifiedsList({
     radius_km: location.radius_km,
   };
   const [{ data }, { data: categories }, citiesRes] = await Promise.all([
-    getClassifiedsService({ category: categorySlug || "all", filters }),
+    getClassifiedsService({
+      category: categorySlug || "all",
+      filters,
+      price: { min_price: location.min_price, max_price: location.max_price },
+    }),
     getClassifiedCategoriesService(),
     getClassifiedCitiesService(locale).catch(() => null),
   ]);

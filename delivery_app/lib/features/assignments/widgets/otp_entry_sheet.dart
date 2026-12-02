@@ -11,9 +11,9 @@ Future<String?> showOtpEntrySheet(BuildContext context, {String? errorMessage, i
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    showDragHandle: true,
     builder: (context) => Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      padding: EdgeInsetsDirectional.fromSTEB(20, 0, 20, MediaQuery.of(context).viewInsets.bottom + 24),
       child: _OtpSheetContent(errorMessage: errorMessage, remainingAttempts: remainingAttempts),
     ),
   );
@@ -38,12 +38,26 @@ class _OtpSheetContentState extends State<_OtpSheetContent> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.otpTitle, style: Theme.of(context).textTheme.titleLarge),
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: AppTheme.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: const Icon(Icons.verified_user_outlined, color: AppTheme.primary, size: 28),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          l10n.otpTitle,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 8),
         Text(
           l10n.otpSubtitle,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade600),
+          style: const TextStyle(color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 24),
         // The code is digits read left-to-right in both languages.
@@ -56,12 +70,13 @@ class _OtpSheetContentState extends State<_OtpSheetContent> {
             animationType: AnimationType.fade,
             pinTheme: PinTheme(
               shape: PinCodeFieldShape.box,
-              borderRadius: BorderRadius.circular(10),
-              fieldHeight: 48,
-              fieldWidth: 42,
+              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+              fieldHeight: 56,
+              fieldWidth: 46,
+              borderWidth: 1.5,
               activeColor: AppTheme.primary,
               selectedColor: AppTheme.primary,
-              inactiveColor: Colors.grey.shade300,
+              inactiveColor: AppTheme.border,
             ),
             onChanged: (value) => setState(() => _code = value),
             onCompleted: (value) => setState(() => _code = value),
@@ -69,11 +84,11 @@ class _OtpSheetContentState extends State<_OtpSheetContent> {
         ),
         if (widget.errorMessage != null) ...[
           const SizedBox(height: 12),
-          Text(widget.errorMessage!, style: const TextStyle(color: AppTheme.danger)),
+          Text(widget.errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: AppTheme.danger)),
         ],
         if (widget.remainingAttempts != null) ...[
           const SizedBox(height: 4),
-          Text(l10n.otpAttemptsRemaining(widget.remainingAttempts!), style: TextStyle(color: Colors.grey.shade600)),
+          Text(l10n.otpAttemptsRemaining(widget.remainingAttempts!), style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
         ],
         const SizedBox(height: 20),
         PrimaryButton(

@@ -7,7 +7,7 @@ export default async function ManageDevicesCard() {
   const t = await getTranslations("profile");
 
   return (
-    <Link href="/security-settings/manage-devices" className="block hover:bg-gray-2/40">
+    <Link href="/security-settings/manage-devices" className="block transition-colors hover:bg-gray-5">
       <SettingsRow
         icon={<LogOutIcon className="size-5" />}
         title={t("manageDevicesTitle")}

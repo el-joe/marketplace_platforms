@@ -20,7 +20,8 @@
 
 html {
   scroll-behavior: smooth;
-  user-select: none;
+  /* R16 (owner-approved): `user-select: none` removed so customers can copy
+     order numbers, coupon codes and addresses. */
 }
 
 /* Typeface per direction: Inter for Latin UI, Cairo for Arabic (Cairo also
@@ -309,7 +310,8 @@ body {
   .bg-border-strip {
     border-style: solid;
     border-width: 0;
-    border-image-source: url("https://f.nooncdn.com/s/app/com/noon/images/promise-strip-v2.svg");
+    /* R15: local strip (was hot-linked from the noon CDN) */
+    border-image-source: url("/images/redesign/promise-strip.svg");
     border-image-slice: 0 44 0 0 fill;
     border-image-width: 0 44px 0 0;
     border-image-repeat: stretch;

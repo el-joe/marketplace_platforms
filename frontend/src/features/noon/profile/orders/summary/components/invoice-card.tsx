@@ -15,9 +15,9 @@ export default async function InvoiceCard({ orderNumber, status }: Props) {
   const invoiceAvailable = !isInProgressStatus(status);
 
   return (
-    <Card className="border border-border p-6">
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
       <div className="flex items-start justify-between">
-        <h2 className="flex items-center gap-2 font-bold text-lg">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-primary">
           <FileTextIcon className="size-5" />
           {t("viewInvoice")}
         </h2>

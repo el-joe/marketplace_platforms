@@ -661,6 +661,8 @@ return [
 
     'bank_accounts' => [
         'title' => 'Bank Accounts',
+        'unavailable_title' => 'Bank accounts are not available yet',
+        'unavailable_body' => 'Managing payout bank accounts from the agency portal is not switched on for your account. Contact platform support if you need to change where payouts are sent.',
         'verified_only_note' => 'Only verified accounts can be set as primary.',
         'add_account' => 'Add Bank Account',
         'verification_notice' => 'New bank accounts are reviewed and verified within :days business days.',
@@ -806,6 +808,7 @@ return [
         'revenue_title' => 'Revenue Summary',
         'payouts_title' => 'Payout History',
         'wallet_title' => 'Wallet',
+        'wallet_not_started' => 'Your wallet opens with your first package. Earnings from completed bookings will appear here.',
         'sales_report_title' => 'Sales Report',
         'withdrawal_submitted' => 'Withdrawal request submitted successfully.',
         'column_period' => 'Period',

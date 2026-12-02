@@ -9,6 +9,7 @@ import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
+import '../../shared/widgets/ui_kit.dart';
 import '../auth/auth_provider.dart';
 import 'finance_provider.dart';
 import '../../core/i18n/locale_controller.dart';
@@ -39,25 +40,35 @@ class FinanceScreen extends ConsumerWidget {
         data: (s) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(financeSummaryProvider),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
             children: [
-              PCard(
+              Container(
+                padding: const EdgeInsetsDirectional.all(20),
+                decoration: BoxDecoration(
+                  color: AppTheme.brand,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.pendingPayout, style: const TextStyle(color: AppTheme.textSecondary)),
+                    Text(l10n.pendingPayout, style: TextStyle(color: AppTheme.onBrand.withValues(alpha: 0.85))),
                     const SizedBox(height: 6),
                     Text(MoneyFormatter.format(s['pending_payout'] as num?, currency),
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.success)),
+                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppTheme.onBrand)),
                     if (s['payout_on_hold'] == true) ...[
-                      const SizedBox(height: 6),
-                      Text(l10n.payoutOnHold, style: const TextStyle(color: AppTheme.error)),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(999)),
+                        child: Text(l10n.payoutOnHold,
+                            style: const TextStyle(color: AppTheme.error, fontSize: 12, fontWeight: FontWeight.w600)),
+                      ),
                     ],
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Text(l10n.nextPayout('${s['next_payout_date'] ?? '-'}', '${s['payout_schedule'] ?? '-'}'),
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                        style: TextStyle(color: AppTheme.onBrand.withValues(alpha: 0.85), fontSize: 12)),
                     Text(l10n.lastPayout('${s['last_payout_date'] ?? '-'}'),
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                        style: TextStyle(color: AppTheme.onBrand.withValues(alpha: 0.85), fontSize: 12)),
                   ],
                 ),
               ),
@@ -79,15 +90,18 @@ class FinanceScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Text(l10n.details, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
-              _MenuTile(icon: Icons.payments_outlined, label: l10n.payouts, onTap: () => context.push('/finance/payouts')),
-              _MenuTile(icon: Icons.receipt_outlined, label: l10n.transactions, onTap: () => context.push('/finance/transactions')),
-              _MenuTile(icon: Icons.list_alt_outlined, label: l10n.ledger, onTap: () => context.push('/finance/ledger')),
-              _MenuTile(icon: Icons.percent_outlined, label: l10n.commissionRates, onTap: () => context.push('/finance/commission-rates')),
-              _MenuTile(icon: Icons.summarize_outlined, label: l10n.salesReport, onTap: () => context.push('/finance/sales-report')),
-              _MenuTile(icon: Icons.account_balance_outlined, label: l10n.bankAccounts, onTap: () => context.push('/finance/bank-accounts')),
+              SectionHeader(title: l10n.details),
+              GroupedCard(
+                children: [
+                  MenuRow(icon: Icons.payments_outlined, label: l10n.payouts, onTap: () => context.push('/finance/payouts')),
+                  MenuRow(icon: Icons.receipt_outlined, label: l10n.transactions, onTap: () => context.push('/finance/transactions')),
+                  MenuRow(icon: Icons.list_alt_outlined, label: l10n.ledger, onTap: () => context.push('/finance/ledger')),
+                  MenuRow(icon: Icons.percent_outlined, label: l10n.commissionRates, onTap: () => context.push('/finance/commission-rates')),
+                  MenuRow(icon: Icons.summarize_outlined, label: l10n.salesReport, onTap: () => context.push('/finance/sales-report')),
+                  MenuRow(icon: Icons.account_balance_outlined, label: l10n.bankAccounts, onTap: () => context.push('/finance/bank-accounts')),
+                ],
+              ),
             ],
           ),
         ),
@@ -110,34 +124,8 @@ class _StatTile extends StatelessWidget {
         children: [
           Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
           const SizedBox(height: 6),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15), overflow: TextOverflow.ellipsis),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16), overflow: TextOverflow.ellipsis),
         ],
-      ),
-    );
-  }
-}
-
-class _MenuTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _MenuTile({required this.icon, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: PCard(
-        onTap: onTap,
-        child: Row(
-          children: [
-            Icon(icon, color: AppTheme.textSecondary),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label)),
-            const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-          ],
-        ),
       ),
     );
   }

@@ -47,7 +47,7 @@ export const Banner = ({ data }: { data: Block }) => {
       isExternal={banner.is_external}
       ad={banner.ad}
       isPaid={banner.is_paid}
-      className={cn("block overflow-hidden", visibility)}
+      className={cn("block overflow-hidden rounded-xl bg-gray-2 lg:rounded-2xl", visibility)}
     >
       {desktop && (
         <Image

@@ -18,7 +18,7 @@ export default function OfflinePaymentProofCard({
   const t = useTranslations("checkout");
 
   return (
-    <div className="p-3 bg-white rounded-2xl">
+    <div className="p-4 lg:p-5 bg-white rounded-2xl shadow-e1">
       <h3 className="text-base font-semibold mb-1">
         {t("offlinePaymentUploadTitle")}
       </h3>

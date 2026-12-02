@@ -22,17 +22,17 @@ export default async function TrackingStatusCard({ order, isNegative }: Props) {
   const bannerKey = getTrackingBannerKey(order.status);
 
   return (
-    <Card className="border border-border p-6">
+    <Card className="rounded-[14px] border border-gray-borders p-4 md:p-5">
       <div
         className={cn(
-          "rounded-xl p-4",
-          isNegative ? "bg-light-red" : "bg-light-green",
+          "rounded-[10px] p-4",
+          isNegative ? "bg-red-50" : "bg-emerald-50",
         )}
       >
         <p
           className={cn(
-            "text-lg font-bold",
-            isNegative ? "text-red" : "text-primary",
+            "text-base font-semibold",
+            isNegative ? "text-red-700" : "text-emerald-800",
           )}
         >
           {statusLabel}
@@ -40,7 +40,7 @@ export default async function TrackingStatusCard({ order, isNegative }: Props) {
         <p
           className={cn(
             "mt-1 text-sm",
-            isNegative ? "text-red" : "text-primary",
+            isNegative ? "text-red-700" : "text-light",
           )}
         >
           {t(bannerKey)}
@@ -48,7 +48,7 @@ export default async function TrackingStatusCard({ order, isNegative }: Props) {
       </div>
 
       {!isNegative && (
-        <div className="mt-6">
+        <div className="mt-5">
           <TrackingStepper order={order} />
         </div>
       )}

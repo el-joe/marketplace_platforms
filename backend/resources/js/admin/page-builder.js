@@ -19,6 +19,7 @@ const state = {
     currentPageMeta: null,
     selectedBlockId: null,
     autoSaveTimer: null,
+    autoSaveBlockId: null,
     sortable: null,
     sections: [],
     sectionSortable: null,
@@ -722,6 +723,8 @@ function formatMoney(amount) {
 }
 
 function closeConfigPanel() {
+    // R4: send an edit still waiting on the 700 ms debounce before the form is torn down.
+    flushPendingAutoSave();
     state.selectedBlockId = null;
     $('.block-card').removeClass('is-selected');
     $('#config-panel').removeClass('flex').addClass('hidden');
@@ -735,6 +738,10 @@ $('#close-config-btn').on('click', closeConfigPanel);
 
 /* ─── Config panel ──────────────────────────────────────────────────────── */
 function openConfigPanel(blockId) {
+    // R3/R4: a pending debounced save belongs to the block whose form is still on screen.
+    // Flush it now, before selectBlock()/this function swap the form, so it is neither lost
+    // nor fired later against the next block's freshly opened form.
+    flushPendingAutoSave(state.autoSaveBlockId);
     $('#config-empty').addClass('hidden');
     $('#config-panel').removeClass('hidden').addClass('flex');
     $('#config-form-body').html(`<div class="text-sm text-gray-400 text-center py-8">${t('admin.page_builder.loading')}</div>`);
@@ -999,8 +1006,17 @@ $(document).on('input change', '#config-form-body form[data-config-form] :input'
     if (!state.selectedBlockId) return;
     clearTimeout(state.autoSaveTimer);
     $('#config-save-status').text(window.TRANSLATIONS?.saving || 'Saving…').removeClass('text-emerald-600 text-rose-600').addClass('text-blue-600');
+    state.autoSaveBlockId = state.selectedBlockId;
     state.autoSaveTimer = setTimeout(saveConfig, 700);
 });
+
+/** Run a pending debounced auto-save immediately (no-op when nothing is pending). */
+function flushPendingAutoSave(blockId = state.selectedBlockId) {
+    if (!state.autoSaveTimer) return;
+    clearTimeout(state.autoSaveTimer);
+    state.autoSaveTimer = null;
+    if (blockId) saveConfig(blockId);
+}
 
 // Ctrl/Cmd+S and Esc in page-builder-ui.js flush the pending debounced auto-save through the same saveConfig().
 document.addEventListener('pb:flush-save', () => {
@@ -1009,12 +1025,17 @@ document.addEventListener('pb:flush-save', () => {
     saveConfig();
 });
 
-function saveConfig() {
-    const blockId = state.selectedBlockId;
+function saveConfig(targetBlockId) {
+    clearTimeout(state.autoSaveTimer);
+    state.autoSaveTimer = null;
+    const blockId = (typeof targetBlockId === 'string' && targetBlockId) || state.selectedBlockId;
     if (!blockId) return;
 
     const $form = $('#config-form-body form[data-config-form]');
     if (!$form.length) return;
+    // R3: never write one block's open form into another block.
+    const formBlockId = $form.attr('data-block-id');
+    if (formBlockId && formBlockId !== blockId) return;
 
     const { config, visibility } = collectFormData($form);
 

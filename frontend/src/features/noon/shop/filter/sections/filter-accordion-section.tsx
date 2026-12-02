@@ -15,8 +15,13 @@ const FilterAccordionSection = ({
   title,
   children,
 }: FilterAccordionSectionProps) => (
-  <AccordionItem value={value} className="border-b-0! scrollbar-hide">
-    <AccordionTrigger className={"font-bold"}>{title}</AccordionTrigger>
+  <AccordionItem
+    value={value}
+    className="border-b! border-border last:border-b-0! scrollbar-hide"
+  >
+    <AccordionTrigger className={"text-sm font-bold text-light"}>
+      {title}
+    </AccordionTrigger>
     <AccordionContent>{children}</AccordionContent>
   </AccordionItem>
 );

@@ -4,16 +4,19 @@ import '../../core/theme/app_theme.dart';
 
 /// `label ........ value` row used in detail cards.
 class InfoRow extends StatelessWidget {
-  const InfoRow({super.key, required this.label, required this.value, this.valueColor});
+  const InfoRow({super.key, required this.label, required this.value, this.valueColor, this.ltrValue = false});
 
   final String label;
   final String? value;
   final Color? valueColor;
 
+  /// Keep the value left-to-right in Arabic (phone numbers, e-mails, codes).
+  final bool ltrValue;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -23,6 +26,7 @@ class InfoRow extends StatelessWidget {
             child: Text(
               (value == null || value!.isEmpty) ? '-' : value!,
               textAlign: TextAlign.end,
+              textDirection: ltrValue ? TextDirection.ltr : null,
               style: TextStyle(fontWeight: FontWeight.w600, color: valueColor),
             ),
           ),
@@ -44,7 +48,7 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(top: 16, bottom: 8),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15))),
+          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
           ?trailing,
         ],
       ),

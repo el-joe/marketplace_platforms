@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/paged_notifier.dart';
 import 'empty_state.dart';
 import 'error_view.dart';
+import 'ui_kit.dart';
 
 /// List body for a [PagedNotifier]: loading / error / empty states,
 /// pull-to-refresh, and the next page loaded near the end of the scroll.
@@ -29,7 +30,7 @@ class PagedListView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.isLoading && state.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonList();
     }
     if (state.error != null && state.items.isEmpty) {
       return ErrorView(error: state.error!, onRetry: notifier.refresh);

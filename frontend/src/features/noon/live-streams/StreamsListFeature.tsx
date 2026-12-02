@@ -6,6 +6,8 @@ import useLocale from '@/src/hooks/use-locale';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getStreams } from './api';
+import PageHeaderBand from '@/src/components/shared/page-header-band';
+import EmptyStateCard from '@/src/components/shared/empty-state-card';
 import { useRadioPlayer } from './radio-player-context';
 import type { LiveStreamCard, StreamStatus } from './types';
 import { getImageURL } from '@/src/helpers/get-image-url';
@@ -25,8 +27,8 @@ function StreamCard({
   const formatDate = useCountryDateFormatter();
   const STATUS_CONFIG: Record<StreamStatus, { label: string; badge: string }> = {
     live:      { label: t('statusLive'),      badge: 'bg-red-600 text-white' },
-    scheduled: { label: t('statusScheduled'), badge: 'bg-yellow-100 text-yellow-800' },
-    ended:     { label: t('statusEnded'),     badge: 'bg-gray-100 text-gray-600' },
+    scheduled: { label: t('statusScheduled'), badge: 'bg-white text-brand-800 shadow-e1' },
+    ended:     { label: t('statusEnded'),     badge: 'bg-white/90 text-gray-700' },
   };
   const cfg = STATUS_CONFIG[stream.status];
   const miniPlayer = useRadioPlayer();
@@ -35,7 +37,7 @@ function StreamCard({
   return (
     <Link
       href={`/live-streams/${stream.id}`}
-      className="group bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow"
+      className="group bg-white rounded-2xl border border-border overflow-hidden transition hover:border-brand-200 hover:shadow-e2"
     >
       <div className="relative aspect-video bg-gray-100">
         {stream.thumbnail_url ? (
@@ -50,7 +52,7 @@ function StreamCard({
           <div className="w-full h-full flex items-center justify-center text-5xl">📹</div>
         )}
 
-        <span className={`absolute top-2 left-2 text-xs font-bold px-2.5 py-1 rounded-full ${cfg.badge} flex items-center gap-1.5`}>
+        <span className={`absolute top-2 start-2 text-xs font-bold px-2.5 py-1 rounded-full ${cfg.badge} flex items-center gap-1.5`}>
           {stream.status === 'live' && (
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
           )}
@@ -58,19 +60,19 @@ function StreamCard({
         </span>
 
         {stream.source === 'recorded' && (
-          <span className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
+          <span className="absolute bottom-2 start-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
             {stream.media_type === 'video' ? '🎬' : '📻'} {t('radioChannel')}
           </span>
         )}
 
         {stream.source !== 'recorded' && stream.media_mode && stream.status !== 'scheduled' && (
-          <span className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
+          <span className="absolute bottom-2 start-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
             {stream.media_mode === 'audio' ? `🎧 ${t('badgeAudio')}` : `🎥 ${t('badgeVideo')}`}
           </span>
         )}
 
         {stream.status === 'live' && (
-          <span className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
+          <span className="absolute top-2 end-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
             👁 {stream.total_viewers.toLocaleString()}
           </span>
         )}
@@ -94,7 +96,7 @@ function StreamCard({
           <button
             type="button"
             onClick={e => { e.preventDefault(); miniPlayer.open(stream.id); }}
-            className="mt-3 bg-gray-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full"
+            className="mt-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-full transition-colors"
           >
             ⧉ {t('radioMiniPlay')}
           </button>
@@ -126,22 +128,23 @@ export default function StreamsListFeature() {
     <div className="container py-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="bg-gray-100 rounded-2xl aspect-video animate-pulse" />
+          <div key={i} className="bg-gray-2 rounded-2xl aspect-video animate-pulse" />
         ))}
       </div>
     </div>
   );
 
   return (
-    <div className="container py-8 space-y-10">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">{t('pageTitle')}</h1>
-        <p className="text-gray-500 mt-1 text-sm">{t('pageSubtitle')}</p>
-      </div>
+    <div className="container py-4 lg:py-6 space-y-8 lg:space-y-10">
+      <PageHeaderBand
+        variant="tinted"
+        title={t('pageTitle')}
+        subtitle={t('pageSubtitle')}
+      />
 
       {live.length > 0 && (
         <section>
-          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h2 className="text-lg lg:text-xl font-bold text-light mb-4 flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" /> {t('liveNow')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -152,7 +155,7 @@ export default function StreamsListFeature() {
 
       {scheduled.length > 0 && (
         <section>
-          <h2 className="text-lg font-bold text-gray-900 mb-4">🗓 {t('upcoming')}</h2>
+          <h2 className="text-lg lg:text-xl font-bold text-light mb-4">🗓 {t('upcoming')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {scheduled.map(s => <StreamCard key={s.id} stream={s} locale={locale} t={t} />)}
           </div>
@@ -161,7 +164,7 @@ export default function StreamsListFeature() {
 
       {ended.length > 0 && (
         <section>
-          <h2 className="text-lg font-bold text-gray-900 mb-4">📼 {t('pastStreams')}</h2>
+          <h2 className="text-lg lg:text-xl font-bold text-light mb-4">📼 {t('pastStreams')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {ended.map(s => <StreamCard key={s.id} stream={s} locale={locale} t={t} />)}
           </div>
@@ -169,11 +172,11 @@ export default function StreamsListFeature() {
       )}
 
       {streams.length === 0 && (
-        <div className="text-center py-24 text-gray-400">
-          <div className="text-6xl mb-4">📹</div>
-          <p className="text-lg font-medium">{t('emptyTitle')}</p>
-          <p className="text-sm mt-1">{t('emptyBody')}</p>
-        </div>
+        <EmptyStateCard
+          art="no-campaigns"
+          title={t('emptyTitle')}
+          description={t('emptyBody')}
+        />
       )}
     </div>
   );

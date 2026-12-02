@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Call customer'**
   String get callCustomer;
 
+  /// No description provided for @openInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in maps'**
+  String get openInMaps;
+
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:

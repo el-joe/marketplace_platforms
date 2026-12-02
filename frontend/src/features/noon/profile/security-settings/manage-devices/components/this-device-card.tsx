@@ -9,7 +9,7 @@ type Props = {
 
 export default function ThisDeviceCard({ device }: Props) {
   return (
-    <Card className="overflow-hidden">
+    <Card className="rounded-[14px] border border-gray-borders overflow-hidden">
       <DeviceRow device={device} action={<SignOutThisDeviceButton />} />
     </Card>
   );
