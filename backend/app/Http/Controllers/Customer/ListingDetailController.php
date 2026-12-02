@@ -24,6 +24,7 @@ use App\Services\Customer\ProductDetailEnrichmentService;
 use App\Services\Customer\ProductViewService;
 use App\Services\Customer\PromoBadgeResolver;
 use App\Services\Customer\ReviewService;
+use App\Services\Customer\SponsoredProductService;
 use App\Services\Customer\UnifiedListingQueryService;
 use App\Services\FlashSaleService;
 use App\Services\Promotions\CampaignLineResolver;
@@ -211,12 +212,23 @@ class ListingDetailController extends Controller
         $audience = $customer ? 'logged_in' : 'guest';
         $sessionId = $request->header('X-Session-Id') ?? $request->cookie('session_id') ?? ($request->hasSession() ? $request->session()->getId() : null);
         $banner = fn (string $code) => $this->placementAds->resolve($code, $country, $audience, $sessionId, $product->id, $product->category_id);
+        // Sponsored product of the same category for the ad bar (same as the product-slug PDP).
+        $crossSellAd = $product->category_id
+            ? app(SponsoredProductService::class)->forProductPage(
+                country: $country,
+                categoryId: $product->category_id,
+                excludeProductId: $product->id,
+                customerId: auth('customer')->id(),
+                sessionId: $sessionId,
+            )
+            : null;
 
         return ApiResponse::success(new ListingDetailResource([
             'banner' => $banner('product_page_bottom'),
             'top_banner' => $banner('product_page_top'),
             'inline_banner_1' => $banner('product_page_inline_1'),
             'inline_banner_2' => $banner('product_page_inline_2'),
+            'cross_sell_ad' => $crossSellAd,
             'listing' => $this->listingShape($listing, $country, $isWishlisted) + $this->listingPricingAndStockShape($listing),
             'seller' => $this->sellerShape($listing),
             'delivery_options' => $deliveryOptions,

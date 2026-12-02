@@ -197,6 +197,67 @@ Results after round 3:
 * The curl smoke test (login, main endpoints, refresh, call with the refreshed token, on all seven APIs) is all green.
 * Unauthenticated calls return "Unauthenticated." in English and Arabic with `X-Locale: ar`.
 
+### Round 4 (same day, owner request): one partner API + customer_app parity with the website
+
+**Vendor + partner APIs merged** (owner chose `/api/partner/v1` only):
+* `routes/api_vendor.php` is deleted and the `/api/vendor` mount is removed; `/api/vendor/*` now returns 404. The file stays recoverable from git.
+* All 147 vendor endpoints now resolve under `/api/partner/v1`:
+  * 99 moved into `routes/api_partner.php` with their own controllers and gates (`UseVendorJwtGuard` → `vendor.auth` → `vendor.active` → `vendor.onboarded`).
+  * 48 collided with an existing partner route, and the partner route was kept. Auth, dashboard, notifications, orders (incl. ship/cancel), returns, listings, coupons, warehouses, inventory, finance, performance, profile, team and classifieds now use the partner versions.
+* The block of moved routes is registered before the partner `{id}` routes, so nothing is shadowed.
+* `route:cache` succeeds.
+* partner_app's endpoints return the same status codes and top-level JSON as before.
+* Partner `ship`/`cancel` follow the same rules as the web partner panel: a shipping method and carrier must be assigned, and stock is committed. The legacy vendor `FulfillmentService` ship path is no longer exposed.
+* Moved routes keep their `vendor.*` route names, because app code references them.
+* The Postman collection, one Blade view, five test files and three docs were updated to the new URL.
+* **Tests that need updating** (not run, per the no-PHPUnit rule):
+  * `InventoryServiceTest:268`: `vendor.orders.ship` → `partner.api.orders.ship`, with `vendor_api` auth and a carrier and shipping method on the fixture.
+  * `PanelSmokeV2Test:270`: `vendor.orders.cancel` → `partner.api.orders.cancel`.
+  * `PromoBadgePartnerMarketerTest`: the GET of promo-badges is now a partner route, using the `vendor_api` guard.
+* **Web fix found along the way:** the partner panel's return conversation posted from the browser session to the token-only API, so seller replies always failed with 401. It now posts to a new web route, `partner.returns.messages.store` (`routes/partner.php`), with the same handler and `vendor.can:returns.process`.
+* **Pre-existing and not changed:** the admin topbar's "Switch to vendor" link resolves to `#`.
+
+**customer_app parity with the storefront.** An inventory compared every storefront page and feature with the app. Most were already present; these 23 gaps were found and built:
+* **Product page, cart and checkout:**
+  * **Custom measurements, which blocked buying.** `ListingIdentifierService` never loaded a listing's custom attributes. That was fixed in the backend (eager-load only), and the app now has a measurements card with "use my last measurements" and validation.
+  * **Marketer contract review and accept, which blocked buying.** A contract sheet for text or PDF contracts; acceptance ids are sent with place-order.
+  * Quantity-offer chips.
+  * Payment-offer carousel.
+  * Cross-sell ad bar and top/inline placement banners.
+  * Nawy Options cart upsell. It was not rendering, because the app read the wrong key; adds are now reported.
+  * Cart top banner.
+  * Bank-transfer details card with receipt upload on the success screen.
+* **Discovery:**
+  * Campaign landing `/campaigns/:id`.
+  * Category sections (All / Nawy Options / General / Global) with sort, and a `/nawy-options` page.
+  * Featured marketers on home.
+  * Home placement banners, with paid-ad tracking as on the web.
+  * Site-wide popup ad, once per app session as on the web.
+* **AI** (all gated by `ai/features`). This supersedes `customer_app/docs/PLAN.md` §7, and a dated note was added there.
+  * Virtual try-on on the product page.
+  * Search by photo.
+  * Nawy AI shopping assistant chat.
+  * The iOS camera and photo-library usage strings were added.
+* **Account, verticals and links:**
+  * Special requests: list, create, detail and close.
+  * Travel availability calendar in booking.
+  * Deep links: `/r /s /n /c` short links, `/marketer/{slug}`, `/seller/{id}`, campaigns, Nawy Options and more now open the right app screen. A new backend endpoint, `GET /api/public/v1/links/resolve`, records the visit through the existing tracking controllers and returns the target.
+  * Android `autoVerify` intent filters and iOS associated domains for `nawyweb.com`.
+  * Classified "similar ads" already existed.
+
+**Verification**
+* customer_app: `flutter analyze` and `flutter build apk --debug`; results in the table below.
+* curl in EN and AR on every endpoint the new screens use.
+* The smoke test across all APIs is green.
+
+Things that could not be tested locally, because there is no local data:
+* the try-on result (no category supports try-on);
+* a live campaign's products;
+* marketer contracts;
+* bookable units;
+* ads, banners and the popup;
+* a successful bank-transfer upload.
+
 ## 2. What remains (owner decisions, keys, or new features)
 
 1. **`/api/vendor/v1` duplicates `/api/partner/v1`.** No app or frontend calls it. It now works and stays routed. Decide whether to keep it or retire it.
@@ -215,6 +276,17 @@ Results after round 3:
 6. **Marketer "Book ad" (customer_app).** Still a stub; it is a seller-side feature.
 7. **Web reset-password pages now in Arabic.** The application's default locale is `ar`. With the new `lang/ar/passwords.php`, the web reset-password pages (admin, partner, marketer, customer) now show Arabic where they used to fall back to English.
 8. **English-only notifications.** Travel, delivery and carrier notifications are stored in English only. Making them bilingual means changing those notification classes.
+
+9. **Ad impressions on listing pages (billing).** To show the cross-sell ad bar on `/l/{listing}` product pages, `ListingDetailController` now calls `SponsoredProductService::forProductPage`, the same call the product-slug page already makes. Each listing-page view now records an ad impression, and CPM campaigns are charged for it, on web and app. **Owner confirmed on 2 Dec 2026: keep.**
+10. **App links setup.**
+    * Serve `https://nawyweb.com/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`. The first needs the final Android package (currently `com.example.customer_app`) and the release-signing SHA-256. The second needs `<TEAM_ID>.<bundle id>`.
+    * Set the final package and bundle ids.
+    * Customer referral links are built from `app.url`, not the storefront host, so they won't open the app unless the hosts match.
+11. **Not built this round:**
+    * WebRTC live streams: the app plays recorded/HLS and shows a fallback for live.
+    * Realtime chat over Reverb: the app polls every 8 s.
+    * Push notifications, which wait on Firebase config.
+12. **Partner, travel and carrier web↔app parity** was not selected this round. Their web panels have more features than the apps.
 
 Not testable locally:
 * travel campaign detail, because no travel-agency campaigns exist;

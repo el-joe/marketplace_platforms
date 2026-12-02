@@ -1057,6 +1057,138 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get pdpMeasureTitle => 'مقاساتك';
+
+  @override
+  String get pdpMeasureHint => 'أدخل مقاساتك ليُفصَّل المنتج على مقاسك.';
+
+  @override
+  String get pdpMeasureUseLast => 'استخدم مقاساتي السابقة';
+
+  @override
+  String get pdpMeasureNoneSaved => 'لا توجد مقاسات محفوظة بعد';
+
+  @override
+  String pdpMeasureRequired(String field) {
+    return 'حقل $field مطلوب';
+  }
+
+  @override
+  String pdpMeasureRange(String field, String min, String max, String unit) {
+    return 'يجب أن يكون $field بين $min و$max $unit';
+  }
+
+  @override
+  String get pdpMeasureSelect => 'اختر';
+
+  @override
+  String pdpCampaignLabel(String name) {
+    return 'الحملة: $name';
+  }
+
+  @override
+  String get pdpQtyOffersTitle => 'اشترِ أكثر ووفّر أكثر';
+
+  @override
+  String get pdpQtyOfferCampaignOnly => 'خلال الحملة';
+
+  @override
+  String get pdpPaymentOffers => 'عروض الدفع';
+
+  @override
+  String pdpWalletBalance(String amount) {
+    return 'الرصيد $amount';
+  }
+
+  @override
+  String get pdpBnplHint => 'قسّم دفعتك على أقساط';
+
+  @override
+  String get pdpLearnMore => 'اعرف المزيد';
+
+  @override
+  String get cartNawyOptionsLabel => 'خيارات ناوي';
+
+  @override
+  String get ckContractTitle => 'عقد البائع';
+
+  @override
+  String get ckContractNotice =>
+      'يشترط هذا البائع قراءة عقده والموافقة عليه قبل إتمام الطلب.';
+
+  @override
+  String get ckContractLoadFailed => 'تعذّر تحميل العقد. حاول مرة أخرى.';
+
+  @override
+  String get ckContractDownload => 'تنزيل ملف PDF';
+
+  @override
+  String get ckContractReadConfirm => 'قرأت العقد';
+
+  @override
+  String get ckContractScrollHint =>
+      'مرّر حتى نهاية العقد لتتمكن من الموافقة عليه.';
+
+  @override
+  String get ckContractAccept => 'الموافقة على العقد';
+
+  @override
+  String get ckContractReview => 'مراجعة';
+
+  @override
+  String get ckContractAccepted => 'تمت الموافقة على عقد البائع';
+
+  @override
+  String get ckBankTitle => 'الدفع بالتحويل البنكي';
+
+  @override
+  String get ckBankInstructions =>
+      'حوّل إجمالي الطلب إلى الحساب أدناه، واستخدم رقم طلبك مرجعًا للتحويل.';
+
+  @override
+  String get ckBankName => 'البنك';
+
+  @override
+  String get ckBankAccountName => 'اسم الحساب';
+
+  @override
+  String get ckBankAccountNumber => 'رقم الحساب';
+
+  @override
+  String get ckBankIban => 'رقم الآيبان';
+
+  @override
+  String get ckBankSwift => 'رمز السويفت';
+
+  @override
+  String get ckBankReference => 'المرجع';
+
+  @override
+  String get ckCopied => 'تم النسخ';
+
+  @override
+  String get ckProofTitle => 'ارفع إيصال التحويل';
+
+  @override
+  String get ckProofDesc =>
+      'صورة أو لقطة شاشة للإيصال (JPG أو PNG، حتى 10 ميغابايت).';
+
+  @override
+  String get ckProofNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get ckProofChoose => 'اختر صورة';
+
+  @override
+  String get ckProofSubmit => 'رفع';
+
+  @override
+  String get ckProofUploaded => 'تم رفع الإيصال. سنؤكد دفعتك قريبًا.';
+
+  @override
+  String get ckProofTooLarge => 'حجم الملف أكبر من 10 ميغابايت.';
+
+  @override
   String flashSaleEnds(String time) {
     return 'ينتهي العرض السريع خلال $time';
   }

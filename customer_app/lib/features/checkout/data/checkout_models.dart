@@ -304,7 +304,7 @@ class CheckoutPreview {
       contractGate: asMap(d['marketer_contract_gate']),
       contractGates: [
         for (final g in (d['marketer_contract_gates'] is List ? asMapList(d['marketer_contract_gates']) : [?asMap(d['marketer_contract_gate'])]))
-          if (ContractGate.tryParse(g) case final gate?) gate,
+          ?ContractGate.tryParse(g),
       ],
       deliveryInstructions: [
         for (final i in asMapList(d['delivery_instructions'])) (asString(i['key']) ?? '', Translated.parse(i['value'])),

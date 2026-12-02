@@ -1952,6 +1952,246 @@ abstract class AppLocalizations {
   /// **'{pct}% OFF'**
   String percentOff(int pct);
 
+  /// No description provided for @pdpMeasureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your measurements'**
+  String get pdpMeasureTitle;
+
+  /// No description provided for @pdpMeasureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your measurements so this item is made to fit you.'**
+  String get pdpMeasureHint;
+
+  /// No description provided for @pdpMeasureUseLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my last measurements'**
+  String get pdpMeasureUseLast;
+
+  /// No description provided for @pdpMeasureNoneSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved measurements yet'**
+  String get pdpMeasureNoneSaved;
+
+  /// No description provided for @pdpMeasureRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required'**
+  String pdpMeasureRequired(String field);
+
+  /// No description provided for @pdpMeasureRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be between {min} and {max} {unit}'**
+  String pdpMeasureRange(String field, String min, String max, String unit);
+
+  /// No description provided for @pdpMeasureSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get pdpMeasureSelect;
+
+  /// No description provided for @pdpCampaignLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign: {name}'**
+  String pdpCampaignLabel(String name);
+
+  /// No description provided for @pdpQtyOffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy more, save more'**
+  String get pdpQtyOffersTitle;
+
+  /// No description provided for @pdpQtyOfferCampaignOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'during the campaign'**
+  String get pdpQtyOfferCampaignOnly;
+
+  /// No description provided for @pdpPaymentOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment offers'**
+  String get pdpPaymentOffers;
+
+  /// No description provided for @pdpWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {amount}'**
+  String pdpWalletBalance(String amount);
+
+  /// No description provided for @pdpBnplHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Split your payment into instalments'**
+  String get pdpBnplHint;
+
+  /// No description provided for @pdpLearnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get pdpLearnMore;
+
+  /// No description provided for @cartNawyOptionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy Options'**
+  String get cartNawyOptionsLabel;
+
+  /// No description provided for @ckContractTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller contract'**
+  String get ckContractTitle;
+
+  /// No description provided for @ckContractNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This seller requires you to read and accept their contract before you place the order.'**
+  String get ckContractNotice;
+
+  /// No description provided for @ckContractLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The contract could not be loaded. Try again.'**
+  String get ckContractLoadFailed;
+
+  /// No description provided for @ckContractDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get ckContractDownload;
+
+  /// No description provided for @ckContractReadConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the contract'**
+  String get ckContractReadConfirm;
+
+  /// No description provided for @ckContractScrollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to the end of the contract to accept it.'**
+  String get ckContractScrollHint;
+
+  /// No description provided for @ckContractAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept contract'**
+  String get ckContractAccept;
+
+  /// No description provided for @ckContractReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get ckContractReview;
+
+  /// No description provided for @ckContractAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller contract accepted'**
+  String get ckContractAccepted;
+
+  /// No description provided for @ckBankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by bank transfer'**
+  String get ckBankTitle;
+
+  /// No description provided for @ckBankInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer the order total to the account below, using your order number as the reference.'**
+  String get ckBankInstructions;
+
+  /// No description provided for @ckBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get ckBankName;
+
+  /// No description provided for @ckBankAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get ckBankAccountName;
+
+  /// No description provided for @ckBankAccountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get ckBankAccountNumber;
+
+  /// No description provided for @ckBankIban.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN'**
+  String get ckBankIban;
+
+  /// No description provided for @ckBankSwift.
+  ///
+  /// In en, this message translates to:
+  /// **'SWIFT'**
+  String get ckBankSwift;
+
+  /// No description provided for @ckBankReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get ckBankReference;
+
+  /// No description provided for @ckCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get ckCopied;
+
+  /// No description provided for @ckProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your transfer receipt'**
+  String get ckProofTitle;
+
+  /// No description provided for @ckProofDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo or screenshot of the receipt (JPG or PNG, up to 10 MB).'**
+  String get ckProofDesc;
+
+  /// No description provided for @ckProofNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get ckProofNote;
+
+  /// No description provided for @ckProofChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get ckProofChoose;
+
+  /// No description provided for @ckProofSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get ckProofSubmit;
+
+  /// No description provided for @ckProofUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt uploaded. We\'ll confirm your payment soon.'**
+  String get ckProofUploaded;
+
+  /// No description provided for @ckProofTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than 10 MB.'**
+  String get ckProofTooLarge;
+
   /// No description provided for @flashSaleEnds.
   ///
   /// In en, this message translates to:

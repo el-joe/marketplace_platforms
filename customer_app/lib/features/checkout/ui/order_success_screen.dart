@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/providers/auth_controller.dart';
 import '../../orders/data/orders_repository.dart';
+import 'bank_transfer_card.dart';
 import 'commerce_widgets.dart';
 
 String paymentMethodLabel(BuildContext context, String? code) {
@@ -87,6 +88,10 @@ class OrderSuccessScreen extends ConsumerWidget {
                     runSpacing: NawySpace.s8,
                     children: [for (final i in o.items.take(6)) ThumbImage(url: i.imageUrl)],
                   ),
+                  if (o.paymentMethod == 'bank_transfer') ...[
+                    const SizedBox(height: NawySpace.s16),
+                    BankTransferCard(orderNumber: orderNumber),
+                  ],
                 ],
               ],
             ),

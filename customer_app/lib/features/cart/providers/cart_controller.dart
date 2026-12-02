@@ -119,8 +119,11 @@ class CartController extends AsyncNotifier<Cart> {
 }
 
 /// Recommendation rails for the cart (filled and empty states).
+/// Re-read when the cart's listings change: the server only returns the Nawy
+/// Options upsell for a filled cart and drops listings already in it.
 final cartRecommendationsProvider = FutureProvider<List<RecoSection>>((ref) {
   ref.watch(siteProvider);
+  ref.watch(cartProvider.select((c) => ((c.value?.items.map((i) => i.listingId).toList() ?? <String>[])..sort()).join(',')));
   return ref.watch(cartRepositoryProvider).recommendations();
 });
 

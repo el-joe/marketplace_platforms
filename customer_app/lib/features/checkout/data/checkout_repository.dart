@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
-import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_interceptors.dart' show ApiExtra;
 import '../../../core/api/api_provider.dart';
 import '../../../core/config/site_controller.dart';

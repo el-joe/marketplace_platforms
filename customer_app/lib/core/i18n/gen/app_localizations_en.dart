@@ -1057,6 +1057,141 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pdpMeasureTitle => 'Your measurements';
+
+  @override
+  String get pdpMeasureHint =>
+      'Enter your measurements so this item is made to fit you.';
+
+  @override
+  String get pdpMeasureUseLast => 'Use my last measurements';
+
+  @override
+  String get pdpMeasureNoneSaved => 'No saved measurements yet';
+
+  @override
+  String pdpMeasureRequired(String field) {
+    return '$field is required';
+  }
+
+  @override
+  String pdpMeasureRange(String field, String min, String max, String unit) {
+    return '$field must be between $min and $max $unit';
+  }
+
+  @override
+  String get pdpMeasureSelect => 'Select';
+
+  @override
+  String pdpCampaignLabel(String name) {
+    return 'Campaign: $name';
+  }
+
+  @override
+  String get pdpQtyOffersTitle => 'Buy more, save more';
+
+  @override
+  String get pdpQtyOfferCampaignOnly => 'during the campaign';
+
+  @override
+  String get pdpPaymentOffers => 'Payment offers';
+
+  @override
+  String pdpWalletBalance(String amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String get pdpBnplHint => 'Split your payment into instalments';
+
+  @override
+  String get pdpLearnMore => 'Learn more';
+
+  @override
+  String get cartNawyOptionsLabel => 'Nawy Options';
+
+  @override
+  String get ckContractTitle => 'Seller contract';
+
+  @override
+  String get ckContractNotice =>
+      'This seller requires you to read and accept their contract before you place the order.';
+
+  @override
+  String get ckContractLoadFailed =>
+      'The contract could not be loaded. Try again.';
+
+  @override
+  String get ckContractDownload => 'Download PDF';
+
+  @override
+  String get ckContractReadConfirm => 'I have read the contract';
+
+  @override
+  String get ckContractScrollHint =>
+      'Scroll to the end of the contract to accept it.';
+
+  @override
+  String get ckContractAccept => 'Accept contract';
+
+  @override
+  String get ckContractReview => 'Review';
+
+  @override
+  String get ckContractAccepted => 'Seller contract accepted';
+
+  @override
+  String get ckBankTitle => 'Pay by bank transfer';
+
+  @override
+  String get ckBankInstructions =>
+      'Transfer the order total to the account below, using your order number as the reference.';
+
+  @override
+  String get ckBankName => 'Bank';
+
+  @override
+  String get ckBankAccountName => 'Account name';
+
+  @override
+  String get ckBankAccountNumber => 'Account number';
+
+  @override
+  String get ckBankIban => 'IBAN';
+
+  @override
+  String get ckBankSwift => 'SWIFT';
+
+  @override
+  String get ckBankReference => 'Reference';
+
+  @override
+  String get ckCopied => 'Copied';
+
+  @override
+  String get ckProofTitle => 'Upload your transfer receipt';
+
+  @override
+  String get ckProofDesc =>
+      'A photo or screenshot of the receipt (JPG or PNG, up to 10 MB).';
+
+  @override
+  String get ckProofNote => 'Note (optional)';
+
+  @override
+  String get ckProofChoose => 'Choose image';
+
+  @override
+  String get ckProofSubmit => 'Upload';
+
+  @override
+  String get ckProofUploaded =>
+      'Receipt uploaded. We\'ll confirm your payment soon.';
+
+  @override
+  String get ckProofTooLarge => 'The file is larger than 10 MB.';
+
+  @override
   String flashSaleEnds(String time) {
     return 'Flash sale ends in $time';
   }

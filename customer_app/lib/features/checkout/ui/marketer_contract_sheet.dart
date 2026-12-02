@@ -96,7 +96,7 @@ class _MarketerContractSheetState extends ConsumerState<MarketerContractSheet> {
                   for (final p in pages.data!) ...[
                     DecoratedBox(
                       decoration: BoxDecoration(border: Border.all(color: c.borderDefault)),
-                      child: Image(image: p.asImage(), fit: BoxFit.fitWidth),
+                      child: Image(image: PdfRasterImage(p), fit: BoxFit.fitWidth),
                     ),
                     const SizedBox(height: NawySpace.s8),
                   ],
