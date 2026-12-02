@@ -21,6 +21,9 @@ class QuickEntriesBlock
 
     public const STANDARD_KEYS = ['celebrity_stores', 'global_categories', 'classifieds'];
 
+    /** Icons an entry may show instead of the one its key implies (storefront glyph names). */
+    public const ICONS = ['store', 'globe', 'tag', 'clock', 'bolt', 'gift', 'star', 'heart'];
+
     /** Storefront paths (the storefront adds the /{country}-{locale} prefix). */
     private const HREFS = [
         'celebrity_stores' => '/marketers',
@@ -66,7 +69,7 @@ class QuickEntriesBlock
     }
 
     /**
-     * Storefront payload: `{title, entries: [{key, title, href, image_url}]}`, visible tiles only.
+     * Storefront payload: `{title, entries: [{key, title, href, image_url, subtitle, icon}]}`, visible tiles only.
      *
      * @param  array<string, mixed>  $config
      * @return array{title: array{ar: ?string, en: ?string}, entries: list<array<string, mixed>>}
@@ -121,6 +124,9 @@ class QuickEntriesBlock
         $titleAr = trim((string) ($item['title_ar'] ?? ''));
         $imageEn = trim((string) ($item['image_url_en'] ?? ''));
         $imageAr = trim((string) ($item['image_url_ar'] ?? ''));
+        $subtitleEn = trim((string) ($item['subtitle_en'] ?? ''));
+        $subtitleAr = trim((string) ($item['subtitle_ar'] ?? ''));
+        $icon = (string) ($item['icon'] ?? '');
 
         return [
             'key' => $key,
@@ -128,6 +134,8 @@ class QuickEntriesBlock
             'title' => ['en' => $titleEn ?: $titleAr, 'ar' => $titleAr ?: $titleEn],
             'href' => $href,
             'image_url' => ['en' => ($imageEn ?: $imageAr) ?: null, 'ar' => ($imageAr ?: $imageEn) ?: null],
+            'subtitle' => ['en' => ($subtitleEn ?: $subtitleAr) ?: null, 'ar' => ($subtitleAr ?: $subtitleEn) ?: null],
+            'icon' => in_array($icon, self::ICONS, true) ? $icon : null,
         ];
     }
 

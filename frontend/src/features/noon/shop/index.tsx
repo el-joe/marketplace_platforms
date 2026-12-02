@@ -2,8 +2,7 @@ import ProductsGrid from "@/src/features/noon/shop/search-result/products-grid";
 import Pagination from "@/src/components/shared/pagination";
 import ShopToolbar from "@/src/features/noon/shop/search-header/search-toolbar";
 import { Product } from "@/types/globals";
-import { DynamicLayout } from "@/src/components/shared/page-builder";
-import { toRenderableSections } from "@/src/components/shared/page-builder/helpers/to-renderable-sections";
+import { SectionList } from "@/src/components/shared/page-builder/section-renderer";
 import { PageBuilder } from "@/src/components/shared/page-builder/types";
 import { PlacementBanner } from "@/src/components/shared/placement-banner";
 import { PlacementBanner as PlacementBannerType } from "@/src/types/placement-banner";
@@ -40,9 +39,11 @@ export default async function Shop({
   const t = await getTranslations("shop");
   return (
     <>
-      {toRenderableSections(pageBuilderData).map((e) => (
-        <DynamicLayout key={e.id} section={e} />
-      ))}
+      {/* This page is already inside the container: cancel the sections' own gutter so
+          they line up with the toolbar and the product grid. */}
+      <div className="-mx-4 empty:hidden">
+        <SectionList sections={pageBuilderData?.sections ?? []} />
+      </div>
 
       {topBanner && (
         <div className="my-4">

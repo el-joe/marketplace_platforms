@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\File;
+use Illuminate\Support\Facades\Storage;
 
 class SliderSlide extends Model
 {
@@ -24,6 +24,8 @@ class SliderSlide extends Model
         'title_ar',
         'subtitle_en',
         'subtitle_ar',
+        'badge_label_en',
+        'badge_label_ar',
         'cta_label_en',
         'cta_label_ar',
         'cta_url',
@@ -86,7 +88,7 @@ class SliderSlide extends Model
 
     protected function fileUrl(?File $file): ?string
     {
-        return $file ? \Illuminate\Support\Facades\Storage::disk($file->storage_type)->url($file->path) : null;
+        return $file ? Storage::disk($file->storage_type)->url($file->path) : null;
     }
 
     public function getDesktopUrlAttribute(): ?string

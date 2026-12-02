@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\File;
+use Illuminate\Support\Facades\Storage;
 
 class AdImageItem extends Model
 {
@@ -17,18 +17,24 @@ class AdImageItem extends Model
         'file_id',
         'file_id_en',
         'file_id_ar',
+        'mobile_file_id_en',
+        'mobile_file_id_ar',
         'title_en',
         'title_ar',
         'subtitle_en',
         'subtitle_ar',
         'badge_label_en',
         'badge_label_ar',
+        'cta_label_en',
+        'cta_label_ar',
         'link_url',
         'link_open_new_tab',
         'alt_text_en',
         'alt_text_ar',
         'show_title_overlay',
         'aspect_ratio',
+        'text_color',
+        'text_position',
         'is_active',
         'is_paid',
     ];
@@ -63,9 +69,29 @@ class AdImageItem extends Model
         return $this->belongsTo(File::class, 'file_id_ar');
     }
 
+    public function mobileFileEn(): BelongsTo
+    {
+        return $this->belongsTo(File::class, 'mobile_file_id_en');
+    }
+
+    public function mobileFileAr(): BelongsTo
+    {
+        return $this->belongsTo(File::class, 'mobile_file_id_ar');
+    }
+
+    public function getMobileUrlEnAttribute(): ?string
+    {
+        return $this->fileUrl($this->mobileFileEn);
+    }
+
+    public function getMobileUrlArAttribute(): ?string
+    {
+        return $this->fileUrl($this->mobileFileAr);
+    }
+
     protected function fileUrl(?File $file): ?string
     {
-        return $file ? \Illuminate\Support\Facades\Storage::disk($file->storage_type)->url($file->path) : null;
+        return $file ? Storage::disk($file->storage_type)->url($file->path) : null;
     }
 
     public function getFileUrlAttribute(): ?string

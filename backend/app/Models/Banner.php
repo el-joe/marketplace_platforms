@@ -25,6 +25,12 @@ class Banner extends Model
     /** Placements that support Global / selected-marketers targeting. */
     public const MARKETER_PLACEMENTS = ['marketers_list_hero', 'marketers_list_strip', 'marketer_profile_slider'];
 
+    /**
+     * Not a storefront placement: banners filed here are only shown where a page-builder block picks
+     * them by id (`full_banner`), never through a placement lookup (PlacementAdService).
+     */
+    public const PAGE_BUILDER_PLACEMENT = 'page_builder';
+
     protected $casts = [
         'status' => BannerStatus::class,
         'link_type' => BannerLinkType::class,

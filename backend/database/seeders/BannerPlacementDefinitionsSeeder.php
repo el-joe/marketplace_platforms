@@ -272,6 +272,23 @@ class BannerPlacementDefinitionsSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 200,
             ],
+            [
+                'code' => 'page_builder',
+                'name' => 'Page builder only (no placement)',
+                'description' => 'Not shown in any fixed placement. Banners filed here appear only where a page-builder section picks them.',
+                'width_px' => 1200,
+                'height_px' => 600,
+                'mobile_width_px' => 750,
+                'mobile_height_px' => 400,
+                'max_file_size_kb' => 512,
+                'allowed_formats' => ['jpg', 'jpeg', 'png', 'webp', 'avif'],
+                'device_restriction' => 'all',
+                'max_simultaneous' => 100,
+                'supports_vendor_ads' => false,
+                'base_rate_weekly' => 0,
+                'is_active' => true,
+                'sort_order' => 210,
+            ],
         ];
 
         foreach ($placements as $placement) {

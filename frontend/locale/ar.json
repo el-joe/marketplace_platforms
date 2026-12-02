@@ -1538,7 +1538,72 @@
   "pageBuilder": {
     "announcement": "إعلان",
     "logo": "الشعار",
-    "goToSlide": "الانتقال إلى الشريحة {number}"
+    "goToSlide": "الانتقال إلى الشريحة {number}",
+    "previous": "السابق",
+    "next": "التالي",
+    "express": "إكسبرس",
+    "percentOff": "خصم {percent}%",
+    "addToCart": "أضف إلى السلة",
+    "addToWishlist": "أضف إلى المفضلة",
+    "sponsored": "إعلان مموّل",
+    "viewAll": "عرض الكل",
+    "seeMore": "عرض المزيد",
+    "shopNow": "تسوق الآن",
+    "endsIn": "ينتهي خلال",
+    "flashSale": "عروض سريعة",
+    "megaDeals": "العروض الكبرى",
+    "inFocus": "تحت الضوء",
+    "topPicks": "أفضل الاختيارات",
+    "dealOfTheDay": "صفقة اليوم",
+    "viewDeal": "عرض الصفقة",
+    "youSave": "توفّر",
+    "claimed": "تم حجز {percent}%",
+    "ratingsCount": "({count} تقييم)",
+    "trendingSearches": "الأكثر بحثاً",
+    "playVideo": "تشغيل الفيديو",
+    "featuredMarketers": "متاجر المشاهير",
+    "visitStore": "زيارة المتجر",
+    "followers": "{count} متابع",
+    "classifieds": "الإعلانات المبوبة",
+    "countdown": {
+      "days": "يوم",
+      "hours": "ساعة",
+      "minutes": "دقيقة",
+      "seconds": "ثانية"
+    },
+    "quickEntries": {
+      "celebrityStores": "تسوق ما يحبه النجوم",
+      "globalCategories": "علامات تجارية من حول العالم",
+      "classifieds": "بِع واشترِ بالقرب منك",
+      "deals": "عروض جديدة كل صباح"
+    },
+    "newsletter": {
+      "title": "كن أول من يعرف بأفضل العروض",
+      "placeholder": "أدخل بريدك الإلكتروني",
+      "emailLabel": "البريد الإلكتروني",
+      "subscribe": "اشترك",
+      "success": "تم اشتراكك بنجاح. شكراً لك!",
+      "error": "تعذّر إتمام الاشتراك. يرجى المحاولة مرة أخرى."
+    },
+    "app": {
+      "chip": "تطبيق الجوال",
+      "downloadOn": "حمّله من",
+      "appStore": "آب ستور",
+      "getItOn": "احصل عليه من",
+      "googlePlay": "جوجل بلاي"
+    },
+    "preview": {
+      "title": "معاينة الصفحة",
+      "bar": "معاينة — غير منشورة",
+      "barHint": "هكذا ستظهر الصفحة. لن يراها الزوار قبل نشرها.",
+      "hidden": "مخفي",
+      "hiddenHint": "قسم مخفي: لا يراه الزوار",
+      "empty": "لا توجد أقسام لعرضها في هذه الصفحة بعد.",
+      "invalidTitle": "رابط المعاينة لم يعد صالحاً",
+      "invalidBody": "تنتهي صلاحية روابط المعاينة بعد 30 دقيقة. افتح المعاينة مجدداً من منشئ الصفحات للحصول على رابط جديد.",
+      "errorTitle": "تعذّر تحميل المعاينة",
+      "errorBody": "حدث خطأ أثناء تحميل هذه المعاينة. يرجى المحاولة بعد قليل."
+    }
   },
   "helpSheet": {
     "back": "رجوع",

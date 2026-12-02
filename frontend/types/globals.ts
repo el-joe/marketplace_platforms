@@ -52,6 +52,8 @@ export interface Product {
   rating_avg: null | number;
   rating_count: number;
   total_sold: number;
+  /** Flash-sale stock progress; only sent for products of a sale with a real stock cap. */
+  deal_progress?: { sold: number; total: number; claimed_percent: number } | null;
   is_wishlisted: boolean;
   is_sponsored: boolean;
   has_custom_attributes?: boolean;

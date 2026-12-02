@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Public\AdPopupController;
 use App\Http\Controllers\Api\Public\FooterController;
 use App\Http\Controllers\Api\Public\LinkResolveController;
 use App\Http\Controllers\Api\Public\MarketerProfileController;
+use App\Http\Controllers\Api\Public\PagePreviewController;
 use App\Http\Controllers\Api\Public\SellerController;
 use App\Http\Controllers\Api\PublicSettingsController;
 use App\Http\Controllers\Customer\LiveStreamController as PublicLiveStreamController;
@@ -39,6 +40,13 @@ Route::prefix('v1')->group(function (): void {
     Route::get('settings', [PublicSettingsController::class, 'index'])
         ->name('public.settings')
         ->middleware('throttle:60,1');
+
+    // ── Page Builder v2: signed storefront preview of any page (draft included). The link is
+    //    created by admin `page-builder/pages/{page}/preview-url`, expires after 30 minutes and is
+    //    never cached. `hidden=1` (signed) also returns disabled sections. ─────────────────────
+    Route::get('page-preview/{page}', [PagePreviewController::class, 'show'])
+        ->name('public.page-preview')
+        ->middleware('throttle:public-content');
 
     // ── Public footer (categories + footer settings, cached) ────────────────────
     Route::get('footer', [FooterController::class, 'index'])

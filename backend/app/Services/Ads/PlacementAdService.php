@@ -21,14 +21,56 @@ class PlacementAdService
         ?string $productId = null,
         ?string $categoryId = null,
     ): ?array {
+        // Banners filed under the page-builder placement belong to the block that picked them.
+        if ($code === Banner::PAGE_BUILDER_PLACEMENT) {
+            return null;
+        }
+
         $paid = $this->resolvePaid($code, $country, $sessionId, $categoryId, $productId);
 
         if ($paid !== null) {
             return $paid;
         }
 
-        ['desktop' => $desktop, 'mobile' => $mobile] = $this->bannerService
-            ->getActivePlacementByDevice($code, $country->id, $audience, $productId);
+        return $this->bannerWinner($this->bannerService->getActivePlacementByDevice($code, $country->id, $audience, $productId));
+    }
+
+    /**
+     * resolve() for several placements at once: the admin banners of every placement no paid ad
+     * won are looked up in one query instead of one per placement.
+     *
+     * @param  array<string, string>  $codes  result key => placement code
+     * @return array<string, array<string, mixed>|null>
+     */
+    public function resolveMany(array $codes, Country $country, string $audience, ?string $sessionId): array
+    {
+        $resolved = [];
+        $pending = [];
+
+        foreach ($codes as $key => $code) {
+            $resolved[$key] = $code === Banner::PAGE_BUILDER_PLACEMENT ? null : $this->resolvePaid($code, $country, $sessionId, null);
+            if ($resolved[$key] === null && $code !== Banner::PAGE_BUILDER_PLACEMENT) {
+                $pending[$key] = $code;
+            }
+        }
+
+        if ($pending !== []) {
+            $winners = $this->bannerService->getActivePlacementsByDevice(array_values(array_unique($pending)), $country->id, $audience);
+            foreach ($pending as $key => $code) {
+                $resolved[$key] = $this->bannerWinner($winners[$code]);
+            }
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * @param  array{desktop: ?Banner, mobile: ?Banner}  $winners
+     * @return array<string, mixed>|null
+     */
+    private function bannerWinner(array $winners): ?array
+    {
+        ['desktop' => $desktop, 'mobile' => $mobile] = $winners;
 
         if (! $desktop && ! $mobile) {
             return null;

@@ -16,6 +16,10 @@ type Props = {
   isPaid?: boolean;
   className?: string;
   style?: React.CSSProperties;
+  /** Extra click handler (e.g. page-builder block click tracking); never blocks navigation. */
+  onClick?: () => void;
+  /** Open an internal link in a new tab (external links always do). */
+  newTab?: boolean;
   children: React.ReactNode;
 };
 
@@ -29,7 +33,7 @@ const isAbsoluteUrl = (url: string) => /^https?:\/\//i.test(url);
 const stripLocalePrefix = (url: string) =>
   url.replace(/^\/[a-z]{2,3}-(?:en|ar)(?=\/|$|\?|#)/i, "") || "/";
 
-export const SponsoredLink = ({ href, isExternal, ad, isPaid, className, style, children }: Props) => {
+export const SponsoredLink = ({ href, isExternal, ad, isPaid, className, style, onClick, newTab, children }: Props) => {
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   useAdImpression(containerRef, ad);
@@ -42,6 +46,7 @@ export const SponsoredLink = ({ href, isExternal, ad, isPaid, className, style, 
 
   const handleClick = () => {
     if (ad) trackAdClick(ad);
+    onClick?.();
   };
 
   return (
@@ -60,6 +65,7 @@ export const SponsoredLink = ({ href, isExternal, ad, isPaid, className, style, 
         <Link
           href={url}
           rel={ad ? "sponsored" : undefined}
+          target={newTab ? "_blank" : undefined}
           onClick={handleClick}
           className="block w-full h-full"
         >

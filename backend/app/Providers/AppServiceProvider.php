@@ -29,12 +29,14 @@ use App\Models\Marketer;
 use App\Models\MarketerConversation;
 use App\Models\MarketerListing;
 use App\Models\MarketerProfile;
+use App\Models\OrderItem;
 use App\Models\PaidAdBooking;
 use App\Models\PaidAdSlot;
 use App\Models\Payout;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Models\Refund;
 use App\Models\ReturnRequest;
 use App\Models\Setting;
 use App\Models\ShippingCompanySupervisor;
@@ -47,12 +49,15 @@ use App\Models\WarrantyPurchase;
 use App\Notifications\Channels\CustomDatabaseChannel;
 use App\Notifications\Channels\VendorPushChannel;
 use App\Observers\AdminListingObserver;
+use App\Observers\AiProductIndexObserver;
 use App\Observers\CountryObserver;
 use App\Observers\CouponObserver;
+use App\Observers\FbnMinimumPriceOrderItemObserver;
 use App\Observers\MarketerListingObserver;
 use App\Observers\MarketerProfileObserver;
 use App\Observers\ProductImageObserver;
 use App\Observers\ProductObserver;
+use App\Observers\RefundLoyaltyObserver;
 use App\Observers\SubOrderObserver;
 use App\Observers\VendorListingObserver;
 use App\Observers\VendorObserver;
@@ -84,10 +89,16 @@ use App\Services\Delivery\DeliveryFCMService;
 use App\Services\FlashSaleService;
 use App\Services\GiftCardService;
 use App\Services\Media\ListingImageResolver;
+use App\Services\PageBuilder\Kinds\BlockKindRegistry;
+use App\Services\PageBuilder\Templates\SectionTemplateRegistry;
 use App\Services\Portal\JoinService;
 use App\Services\PortalAnalytics\PortalTracker;
+use App\Services\Promotions\CampaignLineResolver;
+use App\Services\Promotions\CampaignLockService;
+use App\Services\Promotions\QuantityOfferService;
 use App\Services\Shared\PageBuilderService;
 use App\Services\Shipping\ShippingCarrierFactory;
+use App\Services\Trash\TrashRegistry;
 use App\Services\Vendor\VendorFCMService;
 use App\Services\WhatsAppService;
 use App\Support\ServiceSettings;
@@ -123,6 +134,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PortalTracker::class);
         $this->app->bind(WhatsAppGateway::class, WhatsAppService::class);
         $this->app->singleton(PageBuilderService::class);
+        $this->app->singleton(SectionTemplateRegistry::class);
+        $this->app->singleton(BlockKindRegistry::class);
         $this->app->singleton(ListingQueryService::class);
         $this->app->singleton(UnifiedListingQueryService::class);
         $this->app->singleton(ListingIdentifierService::class);
@@ -131,9 +144,9 @@ class AppServiceProvider extends ServiceProvider
         // Scoped: holds a per-request cache of live flash-sale prices (reset per request and per queued job).
         $this->app->scoped(FlashSaleService::class);
         // Promotions engine (M2-03/12/15): per-request caches of campaign lines, quantity offers and listing locks.
-        $this->app->scoped(\App\Services\Promotions\CampaignLineResolver::class);
-        $this->app->scoped(\App\Services\Promotions\QuantityOfferService::class);
-        $this->app->scoped(\App\Services\Promotions\CampaignLockService::class);
+        $this->app->scoped(CampaignLineResolver::class);
+        $this->app->scoped(QuantityOfferService::class);
+        $this->app->scoped(CampaignLockService::class);
         $this->app->singleton(VendorFCMService::class);
         $this->app->singleton(CarrierFCMService::class);
         $this->app->singleton(DeliveryFCMService::class);
@@ -225,19 +238,19 @@ class AppServiceProvider extends ServiceProvider
         AdminListing::observe(AdminListingObserver::class);
         WarrantyPurchase::observe(WarrantyPurchaseObserver::class);
         SubOrder::observe(SubOrderObserver::class);
-        \App\Models\Refund::observe(\App\Observers\RefundLoyaltyObserver::class); // M1-02 points reversal on refunds
+        Refund::observe(RefundLoyaltyObserver::class); // M1-02 points reversal on refunds
         Coupon::observe(CouponObserver::class);
         Country::observe(CountryObserver::class);
         ProductImage::observe(ProductImageObserver::class);
         MarketerListing::observe(MarketerListingObserver::class);
         Product::observe(ProductObserver::class);
         // M1-09: re-index product vectors (search by image / AI assistant) when names, category or images change.
-        Product::observe(\App\Observers\AiProductIndexObserver::class);
-        ProductImage::observe(\App\Observers\AiProductIndexObserver::class);
+        Product::observe(AiProductIndexObserver::class);
+        ProductImage::observe(AiProductIndexObserver::class);
         Vendor::observe(VendorObserver::class);
         MarketerProfile::observe(MarketerProfileObserver::class);
-        \App\Models\OrderItem::observe(\App\Observers\FbnMinimumPriceOrderItemObserver::class); // M2-07 statement label
-        app(\App\Services\Trash\TrashRegistry::class)->registerListeners(); // M2-25 trash bin
+        OrderItem::observe(FbnMinimumPriceOrderItemObserver::class); // M2-07 statement label
+        app(TrashRegistry::class)->registerListeners(); // M2-25 trash bin
 
         Event::listen(SubOrderPlaced::class, InvalidateVendorDashboardCache::class);
         Event::listen(SubOrderShipped::class, NotifyCustomerOnShipment::class);

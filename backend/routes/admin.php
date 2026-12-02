@@ -26,6 +26,8 @@ use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\BookableUnitController as AdminBookableUnitController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CampaignEngineController;
+use App\Http\Controllers\Admin\CampaignProposalController;
 use App\Http\Controllers\Admin\CarrierClaimController;
 use App\Http\Controllers\Admin\CarrierScorecardController;
 use App\Http\Controllers\Admin\CartCardOfferController;
@@ -48,6 +50,7 @@ use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\CurrencyExchangeRateController;
 use App\Http\Controllers\Admin\CustomerContractController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\CustomerLoyaltyController;
 use App\Http\Controllers\Admin\CustomPageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeliveryAgentController;
@@ -59,6 +62,8 @@ use App\Http\Controllers\Admin\DocsController;
 use App\Http\Controllers\Admin\ExclusiveContractController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FbnController;
+use App\Http\Controllers\Admin\FbnInboundFeeController;
+use App\Http\Controllers\Admin\FbnMinimumPriceController;
 use App\Http\Controllers\Admin\FbtController;
 use App\Http\Controllers\Admin\FinancialReportController;
 use App\Http\Controllers\Admin\FlashSaleController;
@@ -69,13 +74,14 @@ use App\Http\Controllers\Admin\InternationalShippingEligibilityController;
 use App\Http\Controllers\Admin\InternationalShippingRateController;
 use App\Http\Controllers\Admin\LedgerController;
 use App\Http\Controllers\Admin\LiveStreamController;
+use App\Http\Controllers\Admin\LoyaltyProgramController;
 use App\Http\Controllers\Admin\MailTestController;
 use App\Http\Controllers\Admin\MarketerAdPackageController;
 use App\Http\Controllers\Admin\MarketerCampaignController;
+use App\Http\Controllers\Admin\MarketerChallengeController;
 use App\Http\Controllers\Admin\MarketerCollaborationContractController;
 use App\Http\Controllers\Admin\MarketerContractController;
 use App\Http\Controllers\Admin\MarketerController;
-use App\Http\Controllers\Admin\MarketerChallengeController;
 use App\Http\Controllers\Admin\MarketerJobController;
 use App\Http\Controllers\Admin\MarketerListingController;
 use App\Http\Controllers\Admin\MarketerSettingsController;
@@ -87,17 +93,19 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PackagingSupplyController;
 use App\Http\Controllers\Admin\PackagingSupplyTypeController;
 use App\Http\Controllers\Admin\PageBuilderController;
+use App\Http\Controllers\Admin\PageBuilderV2Controller;
 use App\Http\Controllers\Admin\PaidAdBookingController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\PayoutController;
+use App\Http\Controllers\Admin\PlatformPromoLinkController;
 use App\Http\Controllers\Admin\PortalAnalyticsController;
 use App\Http\Controllers\Admin\PortalContentController;
+use App\Http\Controllers\Admin\PosReportController;
 use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Admin\ProductPlacementController;
 use App\Http\Controllers\Admin\ProductCostController;
 use App\Http\Controllers\Admin\ProductHighlightController;
-use App\Http\Controllers\Admin\PlatformPromoLinkController;
 use App\Http\Controllers\Admin\ProductLinkCommissionRuleController;
+use App\Http\Controllers\Admin\ProductPlacementController;
 use App\Http\Controllers\Admin\ProductRequestController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ReturnController;
@@ -112,10 +120,13 @@ use App\Http\Controllers\Admin\ShippingSubsidyController;
 use App\Http\Controllers\Admin\ShippingWeightSlabController;
 use App\Http\Controllers\Admin\ShippingZoneController;
 use App\Http\Controllers\Admin\StaticPageController;
+use App\Http\Controllers\Admin\StoreController;
+use App\Http\Controllers\Admin\StoreStaffController;
 use App\Http\Controllers\Admin\SubscriptionController;
 use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\SystemToolsController;
 use App\Http\Controllers\Admin\TransactionController;
+use App\Http\Controllers\Admin\TrashController;
 use App\Http\Controllers\Admin\TravelAgencyChangeRequestController;
 use App\Http\Controllers\Admin\TravelAgencyController;
 use App\Http\Controllers\Admin\TravelBookingController;
@@ -141,6 +152,7 @@ use App\Http\Controllers\Admin\WarrantyClaimController;
 use App\Http\Controllers\Admin\WarrantyPlanController;
 use App\Http\Controllers\Admin\WarrantyPurchaseController;
 use App\Http\Controllers\Admin\WishlistOverviewController;
+use App\Http\Controllers\Ai\AiAssistController;
 use App\Http\Controllers\Api\QrCodeController;
 use App\Http\Controllers\NotificationController;
 use App\Services\NavigationService;
@@ -487,10 +499,10 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
 
     // ─── Vendor campaign proposals (M2-18) ───────────────────────────────────────
     Route::prefix('campaign-proposals')->name('campaign-proposals.')->middleware('admin.permission:campaign_proposals.view')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Admin\CampaignProposalController::class, 'index'])->name('index');
-        Route::get('/{proposal}', [\App\Http\Controllers\Admin\CampaignProposalController::class, 'show'])->name('show')->whereUuid('proposal');
-        Route::post('/{proposal}/review', [\App\Http\Controllers\Admin\CampaignProposalController::class, 'review'])->name('review')->whereUuid('proposal')->middleware('admin.permission:campaign_proposals.review');
-        Route::post('/{proposal}/messages', [\App\Http\Controllers\Admin\CampaignProposalController::class, 'message'])->name('messages')->whereUuid('proposal')->middleware('admin.permission:campaign_proposals.review');
+        Route::get('/', [CampaignProposalController::class, 'index'])->name('index');
+        Route::get('/{proposal}', [CampaignProposalController::class, 'show'])->name('show')->whereUuid('proposal');
+        Route::post('/{proposal}/review', [CampaignProposalController::class, 'review'])->name('review')->whereUuid('proposal')->middleware('admin.permission:campaign_proposals.review');
+        Route::post('/{proposal}/messages', [CampaignProposalController::class, 'message'])->name('messages')->whereUuid('proposal')->middleware('admin.permission:campaign_proposals.review');
     });
 
     // ─── Flash Sales ──────────────────────────────────────────────────────────────
@@ -534,9 +546,9 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
 
             Route::post('/transition', [FlashSaleController::class, 'transition'])->name('transition')->middleware('admin.permission:flash_sales.edit');
             // Promotions engine tab (M2-03/12/13/15/16/17)
-            Route::post('/campaign-engine', [\App\Http\Controllers\Admin\CampaignEngineController::class, 'update'])->name('campaign-engine.update')->middleware('admin.permission:flash_sales.edit');
-            Route::get('/campaign-engine/preview', [\App\Http\Controllers\Admin\CampaignEngineController::class, 'preview'])->name('campaign-engine.preview');
-            Route::post('/campaign-engine/enrol', [\App\Http\Controllers\Admin\CampaignEngineController::class, 'enrol'])->name('campaign-engine.enrol')->middleware('admin.permission:flash_sales.edit');
+            Route::post('/campaign-engine', [CampaignEngineController::class, 'update'])->name('campaign-engine.update')->middleware('admin.permission:flash_sales.edit');
+            Route::get('/campaign-engine/preview', [CampaignEngineController::class, 'preview'])->name('campaign-engine.preview');
+            Route::post('/campaign-engine/enrol', [CampaignEngineController::class, 'enrol'])->name('campaign-engine.enrol')->middleware('admin.permission:flash_sales.edit');
             Route::get('/eligible-vendor-count', [FlashSaleController::class, 'eligibleVendorCount'])->name('eligible-vendor-count');
             Route::post('/invite-vendors', [FlashSaleController::class, 'inviteVendors'])->name('invite-vendors')->middleware('admin.permission:flash_sales.edit');
             Route::post('/invitations/datatable', [FlashSaleController::class, 'invitationsDatatable'])->name('invitations.datatable');
@@ -588,9 +600,28 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
 
         // Sections
         Route::post('/sections', [PageBuilderController::class, 'addSection'])->name('sections.add');
-        Route::put('/sections/{section}', [PageBuilderController::class, 'updateSection'])->name('sections.update');
-        Route::delete('/sections/{section}', [PageBuilderController::class, 'deleteSection'])->name('sections.delete');
+        // (PUT / DELETE /sections/{section} are served by the v2 controller below; rows not converted to v2 fall through to the pre-v2 handlers.)
         Route::post('/sections/reorder', [PageBuilderController::class, 'reorderSections'])->name('sections.reorder');
+
+        // ── Page Builder v2: template library, page structure, section instances, block content
+        //    (docs/page-builder-v2/SPEC.md §8). Reads: pages.view (group). Writes: pages.manage. ──
+        Route::get('/templates', [PageBuilderV2Controller::class, 'templates'])->name('templates');
+        Route::get('/pages/{page}/structure', [PageBuilderV2Controller::class, 'structure'])->name('pages.structure');
+        Route::get('/pages/{page}/preview-url', [PageBuilderV2Controller::class, 'previewUrl'])->name('pages.preview-url');
+        Route::get('/sections/{section}', [PageBuilderV2Controller::class, 'showSection'])->name('sections.show');
+        Route::get('/blocks/{block}/content', [PageBuilderV2Controller::class, 'showBlockContent'])->name('blocks.content.show');
+
+        Route::middleware('admin.permission:pages.manage')->group(function () {
+            Route::post('/pages/{page}/sections', [PageBuilderV2Controller::class, 'storeSection'])->name('pages.sections.store');
+            Route::post('/pages/{page}/sections/reorder', [PageBuilderV2Controller::class, 'reorderSections'])->name('pages.sections.reorder');
+            Route::post('/pages/{page}/reset-default', [PageBuilderV2Controller::class, 'resetDefault'])->name('pages.reset-default');
+            Route::put('/sections/{section}', [PageBuilderV2Controller::class, 'updateSection'])->name('sections.update');
+            Route::delete('/sections/{section}', [PageBuilderV2Controller::class, 'destroySection'])->name('sections.delete');
+            Route::post('/sections/{section}/duplicate', [PageBuilderV2Controller::class, 'duplicateSection'])->name('sections.duplicate');
+            Route::post('/sections/{section}/toggle', [PageBuilderV2Controller::class, 'toggleSection'])->name('sections.toggle');
+            Route::post('/blocks/{block}/content', [PageBuilderV2Controller::class, 'saveBlockContent'])->name('blocks.content');
+            Route::post('/blocks/{block}/remove-extra-items', [PageBuilderV2Controller::class, 'removeExtraItems'])->name('blocks.remove-extra-items');
+        });
 
         // Blocks
         Route::post('/blocks', [PageBuilderController::class, 'addBlock'])->name('blocks.add');
@@ -606,9 +637,6 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::get('/blocks/{block}/revisions', [PageBuilderController::class, 'getRevisions'])->name('blocks.revisions');
         Route::post('/revisions/{revision}/restore', [PageBuilderController::class, 'restoreBlockRevision'])->name('revisions.restore');
 
-        // Config form partials
-        Route::get('/config-form', [PageBuilderController::class, 'configFormPartial'])->name('config-form');
-
         // Slides
         Route::get('/blocks/{block}/slides', [PageBuilderController::class, 'getSlides'])->name('slides.list');
         Route::post('/blocks/{block}/slides', [PageBuilderController::class, 'saveSlide'])->name('slides.save');
@@ -616,7 +644,6 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::post('/blocks/{block}/slides/reorder', [PageBuilderController::class, 'reorderSlides'])->name('slides.reorder');
 
         // Ad images
-        Route::get('/blocks/{block}/ad-images/panel', [PageBuilderController::class, 'getAdImagesManagerPanel'])->name('ad-images.panel');
         Route::get('/blocks/{block}/ad-images', [PageBuilderController::class, 'getAdImages'])->name('ad-images.list');
         Route::post('/blocks/{block}/ad-images', [PageBuilderController::class, 'saveAdImage'])->name('ad-images.save');
         Route::delete('/ad-images/{adImage}', [PageBuilderController::class, 'deleteAdImage'])->name('ad-images.delete');
@@ -639,6 +666,7 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::get('/search/vendors', [PageBuilderController::class, 'searchVendors'])->name('search.vendors');
         Route::get('/search/custom-pages', [PageBuilderController::class, 'searchCustomPages'])->name('search.custom-pages');
         Route::get('/search/flash-sales', [PageBuilderController::class, 'searchFlashSales'])->name('search.flash-sales');
+        Route::get('/search/banners', [PageBuilderV2Controller::class, 'searchBanners'])->name('search.banners');
         Route::get('/search/vendor-listings', [PageBuilderController::class, 'searchVendorListings'])->name('search.vendor-listings');
         Route::get('/search/admin-listings', [PageBuilderController::class, 'searchAdminListings'])->name('search.admin-listings');
 
@@ -1042,32 +1070,32 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
     });
 
     // ─── M1-02 In-store purchases + loyalty ──────────────────────────────────────
-    Route::get('/customers/{customer}/loyalty', [\App\Http\Controllers\Admin\CustomerLoyaltyController::class, 'show'])->name('customers.loyalty')->middleware('admin.permission:customers.view|loyalty.view');
-    Route::post('/customers/{customer}/loyalty/adjust', [\App\Http\Controllers\Admin\CustomerLoyaltyController::class, 'adjust'])->name('customers.loyalty.adjust')->middleware('admin.permission:loyalty.adjust');
+    Route::get('/customers/{customer}/loyalty', [CustomerLoyaltyController::class, 'show'])->name('customers.loyalty')->middleware('admin.permission:customers.view|loyalty.view');
+    Route::post('/customers/{customer}/loyalty/adjust', [CustomerLoyaltyController::class, 'adjust'])->name('customers.loyalty.adjust')->middleware('admin.permission:loyalty.adjust');
     Route::prefix('stores')->name('stores.')->middleware('admin.permission:stores.view')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Admin\StoreController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\Admin\StoreController::class, 'create'])->name('create')->middleware('admin.permission:stores.manage');
-        Route::post('/', [\App\Http\Controllers\Admin\StoreController::class, 'store'])->name('store')->middleware('admin.permission:stores.manage');
-        Route::get('/{store}/edit', [\App\Http\Controllers\Admin\StoreController::class, 'edit'])->name('edit')->middleware('admin.permission:stores.manage');
-        Route::put('/{store}', [\App\Http\Controllers\Admin\StoreController::class, 'update'])->name('update')->middleware('admin.permission:stores.manage');
+        Route::get('/', [StoreController::class, 'index'])->name('index');
+        Route::get('/create', [StoreController::class, 'create'])->name('create')->middleware('admin.permission:stores.manage');
+        Route::post('/', [StoreController::class, 'store'])->name('store')->middleware('admin.permission:stores.manage');
+        Route::get('/{store}/edit', [StoreController::class, 'edit'])->name('edit')->middleware('admin.permission:stores.manage');
+        Route::put('/{store}', [StoreController::class, 'update'])->name('update')->middleware('admin.permission:stores.manage');
     });
     Route::prefix('store-staff')->name('store-staff.')->middleware('admin.permission:store_staff.manage')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Admin\StoreStaffController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\Admin\StoreStaffController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\Admin\StoreStaffController::class, 'store'])->name('store');
-        Route::get('/{storeStaff}/edit', [\App\Http\Controllers\Admin\StoreStaffController::class, 'edit'])->name('edit');
-        Route::put('/{storeStaff}', [\App\Http\Controllers\Admin\StoreStaffController::class, 'update'])->name('update');
+        Route::get('/', [StoreStaffController::class, 'index'])->name('index');
+        Route::get('/create', [StoreStaffController::class, 'create'])->name('create');
+        Route::post('/', [StoreStaffController::class, 'store'])->name('store');
+        Route::get('/{storeStaff}/edit', [StoreStaffController::class, 'edit'])->name('edit');
+        Route::put('/{storeStaff}', [StoreStaffController::class, 'update'])->name('update');
     });
     Route::prefix('loyalty')->name('loyalty.')->middleware('admin.permission:loyalty.view|loyalty.settings')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Admin\LoyaltyProgramController::class, 'index'])->name('index');
-        Route::put('/programs/{country}', [\App\Http\Controllers\Admin\LoyaltyProgramController::class, 'update'])->name('update')->middleware('admin.permission:loyalty.settings');
-        Route::put('/programs/{country}/tiers', [\App\Http\Controllers\Admin\LoyaltyProgramController::class, 'updateTiers'])->name('tiers.update')->middleware('admin.permission:loyalty.settings');
-        Route::post('/programs/{country}/rules', [\App\Http\Controllers\Admin\LoyaltyProgramController::class, 'storeRule'])->name('rules.store')->middleware('admin.permission:loyalty.settings');
-        Route::put('/rules/{rule}', [\App\Http\Controllers\Admin\LoyaltyProgramController::class, 'updateRule'])->name('rules.update')->middleware('admin.permission:loyalty.settings');
-        Route::delete('/rules/{rule}', [\App\Http\Controllers\Admin\LoyaltyProgramController::class, 'destroyRule'])->name('rules.destroy')->middleware('admin.permission:loyalty.settings');
+        Route::get('/', [LoyaltyProgramController::class, 'index'])->name('index');
+        Route::put('/programs/{country}', [LoyaltyProgramController::class, 'update'])->name('update')->middleware('admin.permission:loyalty.settings');
+        Route::put('/programs/{country}/tiers', [LoyaltyProgramController::class, 'updateTiers'])->name('tiers.update')->middleware('admin.permission:loyalty.settings');
+        Route::post('/programs/{country}/rules', [LoyaltyProgramController::class, 'storeRule'])->name('rules.store')->middleware('admin.permission:loyalty.settings');
+        Route::put('/rules/{rule}', [LoyaltyProgramController::class, 'updateRule'])->name('rules.update')->middleware('admin.permission:loyalty.settings');
+        Route::delete('/rules/{rule}', [LoyaltyProgramController::class, 'destroyRule'])->name('rules.destroy')->middleware('admin.permission:loyalty.settings');
     });
-    Route::get('/pos-reports', [\App\Http\Controllers\Admin\PosReportController::class, 'index'])->name('pos-reports.index')->middleware('admin.permission:pos_reports.view');
-    Route::get('/pos-reports/sales/{sale}', [\App\Http\Controllers\Admin\PosReportController::class, 'sale'])->name('pos-reports.sale')->middleware('admin.permission:pos_reports.view|stores.view');
+    Route::get('/pos-reports', [PosReportController::class, 'index'])->name('pos-reports.index')->middleware('admin.permission:pos_reports.view');
+    Route::get('/pos-reports/sales/{sale}', [PosReportController::class, 'sale'])->name('pos-reports.sale')->middleware('admin.permission:pos_reports.view|stores.view');
 
     // ─── Wishlist Overview (read-only) ────────────────────────────────────────
     Route::prefix('wishlist')->name('wishlist.')->middleware('admin.permission:wishlists.view')->group(function () {
@@ -1744,19 +1772,19 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
 
         // M1-04: inbound processing fee (per-country settings + charged fees)
         Route::prefix('inbound-fees')->name('inbound-fees.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Admin\FbnInboundFeeController::class, 'index'])->name('index')->middleware('admin.permission:fbn_inbound_fees.view');
-            Route::get('/settings', [\App\Http\Controllers\Admin\FbnInboundFeeController::class, 'settings'])->name('settings')->middleware('admin.permission:fbn_inbound_fees.view');
-            Route::put('/settings/{country}', [\App\Http\Controllers\Admin\FbnInboundFeeController::class, 'updateSettings'])->name('settings.update')->middleware('admin.permission:fbn_inbound_fees.settings');
-            Route::post('/{fee}/reverse', [\App\Http\Controllers\Admin\FbnInboundFeeController::class, 'reverse'])->name('reverse')->middleware('admin.permission:fbn_inbound_fees.reverse');
+            Route::get('/', [FbnInboundFeeController::class, 'index'])->name('index')->middleware('admin.permission:fbn_inbound_fees.view');
+            Route::get('/settings', [FbnInboundFeeController::class, 'settings'])->name('settings')->middleware('admin.permission:fbn_inbound_fees.view');
+            Route::put('/settings/{country}', [FbnInboundFeeController::class, 'updateSettings'])->name('settings.update')->middleware('admin.permission:fbn_inbound_fees.settings');
+            Route::post('/{fee}/reverse', [FbnInboundFeeController::class, 'reverse'])->name('reverse')->middleware('admin.permission:fbn_inbound_fees.reverse');
         });
 
         // M2-07: FBN minimum mandatory price rules + below-minimum report
         Route::prefix('minimum-prices')->name('minimum-prices.')->middleware('admin.permission:fbn_min_price.view')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Admin\FbnMinimumPriceController::class, 'index'])->name('index');
-            Route::get('/report', [\App\Http\Controllers\Admin\FbnMinimumPriceController::class, 'report'])->name('report');
-            Route::post('/', [\App\Http\Controllers\Admin\FbnMinimumPriceController::class, 'store'])->name('store')->middleware('admin.permission:fbn_min_price.manage');
-            Route::put('/{rule}', [\App\Http\Controllers\Admin\FbnMinimumPriceController::class, 'update'])->name('update')->middleware('admin.permission:fbn_min_price.manage');
-            Route::delete('/{rule}', [\App\Http\Controllers\Admin\FbnMinimumPriceController::class, 'destroy'])->name('destroy')->middleware('admin.permission:fbn_min_price.manage');
+            Route::get('/', [FbnMinimumPriceController::class, 'index'])->name('index');
+            Route::get('/report', [FbnMinimumPriceController::class, 'report'])->name('report');
+            Route::post('/', [FbnMinimumPriceController::class, 'store'])->name('store')->middleware('admin.permission:fbn_min_price.manage');
+            Route::put('/{rule}', [FbnMinimumPriceController::class, 'update'])->name('update')->middleware('admin.permission:fbn_min_price.manage');
+            Route::delete('/{rule}', [FbnMinimumPriceController::class, 'destroy'])->name('destroy')->middleware('admin.permission:fbn_min_price.manage');
         });
 
         // Storage fees
@@ -1793,11 +1821,11 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
 
     // ── M2-25: Trash bin (restorable deleted items) ──────────────────────────────
     Route::prefix('trash')->name('trash.')->middleware('admin.permission:trash.view')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Admin\TrashController::class, 'index'])->name('index');
-        Route::put('/settings', [\App\Http\Controllers\Admin\TrashController::class, 'updateSettings'])->name('settings')->middleware('admin.permission:trash.settings');
-        Route::get('/{entry}', [\App\Http\Controllers\Admin\TrashController::class, 'show'])->name('show');
-        Route::post('/{entry}/restore', [\App\Http\Controllers\Admin\TrashController::class, 'restore'])->name('restore')->middleware('admin.permission:trash.restore');
-        Route::delete('/{entry}', [\App\Http\Controllers\Admin\TrashController::class, 'purge'])->name('purge')->middleware('admin.permission:trash.purge');
+        Route::get('/', [TrashController::class, 'index'])->name('index');
+        Route::put('/settings', [TrashController::class, 'updateSettings'])->name('settings')->middleware('admin.permission:trash.settings');
+        Route::get('/{entry}', [TrashController::class, 'show'])->name('show');
+        Route::post('/{entry}/restore', [TrashController::class, 'restore'])->name('restore')->middleware('admin.permission:trash.restore');
+        Route::delete('/{entry}', [TrashController::class, 'purge'])->name('purge')->middleware('admin.permission:trash.purge');
     });
 
     // ── Vendor Subscriptions ──────────────────────────────────────────────────────
@@ -2113,17 +2141,17 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
     // ── AI Features Dashboard ─────────────────────────────────────────────
     // ─── AI assist in forms (M2-09 writing/translation, M2-35 category/price suggestions) ─────
     Route::prefix('ai/assist')->name('ai.assist.')->middleware(['admin.permission:ai.assist'])->group(function () {
-        Route::get('/status', [\App\Http\Controllers\Ai\AiAssistController::class, 'status'])->name('status');
-        Route::post('/write', [\App\Http\Controllers\Ai\AiAssistController::class, 'write'])->name('write');
-        Route::post('/translate', [\App\Http\Controllers\Ai\AiAssistController::class, 'translate'])->name('translate');
-        Route::post('/improve', [\App\Http\Controllers\Ai\AiAssistController::class, 'improve'])->name('improve');
-        Route::post('/images/review', [\App\Http\Controllers\Ai\AiAssistController::class, 'reviewImages'])->name('images.review');
-        Route::post('/images/generate', [\App\Http\Controllers\Ai\AiAssistController::class, 'generateImage'])->name('images.generate');
-        Route::post('/categorise', [\App\Http\Controllers\Ai\AiAssistController::class, 'categorise'])->name('categorise');
-        Route::post('/pricing', [\App\Http\Controllers\Ai\AiAssistController::class, 'pricing'])->name('pricing');
-        Route::post('/suggestions/{suggestion}/resolve', [\App\Http\Controllers\Ai\AiAssistController::class, 'resolve'])->whereUuid('suggestion')->name('resolve');
+        Route::get('/status', [AiAssistController::class, 'status'])->name('status');
+        Route::post('/write', [AiAssistController::class, 'write'])->name('write');
+        Route::post('/translate', [AiAssistController::class, 'translate'])->name('translate');
+        Route::post('/improve', [AiAssistController::class, 'improve'])->name('improve');
+        Route::post('/images/review', [AiAssistController::class, 'reviewImages'])->name('images.review');
+        Route::post('/images/generate', [AiAssistController::class, 'generateImage'])->name('images.generate');
+        Route::post('/categorise', [AiAssistController::class, 'categorise'])->name('categorise');
+        Route::post('/pricing', [AiAssistController::class, 'pricing'])->name('pricing');
+        Route::post('/suggestions/{suggestion}/resolve', [AiAssistController::class, 'resolve'])->whereUuid('suggestion')->name('resolve');
     });
-    Route::match(['get', 'post'], 'ai/insights', [\App\Http\Controllers\Ai\AiAssistController::class, 'insights'])->name('ai.insights')->middleware(['admin.permission:analytics.view', 'throttle:30,60']);
+    Route::match(['get', 'post'], 'ai/insights', [AiAssistController::class, 'insights'])->name('ai.insights')->middleware(['admin.permission:analytics.view', 'throttle:30,60']);
 
     Route::prefix('ai')->name('ai.')->middleware('admin.permission:ai.view')->group(function () {
         Route::get('/', [AiDashboardController::class, 'index'])->name('index');

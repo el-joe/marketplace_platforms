@@ -1,0 +1,92 @@
+{
+ "fileKey": "jxBNi8Fkc8AdRNRv3X0mjc",
+ "file": "Nawy — UI/UX Redesign 2026",
+ "date": "2026-12-02",
+ "link": "https://www.figma.com/design/jxBNi8Fkc8AdRNRv3X0mjc?node-id=<id with : replaced by ->",
+ "pages": {
+  "13 Section Library": "38:2",
+  "14 Home — Default": "38:3",
+  "15 Page Builder v2 — Admin": "38:4"
+ },
+ "note": "The file already had pages numbered 12–16 by other streams (12 Storefront — Page-builder sections, 13 Storefront — Listing/PDP/Cart/Checkout, 14 Storefront — Account, 15a/15b Apps, 16 Admin — Hubs). The three pages above were appended after them with the names the spec asks for; nothing existing was edited or deleted.",
+ "textStylesAdded": {
+  "EN/Hero": "S:dadf1e2c21447e7136db2094b21b49b07060d782,", "AR/Hero": "S:0aaf5c4ca9107db8d091b1d5c21b0e8ea817359c,",
+  "EN/Title XL": "S:2ca354973bad9fa16902b4d32d721aaa927b4c1c,", "AR/Title XL": "S:066e78fb4380196e8df077210af9d05340db0921,",
+  "EN/Price": "S:b75a2c7cb1b963ca88ffb547223f2ad4a87e66d7,", "AR/Price": "S:a4f1e8fd056475db20d3637db0226aeefc0a4ca5,",
+  "EN/Caption Strike": "S:8c1407ba51ebb93e59b5a116cd3533057edaee69,", "AR/Caption Strike": "S:a85995b1db4b53bf72a4f18792598b7699d07e25,"
+ },
+ "sectionLibrary": {
+  "boards": {
+   "Imagery — ComfyUI defaults": "39:2",
+   "Components — Storefront sections": "45:2",
+   "Hero": "55:137",
+   "Banners & tiles": "56:137",
+   "Products & deals": "57:233",
+   "Discovery": "59:1934",
+   "Marketplace": "59:2507",
+   "Engagement & content": "60:2222"
+  },
+  "components": {
+   "Product Card": {"set": "45:114", "Size=Desktop, Dir=LTR": "45:58", "Size=Mobile, Dir=LTR": "45:86", "Size=Desktop, Dir=RTL": "45:59", "Size=Mobile, Dir=RTL": "45:87"},
+   "Section Heading": {"set": "45:157", "Style=Plain, Dir=LTR": "45:135", "Style=Ribbon, Dir=LTR": "45:144", "Style=Plain, Dir=RTL": "45:136", "Style=Ribbon, Dir=RTL": "45:145"},
+   "Media Tile": {"set": "45:196", "Caption=None, Dir=LTR": "45:175", "Caption=Overlay Light, Dir=LTR": "45:177", "Caption=Overlay Dark, Dir=LTR": "45:184", "Caption=Below, Dir=LTR": "45:191", "Caption=None, Dir=RTL": "45:176", "Caption=Overlay Light, Dir=RTL": "45:178", "Caption=Overlay Dark, Dir=RTL": "45:185", "Caption=Below, Dir=RTL": "45:192"},
+   "Category Circle": {"set": "45:207", "Size=Desktop": "45:205", "Size=Mobile": "45:206"},
+   "Countdown": {"set": "45:228", "Tone=Dark": "45:226", "Tone=Light": "45:227"},
+   "Deal Card": {"set": "45:258", "Dir=LTR": "45:243", "Dir=RTL": "45:244"},
+   "Quad Card": {"set": "45:296", "Dir=LTR": "45:277", "Dir=RTL": "45:278"},
+   "Promo Tile": {"set": "45:306", "Dir=LTR": "45:301", "Dir=RTL": "45:302"},
+   "Brand Chip": "45:309",
+   "Arrow Button": {"set": "45:318", "Direction=Next": "45:316", "Direction=Prev": "45:317"}
+  },
+  "templates": {
+   "hero_full": {"row": "55:139", "desktop": "55:151", "mobile": "55:173"},
+   "hero_side_banner": {"row": "55:187", "desktop": "55:199", "mobile": "55:230"},
+   "hero_side_stack": {"row": "55:249", "desktop": "55:261", "mobile": "55:297"},
+   "hero_cards_overlay": {"row": "55:316", "desktop": "55:328", "mobile": "55:420"},
+   "banner_full": {"row": "56:139", "desktop": "56:151", "mobile": "56:163"},
+   "banner_split": {"row": "56:170", "desktop": "56:182", "mobile": "56:198"},
+   "banner_duo": {"row": "56:211", "desktop": "56:223", "mobile": "56:239"},
+   "banner_trio": {"row": "56:252", "desktop": "56:264", "mobile": "56:287"},
+   "banner_quad": {"row": "56:307", "desktop": "56:319", "mobile": "56:349"},
+   "featured_mosaic": {"row": "56:377", "desktop": "56:389", "mobile": "56:414"},
+   "image_carousel": {"row": "56:429", "desktop": "56:441", "mobile": "56:489"},
+   "product_carousel": {"row": "57:235", "desktop": "57:247", "mobile": "57:426"},
+   "product_carousel (ribbon heading)": {"row": "57:545", "desktop": "57:557", "mobile": "57:740"},
+   "product_grid": {"row": "57:863", "desktop": "57:875", "mobile": "57:1214"},
+   "product_spotlight": {"row": "57:1334", "desktop": "57:1346", "mobile": "57:1476"},
+   "flash_sale": {"row": "57:1593", "desktop": "57:1605", "mobile": "57:1796"},
+   "deals_cluster": {"row": "58:1934", "desktop": "58:1946", "mobile": "58:2025"},
+   "mega_deals": {"row": "57:2091", "desktop": "57:2103", "mobile": "57:2181"},
+   "deal_of_day": {"row": "58:2102", "desktop": "58:2114", "mobile": "58:2162"},
+   "category_circles": {"row": "59:1936", "desktop": "59:1948", "mobile": "59:2010"},
+   "category_quad_cards": {"row": "59:2070", "desktop": "59:2082", "mobile": "59:2159"},
+   "brand_strip": {"row": "59:2233", "desktop": "59:2245", "mobile": "59:2274"},
+   "quick_entries": {"row": "59:2300", "desktop": "59:2312", "mobile": "59:2353"},
+   "search_trends": {"row": "59:2380", "desktop": "59:2392", "mobile": "59:2461"},
+   "featured_marketers": {"row": "59:2509", "desktop": "59:2521", "mobile": "59:2591"},
+   "classifieds_showcase": {"row": "59:2658", "desktop": "59:2670", "mobile": "59:2727"},
+   "placement_banner": {"row": "59:2781", "desktop": "59:2793", "mobile": "59:2805"},
+   "countdown_banner": {"row": "60:2224", "desktop": "60:2236", "mobile": "60:2263"},
+   "video_spotlight": {"row": "60:2287", "desktop": "60:2299", "mobile": "60:2315"},
+   "rich_text": {"row": "60:2325", "desktop": "60:2337", "mobile": "60:2346"},
+   "newsletter": {"row": "60:2352", "desktop": "60:2364", "mobile": "60:2380"},
+   "value_props": {"row": "60:2390", "desktop": "60:2402", "mobile": "60:2435"},
+   "app_download": {"row": "60:2463", "desktop": "60:2475", "mobile": "60:2500"},
+   "divider": {"row": "60:2521", "desktop": "60:2533", "mobile": "60:2539"}
+  }
+ },
+ "home": {
+  "Home — Desktop 1440 · EN": "61:2222",
+  "Home — Mobile 390 · EN": "61:2741",
+  "Home — Desktop 1440 · AR (RTL)": "63:1875",
+  "Home — Mobile 390 · AR (RTL)": "63:4590",
+  "sectionOrder": ["hero_side_banner", "quick_entries", "category_circles", "deals_cluster", "flash_sale", "banner_trio", "product_carousel (Best sellers)", "category_quad_cards", "product_spotlight (New arrivals)", "placement_banner (midpage)", "featured_mosaic", "product_carousel (Top rated, ribbon)", "brand_strip", "featured_marketers", "classifieds_showcase", "banner_quad (More reasons to shop)", "product_grid (Trending)", "value_props", "app_download", "newsletter"]
+ },
+ "admin": {
+  "Page Builder v2 — Editor · EN · 1440": "67:2217",
+  "editor panes": {"left": "67:2254", "canvas": "67:2438", "right": "67:2541"},
+  "Page Builder v2 — Section Library modal · EN · 1440": "68:48",
+  "modal": "68:395"
+ },
+ "exports": "docs/page-builder-v2/figma/*.png"
+}

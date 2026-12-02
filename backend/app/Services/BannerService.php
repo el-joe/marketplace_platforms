@@ -125,8 +125,19 @@ class BannerService
      */
     public function getActivePlacementByDevice(string $placementCode, ?string $countryId, string $audience = 'guest', ?string $productId = null): array
     {
+        return $this->getActivePlacementsByDevice([$placementCode], $countryId, $audience, $productId)[$placementCode];
+    }
+
+    /**
+     * Same as getActivePlacementByDevice() for several placements in ONE query (the home page asks for four).
+     *
+     * @param  list<string>  $placementCodes
+     * @return array<string, array{desktop: ?Banner, mobile: ?Banner}>
+     */
+    public function getActivePlacementsByDevice(array $placementCodes, ?string $countryId, string $audience = 'guest', ?string $productId = null): array
+    {
         $candidates = Banner::with('files')
-            ->where('placement_code', $placementCode)
+            ->whereIn('placement_code', $placementCodes)
             ->live($countryId)
             ->whereIn('audience', ['all', $audience])
             ->whereIn('device_target', [BannerDeviceTarget::All->value, BannerDeviceTarget::Desktop->value, BannerDeviceTarget::Mobile->value])
@@ -143,11 +154,16 @@ class BannerService
             ->get()
             ->filter(fn (Banner $banner) => $banner->files->contains(fn (File $f) => in_array($f->file_type, self::IMAGE_FILE_TYPES, true)));
 
-        $pick = fn (string $device) => $candidates->first(
-            fn (Banner $banner) => in_array($device, $this->targetedWebDevices($banner), true)
+        $pick = fn (string $code, string $device) => $candidates->first(
+            fn (Banner $banner) => $banner->placement_code === $code && in_array($device, $this->targetedWebDevices($banner), true)
         );
 
-        return ['desktop' => $pick('desktop'), 'mobile' => $pick('mobile')];
+        $winners = [];
+        foreach ($placementCodes as $code) {
+            $winners[$code] = ['desktop' => $pick($code, 'desktop'), 'mobile' => $pick($code, 'mobile')];
+        }
+
+        return $winners;
     }
 
     /**

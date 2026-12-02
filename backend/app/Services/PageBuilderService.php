@@ -20,6 +20,10 @@ use App\Models\PageRevision;
 use App\Models\PageSection;
 use App\Models\SliderSlide;
 use App\Models\Vendor;
+use App\Services\PageBuilder\AdBookingConfirmationRequired;
+use App\Services\PageBuilder\PageSnapshotService;
+use App\Services\PageBuilder\Presets\HomePresetInstaller;
+use App\Services\Shared\PageCacheService;
 use App\Support\HtmlSanitizer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
@@ -119,7 +123,7 @@ class PageBuilderService
 
     public function createPage(array $data, Admin $admin): Page
     {
-        return Page::create([
+        $page = Page::create([
             'country_id' => $data['country_id'] ?? null,
             'page_type' => $data['page_type'],
             'app_context_key' => $data['app_context_key'] ?? null,
@@ -131,6 +135,13 @@ class PageBuilderService
             'is_default' => false,
             'last_edited_by_admin_id' => $admin->id,
         ]);
+
+        // SPEC §6: a new home page starts from the default preset instead of an empty canvas.
+        if ($page->page_type === 'home') {
+            app(HomePresetInstaller::class)->install($page, $admin);
+        }
+
+        return $page;
     }
 
     private function generatePageSlug(string $pageType, ?string $referenceId, string $countryId): string
@@ -303,91 +314,28 @@ class PageBuilderService
             $page->is_default = true;
             $page->save();
 
-            $sections = PageSection::where('page_id', $page->id)->orderBy('position')->get();
-
-            PageRevision::create([
-                'page_id' => $page->id,
-                'version' => $page->version,
-                'blocks_snapshot' => $blocks->map(fn (PageBlock $b) => $this->serializeBlock($b, true))->all(),
-                'sections_snapshot' => $sections->map(fn (PageSection $s) => $this->serializeSection($s))->all(),
-                'published_by_admin_id' => $admin->id,
-                'publish_reason' => $reason !== '' ? $reason : null,
-            ]);
+            // Full snapshot: sections, blocks and every child row (slides, images, products, ...).
+            app(PageSnapshotService::class)->record($page, $admin->id, $reason);
 
             $this->flushPageCache($page);
         });
     }
 
-    public function restoreRevision(PageRevision $revision, Admin $admin): void
+    /**
+     * Restore a page revision in place: blocks keep their ids (paid-ad slots, analytics and block
+     * revisions stay attached) and child rows come back when the revision carries them. Active paid-ad
+     * bookings the restore would remove need `$confirmed` and are then cancelled.
+     *
+     * @throws AdBookingConfirmationRequired
+     */
+    public function restoreRevision(PageRevision $revision, Admin $admin, bool $confirmed = false): void
     {
-        DB::transaction(function () use ($revision, $admin) {
-            $page = $revision->page()->firstOrFail();
+        app(PageSnapshotService::class)->restore($revision, $admin, $confirmed);
 
-            // Soft-delete current sections and blocks.
-            PageSection::where('page_id', $page->id)->delete();
-            PageBlock::where('page_id', $page->id)->delete();
-
-            $sectionsSnapshot = is_array($revision->sections_snapshot) ? $revision->sections_snapshot : [];
-            $sectionIdMap = [];
-            foreach ($sectionsSnapshot as $sectionData) {
-                $newSection = PageSection::create([
-                    'page_id' => $page->id,
-                    'name' => $sectionData['name'] ?? null,
-                    'name_en' => $sectionData['name_en'] ?? $sectionData['name'] ?? null,
-                    'name_ar' => $sectionData['name_ar'] ?? $sectionData['name'] ?? null,
-                    'position' => $sectionData['position'] ?? 0,
-                    'is_visible' => $sectionData['is_visible'] ?? true,
-                    'background_color' => $sectionData['background_color'] ?? null,
-                    'background_image_url' => $sectionData['background_image_url'] ?? null,
-                    'background_image_url_en' => $sectionData['background_image_url_en'] ?? $sectionData['background_image_url'] ?? null,
-                    'background_image_url_ar' => $sectionData['background_image_url_ar'] ?? $sectionData['background_image_url'] ?? null,
-                    'padding_top' => $sectionData['padding_top'] ?? 0,
-                    'padding_bottom' => $sectionData['padding_bottom'] ?? 0,
-                    'max_width' => $sectionData['max_width'] ?? null,
-                    'layout' => $sectionData['layout'] ?? null,
-                    'columns_config' => $sectionData['columns_config'] ?? null,
-                ]);
-
-                if (isset($sectionData['id'])) {
-                    $sectionIdMap[$sectionData['id']] = $newSection->id;
-                }
-            }
-
-            $snapshot = is_array($revision->blocks_snapshot) ? $revision->blocks_snapshot : [];
-            foreach ($snapshot as $idx => $blockData) {
-                $oldSectionId = $blockData['section_id'] ?? null;
-
-                PageBlock::create([
-                    'page_id' => $page->id,
-                    'section_id' => $oldSectionId !== null ? ($sectionIdMap[$oldSectionId] ?? null) : null,
-                    'block_type' => $blockData['block_type'] ?? 'text_block',
-                    'position' => $blockData['position'] ?? $idx,
-                    'config' => $blockData['config'] ?? [],
-                    'is_visible' => $blockData['is_visible'] ?? true,
-                    'visible_from' => $blockData['visible_from'] ?? null,
-                    'visible_until' => $blockData['visible_until'] ?? null,
-                    'device_target' => $blockData['device_target'] ?? 'all',
-                    'audience' => $blockData['audience'] ?? 'all',
-                    'cache_ttl_seconds' => $blockData['cache_ttl_seconds'] ?? 300,
-                    'created_by_admin_id' => $admin->id,
-                ]);
-            }
-
-            $page->version = (int) $page->version + 1;
-            $page->last_edited_by_admin_id = $admin->id;
-            $page->save();
-
-            PageRevision::create([
-                'page_id' => $page->id,
-                'version' => $page->version,
-                'blocks_snapshot' => $snapshot,
-                'sections_snapshot' => $sectionsSnapshot,
-                'published_by_admin_id' => $admin->id,
-                'publish_reason' => 'Restored from version '.$revision->version,
-            ]);
-
+        $page = $revision->page()->first();
+        if ($page) {
             $this->flushPageCache($page);
-        });
+        }
     }
 
     public function restoreBlockRevision(PageBlockRevision $revision, Admin $admin): void
@@ -403,13 +351,18 @@ class PageBuilderService
             $this->writeBlockRevision($block, $admin, 'config_updated', 'Restored from revision #'.$revision->revision_number);
             $this->touchPage($block->page, $admin);
         });
+
+        $block = $revision->pageBlock()->first();
+        if ($block) {
+            app(PageCacheService::class)->bustBlock($block);
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
     // Internals
     // ─────────────────────────────────────────────────────────────────────────
 
-    private function writeBlockRevision(PageBlock $block, Admin $admin, string $changeType, ?string $reason = null): PageBlockRevision
+    public function writeBlockRevision(PageBlock $block, Admin $admin, string $changeType, ?string $reason = null): PageBlockRevision
     {
         $next = (int) PageBlockRevision::where('page_block_id', $block->id)->max('revision_number') + 1;
 
@@ -573,6 +526,13 @@ class PageBuilderService
             'is_paid' => (bool) ($data['is_paid'] ?? false),
         ];
 
+        // v2 columns: only written when sent, so the pre-v2 form never blanks them.
+        foreach (['mobile_file_id_en', 'mobile_file_id_ar', 'subtitle_en', 'subtitle_ar', 'badge_label_en', 'badge_label_ar', 'cta_label_en', 'cta_label_ar', 'text_color', 'text_position'] as $key) {
+            if (array_key_exists($key, $data)) {
+                $payload[$key] = $data[$key];
+            }
+        }
+
         if ($itemId) {
             $item = AdImageItem::where('page_block_id', $block->id)->findOrFail($itemId);
             $item->update($payload);
@@ -683,6 +643,10 @@ class PageBuilderService
             $newPage->is_default = false;
             $newPage->last_edited_by_admin_id = $admin->id;
             $newPage->published_at = null;
+            $newPage->published_by_admin_id = null;
+            // A copy must never go live (or offline) on the source page's schedule.
+            $newPage->publish_at = null;
+            $newPage->unpublish_at = null;
             $newPage->save();
 
             $sectionIdMap = [];
@@ -718,6 +682,15 @@ class PageBuilderService
                     $newProd = $prod->replicate();
                     $newProd->page_block_id = $newBlock->id;
                     $newProd->save();
+                }
+
+                // Duplicate block categories, brands and sellers
+                foreach ([$block->blockCategories, $block->blockBrands, $block->blockSellers] as $rows) {
+                    foreach ($rows as $row) {
+                        $copy = $row->replicate();
+                        $copy->page_block_id = $newBlock->id;
+                        $copy->save();
+                    }
                 }
             }
 

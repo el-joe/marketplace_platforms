@@ -1,0 +1,48 @@
+{
+ "jobs": [
+  {
+   "name": "trio-1",
+   "w": 960,
+   "h": 544,
+   "seeds": [
+    11,
+    22,
+    33
+   ],
+   "prompt": "three generic modern smartphones standing upright side by side seen from the front, bezel-less screens switched off and completely black, thin metal frames in teal, silver and graphite, plus a small plain white charging case, seamless rich saturated medium-dark teal (#06807F) studio backdrop with a soft lighter glow behind the products, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "trio-3",
+   "w": 960,
+   "h": 544,
+   "seeds": [
+    11,
+    22,
+    33
+   ],
+   "prompt": "a pair of plain solid white running shoes with no stripes and no emblem, a classic black and white soccer ball, a teal dumbbell, a rolled yoga mat and a plain steel water bottle, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "mosaic-2",
+   "w": 960,
+   "h": 480,
+   "seeds": [
+    11,
+    22,
+    33
+   ],
+   "prompt": "colourful wooden toys: a toy train, a rainbow stacking rings tower, a plush teddy bear and plain solid coloured wooden balls, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "mosaic-3",
+   "w": 960,
+   "h": 480,
+   "seeds": [
+    11,
+    22,
+    33
+   ],
+   "prompt": "an elegant gold wristwatch with a completely plain white dial without numerals, a dark brown leather wallet, black sunglasses and a rolled leather belt, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  }
+ ]
+}

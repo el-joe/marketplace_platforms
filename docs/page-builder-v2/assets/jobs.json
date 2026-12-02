@@ -1,0 +1,495 @@
+{
+ "jobs": [
+  {
+   "name": "hero-1-desktop",
+   "w": 1920,
+   "h": 640,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern laptop with a dark switched-off screen, black over-ear wireless headphones, a smartwatch with a dark blank screen, a smartphone lying face down and a white game controller, arranged on yellow and teal cylinder podiums, seamless deep dark teal (#0D3D45 to #11535F) gradient studio backdrop with a soft glow behind the products, very wide banner composition, all products grouped tightly in the right half of the image, the entire left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "hero-2-desktop",
+   "w": 1920,
+   "h": 640,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a tan leather handbag, a pair of white sneakers, sunglasses, a folded denim jacket and a silk scarf, arranged on coral and cream cylinder podiums and arches, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, very wide banner composition, all products grouped tightly in the right half of the image, the entire left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "hero-3-desktop",
+   "w": 1920,
+   "h": 640,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a teal stand mixer, a stainless steel kettle, a stack of ceramic bowls, a wooden cutting board, a cooking pot and a small green plant, arranged on white and yellow cylinder podiums, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, very wide banner composition, all products grouped tightly in the right half of the image, the entire left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "hero-1-mobile",
+   "w": 1088,
+   "h": 1088,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern laptop with a dark switched-off screen, black over-ear wireless headphones, a smartwatch with a dark blank screen, a smartphone lying face down and a white game controller, arranged on yellow and teal cylinder podiums, seamless deep dark teal (#0D3D45 to #11535F) gradient studio backdrop with a soft glow behind the products, composition with all products grouped in the bottom half of the image, the entire top half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "hero-2-mobile",
+   "w": 1088,
+   "h": 1088,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a tan leather handbag, a pair of white sneakers, sunglasses, a folded denim jacket and a silk scarf, arranged on coral and cream cylinder podiums and arches, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, composition with all products grouped in the bottom half of the image, the entire top half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "hero-3-mobile",
+   "w": 1088,
+   "h": 1088,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a teal stand mixer, a stainless steel kettle, a stack of ceramic bowls, a wooden cutting board, a cooking pot and a small green plant, arranged on white and yellow cylinder podiums, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, composition with all products grouped in the bottom half of the image, the entire top half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "side-banner",
+   "w": 800,
+   "h": 640,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "three elegant glass perfume bottles with gold caps and no labels, a lipstick and a small makeup brush, on a round white podium with soft flower petals, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "trio-1",
+   "w": 960,
+   "h": 544,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "three modern smartphones standing upright showing their plain coloured backs in teal, black and silver, with white wireless earbuds, seamless vivid teal (#06807F) studio backdrop with a subtle lighter teal gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "trio-2",
+   "w": 960,
+   "h": 544,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a paper grocery bag full of fresh vegetables, fruits, a baguette and a glass milk bottle, with oranges and tomatoes beside it, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "trio-3",
+   "w": 960,
+   "h": 544,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a pair of running shoes, a teal dumbbell, a football, a rolled yoga mat and a plain water bottle, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "mosaic-1",
+   "w": 1280,
+   "h": 960,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern teal velvet armchair, a brass floor lamp, a round side table with a ceramic vase and a potted plant, on a soft rug, seamless deep dark teal (#0D3D45 to #11535F) gradient studio backdrop with a soft glow behind the products, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "mosaic-2",
+   "w": 960,
+   "h": 480,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "colourful wooden toys: a toy train, stacking rings, building blocks without letters and a teddy bear, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "mosaic-3",
+   "w": 960,
+   "h": 480,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "an elegant wristwatch with a blank plain dial, a leather wallet, sunglasses and a leather belt, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, banner composition, all products grouped in the right half of the image, the left half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "quad-1",
+   "w": 800,
+   "h": 800,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a cardboard parcel box with plain tape sitting on a small toy delivery scooter, with two smaller parcels beside it, seamless vivid teal (#06807F) studio backdrop with a subtle lighter teal gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "quad-2",
+   "w": 800,
+   "h": 800,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a plain brown leather wallet, a neat stack of plain blank gold coins and a small cardboard parcel box, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "quad-3",
+   "w": 800,
+   "h": 800,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "an open cardboard parcel box with a neatly folded sweater inside and a roll of packing tape beside it, one large curved white paper arrow looping around the box, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "quad-4",
+   "w": 800,
+   "h": 800,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a plain blue and green world globe on a stand with no writing, surrounded by small cardboard parcel boxes and a white toy airplane, seamless deep dark teal (#0D3D45 to #11535F) gradient studio backdrop with a soft glow behind the products, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cluster-1",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "black over-ear wireless headphones, floating slightly tilted hero product shot, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cluster-2",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a pair of white and teal sneakers, floating slightly tilted hero product shot, seamless vivid teal (#06807F) studio backdrop with a subtle lighter teal gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cluster-3",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "an elegant glass perfume bottle with a gold cap and no label, floating slightly tilted hero product shot, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cluster-4",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern kitchen blender with fruits beside it, floating slightly tilted hero product shot, seamless pale mint teal (#D5EFEC) studio backdrop, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cluster-5",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a smartwatch with a dark blank screen and a silicone strap, floating slightly tilted hero product shot, seamless deep dark teal (#0D3D45 to #11535F) gradient studio backdrop with a soft glow behind the products, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cluster-6",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern backpack, floating slightly tilted hero product shot, seamless pale warm cream yellow (#FFF1CC) studio backdrop, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-electronics-1",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern smartphone standing upright showing its plain back, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-electronics-2",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a slim silver laptop half open seen from behind, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-electronics-3",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "white over-ear wireless headphones, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-electronics-4",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a compact mirrorless camera with a lens, plain body, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-fashion-1",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a pair of white leather sneakers, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-fashion-2",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a tan leather handbag, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-fashion-3",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a neatly folded stack of plain cotton shirts in teal, white and yellow, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-fashion-4",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "classic sunglasses with dark lenses, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-home-1",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern fabric armchair with wooden legs, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-home-2",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a ceramic table lamp with a linen shade, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-home-3",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a stainless steel cookware set of pots and a pan, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-home-4",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a stack of decorative cushions and a folded knit throw blanket, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-beauty-1",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a glass perfume bottle with a gold cap and no label, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-beauty-2",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "an open lipstick with two closed lipsticks, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-beauty-3",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a set of plain white skincare pump bottles and jars with no labels, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "cat-beauty-4",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a modern hair dryer, premium e-commerce catalogue image, plain solid light gray background (#F3F4F8), single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "spotlight",
+   "w": 720,
+   "h": 1088,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a pile of colourful shopping bags without print and wrapped gift boxes with ribbons, with a pair of sneakers and headphones on top, confetti, seamless vivid teal (#06807F) studio backdrop with a subtle lighter teal gradient glow, composition with all products grouped in the bottom half of the image, the entire top half is completely empty smooth plain backdrop with nothing in it, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-1",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a white game console controller and a gaming headset, seamless deep dark teal (#0D3D45 to #11535F) gradient studio backdrop with a soft glow behind the products, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-2",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a baby stroller toy size with a soft plush rabbit and baby bottle, seamless pale warm cream yellow (#FFF1CC) studio backdrop, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-3",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a pet food bowl, a rope toy and a small pet bed, seamless pale mint teal (#D5EFEC) studio backdrop, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-4",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a stack of plain notebooks, coloured pencils in a cup and a desk lamp, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-5",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a pair of dumbbells, a jump rope and a plain shaker bottle, seamless vivid coral orange (#F36302) studio backdrop with a subtle lighter orange gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-6",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "an espresso coffee machine with a white cup, seamless vivid teal (#06807F) studio backdrop with a subtle lighter teal gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-7",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a watering can, a potted plant and small garden tools, seamless pale mint teal (#D5EFEC) studio backdrop, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "carousel-8",
+   "w": 768,
+   "h": 768,
+   "seeds": [
+    101,
+    202
+   ],
+   "prompt": "a suitcase with a neck pillow and a sun hat, seamless vivid warm yellow (#F8B200) studio backdrop with a subtle lighter yellow gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  },
+  {
+   "name": "app-phone",
+   "w": 912,
+   "h": 1120,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "one single modern bezel-less smartphone floating, tilted at a slight angle, front view, its screen is completely blank plain pure white with nothing displayed, soft shadow below, two small floating yellow and coral spheres as decoration, seamless vivid teal (#06807F) studio backdrop with a subtle lighter teal gradient glow, single centred subject fully visible with generous empty margin on all sides, nothing touching the edges, commercial studio product photography, e-commerce advertising campaign key visual, vivid saturated colours, crisp softbox lighting, soft realistic shadows, glossy clean look, high detail, sharp focus, generic unbranded products with completely blank plain surfaces, no labels, no packaging print, no text, no letters, no numbers, no logos, no people"
+  }
+ ]
+}

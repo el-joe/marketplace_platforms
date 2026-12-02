@@ -3,7 +3,6 @@ import PageHeaderBand from "@/src/components/shared/page-header-band";
 import EmptyStateCard from "@/src/components/shared/empty-state-card";
 import getLocale from "@/src/helpers/getLocale";
 import { getHomeService } from "@/src/features/noon/home/api/get";
-import { toRenderableSections } from "@/src/components/shared/page-builder/helpers/to-renderable-sections";
 import ProductsGrid from "@/src/features/noon/shop/search-result/products-grid";
 import { collectMegaDeals } from "./helpers/collect-mega-deals";
 
@@ -20,7 +19,7 @@ export default async function Deals() {
     getLocale(),
   ]);
   const { title, products } = collectMegaDeals(
-    toRenderableSections(homeData.data.page_builder),
+    homeData.data.page_builder?.sections ?? [],
   );
   const heading = title?.[locale] || title?.en || tHome("dealsPageTitle");
 
