@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -12,6 +13,7 @@ import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'warranty_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class WarrantyListScreen extends ConsumerWidget {
   const WarrantyListScreen({super.key});
@@ -22,21 +24,21 @@ class WarrantyListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Warranty Claims'),
+        title: Text(context.l10n.warrantyClaims),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: warrantyAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load warranty claims.',
+          message: e is ApiException ? e.message : context.l10n.warrantyClaimsLoadFailed,
           onRetry: () => ref.read(warrantyProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(warrantyProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No warranty claims.', icon: Icons.verified_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noWarrantyClaims, icon: Icons.verified_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -59,7 +61,7 @@ class WarrantyListScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text('${customer['name'] ?? 'Customer'} · ${c['issue_type'] ?? '-'}',
+                          Text('${customer['name'] ?? context.l10n.customer} · ${c['issue_type'] != null ? statusLabel(context.l10n, '${c['issue_type']}') : '-'}',
                               style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                           const SizedBox(height: 4),
                           Text(DateFormatter.relative(DateFormatter.parse(c['created_at'] as String?)),

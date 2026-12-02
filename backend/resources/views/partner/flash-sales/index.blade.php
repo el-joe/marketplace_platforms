@@ -182,7 +182,7 @@
                             </p>
                         </div>
                         <a href="{{ route('partner.flash-sales.show', $sale->id) }}"
-                           class="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 transition-colors">
+                           class="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 transition-colors">
                             {{ __('partner.flash_sales_extra.follow_stats') }}
                         </a>
                     </div>

@@ -63,7 +63,7 @@ class AssignmentController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->whereHas('agent', fn ($q) => $q->where('name', 'like', '%' . $search . '%'));
+            $query->whereHas('agent', fn ($q) => $q->where('name', 'like', '%'.$search.'%'));
         }
 
         return $this->applyFilters($query, $request, [
@@ -93,6 +93,7 @@ class AssignmentController extends Controller
             'excel' => $this->exportExcel('carrier-assignments', $headers, $rows),
             'csv' => $this->exportCsv('carrier-assignments', $headers, $rows),
             'word' => $this->exportWord('carrier-assignments', 'Carrier Assignments', $rows),
+            'pdf' => $this->exportPdf('carrier-assignments', 'Carrier Assignments', $rows, $headers ?? []),
             default => abort(400, __('carrier.errors.invalid_export_format')),
         };
     }
@@ -141,7 +142,7 @@ class AssignmentController extends Controller
                 ->when($countryId, fn ($q2) => $q2->where('country_id', $countryId)))
             ->findOrFail($assignmentId);
 
-        if (!in_array($assignment->status?->value, ['assigned', 'accepted'])) {
+        if (! in_array($assignment->status?->value, ['assigned', 'accepted'])) {
             return response()->json(['success' => false, 'message' => __('carrier.assignments.cannot_reassign_picked_up')], 422);
         }
 
@@ -157,8 +158,8 @@ class AssignmentController extends Controller
 
         DB::transaction(function () use ($assignment, $newAgent) {
             $assignment->update([
-                'agent_id'    => $newAgent->id,
-                'status'      => 'assigned',
+                'agent_id' => $newAgent->id,
+                'status' => 'assigned',
                 'assigned_at' => now(),
                 'accepted_at' => null,
             ]);
@@ -196,10 +197,9 @@ class AssignmentController extends Controller
         // City IDs covered by this company's active agents' zones — narrows
         // unassigned shipments to those actually deliverable by this company,
         // instead of every shipment in the country.
-        $cityIds = DeliveryZone::whereHas('agents', fn ($q) =>
-                $q->where('shipping_company_id', $supervisor->shipping_company_id)
-                    ->when($countryId, fn ($q2) => $q2->where('country_id', $countryId))
-            )
+        $cityIds = DeliveryZone::whereHas('agents', fn ($q) => $q->where('shipping_company_id', $supervisor->shipping_company_id)
+            ->when($countryId, fn ($q2) => $q2->where('country_id', $countryId))
+        )
             ->pluck('city_ids')
             ->flatten()
             ->filter()
@@ -211,16 +211,13 @@ class AssignmentController extends Controller
             : Shipment::whereDoesntHave('deliveryAssignment')
                 ->where('status', '!=', ShipmentStatus::Delivered)
                 ->whereIn('carrier_id', $carrierIds)
-                ->whereHas('subOrder.order', fn ($q) =>
-                    $q->where('country_id', $countryId)
+                ->whereHas('subOrder.order', fn ($q) => $q->where('country_id', $countryId)
                 )
-                ->when($cityIds->isNotEmpty(), fn ($q) =>
-                    $q->whereHas('subOrder.order', fn ($q2) =>
-                        $q2->whereIn(
-                            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(shipping_address_snapshot, '$.city_id'))"),
-                            $cityIds
-                        )
-                    )
+                ->when($cityIds->isNotEmpty(), fn ($q) => $q->whereHas('subOrder.order', fn ($q2) => $q2->whereIn(
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(shipping_address_snapshot, '$.city_id'))"),
+                    $cityIds
+                )
+                )
                 )
                 ->with('subOrder.order')
                 ->latest()
@@ -270,11 +267,11 @@ class AssignmentController extends Controller
 
         DB::transaction(function () use ($shipment, $agent, &$assignment) {
             $assignment = DeliveryAssignment::create([
-                'shipment_id'  => $shipment->id,
+                'shipment_id' => $shipment->id,
                 'sub_order_id' => $shipment->sub_order_id,
-                'agent_id'     => $agent->id,
-                'status'       => 'assigned',
-                'assigned_at'  => now(),
+                'agent_id' => $agent->id,
+                'status' => 'assigned',
+                'assigned_at' => now(),
                 'delivery_otp' => str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT),
             ]);
         });

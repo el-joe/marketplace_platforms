@@ -6,17 +6,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('admin.auth.login_title') }} — {{ config('app.name') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
 </head>
 
-<body class="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+<body class="min-h-screen bg-gray-50 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
 
+    {{-- Redesign 2026-12: brand panel with the local ComfyUI sign-in illustration (decorative only) --}}
+    <aside class="relative hidden overflow-hidden bg-primary-900 lg:flex lg:flex-col lg:justify-between lg:p-12" aria-hidden="true">
+        <div class="flex items-center gap-3">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-yellow text-lg font-extrabold text-primary-900">N</span>
+            <span class="text-lg font-semibold text-white">{{ config('app.name') }}</span>
+        </div>
+        <picture class="mx-auto block w-full max-w-sm">
+            <source srcset="{{ asset('images/redesign/signin/admin.avif') }}" type="image/avif">
+            <img src="{{ asset('images/redesign/signin/admin.webp') }}" alt="" width="600" height="800" class="h-auto w-full rounded-3xl" loading="eager">
+        </picture>
+        <p class="max-w-sm text-sm leading-6 text-primary-100">{{ __('admin.panel_title') }}</p>
+    </aside>
+
+    <main class="flex min-h-screen items-center justify-center px-4 py-10">
     <div class="w-full max-w-sm">
         {{-- Logo --}}
         <div class="text-center mb-8">
             <div
-                class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-600 text-white font-bold text-xl mb-3">
-                M
+                class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-600 text-white font-bold text-xl mb-3 lg:hidden">
+                N
             </div>
             <h1 class="text-xl font-bold text-gray-900">{{ config('app.name') }}</h1>
             <p class="text-sm text-gray-500 mt-1">{{ __('admin.panel_title') }}</p>
@@ -104,6 +121,7 @@
             &copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('common.all_rights_reserved') }}
         </p>
     </div>
+    </main>
 
     <script>
         window.TRANSLATIONS = {

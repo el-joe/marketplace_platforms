@@ -2,6 +2,7 @@
 
 namespace App\Services\Customer;
 
+use App\Support\CategoryPlacementFilter;
 use App\Http\Resources\Customer\ProductListResource;
 use App\Models\Attribute;
 use App\Models\Country;
@@ -60,7 +61,7 @@ class ProductQueryService
         $builder = $this->baseQuery($country);
 
         if ($categoryIds !== null) {
-            $builder->whereIn('bb.category_id', $categoryIds);
+            CategoryPlacementFilter::whereInCategories($builder, $categoryIds, 'bb.category_id', 'bb.product_id');
         }
 
         $builder = $this->applyFilters($builder, $filters, $categoryIds);
@@ -101,7 +102,7 @@ class ProductQueryService
         $base = $this->baseQuery($country);
 
         if ($categoryIds !== null) {
-            $base->whereIn('bb.category_id', $categoryIds);
+            CategoryPlacementFilter::whereInCategories($base, $categoryIds, 'bb.category_id', 'bb.product_id');
         }
 
         $base = $this->applyFilters($base, $filters, $categoryIds);
@@ -325,7 +326,7 @@ class ProductQueryService
             $categoryIds ??= app(CategoryService::class)->getCategoryScopeForFilter($filters['category']);
             // null = all-categories custom page (no restriction)
             if ($categoryIds !== null) {
-                $builder->whereIn('bb.category_id', $categoryIds);
+                CategoryPlacementFilter::whereInCategories($builder, $categoryIds, 'bb.category_id', 'bb.product_id');
             }
         }
         if (! empty($filters['brand'])) {

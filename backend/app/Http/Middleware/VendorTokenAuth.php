@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\VendorApiToken;
+use App\Support\ApiLocale;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +15,7 @@ class VendorTokenAuth
         $bearerToken = $request->bearerToken();
 
         if (! $bearerToken || ! str_starts_with($bearerToken, 'vnd_')) {
-            return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+            return response()->json(['success' => false, 'message' => ApiLocale::trans('api.unauthenticated')], 401);
         }
 
         $hashed = hash('sha256', $bearerToken);
@@ -24,7 +25,7 @@ class VendorTokenAuth
             ->first();
 
         if (! $apiToken || ! $apiToken->vendorAdmin) {
-            return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+            return response()->json(['success' => false, 'message' => ApiLocale::trans('api.unauthenticated')], 401);
         }
 
         $vendor = $apiToken->vendorAdmin?->vendor;
@@ -32,7 +33,7 @@ class VendorTokenAuth
         if (! $vendor?->external_api_enabled) {
             return response()->json([
                 'success' => false,
-                'message' => 'External API access is not enabled for this account. Contact support.',
+                'message' => ApiLocale::trans('api.external_api_disabled'),
             ], 403);
         }
 

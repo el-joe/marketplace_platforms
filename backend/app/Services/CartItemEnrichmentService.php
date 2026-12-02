@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
-use App\Support\Money;
 use App\Enums\CouponScope;
 use App\Enums\CouponType;
 use App\Enums\GlobalSystemType;
-use App\Models\AdminListing;
 use App\Models\Address;
+use App\Models\AdminListing;
+use App\Models\CartItem;
 use App\Models\Category;
+use App\Models\Country;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Customer;
@@ -18,6 +19,7 @@ use App\Models\ShippingRate;
 use App\Models\VendorListing;
 use App\Models\WarrantyPlan;
 use App\Services\Media\ListingImageResolver;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -41,19 +43,18 @@ class CartItemEnrichmentService
 
     public function __construct(
         private readonly ListingImageResolver $imageResolver,
-    ) {
-    }
+    ) {}
 
     /**
-     * @param Collection<int, \App\Models\CartItem> $cartItems
+     * @param  Collection<int, CartItem>  $cartItems
      * @return array<int, array<string, mixed>>
      */
-    public function enrich(Collection $cartItems, ?Customer $customer, ?\App\Models\Country $country): array
+    public function enrich(Collection $cartItems, ?Customer $customer, ?Country $country): array
     {
         $timezone = $country?->timezone ?? 'Asia/Dubai';
 
         $vendorItems = $cartItems->filter(fn ($item) => empty($item->admin_listing_id));
-        $adminItems = $cartItems->filter(fn ($item) => !empty($item->admin_listing_id));
+        $adminItems = $cartItems->filter(fn ($item) => ! empty($item->admin_listing_id));
 
         $vendorListingIds = $vendorItems->pluck('vendor_listing_id')->filter()->unique()->values();
         $adminListingIds = $adminItems->pluck('admin_listing_id')->filter()->unique()->values();
@@ -124,15 +125,10 @@ class CartItemEnrichmentService
             ->get()
             ->keyBy('shipping_method_id');
 
-        // ── Active flash sales for these vendor listings ────────────────────
-        $flashSubmissions = $vendorListingIds->isEmpty() ? collect() : FlashSaleSubmission::with('flashSale')
+        // ── Live flash sales for these vendor listings (same resolver that prices the cart) ──
+        $flashSubmissions = $vendorListingIds->isEmpty() ? collect() : app(FlashSaleService::class)->sellingSubmissionsQuery()
+            ->with('flashSale')
             ->whereIn('vendor_listing_id', $vendorListingIds)
-            ->where('status', 'live')
-            ->whereHas('flashSale', function ($q) {
-                $q->where('status', 'live')
-                    ->where('sale_starts_at', '<=', now())
-                    ->where('sale_ends_at', '>=', now());
-            })
             ->get()
             ->keyBy('vendor_listing_id');
 
@@ -197,12 +193,12 @@ class CartItemEnrichmentService
             $timezone,
             $imagesByVariant,
         ) {
-            $isAdminListing = !empty($item->admin_listing_id);
+            $isAdminListing = ! empty($item->admin_listing_id);
             $listing = $isAdminListing
                 ? $adminListings->get($item->admin_listing_id)
                 : $vendorListings->get($item->vendor_listing_id);
 
-            if (!$listing) {
+            if (! $listing) {
                 return $this->emptyItemShape($item);
             }
 
@@ -235,7 +231,7 @@ class CartItemEnrichmentService
      */
     private function resolveDestinationZoneId(?Customer $customer): ?string
     {
-        if (!$customer) {
+        if (! $customer) {
             return null;
         }
 
@@ -282,7 +278,7 @@ class CartItemEnrichmentService
      * display_priority ASC, then a fallback group (unresolvable method)
      * last. This grouped shape is the only cart items shape returned.
      *
-     * @param array<int, array<string, mixed>> $enrichedItems
+     * @param  array<int, array<string, mixed>>  $enrichedItems
      * @return array<int, array<string, mixed>>
      */
     public function groupByShippingMethod(array $enrichedItems): array
@@ -293,7 +289,7 @@ class CartItemEnrichmentService
             $method = $item['delivery']['primary_method'] ?? null;
             $key = $method['id'] ?? 'fallback';
 
-            if (!isset($groups[$key])) {
+            if (! isset($groups[$key])) {
                 $isUnassigned = $key === 'fallback';
 
                 $groups[$key] = [
@@ -331,7 +327,7 @@ class CartItemEnrichmentService
     {
         $method = $group['shipping_method'];
 
-        if (!$method) {
+        if (! $method) {
             return 999999;
         }
 
@@ -391,7 +387,7 @@ class CartItemEnrichmentService
         );
 
         $flashSale = null;
-        if (!$isAdminListing) {
+        if (! $isAdminListing) {
             $flashSale = $this->buildFlashSaleShape($flashSubmissions->get($listing->id));
         }
 
@@ -428,8 +424,11 @@ class CartItemEnrichmentService
             'added_at' => optional($item->added_at)->toIso8601String(),
             'listing' => [
                 'id' => $listing->id,
-                'price' => Money::number($listing->getRawOriginal('price')),
-                'compare_at_price' => $isAdminListing ? null : ($listing->compare_at_price !== null ? Money::number($listing->compare_at_price) : null),
+                // M2-16: the price the line is charged (flash price during a live sale) with the regular price struck through.
+                'price' => $item->flash_sale_submission_id !== null ? Money::number($item->pre_offer_unit_price ?? $item->unit_price) : Money::number($listing->getRawOriginal('price')),
+                'compare_at_price' => $item->flash_sale_submission_id !== null
+                    ? Money::number($listing->getRawOriginal('price'))
+                    : ($isAdminListing ? null : ($listing->compare_at_price !== null ? Money::number($listing->compare_at_price) : null)),
                 'currency' => $listing->currency,
                 'condition' => $isAdminListing ? null : $listing->condition,
                 'global_system_type' => $isAdminListing ? null : $listing->global_system_type?->value,
@@ -553,7 +552,7 @@ class CartItemEnrichmentService
             return $shippingMethods->get($item->selected_shipping_method_id);
         }
 
-        if (!$isAdminListing && $listing->primary_shipping_method_id && $shippingMethods->has($listing->primary_shipping_method_id)) {
+        if (! $isAdminListing && $listing->primary_shipping_method_id && $shippingMethods->has($listing->primary_shipping_method_id)) {
             return $shippingMethods->get($listing->primary_shipping_method_id);
         }
 
@@ -616,7 +615,7 @@ class CartItemEnrichmentService
                     $rate = $ratesByMethodId->get($method->id);
                     if ($rate) {
                         $fee = Money::number($rate->base_fee);
-                        if (!empty($listing->vendor_covers_delivery)) {
+                        if (! empty($listing->vendor_covers_delivery)) {
                             $fee = 0;
                             $isFree = true;
                         }
@@ -660,7 +659,7 @@ class CartItemEnrichmentService
         $cutoffPassed = false;
 
         if ($method->order_cutoff_time) {
-            $cutoff = Carbon::parse($now->toDateString() . ' ' . $method->order_cutoff_time, $timezone);
+            $cutoff = Carbon::parse($now->toDateString().' '.$method->order_cutoff_time, $timezone);
             $cutoffPassed = $now->greaterThan($cutoff);
         } else {
             $cutoff = null;
@@ -678,13 +677,13 @@ class CartItemEnrichmentService
         if ($earliestAt->isTomorrow()) {
             $dayLabelEn = 'Tomorrow';
             $dayLabelAr = 'غداً';
-        } elseif (!$earliestAt->isToday()) {
+        } elseif (! $earliestAt->isToday()) {
             $dayLabelEn = $earliestAt->format('D, M j');
             $dayLabelAr = null;
         }
 
         $countdownLabel = null;
-        if (!$cutoffPassed && $cutoff) {
+        if (! $cutoffPassed && $cutoff) {
             $minutesLeft = max(0, $now->diffInMinutes($cutoff, false));
             $hrs = intdiv($minutesLeft, 60);
             $mins = $minutesLeft % 60;
@@ -692,7 +691,7 @@ class CartItemEnrichmentService
         }
 
         $expressUpsell = null;
-        if (!$method->is_express_type && !$cutoffPassed && $shippingMethods && $categoryId && $categoryDefaultMethodId) {
+        if (! $method->is_express_type && ! $cutoffPassed && $shippingMethods && $categoryId && $categoryDefaultMethodId) {
             $expressAlternative = $shippingMethods->first(fn ($candidate) => $candidate->is_express_type && $candidate->id !== $method->id);
             if ($expressAlternative) {
                 $expressUpsell = [
@@ -715,7 +714,7 @@ class CartItemEnrichmentService
 
     private function buildFlashSaleShape(?FlashSaleSubmission $submission): ?array
     {
-        if (!$submission) {
+        if (! $submission) {
             return null;
         }
 
@@ -766,7 +765,7 @@ class CartItemEnrichmentService
 
         return match ($coupon->type) {
             CouponType::Percentage => "Extra {$value}% off",
-            CouponType::FixedAmount => "Extra {$value} " . ($coupon->currency ?? '') . ' off',
+            CouponType::FixedAmount => "Extra {$value} ".($coupon->currency ?? '').' off',
             CouponType::FreeShipping => 'Free Shipping',
             CouponType::Bogo => 'Buy One Get One',
             default => $coupon->title_en ?? $coupon->name,
@@ -821,8 +820,8 @@ class CartItemEnrichmentService
 
         $shortestDuration = $plans->min('duration_months');
         $label = $shortestDuration >= 12
-            ? intdiv($shortestDuration, 12) . ' year warranty'
-            : $shortestDuration . ' month warranty';
+            ? intdiv($shortestDuration, 12).' year warranty'
+            : $shortestDuration.' month warranty';
 
         return [
             'has_warranty_plan' => true,
@@ -841,7 +840,7 @@ class CartItemEnrichmentService
 
     private function resolveRootCategoryId(?string $categoryId, Collection $parentMap): ?string
     {
-        if (!$categoryId) {
+        if (! $categoryId) {
             return null;
         }
 
@@ -856,12 +855,11 @@ class CartItemEnrichmentService
             $visited[$current] = true;
 
             $parent = $parentMap->get($current);
-            if (!$parent) {
+            if (! $parent) {
                 return $current;
             }
 
             $current = $parent;
         }
     }
-
 }

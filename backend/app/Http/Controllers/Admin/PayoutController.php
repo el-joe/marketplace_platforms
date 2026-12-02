@@ -12,7 +12,6 @@ use App\Services\LedgerService;
 use App\Services\PayoutCalculationService;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -101,13 +100,14 @@ class PayoutController extends Controller
             number_format($row->net_amount, 2),
             strtoupper($row->currency),
             $row->status?->value,
-            optional(admin_tz($row->created_at))->format('d M Y H:i'),
+            optional(admin_tz($row->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('payouts', $headers, $rows),
             'csv' => $this->exportCsv('payouts', $headers, $rows),
             'word' => $this->exportWord('payouts', 'Payouts', $rows),
+            'pdf' => $this->exportPdf('payouts', 'Payouts', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -286,31 +286,13 @@ class PayoutController extends Controller
         $payout->load('vendor');
 
         try {
-            $calc = $this->calculationService->calculateForVendor(
-                $payout->vendor,
-                Carbon::parse($payout->period_start),
-                Carbon::parse($payout->period_end)
-            );
+            // Re-price the payout from its own lines (calculateForVendor() returns per-currency results and only
+            // picks rows NOT yet on a payout, so it cannot recalculate an existing payout).
+            $calc = DB::transaction(function () use ($payout) {
+                $calc = $this->calculationService->recalculatePayout($payout);
+                $payout->update($calc);
 
-            DB::transaction(function () use ($payout, $calc) {
-                $payout->update([
-                    'gross_sales' => $calc['gross_sales'],
-                    'commission' => $calc['commission'],
-                    'gateway_fee_deducted' => $calc['gateway_fee_deducted'],
-                    'refunds_deducted' => $calc['refunds_deducted'],
-                    'chargebacks_deducted' => $calc['chargebacks_deducted'],
-                    'storage_fees' => $calc['storage_fees'],
-                    'ad_fees' => $calc['ad_fees'],
-                    'other_adjustments' => $calc['other_adjustments'],
-                    'net_amount' => $calc['net_amount'],
-                ]);
-
-                if (! empty($calc['ad_charge_ids'])) {
-                    PaidAdCharge::whereIn('id', $calc['ad_charge_ids'])->update([
-                        'payout_id' => $payout->id,
-                        'settled_at' => now(),
-                    ]);
-                }
+                return $calc;
             });
 
             return response()->json([

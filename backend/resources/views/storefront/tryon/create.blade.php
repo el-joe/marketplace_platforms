@@ -109,6 +109,9 @@ photoInput.addEventListener('change', () => {
     reader.readAsDataURL(file);
 });
 
+const TRYON_PROCESS_URL = @json($processUrl);
+const TRYON_STATUS_URL = @json($statusUrlTemplate);
+
 function submitTryOn() {
     const file = photoInput.files[0];
     if (!file) return;
@@ -120,7 +123,7 @@ function submitTryOn() {
     document.getElementById('upload-section').classList.add('hidden');
     document.getElementById('processing-section').classList.remove('hidden');
 
-    fetch(`/try-on/${listingId}`, {
+    fetch(TRYON_PROCESS_URL, {
         method: 'POST',
         body: formData,
     })
@@ -133,7 +136,7 @@ function submitTryOn() {
 }
 
 function pollStatus() {
-    fetch(`/try-on/status/${sessionId}`)
+    fetch(TRYON_STATUS_URL.replace('__ID__', sessionId), { headers: { Accept: 'application/json' } })
         .then(r => r.json())
         .then(data => {
             if (data.status === 'completed') {

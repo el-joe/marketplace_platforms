@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/locale_controller.dart';
+
 import 'claims_tab.dart';
 import 'cod_settlements_tab.dart';
 import 'earnings_tab.dart';
@@ -12,20 +14,21 @@ class ReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return DefaultTabController(
       length: 6,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Reports'),
-          bottom: const TabBar(
+          title: Text(l10n.navReports),
+          bottom: TabBar(
             isScrollable: true,
             tabs: [
-              Tab(text: 'Orders'),
-              Tab(text: 'Earnings'),
-              Tab(text: 'Payouts'),
-              Tab(text: 'COD Settlements'),
-              Tab(text: 'Performance'),
-              Tab(text: 'Claims'),
+              Tab(text: l10n.tabOrders),
+              Tab(text: l10n.tabEarnings),
+              Tab(text: l10n.tabPayouts),
+              Tab(text: l10n.tabCodSettlements),
+              Tab(text: l10n.tabPerformance),
+              Tab(text: l10n.tabClaims),
             ],
           ),
         ),

@@ -1,3 +1,4 @@
+import '../../core/utils/json_num.dart';
 import 'assignment.dart';
 
 class DashboardStats {
@@ -9,34 +10,34 @@ class DashboardStats {
   DashboardStats({required this.total, required this.completed, required this.failed, required this.active});
 
   factory DashboardStats.fromJson(Map<String, dynamic> json) => DashboardStats(
-        total: (json['total'] as num?)?.toInt() ?? 0,
-        completed: (json['completed'] as num?)?.toInt() ?? 0,
-        failed: (json['failed'] as num?)?.toInt() ?? 0,
-        active: (json['active'] as num?)?.toInt() ?? 0,
+        total: asInt(json['total']) ?? 0,
+        completed: asInt(json['completed']) ?? 0,
+        failed: asInt(json['failed']) ?? 0,
+        active: asInt(json['active']) ?? 0,
       );
 }
 
 class DashboardZone {
-  final int id;
+  final String id;
   final String? name;
   final String? code;
-  final int? baseDeliveryFee;
-  final int? codFee;
+  final num? baseDeliveryFee;
+  final num? codFee;
 
   DashboardZone({required this.id, this.name, this.code, this.baseDeliveryFee, this.codFee});
 
   factory DashboardZone.fromJson(Map<String, dynamic> json) => DashboardZone(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         name: json['name'] as String?,
         code: json['code'] as String?,
-        baseDeliveryFee: (json['base_delivery_fee'] as num?)?.toInt(),
-        codFee: (json['cod_fee'] as num?)?.toInt(),
+        baseDeliveryFee: asNum(json['base_delivery_fee']),
+        codFee: asNum(json['cod_fee']),
       );
 }
 
 class Dashboard {
   final DashboardStats stats;
-  final int earningsToday;
+  final num earningsToday;
   final String currency;
   final bool isAvailable;
   final String status;
@@ -55,7 +56,7 @@ class Dashboard {
 
   factory Dashboard.fromJson(Map<String, dynamic> json) => Dashboard(
         stats: DashboardStats.fromJson(json['stats'] as Map<String, dynamic>? ?? {}),
-        earningsToday: (json['earnings_today'] as num?)?.toInt() ?? 0,
+        earningsToday: asNum(json['earnings_today']) ?? 0,
         currency: json['currency'] as String? ?? 'AED',
         isAvailable: json['is_available'] as bool? ?? false,
         status: json['status'] as String? ?? '',

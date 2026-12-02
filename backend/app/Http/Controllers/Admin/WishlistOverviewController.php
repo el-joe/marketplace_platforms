@@ -5,21 +5,28 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\WishlistGroup;
 use App\Traits\HasDataTable;
+use App\Traits\HasExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WishlistOverviewController extends Controller
 {
     use HasDataTable;
+    use HasExport;
 
     // ─── Index ────────────────────────────────────────────────────────────────
 
-    public function index(): View
+    public function index(Request $request): View|StreamedResponse
     {
         $admin = auth('admin')->user();
         abort_unless($admin->hasPermissionTo('wishlists.view'), 403);
+
+        if ($request->filled('export')) {
+            return $this->exportGroups($request);
+        }
 
         return view('admin.wishlist.index');
     }
@@ -71,10 +78,47 @@ class WishlistOverviewController extends Controller
                     ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-success-100 text-success-700">Public</span>'
                     : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">Private</span>',
                 'items_count' => $row->items_count,
-                'created_at' => admin_tz($row->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($row->created_at)?->translatedFormat('d M Y'),
                 'actions' => '<a href="'.route('admin.wishlist.show', $row->id).'" class="btn btn-xs btn-secondary">View Items</a>',
             ];
         });
+    }
+
+    // ─── Export ───────────────────────────────────────────────────────────────
+
+    private function exportGroups(Request $request): StreamedResponse
+    {
+        $groups = $this->buildGroupsQuery($request)->latest('wishlist_groups.created_at')->get();
+
+        $headers = [
+            __('admin.wishlist_section.customer_column'),
+            __('admin.email'),
+            __('admin.wishlist_section.group_name_column'),
+            __('admin.wishlist_section.default_column'),
+            __('admin.wishlist_section.public_column'),
+            __('admin.wishlist_section.items_column'),
+            __('admin.wishlist_section.created_column'),
+        ];
+
+        $rows = $groups->map(fn (WishlistGroup $row) => [
+            $row->customer?->name ?? '—',
+            $row->customer?->email ?? '—',
+            $row->name,
+            $row->is_default ? __('admin.yes') : __('admin.no'),
+            $row->is_public ? __('admin.yes') : __('admin.no'),
+            $row->items_count,
+            admin_tz($row->created_at)?->translatedFormat('d M Y'),
+        ]);
+
+        $title = __('admin.wishlist_section.title');
+
+        return match ($request->input('export')) {
+            'excel' => $this->exportExcel('wishlists', $headers, $rows),
+            'csv' => $this->exportCsv('wishlists', $headers, $rows),
+            'word' => $this->exportWord('wishlists', $title, $rows),
+            'pdf' => $this->exportPdf('wishlists', $title, $rows, $headers),
+            default => abort(400, __('common.invalid_export_format')),
+        };
     }
 
     // ─── Show ─────────────────────────────────────────────────────────────────

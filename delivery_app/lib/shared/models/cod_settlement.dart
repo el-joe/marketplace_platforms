@@ -1,8 +1,10 @@
+import '../../core/utils/json_num.dart';
+
 class CodSettlementAssignment {
-  final int id;
+  final String id;
   final String? subOrderNumber;
   final DateTime? deliveredAt;
-  final int codCollected;
+  final num codCollected;
 
   CodSettlementAssignment({
     required this.id,
@@ -12,21 +14,21 @@ class CodSettlementAssignment {
   });
 
   factory CodSettlementAssignment.fromJson(Map<String, dynamic> json) => CodSettlementAssignment(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         subOrderNumber: json['sub_order_number'] as String?,
         deliveredAt: json['delivered_at'] != null ? DateTime.tryParse(json['delivered_at']) : null,
-        codCollected: (json['cod_collected'] as num?)?.toInt() ?? 0,
+        codCollected: asNum(json['cod_collected']) ?? 0,
       );
 }
 
 class CodSettlement {
-  final int id;
+  final String id;
   final String? status;
   final String? periodStart;
   final String? periodEnd;
-  final int totalCodCollected;
-  final int totalEarningsOwed;
-  final int netToRemit;
+  final num totalCodCollected;
+  final num totalEarningsOwed;
+  final num netToRemit;
   final DateTime? settledAt;
   final List<CodSettlementAssignment> assignments;
 
@@ -43,13 +45,13 @@ class CodSettlement {
   });
 
   factory CodSettlement.fromJson(Map<String, dynamic> json) => CodSettlement(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         status: json['status'] as String?,
         periodStart: json['period_start'] as String?,
         periodEnd: json['period_end'] as String?,
-        totalCodCollected: (json['total_cod_collected'] as num?)?.toInt() ?? 0,
-        totalEarningsOwed: (json['total_earnings_owed'] as num?)?.toInt() ?? 0,
-        netToRemit: (json['net_to_remit'] as num?)?.toInt() ?? 0,
+        totalCodCollected: asNum(json['total_cod_collected']) ?? 0,
+        totalEarningsOwed: asNum(json['total_earnings_owed']) ?? 0,
+        netToRemit: asNum(json['net_to_remit']) ?? 0,
         settledAt: json['settled_at'] != null ? DateTime.tryParse(json['settled_at']) : null,
         assignments: (json['assignments'] as List? ?? [])
             .map((e) => CodSettlementAssignment.fromJson(e as Map<String, dynamic>))
@@ -59,9 +61,9 @@ class CodSettlement {
 
 class CurrentCod {
   final String currency;
-  final int codTotal;
-  final int earningsTotal;
-  final int netToRemit;
+  final num codTotal;
+  final num earningsTotal;
+  final num netToRemit;
   final List<CodSettlementAssignment> deliveries;
 
   CurrentCod({
@@ -74,9 +76,9 @@ class CurrentCod {
 
   factory CurrentCod.fromJson(Map<String, dynamic> json) => CurrentCod(
         currency: json['currency'] as String? ?? 'AED',
-        codTotal: (json['cod_total'] as num?)?.toInt() ?? 0,
-        earningsTotal: (json['earnings_total'] as num?)?.toInt() ?? 0,
-        netToRemit: (json['net_to_remit'] as num?)?.toInt() ?? 0,
+        codTotal: asNum(json['cod_total']) ?? 0,
+        earningsTotal: asNum(json['earnings_total']) ?? 0,
+        netToRemit: asNum(json['net_to_remit']) ?? 0,
         deliveries: (json['deliveries'] as List? ?? [])
             .map((e) => CodSettlementAssignment.fromJson(e as Map<String, dynamic>))
             .toList(),

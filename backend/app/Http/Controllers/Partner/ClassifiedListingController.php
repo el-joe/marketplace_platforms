@@ -115,6 +115,7 @@ class ClassifiedListingController extends Controller
             'excel' => $this->exportExcel('classifieds', $headers, $rows),
             'csv' => $this->exportCsv('classifieds', $headers, $rows),
             'word' => $this->exportWord('classifieds', 'Classified Listings', $rows),
+            'pdf' => $this->exportPdf('classifieds', 'Classified Listings', $rows, $headers ?? []),
             default => abort(400, __('common.invalid_export_format')),
         };
     }

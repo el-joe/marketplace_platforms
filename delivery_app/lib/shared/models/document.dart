@@ -1,5 +1,5 @@
 class AgentDocument {
-  final int id;
+  final String id;
   final String? documentType;
   final String? status;
   final String? expiresAt;
@@ -18,7 +18,7 @@ class AgentDocument {
   });
 
   factory AgentDocument.fromJson(Map<String, dynamic> json) => AgentDocument(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         documentType: json['document_type'] as String?,
         status: json['status'] as String?,
         expiresAt: json['expires_at'] as String?,

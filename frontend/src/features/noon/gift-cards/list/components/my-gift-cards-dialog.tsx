@@ -88,24 +88,39 @@ export default function MyGiftCardsDialog() {
         {!isLoading && !error && purchases?.length > 0 && (
           <div className="flex max-h-[60vh] flex-col divide-y divide-border overflow-y-auto">
             {purchases.map((purchase) => (
-              <div
-                key={purchase.id}
-                className="flex items-center justify-between py-3"
-              >
-                <div>
-                  <p className="font-medium font-mono">
-                    {purchase.gift_card_code ?? t("giftCardPendingDelivery")}
-                  </p>
-                  <p className="mt-1 text-xs text-gray">
-                    {t("giftCardPurchasedOnLabel")}{" "}
-                    {purchase.created_at.slice(0, 10)}
-                  </p>
+              <div key={purchase.id} className="space-y-3 py-3">
+                {purchase.batch?.image_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={purchase.batch.image_url}
+                    alt=""
+                    className="h-28 w-full rounded-lg object-cover"
+                  />
+                )}
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-medium font-mono">
+                      {purchase.gift_card_code ?? t("giftCardPendingDelivery")}
+                    </p>
+                    <p className="mt-1 text-xs text-gray">
+                      {t("giftCardPurchasedOnLabel")}{" "}
+                      {purchase.created_at.slice(0, 10)}
+                    </p>
+                  </div>
+                  <Price
+                    currentPrice={Number(purchase.amount_paid)}
+                    currency={purchase.currency_code as CurrencyCode}
+                    size="sm"
+                  />
                 </div>
-                <Price
-                  currentPrice={Number(purchase.amount_paid)}
-                  currency={purchase.currency_code as CurrencyCode}
-                  size="sm"
-                />
+                {purchase.gift_card_barcode && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={purchase.gift_card_barcode}
+                    alt={purchase.gift_card_code ?? ""}
+                    className="mx-auto size-32"
+                  />
+                )}
               </div>
             ))}
           </div>

@@ -29,7 +29,9 @@ class StoreProductRequestSubmission extends FormRequest
         return [
             'name_en' => ['required', 'string', 'max:255'],
             'name_ar' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', 'uuid', Rule::exists('categories', 'id')->where('is_active', true)],
+            // M1-11: Nawy-Options-only categories are reserved for Nawy's own products.
+            'category_id' => ['required', 'uuid', Rule::exists('categories', 'id')->where('is_active', true)
+                ->where(fn ($query) => $query->where('in_general', true)->orWhere('in_global', true)->orWhere('in_nawy_options', false))],
             'brand_id' => ['nullable', 'uuid', Rule::exists('brands', 'id')],
             'brand_name' => ['nullable', 'string', 'max:120'],
             'gtin' => ['nullable', 'string', 'regex:/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/', Rule::unique('products', 'gtin')],

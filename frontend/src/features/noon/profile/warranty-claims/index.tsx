@@ -41,7 +41,7 @@ export default function WarrantyClaims() {
     );
   }
 
-  if (!data?.data?.length) {
+  if (!data?.items?.length) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center text-center">
         <Image src="/images/profile/claims.svg" alt="" width={321} height={231} />
@@ -56,7 +56,7 @@ export default function WarrantyClaims() {
 
   return (
     <div className="space-y-3">
-      {data.data.map((claim) => (
+      {data.items.map((claim) => (
         <Link
           key={claim.id}
           href={`/warranty-claims/${claim.claim_number}`}

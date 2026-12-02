@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   cupertino_icons: ^1.0.8
 
@@ -31,7 +33,7 @@ dependencies:
   firebase_messaging: ^15.1.0
 
   # UI utilities
-  intl: ^0.19.0
+  intl: ^0.20.2
   cached_network_image: ^3.3.1
   fl_chart: ^0.68.0
 
@@ -42,3 +44,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true

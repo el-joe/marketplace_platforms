@@ -14,11 +14,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Banner extends Model
 {
     use HasFactory;
     use HasUuids;
+    use SoftDeletes; // M2-25: deleted banners go to the admin trash bin (images are removed only at purge)
 
     /** Placements that support Global / selected-marketers targeting. */
     public const MARKETER_PLACEMENTS = ['marketers_list_hero', 'marketers_list_strip', 'marketer_profile_slider'];

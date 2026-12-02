@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
@@ -20,16 +22,17 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(profileProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(l10n.navProfile),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: profileAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load profile.',
+          message: e is ApiException ? e.message : l10n.profileLoadFailed,
           onRetry: () => ref.invalidate(profileProvider),
         ),
         data: (v) => RefreshIndicator(
@@ -63,7 +66,7 @@ class ProfileScreen extends ConsumerWidget {
                           const SizedBox(height: 6),
                           Row(
                             children: [
-                              const Icon(Icons.star, color: AppTheme.primary, size: 16),
+                              const Icon(Icons.star, color: AppTheme.rating, size: 16),
                               const SizedBox(width: 4),
                               Text('${v['store_rating_avg'] ?? '-'} (${v['store_rating_count'] ?? 0})'),
                             ],
@@ -79,15 +82,15 @@ class ProfileScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Business', style: Theme.of(context).textTheme.titleMedium),
+                    Text(l10n.business, style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
-                    _row('Business name', v['business_name']),
-                    _row('Business type', v['business_type']),
-                    _row('Registration #', v['business_registration_number']),
-                    _row('Tax ID', v['tax_id']),
-                    _row('Status', v['global_status']),
-                    _row('Partner since', v['partner_since_years'] != null ? '${v['partner_since_years']} years' : null),
-                    _row('Warranty', v['warranty_months'] != null ? '${v['warranty_months']} months' : null),
+                    _row(l10n.businessName, v['business_name']),
+                    _row(l10n.businessType, v['business_type'] != null ? statusLabel(l10n, '${v['business_type']}') : null),
+                    _row(l10n.registrationNumber, v['business_registration_number']),
+                    _row(l10n.taxId, v['tax_id']),
+                    _row(l10n.status, v['global_status'] != null ? statusLabel(l10n, '${v['global_status']}') : null),
+                    _row(l10n.partnerSince, v['partner_since_years'] != null ? l10n.yearsCount(v['partner_since_years']) : null),
+                    _row(l10n.warranty, v['warranty_months'] != null ? l10n.monthsCount(v['warranty_months']) : null),
                   ],
                 ),
               ),
@@ -97,11 +100,17 @@ class ProfileScreen extends ConsumerWidget {
                 _QrCard(qrUrl: '${v['qr_code_url']}', storeSlug: '${v['store_slug'] ?? ''}'),
               ],
               const SizedBox(height: 16),
-              _MenuTile(icon: Icons.badge_outlined, label: 'Documents', onTap: () => context.push('/profile/documents')),
+              _MenuTile(icon: Icons.badge_outlined, label: l10n.documents, onTap: () => context.push('/profile/documents')),
+              const SizedBox(height: 10),
+              _MenuTile(
+                icon: Icons.language,
+                label: '${l10n.language} · ${context.lang == 'ar' ? l10n.languageArabic : l10n.languageEnglish}',
+                onTap: () => _pickLanguage(context, ref),
+              ),
               const SizedBox(height: 16),
               _MenuTile(
                 icon: Icons.logout,
-                label: 'Logout',
+                label: l10n.logout,
                 color: AppTheme.error,
                 onTap: () async {
                   await FcmService.instance.unregister();
@@ -113,6 +122,33 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _pickLanguage(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final current = context.lang;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: Text(l10n.language, style: Theme.of(sheetContext).textTheme.titleMedium)),
+            for (final option in [('en', l10n.languageEnglish), ('ar', l10n.languageArabic)])
+              ListTile(
+                title: Text(option.$2),
+                trailing: option.$1 == current ? const Icon(Icons.check, color: AppTheme.primary) : null,
+                onTap: () => Navigator.of(sheetContext).pop(option.$1),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && picked != current) {
+      await ref.read(localeProvider.notifier).set(picked);
+      // Server-side texts (statuses, messages) are fetched again in the new language.
+      ref.invalidate(profileProvider);
+    }
   }
 
   Widget _row(String label, dynamic value) {
@@ -141,7 +177,7 @@ class _QrCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Store QR Code', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          Text(context.l10n.storeQrCode, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,19 +197,19 @@ class _QrCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Share your store QR code with customers.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    Text(context.l10n.storeQrHint, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                     const SizedBox(height: 10),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.copy, size: 14),
-                        label: const Text('Copy store link', style: TextStyle(fontSize: 12)),
+                        label: Text(context.l10n.copyStoreLink, style: const TextStyle(fontSize: 12)),
                         style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 8)),
                         onPressed: () {
                           final link = 'https://app.nawi.com/seller/$storeSlug';
                           Clipboard.setData(ClipboardData(text: link));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Link copied'), duration: Duration(seconds: 2)),
+                            SnackBar(content: Text(context.l10n.linkCopied), duration: const Duration(seconds: 2)),
                           );
                         },
                       ),

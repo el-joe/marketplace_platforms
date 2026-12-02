@@ -28,6 +28,12 @@ Renders the appropriate input type based on the setting's decoded PHP value.
         'whatsapp_provider' => ['meta' => 'Meta (Cloud API)', 'log' => 'Log (nothing delivered, only logged)'],
         'mail_mailer' => ['smtp' => 'SMTP', 'sendmail' => 'Sendmail', 'log' => 'Log (nothing delivered, only logged)'],
         'mail_encryption' => ['tls' => 'TLS', 'ssl' => 'SSL', 'none' => 'None'],
+        'ai_provider' => ['mock' => 'Mock (placeholder, no real AI)', 'openai' => 'OpenAI'],
+        'noon_pay_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
+        'aramex_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
+        'bosta_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
+        'dhl_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
+        'fedex_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
         'mail_port' => [
             '587' => '587 (SMTP, TLS/STARTTLS)',
             '465' => '465 (SMTPS, SSL)',
@@ -35,6 +41,11 @@ Renders the appropriate input type based on the setting's decoded PHP value.
             '2525' => '2525 (alternative SMTP)',
         ],
     ][$key] ?? null;
+
+    // AI model settings pick from the editable model price list (AI dashboard), filtered by the model's job
+    if ($selectOptions === null && str_starts_with($key, 'ai_model_')) {
+        $selectOptions = \App\Models\AiModelPrice::optionsForSetting($key) ?: null;
+    }
 
     // Keep a previously saved custom value selectable instead of silently replacing it
     if ($selectOptions && filled($display) && !array_key_exists((string) $display, $selectOptions)) {

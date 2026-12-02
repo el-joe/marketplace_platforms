@@ -554,6 +554,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 balanceEl.textContent = `${formatted} ${currency}`.trim();
             }
 
+            Object.entries(data.wallet_stats || {}).forEach(([key, value]) => {
+                const statEl = document.querySelector(`[data-wallet-stat="${key}"]`);
+                if (statEl) statEl.textContent = value;
+            });
+
             document.getElementById('wallet-adjust-amount').value = '';
             document.getElementById('wallet-adjust-note').value = '';
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Customer;
 
+use App\Support\CategoryPlacementFilter;
 use App\Enums\ClassifiedListingStatus;
 use App\Enums\GlobalSystemType;
 use App\Enums\ProductStatus;
@@ -22,6 +23,7 @@ use App\Models\ProductVariant;
 use App\Models\TravelPackage;
 use App\Models\Vendor;
 use App\Models\VendorListing;
+use App\Services\FlashSaleService;
 use App\Services\Media\ListingImageResolver;
 use App\Support\Bilingual;
 use App\Support\Money;
@@ -52,7 +54,7 @@ class ListingQueryService
             ->where('vendor_listings.country_id', $country->id)
             ->where('vendor_listings.status', VendorListingStatus::Active->value)
             ->whereNull('vendor_listings.deleted_at')
-            ->whereIn('p.category_id', $categoryIds)
+            ->where(fn ($query) => CategoryPlacementFilter::whereInCategories($query, $categoryIds))
             ->where('p.status', ProductStatus::Active->value)
             ->whereNull('p.deleted_at')
             ->where('p.is_hidden', false)
@@ -124,7 +126,7 @@ class ListingQueryService
         if (! empty($filters['category'])) {
             $categoryIds ??= app(CategoryService::class)->getCategoryScopeForFilter($filters['category']);
             if ($categoryIds !== null) { // null = all-categories custom page
-                $builder->whereIn('p.category_id', $categoryIds);
+                CategoryPlacementFilter::whereInCategories($builder, $categoryIds);
             }
         }
         if (! empty($filters['brand'])) {
@@ -446,6 +448,8 @@ class ListingQueryService
         bool $isSponsored = false,
     ): array {
         $variant = $listing->productVariant;
+        // M2-16: during a live flash sale the flash price is the price and the regular price is struck through.
+        $pricing = app(FlashSaleService::class)->customerPricing($listing);
         $imagesSlider = $this->buildImagesSlider($variant, $product);
         $variantImage = $imagesSlider[0]['url'] ?? null;
 
@@ -487,9 +491,10 @@ class ListingQueryService
                 'slug' => $product->brand->slug,
                 'logo_url' => $product->brand->logo_url,
             ] : null,
-            'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
-            'compare_at_price' => $listing->compare_at_price ?? null,
+            'price' => $pricing['price'],
+            'price_formatted' => number_format($pricing['price'], 2),
+            'compare_at_price' => $this->strikeThroughPrice($pricing['price'], $pricing['compare_at_price']),
+            'is_flash_price' => $pricing['flash_sale_submission_id'] !== null,
             'currency' => $country->currency_code,
             'condition' => $listing->condition,
             'is_admin_listing' => $listing->global_system_type === GlobalSystemType::ExpressFbn,
@@ -565,6 +570,7 @@ class ListingQueryService
         bool $isWishlisted = false,
     ): array {
         $variant = $listing->productVariant;
+        $pricing = app(FlashSaleService::class)->customerPricing($listing);
         $imagesSlider = $this->buildImagesSlider($variant, $product);
         $variantImage = $imagesSlider[0]['url'] ?? null;
 
@@ -601,9 +607,10 @@ class ListingQueryService
                 'slug' => $product->brand->slug,
                 'logo_url' => $product->brand->logo_url,
             ] : null,
-            'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
-            'compare_at_price' => $listing->compare_at_price ?? null,
+            'price' => $pricing['price'],
+            'price_formatted' => number_format($pricing['price'], 2),
+            'compare_at_price' => $this->strikeThroughPrice($pricing['price'], $pricing['compare_at_price']),
+            'is_flash_price' => $pricing['flash_sale_submission_id'] !== null,
             'currency' => $country->currency_code,
             'condition' => $listing->condition,
             'is_admin_listing' => true,
@@ -698,7 +705,7 @@ class ListingQueryService
             ] : null,
             'price' => $listing->price,
             'price_formatted' => number_format($listing->price, 2),
-            'compare_at_price' => $listing->compare_at_price ?? null,
+            'compare_at_price' => $this->strikeThroughPrice($listing->price, $listing->compare_at_price),
             'currency' => $country->currency_code,
             'condition' => $listing->condition,
             'is_admin_listing' => false,
@@ -1000,6 +1007,20 @@ class ListingQueryService
     }
 
     /**
+     * The was-price a product card may strike through: only when it is above the
+     * current price. A compare_at_price equal to (or below) the selling price is not
+     * a discount, so cards must not show it (e.g. "120" next to a struck "120").
+     */
+    private function strikeThroughPrice(int|float|string|null $price, int|float|string|null $compareAtPrice): int|float|string|null
+    {
+        if ($compareAtPrice === null || $price === null) {
+            return null;
+        }
+
+        return (float) $compareAtPrice > (float) $price ? $compareAtPrice : null;
+    }
+
+    /**
      * Same as customerVariantName(), but returns both locales at once as
      * {"ar": ..., "en": ...} so card shapes carry a locale-aware name that the
      * frontend can pick from directly, instead of one baked to app()->getLocale().
@@ -1080,7 +1101,7 @@ class ListingQueryService
         }
 
         if ($categoryIds !== null) {
-            $q->whereIn('p.category_id', $categoryIds);
+            CategoryPlacementFilter::whereInCategories($q, $categoryIds);
         }
         if (! empty($filters['brand'])) {
             $q->where('p.brand_id', $filters['brand']);

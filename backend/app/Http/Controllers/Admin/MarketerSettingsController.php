@@ -55,7 +55,7 @@ class MarketerSettingsController extends Controller
 
         $categoryOptions = [
             CommissionVertical::Product->value => $this->options(Category::query()),
-            CommissionVertical::Classified->value => $this->options(ClassifiedCategory::query()),
+            CommissionVertical::Classified->value => $this->classifiedTreeOptions(),
             CommissionVertical::Travel->value => $this->options(TravelCategory::query()),
         ];
 
@@ -270,6 +270,32 @@ class MarketerSettingsController extends Controller
         $category = $this->categoryModel($row->category_type)::query()->find($row->category_id);
 
         return $category ? ($category->name_ar ?: $category->name_en) : __('marketer_settings.influencer.override_category_missing');
+    }
+
+    /**
+     * Active classified categories with their full path ("Real estate › Apartments"), so admins can set a
+     * commission on any level of the classified tree; sub-categories inherit the nearest ancestor's row.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    private function classifiedTreeOptions(): array
+    {
+        $categories = ClassifiedCategory::query()->where('is_active', true)->get(['id', 'name_ar', 'name_en', 'parent_id'])->keyBy('id');
+
+        $path = function (ClassifiedCategory $category) use ($categories): string {
+            $names = [localized($category)];
+            $seen = [$category->id => true];
+            while ($category->parent_id && ($parent = $categories->get($category->parent_id)) && ! isset($seen[$parent->id])) {
+                $seen[$parent->id] = true;
+                array_unshift($names, localized($parent));
+                $category = $parent;
+            }
+
+            return implode(' › ', $names);
+        };
+
+        return $categories->map(fn (ClassifiedCategory $c) => ['id' => $c->id, 'name' => $path($c)])
+            ->sortBy('name')->values()->all();
     }
 
     /** @return list<array{id: string, name: string}> */

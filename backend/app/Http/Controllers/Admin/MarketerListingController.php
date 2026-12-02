@@ -6,8 +6,10 @@ use App\Enums\MarketerListingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\MarketerListing;
+use App\Services\Fbn\FbnMinimumPriceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MarketerListingController extends Controller
@@ -53,6 +55,13 @@ class MarketerListingController extends Controller
     {
         abort_unless(auth('admin')->user()->can('marketers.manage'), 403);
         abort_unless($listing->status === MarketerListingStatus::PendingReview, 422, 'الإدراج ليس في حالة مراجعة معلّقة.');
+
+        // M2-07: re-check the FBN minimum at approval time (the rule may have changed since submission).
+        try {
+            app(FbnMinimumPriceService::class)->assertCanGoLive($listing);
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        }
 
         $listing->update([
             'status' => MarketerListingStatus::Active,

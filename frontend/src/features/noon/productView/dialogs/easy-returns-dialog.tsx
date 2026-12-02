@@ -110,7 +110,7 @@ export default function EasyReturnsDialog({
         <Link href={policyUrl} target="_blank" className="w-full mt-2 block">
           <Button
             variant="outline"
-            className="w-full border-blue-600 text-blue-600 hover:bg-blue-50/70 hover:text-blue-700 font-semibold py-5 rounded-lg text-sm transition-colors cursor-pointer"
+            className="w-full border-brand-600 text-brand-600 hover:bg-brand-50/70 hover:text-brand-700 font-semibold py-5 rounded-lg text-sm transition-colors cursor-pointer"
           >
             {t("learnMoreAboutReturnPolicy")}
           </Button>

@@ -6,6 +6,7 @@ use App\Enums\PortalContentType;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\PortalContent;
+use App\Services\Media\ImageOptimizer;
 use App\Services\PortalContentCountrySync;
 use App\Support\PortalPermissions;
 use Illuminate\Http\RedirectResponse;
@@ -207,7 +208,7 @@ class PortalContentController extends Controller
         // Pass 2: write.
         foreach ($plan as [$row, $update, $uploaded]) {
             if ($uploaded) {
-                $update['value_url'] = $uploaded->store('portal-content/'.$row->page_key, 'public');
+                $update['value_url'] = app(ImageOptimizer::class)->storeUpload($uploaded, 'portal-content/'.$row->page_key, 'content')->path;
             }
 
             $row->update($update);

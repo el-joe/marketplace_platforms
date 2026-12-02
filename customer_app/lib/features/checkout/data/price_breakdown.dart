@@ -97,12 +97,17 @@ class PriceBreakdown {
     String? couponCode,
     num walletToUse = 0,
     num gatewayFee = 0,
+    num loyaltyToUse = 0,
   }) {
     num subsidy = 0;
     for (final v in asMapList(shipping?['vendor_delivery'])) {
       subsidy += asNum(v['platform_subsidy']) ?? 0;
     }
-    final total = (asNum(summary['total']) ?? 0) + gatewayFee;
+    // `prepare` prices the cart without points; [loyaltyToUse] is the
+    // estimated points discount the customer chose (the server confirms it).
+    final serverLoyalty = asNum(summary['loyalty_discount']) ?? 0;
+    final loyalty = serverLoyalty > 0 ? 0 : loyaltyToUse;
+    final total = (asNum(summary['total']) ?? 0) + gatewayFee - loyalty;
     final wallet = walletToUse > total ? total : walletToUse;
     return PriceBreakdown(
       lines: _build(
@@ -116,7 +121,7 @@ class PriceBreakdown {
         customs: asNum(summary['customs_duty']),
         discount: asNum(summary['discount']),
         couponCode: couponCode,
-        loyalty: asNum(summary['loyalty_discount']),
+        loyalty: serverLoyalty > 0 ? serverLoyalty : loyalty,
         giftCard: asNum(summary['gift_card_applied']),
         wallet: wallet,
       ),
@@ -136,6 +141,7 @@ class PriceBreakdown {
         warranty: asNum(s['warranty_total']),
         discount: asNum(s['discount']),
         couponCode: asString(s['coupon_code_used']),
+        loyalty: asNum(s['loyalty_discount']),
       ),
       total: asNum(s['total']) ?? 0,
       currency: currency,

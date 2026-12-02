@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
         initFooterVisibleToggle();
         initDeleteCategory();
         initSearch();
+        initMergeCategory();
     }
 
     if (document.getElementById('category-form')) {
@@ -305,6 +306,136 @@ function initDeleteCategory() {
             btn.closest('tr')?.remove();
         }).fail(function (xhr) {
             window.Toast?.error(xhr.responseJSON?.message || t('admin.categories.delete_category_failed'));
+        });
+    });
+}
+
+// ─── Merge into… (X-04 duplicate categories) ──────────────────────────────────
+//
+// Pick a target, see the dry-run preview (rows per table, conflicts, warnings),
+// type the source name, merge. The tree is reloaded afterwards.
+
+function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value ?? '';
+    return div.innerHTML;
+}
+
+function initMergeCategory() {
+    const config = window.CATEGORY_MERGE;
+    const modal = document.getElementById('merge-category-modal');
+    if (!config || !modal) return;
+
+    const i18n = config.i18n;
+    const $modal = $(modal);
+    const target = document.getElementById('merge-target');
+    const submit = document.getElementById('merge-submit');
+    const confirmInput = document.getElementById('merge-confirm-name');
+    let source = null;
+    let previewOk = false;
+
+    const fill = (text, values) => Object.entries(values).reduce((acc, [k, v]) => acc.replaceAll(`:${k}`, v), text);
+    const names = () => [source.nameEn, source.nameAr].map(n => (n || '').trim().toLowerCase()).filter(Boolean);
+    const refreshSubmit = () => {
+        submit.disabled = !(previewOk && names().includes(confirmInput.value.trim().toLowerCase()));
+    };
+
+    document.getElementById('categories-table')?.addEventListener('click', function (e) {
+        const btn = e.target.closest('.merge-cat-btn[data-id]');
+        if (!btn) return;
+        source = { id: btn.dataset.id, name: btn.dataset.name, nameEn: btn.dataset.nameEn, nameAr: btn.dataset.nameAr };
+        previewOk = false;
+        document.getElementById('merge-intro').textContent = fill(i18n.intro, { name: source.name });
+        document.getElementById('merge-confirm-label').textContent = fill(i18n.confirmLabel, { name: source.name });
+        document.getElementById('merge-preview').classList.add('hidden');
+        target.value = '';
+        // The source itself and its sub-categories can never be the target: hide them.
+        const excluded = new Set([source.id]);
+        const queue = [source.id];
+        while (queue.length) {
+            const parentId = queue.shift();
+            document.querySelectorAll(`#categories-table tr[data-parent="${parentId}"]`).forEach(row => {
+                if (!excluded.has(row.dataset.id)) {
+                    excluded.add(row.dataset.id);
+                    queue.push(row.dataset.id);
+                }
+            });
+        }
+        Array.from(target.options).forEach(option => {
+            const isExcluded = option.value !== '' && excluded.has(option.value);
+            option.disabled = isExcluded;
+            option.hidden = isExcluded;
+        });
+        confirmInput.value = '';
+        refreshSubmit();
+        $modal.modal('open');
+    });
+
+    target.addEventListener('change', function () {
+        previewOk = false;
+        refreshSubmit();
+        const preview = document.getElementById('merge-preview');
+        preview.classList.add('hidden');
+        if (!target.value) return;
+
+        const loading = document.getElementById('merge-loading');
+        loading.classList.remove('hidden');
+        $.ajax({
+            url: config.previewUrl.replace(':id', source.id),
+            data: { target_id: target.value },
+            headers: { Accept: 'application/json' },
+        }).done(function (res) {
+            renderPreview(res.data);
+            preview.classList.remove('hidden');
+        }).fail(function (xhr) {
+            window.Toast?.error(xhr.responseJSON?.message || i18n.failed);
+        }).always(() => loading.classList.add('hidden'));
+    });
+
+    function renderPreview(data) {
+        const blocked = document.getElementById('merge-blocked');
+        blocked.textContent = data.blocked || '';
+        blocked.classList.toggle('hidden', !data.blocked);
+
+        const warnings = document.getElementById('merge-warnings');
+        warnings.querySelector('ul').innerHTML = data.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('');
+        warnings.classList.toggle('hidden', data.warnings.length === 0);
+
+        document.getElementById('merge-children').textContent = data.children > 0 ? fill(i18n.children, { count: data.children }) : '';
+
+        const rows = document.getElementById('merge-rows');
+        rows.innerHTML = data.tables.length
+            ? data.tables.map(row => `<tr>
+                    <td class="px-3 py-1.5 font-mono text-xs">${escapeHtml(row.table)}.${escapeHtml(row.column)}</td>
+                    <td class="px-3 py-1.5 text-end">${row.rows}</td>
+                    <td class="px-3 py-1.5 ${row.conflicts ? 'text-amber-700' : 'text-gray-400'}">${row.conflicts
+                        ? `${row.conflicts} — ${escapeHtml(row.on_conflict === 'keep' ? i18n.conflictKeep : i18n.conflictDrop)}`
+                        : '—'}</td>
+                </tr>`).join('')
+            : `<tr><td colspan="3" class="px-3 py-3 text-center text-gray-500">${escapeHtml(i18n.nothing)}</td></tr>`;
+
+        document.getElementById('merge-confirm-wrap').classList.toggle('hidden', !!data.blocked);
+        previewOk = !data.blocked;
+        refreshSubmit();
+    }
+
+    confirmInput.addEventListener('input', refreshSubmit);
+
+    submit.addEventListener('click', function () {
+        submit.disabled = true;
+        $.ajax({
+            url: config.mergeUrl.replace(':id', source.id),
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrfToken(), Accept: 'application/json' },
+            data: { target_id: target.value, confirm_name: confirmInput.value },
+        }).done(function (res) {
+            window.Toast?.success(res.message);
+            $modal.modal('close');
+            setTimeout(() => window.location.reload(), 600);
+        }).fail(function (xhr) {
+            const errors = xhr.responseJSON?.errors;
+            window.Toast?.error((errors && Object.values(errors)[0]?.[0]) || xhr.responseJSON?.message || i18n.failed);
+            refreshSubmit();
         });
     });
 }

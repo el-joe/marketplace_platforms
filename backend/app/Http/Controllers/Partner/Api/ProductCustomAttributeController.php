@@ -8,9 +8,11 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Product;
 use App\Models\ProductCustomAttribute;
 use App\Models\VendorListing;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Manages product_custom_attributes — a set of order-scoped, customer-entered
@@ -132,10 +134,10 @@ class ProductCustomAttributeController extends Controller
         $vendorId = Auth::guard('vendor_api')->user()->vendor_id;
         $this->assertVendorSellsProduct($vendorId, $product);
         $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096']]);
-        $path = $request->file('image')->store('size-guides', 'public');
+        $path = app(ImageOptimizer::class)->storeUpload($request->file('image'), 'size-guides', 'content')->path;
         $product->update(['size_guide_image' => $path]);
 
-        return ApiResponse::success(['size_guide_image' => \Illuminate\Support\Facades\Storage::disk('public')->url($path)]);
+        return ApiResponse::success(['size_guide_image' => Storage::disk('public')->url($path)]);
     }
 
     private function present(ProductCustomAttribute $attribute): array

@@ -61,7 +61,7 @@
 
 {{-- Breadcrumb --}}
 <div class="mb-6 flex items-center gap-2 text-sm text-gray-500">
-    <a href="{{ route('carrier.assignments.index') }}" class="hover:text-indigo-600 transition">{{ __('carrier.nav.assignments') }}</a>
+    <a href="{{ route('carrier.assignments.index') }}" class="hover:text-primary-700 transition">{{ __('carrier.nav.assignments') }}</a>
     <span>/</span>
     <span class="text-gray-800 font-medium">{{ __('carrier.assignment_detail.breadcrumb') }}</span>
 </div>
@@ -69,14 +69,12 @@
 {{-- Header --}}
 <div class="mb-6 flex items-start justify-between gap-4 flex-wrap">
     <div>
-        <h1 class="text-2xl font-black text-gray-900">{{ __('carrier.assignment_detail.breadcrumb') }}</h1>
+        <h1 class="text-2xl font-bold text-gray-900">{{ __('carrier.assignment_detail.breadcrumb') }}</h1>
         @if($subOrder)
         <p class="text-sm text-gray-500 mt-0.5 font-mono">{{ $subOrder->sub_order_number }}</p>
         @endif
     </div>
-    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-{{ $c }}-100 text-{{ $c }}-700">
-        {{ $statusLabels[$assignment->status->value] ?? $assignment->status->value }}
-    </span>
+    @include('carrier.partials._badge', ['tone' => $c, 'label' => $statusLabels[$assignment->status->value] ?? $assignment->status->value, 'class' => '', 'size' => 'md'])
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -145,7 +143,7 @@
                         @if($variant)<p class="text-xs text-gray-500 mt-0.5">{{ $variant }}</p>@endif
                         <p class="text-xs text-gray-400 mt-0.5 font-mono">{{ $item->sku }}</p>
                     </div>
-                    <div class="text-right shrink-0 text-sm">
+                    <div class="text-start shrink-0 text-sm">
                         <p class="text-gray-500">{{ $item->quantity }} × {{ number_format($item->unit_price, 2) }}</p>
                         <p class="font-semibold text-gray-900 mt-0.5">{{ number_format($item->line_total, 2) }}</p>
                     </div>
@@ -201,10 +199,10 @@
             @if(!empty($timeline))
             <div class="mb-4 pb-4 border-b border-gray-100">
                 <p class="text-xs text-gray-400 mb-3 font-semibold uppercase">{{ __('carrier.assignment_detail.stages') }}</p>
-                <ol class="relative border-s border-indigo-200 space-y-3 ps-4">
+                <ol class="relative border-s border-primary-200 space-y-3 ps-4">
                     @foreach($timeline as $step)
                     <li>
-                        <div class="absolute w-2 h-2 bg-indigo-400 rounded-full -start-1 border border-white"></div>
+                        <div class="absolute w-2 h-2 bg-primary-400 rounded-full -start-1 border border-white"></div>
                         <p class="text-sm font-medium text-gray-800">{{ $step['label'] }}</p>
                         <time class="text-xs text-gray-400">{{ $step['at']->format('Y-m-d H:i') }}</time>
                     </li>
@@ -266,7 +264,7 @@
             {{-- Reassign button --}}
             @if($canReassign && auth('shipping_supervisor')->user()->hasPermission('assign_orders'))
             <button onclick="const m=document.getElementById('reassign-modal');m.classList.remove('hidden');m.style.display='flex';"
-                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+                    class="w-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">
                 {{ __('carrier.assignment_detail.reassign_agent') }}
             </button>
             @endif
@@ -311,8 +309,8 @@
         @else
         <div id="reassign-agents" class="space-y-2 max-h-72 overflow-y-auto mb-5">
             @foreach($availableAgents as $agent)
-            <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-indigo-400 transition has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
-                <input type="radio" name="reassign_agent" value="{{ $agent->id }}" class="accent-indigo-600">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-primary-400 transition has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+                <input type="radio" name="reassign_agent" value="{{ $agent->id }}" class="accent-primary-600">
                 <div class="flex-1 min-w-0">
                     <p class="text-sm font-semibold text-gray-900">{{ $agent->name }}</p>
                     <p class="text-xs text-gray-500">{{ $agent->vehicle_type->label() }}</p>
@@ -324,7 +322,7 @@
             @endforeach
         </div>
         <button onclick="submitReassign('{{ route('carrier.assignments.reassign', $assignment->id) }}')"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition text-sm">
+                class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-xl transition text-sm">
             {{ __('carrier.assignments.confirm_reassign') }}
         </button>
         @endif

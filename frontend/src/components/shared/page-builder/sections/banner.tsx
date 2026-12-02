@@ -4,40 +4,79 @@ import React from "react";
 import { Block } from "../types";
 import useLocale from "@/src/hooks/use-locale";
 import { SponsoredLink } from "@/src/components/shared/sponsored-link";
+import { cn } from "@/src/lib/utils";
+import { deviceVisibilityClass } from "@/src/helpers/placement-banner-images";
+import SlideCaption from "./slide-caption";
+import { pickLocalized } from "../helpers/pick-localized";
 
+/**
+ * Page-builder `full_banner` block (an admin Banner picked in the page builder).
+ *
+ * The API already resolves the locale × device fallbacks and the banner's device
+ * targeting: a device the banner targets always has an image (desktop falls back to
+ * mobile and vice versa), a device it does not target is null. Desktop/mobile are
+ * switched with CSS (md = 768px), never user-agent sniffing, so the same cached HTML
+ * is right on every device. Images keep their natural ratio — never stretched/cropped.
+ */
 export const Banner = ({ data }: { data: Block }) => {
   const locale = useLocale();
-  const imageUrl = data.banner?.image_url?.[locale] || data.banner?.image_url?.en;
-  const mobileImageUrl =
-    data.banner?.mobile_image_url?.[locale] || data.banner?.mobile_image_url?.en;
-  // const aspectRatio = data.banner?.aspect_ratio.replace(":", "/") || "auto";
-  // const mobileAspectRatio =
-  //   data.banner?.mobile_aspect_ratio.replace(":", "/") || "auto";
+  const banner = data.banner;
+  if (!banner) return null;
+
+  const desktop = pickLocalized(banner.image_url, locale) || null;
+  const mobile =
+    pickLocalized(banner.mobile_image_url, locale) || null;
+  const visibility = deviceVisibilityClass({ desktop, mobile });
+  if (visibility === null) return null;
+
+  const title =
+    banner.title?.[locale] ||
+    banner.alt_text?.[locale] ||
+    banner.title?.en ||
+    banner.alt_text?.en ||
+    "";
+  // Visible text only from the admin's title/subtitle/CTA fields (never the
+  // internal banner name, which is just the alt-text fallback).
+  const captionTitle = pickLocalized(banner.title, locale) || "";
+  const subtitle = pickLocalized(banner.subtitle, locale) || "";
+  const ctaLabel = pickLocalized(banner.cta_label, locale) || "";
+
   return (
     <SponsoredLink
-      href={data.banner?.link_url || "#"}
-      isExternal={data.banner?.is_external}
-      ad={data.banner?.ad}
-      isPaid={data.banner?.is_paid}
+      href={banner.link_url || "#"}
+      isExternal={banner.is_external}
+      ad={banner.ad}
+      isPaid={banner.is_paid}
+      className={cn("block overflow-hidden", visibility)}
     >
-      <picture>
-        <source media="(min-width: 768px)" srcSet={imageUrl || ""} />
-        <source media="(max-width: 767px)" srcSet={mobileImageUrl || ""} />
+      {desktop && (
         <Image
-          src={imageUrl || mobileImageUrl || "/images/no-image-available-icon.jpg"}
-          alt={data?.banner?.alt_text?.[locale] || data?.banner?.alt_text?.en || ""}
-          // fill (not cover) so the whole banner stays visible instead of being cropped.
-          className={"w-full h-full max-h-100 object-fill responsive-ratio"}
-          // style={
-          //   {
-          //     "--banner-ratio": aspectRatio,
-          //     "--banner-mobile-ratio": mobileAspectRatio,
-          //   } as React.CSSProperties
-          // }
+          src={desktop}
+          alt={title}
           width={2400}
-          height={400}
+          height={600}
+          sizes="100vw"
+          className={cn("h-auto w-full object-contain", mobile ? "hidden md:block" : "block")}
         />
-      </picture>
+      )}
+      {mobile && (
+        <Image
+          src={mobile}
+          alt={title}
+          width={750}
+          height={375}
+          sizes="100vw"
+          className={cn("h-auto w-full object-contain", desktop ? "md:hidden" : "block")}
+        />
+      )}
+      {(captionTitle || subtitle) && (
+        <SlideCaption
+          title={captionTitle}
+          subtitle={subtitle}
+          ctaLabel={ctaLabel}
+          position="left"
+        />
+      )}
     </SponsoredLink>
   );
 };

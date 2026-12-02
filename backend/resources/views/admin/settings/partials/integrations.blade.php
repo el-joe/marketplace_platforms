@@ -123,6 +123,34 @@
     @endif
 </x-card>
 
+{{-- Third-party services (formerly .env / config/services.php) — see App\Support\ServiceSettings --}}
+@foreach(\App\Support\ServiceSettings::settingsPageGroups() as $serviceGroup => $serviceKeys)
+<x-card class="mb-6">
+    <div class="mb-4">
+        <h2 class="text-base font-semibold text-gray-900">{{ __('admin.settings_section.service_'.$serviceGroup) }}</h2>
+        <p class="text-sm text-gray-500">{{ __('admin.settings_section.service_'.$serviceGroup.'_desc') }}</p>
+    </div>
+    <div class="divide-y divide-gray-100">
+        @foreach($settings->whereIn('key', array_keys($serviceKeys))->sortBy(fn ($s) => array_search($s->key, array_keys($serviceKeys))) as $setting)
+            @include('admin.settings.partials._field', ['setting' => $setting])
+        @endforeach
+    </div>
+</x-card>
+@endforeach
+
+{{-- Storefront server: IPs whose requests to cached public content are not rate limited --}}
+<x-card class="mb-6">
+    <div class="mb-4">
+        <h2 class="text-base font-semibold text-gray-900">{{ __('admin.settings_section.storefront_server') }}</h2>
+        <p class="text-sm text-gray-500">{{ __('admin.settings_section.storefront_server_desc') }}</p>
+    </div>
+    <div class="divide-y divide-gray-100">
+        @foreach($settings->whereIn('key', ['storefront_server_ips']) as $setting)
+            @include('admin.settings.partials._field', ['setting' => $setting])
+        @endforeach
+    </div>
+</x-card>
+
 {{-- Currency Exchange Rates --}}
 <x-card>
     <div class="mb-4 flex items-center justify-between">

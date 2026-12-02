@@ -100,14 +100,15 @@ class AdCampaignController extends Controller
             $row->status?->value,
             number_format($row->budget_total, 2),
             $row->country?->currency_code,
-            optional(admin_tz($row->starts_at))->format('d M Y H:i'),
-            $row->ends_at ? admin_tz(Carbon::parse($row->ends_at))->format('d M Y H:i') : null,
+            optional(admin_tz($row->starts_at))->translatedFormat('d M Y H:i'),
+            $row->ends_at ? admin_tz(Carbon::parse($row->ends_at))->translatedFormat('d M Y H:i') : null,
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('ad-campaigns', $headers, $rows),
             'csv' => $this->exportCsv('ad-campaigns', $headers, $rows),
             'word' => $this->exportWord('ad-campaigns', 'Ad Campaigns', $rows),
+            'pdf' => $this->exportPdf('ad-campaigns', 'Ad Campaigns', $rows, $headers ?? []),
             default => abort(400, __('admin.common.invalid_export_format')),
         };
     }
@@ -177,7 +178,7 @@ class AdCampaignController extends Controller
             $typeLabel = strtoupper($row->type->value);
             $typeBadge = "<span class=\"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-{$typeColor}-100 text-{$typeColor}-700\">{$typeLabel}</span>";
 
-            $dateRange = admin_tz(Carbon::parse($row->starts_at))->format('d M').' – '.($row->ends_at ? admin_tz(Carbon::parse($row->ends_at))->format('d M Y') : '∞');
+            $dateRange = admin_tz(Carbon::parse($row->starts_at))->format('d M').' – '.($row->ends_at ? admin_tz(Carbon::parse($row->ends_at))->translatedFormat('d M Y') : '∞');
 
             return [
                 'vendor' => e($row->vendor?->store_name ?? '—'),
@@ -189,7 +190,7 @@ class AdCampaignController extends Controller
                 'utilization' => $progressBar,
                 'quality' => $qualityBadge,
                 'date_range' => $dateRange,
-                'created_at' => admin_tz($row->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($row->created_at)?->translatedFormat('d M Y'),
                 'actions' => $this->buildCampaignRowActions($row, $canEdit),
                 'DT_RowData' => ['id' => $row->id, 'status' => $row->status?->value],
             ];
@@ -561,7 +562,7 @@ class AdCampaignController extends Controller
                 'clicks_last_hour' => $row->clicks_last_hour,
                 'clicks_last_24h' => $row->clicks_last_24h,
                 'is_blocked' => $blockedBadge,
-                'blocked_at' => $row->blocked_at ? admin_tz(Carbon::parse($row->blocked_at))->format('d M Y H:i') : '—',
+                'blocked_at' => $row->blocked_at ? admin_tz(Carbon::parse($row->blocked_at))->translatedFormat('d M Y H:i') : '—',
                 'block_reason' => $row->block_reason ? e($row->block_reason) : '—',
                 'actions' => $actions,
                 'DT_RowData' => ['id' => $row->id],

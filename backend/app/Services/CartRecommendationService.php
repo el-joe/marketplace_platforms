@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\AdminListing;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CartUpsellItem;
+use App\Models\CartUpsellSetting;
 use App\Models\Country;
 use App\Models\Customer;
 use App\Models\FrequentlyBoughtTogetherItem;
@@ -19,6 +21,7 @@ class CartRecommendationService
     private const SECTION_LIMIT = 12;
     private const CACHE_TTL     = 300;
     private const SECTIONS_ORDER = [
+        'nawy_options',
         'frequently_bought_together',
         'from_your_categories',
         'best_sellers',
@@ -65,6 +68,15 @@ class CartRecommendationService
         $sections = [];
 
         foreach (self::SECTIONS_ORDER as $type) {
+            if ($type === 'nawy_options') {
+                // M1-01: always first, in both listing modes, only while the cart has items.
+                if ($cartItems->isNotEmpty() && ($section = $this->nawyOptionsSection($cartItems, $countryId, $country, $wishlistIds)) !== null) {
+                    $sections[] = $section;
+                }
+
+                continue;
+            }
+
             $items = match ($type) {
                 'frequently_bought_together' => $this->fbtSection(
                     $cartProductIds, $cartListingIds, $countryId, $currency,
@@ -207,6 +219,81 @@ class CartRecommendationService
                 ->map(fn ($l) => $this->toCard($l, $country, $wishlistIds, $isNawyNow))
                 ->filter();
         });
+    }
+
+    /**
+     * M1-01: the admin-picked Nawy Options listings for the cart's country, in the admin's
+     * order — live items only, active in-stock listings of this country, minus listings already
+     * in the cart, cut to max_items. Null when the country turned it off or nothing is left.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function nawyOptionsSection(Collection $cartItems, string $countryId, ?Country $country, array $wishlistIds): ?array
+    {
+        $setting = CartUpsellSetting::where('country_id', $countryId)->first();
+        if ($country === null || ($setting && ! $setting->is_enabled)) {
+            return null;
+        }
+
+        $inCart = $cartItems->pluck('admin_listing_id')->filter()->unique()->values()->all();
+
+        $listings = Cache::remember(CartUpsellItem::cacheKey($countryId), self::CACHE_TTL, function () use ($countryId) {
+            $order = CartUpsellItem::where('country_id', $countryId)->live()->orderBy('sort_order')->pluck('admin_listing_id')->all();
+            if ($order === []) {
+                return [];
+            }
+
+            return AdminListing::whereIn('id', $order)
+                ->where('country_id', $countryId)
+                ->where('status', 'active')
+                ->whereHas('warehouseInventories', fn ($q) => $q->where('quantity_available', '>', 0))
+                ->pluck('id')
+                ->sortBy(fn ($id) => array_search($id, $order, true))
+                ->values()
+                ->all();
+        });
+
+        $ids = array_slice(array_values(array_diff($listings, $inCart)), 0, max(1, (int) ($setting->max_items ?? self::SECTION_LIMIT)));
+        if ($ids === []) {
+            return null;
+        }
+
+        $badges = CartUpsellItem::where('country_id', $countryId)->whereIn('admin_listing_id', $ids)->get(['admin_listing_id', 'badge_en', 'badge_ar'])->keyBy('admin_listing_id');
+
+        $cards = AdminListing::whereIn('id', $ids)->with(self::ADMIN_WITH)->get()
+            ->sortBy(fn (AdminListing $listing) => array_search($listing->id, $ids, true))
+            ->values()
+            ->tap(fn ($c) => \App\Services\Customer\PromoBadgeResolver::instance()->prime(\App\Services\Customer\PromoBadgeResolver::tuplesForListings($c)))
+            ->map(function (AdminListing $listing) use ($country, $wishlistIds, $badges) {
+                $card = $this->toCard($listing, $country, $wishlistIds, true);
+                if ($card !== null) {
+                    $badge = $badges->get($listing->id);
+                    $card['upsell_badge'] = $badge && ($badge->badge_en || $badge->badge_ar)
+                        ? ['en' => $badge->badge_en ?: $badge->badge_ar, 'ar' => $badge->badge_ar ?: $badge->badge_en]
+                        : null;
+                }
+
+                return $card;
+            })
+            ->filter()
+            ->values();
+
+        if ($cards->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'section_type' => 'nawy_options',
+            'title' => [
+                'en' => $setting?->title_en ?: $this->sectionTitle('nawy_options', 'en'),
+                'ar' => $setting?->title_ar ?: $this->sectionTitle('nawy_options', 'ar'),
+            ],
+            'subtitle' => [
+                'en' => $setting?->subtitle_en ?: $setting?->subtitle_ar,
+                'ar' => $setting?->subtitle_ar ?: $setting?->subtitle_en,
+            ],
+            'listings' => $cards->toArray(),
+        ];
     }
 
     private function bestSellersSection(
@@ -431,6 +518,8 @@ class CartRecommendationService
             'best_sellers:ar'               => 'الأكثر مبيعاً',
             'recently_viewed:en'            => 'Recently Viewed',
             'recently_viewed:ar'            => 'شاهدته مؤخراً',
+            'nawy_options:en'               => 'Complete your order with Nawy Options',
+            'nawy_options:ar'               => 'أكمل طلبك من ناوي أوبشن',
             default                         => $type,
         };
     }

@@ -19,15 +19,15 @@
 
     {{-- Summary stats --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <x-partner-stat-card title="{{ __('partner.inventory.total_skus') }}" :value="number_format($stats->total_skus)" icon="tag" color="blue" />
+        <x-partner-stat-card :title="__('partner.inventory.total_skus')" :value="number_format($stats->total_skus)" icon="tag" color="blue" />
 
-        <x-partner-stat-card title="{{ __('partner.inventory.total_units') }}" :value="number_format($stats->total_on_hand)" icon="cube"
+        <x-partner-stat-card :title="__('partner.inventory.total_units')" :value="number_format($stats->total_on_hand)" icon="cube"
             color="green" />
 
-        <x-partner-stat-card title="{{ __('partner.inventory.available_for_sale') }}" :value="number_format($stats->total_available)" icon="check-circle"
+        <x-partner-stat-card :title="__('partner.inventory.available_for_sale')" :value="number_format($stats->total_available)" icon="check-circle"
             color="success" :link="route('partner.inventory.index')" />
 
-        <x-partner-stat-card title="{{ __('partner.inventory.low_stock_products') }}" :value="number_format($lowStockCount)" icon="exclamation-triangle"
+        <x-partner-stat-card :title="__('partner.inventory.low_stock_products')" :value="number_format($lowStockCount)" icon="exclamation-triangle"
             :color="$lowStockCount > 0 ? 'warning' : 'gray'" :link="route('partner.inventory.low-stock')" />
     </div>
 
@@ -36,7 +36,7 @@
         <div class="flex items-center overflow-x-auto">
             <a href="{{ route('partner.inventory.index') }}" @class([
                 'flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
-                'border-yellow-400 text-yellow-600' => !request('filter'),
+                'border-primary-600 text-primary-700' => !request('filter'),
                 'border-transparent text-gray-500 hover:text-gray-700' => request('filter'),
             ])>{{ __('partner.inventory.tab_all') }}</a>
 
@@ -68,7 +68,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="relative">
             <input type="text" id="inventory-search" placeholder="{{ __('partner.inventory.search_placeholder') }}"
-                class="w-64 border border-gray-200 rounded-xl pr-9 pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                class="w-64 border border-gray-200 rounded-xl pr-9 pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
             <svg class="w-4 h-4 text-gray-400 absolute top-2.5 right-2.5 pointer-events-none" fill="none"
                 stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -83,9 +83,9 @@
         <table id="inventory-table" class="w-full text-sm" style="width:100%">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-500">
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('partner.inventory.table.product') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('partner.inventory.table.variant_sku') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('partner.inventory.table.warehouse') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.inventory.table.product') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.inventory.table.variant_sku') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.inventory.table.warehouse') }}</th>
                     <th class="px-4 py-3 font-semibold tracking-wide text-center">{{ __('partner.inventory.table.on_hand') }}</th>
                     <th class="px-4 py-3 font-semibold tracking-wide text-center">{{ __('partner.inventory.table.reserved') }}</th>
                     <th class="px-4 py-3 font-semibold tracking-wide text-center">{{ __('partner.inventory.table.available') }}</th>
@@ -127,14 +127,14 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.inventory.adjustment_label') }} <span
                             class="text-xs text-gray-400">{{ __('partner.inventory.adjustment_hint') }}</span></label>
                     <input type="number" name="adjustment" required
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                         placeholder="{{ __('partner.inventory.adjustment_placeholder') }}">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.inventory.reason_label') }} <span
                             class="text-red-500">*</span></label>
                     <select name="reason" required
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         <option value="">{{ __('partner.inventory.select_reason') }}</option>
                         <option value="received_stock">{{ __('partner.inventory.reasons.received_stock') }}</option>
                         <option value="damaged_goods">{{ __('partner.inventory.reasons.damaged_goods') }}</option>

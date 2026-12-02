@@ -70,6 +70,9 @@ function renderListingOptions() {
         opt.dataset.currentPrice = l.current_price_display;
         opt.dataset.avg30d = l.avg_price_30d_display ?? '';
         opt.dataset.currency = l.currency ?? '';
+        // M2-13: per-category minimum discount for this listing and the highest price that meets it.
+        opt.dataset.minLabel = l.min_discount_label ?? '';
+        opt.dataset.maxFlash = l.max_flash_price ?? '';
         sel.appendChild(opt);
     });
 }
@@ -111,6 +114,15 @@ function initSubmitForm() {
                 avgPriceHint.classList.remove('hidden');
             } else if (avgPriceHint) {
                 avgPriceHint.classList.add('hidden');
+            }
+        }
+        const minHint = document.getElementById('min-discount-hint');
+        if (minHint) {
+            if (opt?.dataset.minLabel) {
+                minHint.textContent = `${window.FLASH_SALES.minDiscountLabel || ''}: ${opt.dataset.minLabel} — ${(window.FLASH_SALES.maxFlashLabel || '').replace(':price', `${opt.dataset.maxFlash} ${opt.dataset.currency}`)}`;
+                minHint.classList.remove('hidden');
+            } else {
+                minHint.classList.add('hidden');
             }
         }
         updateDiscountDisplay();
@@ -162,9 +174,11 @@ function initSubmitForm() {
             return;
         }
 
-        const discountPct = ((orig - flash) / orig * 100);
-        if (discountPct < cfg.minDiscountPct) {
-            toast(`الخصم يجب أن يكون ${cfg.minDiscountPct}% على الأقل`);
+        // M2-13: the minimum depends on the listing's category (% or amount); the server re-checks it.
+        const selectedOpt = listingSel.options[listingSel.selectedIndex];
+        const maxFlash = parseFloat(selectedOpt?.dataset.maxFlash ?? '');
+        if (!isNaN(maxFlash) && flash > maxFlash + 0.0001) {
+            toast(`${cfg.minDiscountLabel || ''}: ${selectedOpt.dataset.minLabel}`);
             return;
         }
 

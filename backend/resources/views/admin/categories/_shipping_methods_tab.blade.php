@@ -7,7 +7,7 @@
     $methodsById = $shippingMethods->keyBy('id');
     $initialRows = $assignedShipping->map(fn ($row) => [
         'shipping_method_id' => $row->shipping_method_id,
-        'name' => $methodsById->get($row->shipping_method_id)?->name ?? $row->shippingMethod?->name ?? '—',
+        'name' => $methodsById->get($row->shipping_method_id)?->localizedName() ?? $row->shippingMethod?->localizedName() ?? '—',
         'code' => $methodsById->get($row->shipping_method_id)?->code ?? $row->shippingMethod?->code ?? '',
         'is_default' => (bool) $row->is_default,
         'is_available_for_express_fbn' => (bool) $row->is_available_for_express_fbn,
@@ -16,7 +16,7 @@
 @endphp
 <div class="space-y-4 p-6"
      x-data="categoryShippingSection({
-        methods: @js($shippingMethods->map(fn ($m) => ['id' => $m->id, 'name' => $m->name, 'code' => $m->code])->values()),
+        methods: @js($shippingMethods->map(fn ($m) => ['id' => $m->id, 'name' => $m->localizedName(), 'code' => $m->code])->values()),
         rows: @js($initialRows),
      })">
 

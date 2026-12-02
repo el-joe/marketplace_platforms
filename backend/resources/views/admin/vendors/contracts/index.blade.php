@@ -70,7 +70,7 @@
                             <td class="px-4 py-3 font-mono text-xs">{{ $contract->signed_ip ?? '—' }}</td>
                             <td class="px-4 py-3">{{ __('admin.contracts.sig_' . $contract->status) }}</td>
                             <td class="px-4 py-3">{{ __('admin.contracts.method_' . $contract->acceptance_method) }}</td>
-                            <td class="px-4 py-3 text-end">@if ($contract->hasSignedFile())<a href="{{ route('admin.contracts.signatures.download', $contract) }}" class="text-xs font-medium text-emerald-700 hover:underline">{{ __('admin.contracts.download_signed') }}</a>@endif</td>
+                            <td class="px-4 py-3 text-end whitespace-nowrap"><a href="{{ route('admin.vendors.contracts.show', [$vendor->id, $contract]) }}" class="me-3 text-xs font-medium text-primary-600 hover:underline">{{ __('admin.contracts.view_text') }}</a>@if ($contract->hasSignedFile())<a href="{{ route('admin.contracts.signatures.download', $contract) }}" class="text-xs font-medium text-emerald-700 hover:underline">{{ __('admin.contracts.download_signed') }}</a>@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="11" class="px-4 py-6 text-center text-gray-400">{{ __('admin.vendor_contracts.empty') }}</td></tr>

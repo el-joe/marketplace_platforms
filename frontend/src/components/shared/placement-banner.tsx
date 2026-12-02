@@ -5,6 +5,7 @@ import useLocale from "@/src/hooks/use-locale";
 import { PlacementBanner as PlacementBannerType } from "@/src/types/placement-banner";
 import { SponsoredLink } from "@/src/components/shared/sponsored-link";
 import { cn } from "@/src/lib/utils";
+import SlideCaption from "@/src/components/shared/page-builder/sections/slide-caption";
 import {
   deviceVisibilityClass,
   placementBannerImages,
@@ -15,8 +16,12 @@ const variantClasses = {
   cartEmpty: "w-full h-auto",
   checkout: "lg:rounded-full",
   product: "w-full rounded-lg",
-  search: "w-full aspect-[8/1] lg:aspect-[8/1]",
-  category: "w-full aspect-[8/1] lg:aspect-[8/1]",
+  // 8:1 strip from md up (desktop creative is 1200×150); on phones the mobile
+  // creative keeps its own ratio instead of being squashed into a 8:1 sliver.
+  search: "w-full md:aspect-[8/1]",
+  category: "w-full md:aspect-[8/1]",
+  // Home-page placements: natural ratio of the uploaded creative, never cropped.
+  home: "w-full h-auto rounded-xl overflow-hidden",
 } as const;
 
 type Variant = keyof typeof variantClasses;
@@ -64,9 +69,17 @@ function PlacementBannerItem({
     locale === "ar"
       ? banner.title_ar || banner.title_en
       : banner.title_en || banner.title_ar;
+  const pick = (en: string | null, ar: string | null) =>
+    (locale === "ar" ? ar || en : en || ar) || "";
+  const subtitle = pick(banner.subtitle_en, banner.subtitle_ar);
+  const ctaLabel = pick(banner.cta_label_en, banner.cta_label_ar);
+  // Home placements are full-width creatives: keep their own ratio (h-auto)
+  // and never stretch them; the strip variants keep their fixed boxes.
+  const isHome = variant === "home";
   const imageClass = cn(
     "w-full h-full object-fill",
     variantClasses[variant],
+    isHome && "h-auto object-contain",
   );
 
   return (
@@ -92,7 +105,20 @@ function PlacementBannerItem({
           alt={title || ""}
           width={750}
           height={200}
-          className={cn(imageClass, images.desktop ? "md:hidden" : "block")}
+          className={cn(
+            imageClass,
+            "max-md:h-auto max-md:object-contain",
+            images.desktop ? "md:hidden" : "block",
+          )}
+        />
+      )}
+      {/* The admin's banner text (title / subtitle / CTA) shown on the banner. */}
+      {isHome && (title || subtitle) && (
+        <SlideCaption
+          title={title || ""}
+          subtitle={subtitle}
+          ctaLabel={ctaLabel}
+          position="left"
         />
       )}
     </SponsoredLink>

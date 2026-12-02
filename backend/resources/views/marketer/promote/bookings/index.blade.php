@@ -43,14 +43,14 @@
         <table id="ad-bookings-table" class="w-full text-sm" style="width:100%">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-500">
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('marketer.promote.bookings_col_reference') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('marketer.promote.bookings_col_slot') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('marketer.promote.bookings_col_dates') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('marketer.promote.bookings_col_amount') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('marketer.promote.bookings_col_payment') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('marketer.promote.bookings_col_status') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('marketer.promote.bookings_col_creative_status') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold"></th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('marketer.promote.bookings_col_reference') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('marketer.promote.bookings_col_slot') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('marketer.promote.bookings_col_dates') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('marketer.promote.bookings_col_amount') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('marketer.promote.bookings_col_payment') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('marketer.promote.bookings_col_status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('marketer.promote.bookings_col_creative_status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100"></tbody>

@@ -73,8 +73,14 @@ $(document).on('change', '#gw-gateway-id', function () {
     }
 
     renderCredentialFields(fields);
+    toggleCodSettings($opt.data('code'));
     $('#gw-test-result').text('');
 });
+
+// COD-only settings (client note M1-3): wallet guarantee minimum + non-receipt deduction fee.
+function toggleCodSettings(gatewayCode) {
+    $('#gw-cod-settings').toggleClass('hidden', gatewayCode !== 'cod');
+}
 
 // ── Add modal ────────────────────────────────────────────────────────────────
 
@@ -100,6 +106,7 @@ $(document).on('click', '.btn-add-country-gateway', function () {
     });
 
     renderCredentialFields([]);
+    toggleCodSettings(null);
     $('#btn-test-gateway-connection').prop('disabled', true);
     $('#gw-test-result').text('');
     $('#gateway-modal').modal?.('open');
@@ -127,6 +134,9 @@ $(document).on('click', '.btn-edit-gateway', function () {
     $('#gw-sort-order').val(row.sort_order ?? 0);
     $('#gw-fee-pct').val(row.fee_pct ?? 0);
     $('#gw-fee-fixed').val(row.fee_fixed ?? 0);
+    $('#gw-cod-min-wallet-balance').val(row.cod_min_wallet_balance ?? '');
+    $('#gw-cod-non-receipt-fee').val(row.cod_non_receipt_fee ?? '');
+    toggleCodSettings(row.gateway_code);
 
     // Render credential fields from gateway's required_fields
     // (never pre-fill values — credentials are secret and never sent to client)
@@ -168,6 +178,11 @@ $('#gateway-form').on('submit', async function (e) {
         credentials:     Object.keys(credentials).length ? credentials : undefined,
         webhook_secret:  $('#gw-webhook-secret').val().trim() || null,
     };
+
+    if (!$('#gw-cod-settings').hasClass('hidden')) {
+        payload.cod_min_wallet_balance = parseFloat($('#gw-cod-min-wallet-balance').val()) || 0;
+        payload.cod_non_receipt_fee    = parseFloat($('#gw-cod-non-receipt-fee').val()) || 0;
+    }
 
     try {
         await api(url, method, payload);

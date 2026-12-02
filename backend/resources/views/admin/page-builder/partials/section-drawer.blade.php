@@ -5,18 +5,19 @@
      x-cloak
      x-on:open-section-drawer.window="open = true"
      x-on:close-section-drawer.window="open = false"
+     x-on:keydown.escape.window="open = false"
      class="fixed inset-0 z-50"
      style="display: none;">
 
     <div class="absolute inset-0 bg-black/30" x-on:click="open = false"></div>
 
-    <aside class="absolute right-0 top-0 h-full w-96 bg-white shadow-xl flex flex-col"
+    <aside class="absolute end-0 top-0 h-full w-96 max-w-full bg-white shadow-xl flex flex-col"
            x-transition:enter="transition transform ease-out duration-200"
-           x-transition:enter-start="translate-x-full"
+           x-transition:enter-start="translate-x-full rtl:-translate-x-full"
            x-transition:enter-end="translate-x-0"
            x-transition:leave="transition transform ease-in duration-150"
            x-transition:leave-start="translate-x-0"
-           x-transition:leave-end="translate-x-full">
+           x-transition:leave-end="translate-x-full rtl:-translate-x-full">
 
         <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
             <div>

@@ -34,7 +34,8 @@ const SellerCard = ({ productData }: Props) => {
     <div className="border border-border rounded-md mb-6">
       {/* "sold by" info */}
       <div className="p-4">
-        <Link href={`/seller/${seller.id}`}>
+        {/* Nawy platform listings have no seller page (id null): link to Nawy Options instead. */}
+        <Link href={seller.id ? `/seller/${seller.id}` : "/nawy-options"}>
           <div className="flex items-center gap-2">
             <div className="flex pace-items-center bg-gray-2 rounded-lg p-2">
               <StoreIcon />
@@ -52,7 +53,7 @@ const SellerCard = ({ productData }: Props) => {
               {!!seller?.rating_avg ? (
                 <div className="flex gap-1 items-center text-green">
                   <StarIcon className="fill-green w-4" />
-                  <p>{seller.rating_avg.toFixed(1)}</p>
+                  <p>{Number(seller.rating_avg).toFixed(1)}</p>
                   <Separator orientation="vertical" className={"mx-1"} />
                   <p className="text-gray">
                     {seller?.vendor_details?.positive_rating_pct}%{" "}
@@ -71,11 +72,11 @@ const SellerCard = ({ productData }: Props) => {
                 {seller.vendor_details?.item_as_shown_pct}%
               </p>
             </div>
-            {seller.vendor_details.partner_since_years && (
+            {seller.vendor_details?.partner_since_years && (
               <div className="flex items-center justify-between bg-gray-2 py-1 px-2 text-gray text-sm rounded-md">
                 <p>{t("partnerSince")}</p>
                 <p className="text-green font-bold">
-                  {/* {seller.vendor_details.partner_since_years}+ Y */}
+                  {/* {seller.vendor_details?.partner_since_years}+ Y */}
                   {seller?.vendor_details?.partner_since_years}+ Y
                 </p>
               </div>
@@ -100,23 +101,23 @@ const SellerCard = ({ productData }: Props) => {
           />
         )}
       </div>
-      {seller?.vendor_details.warranty_months &&
-        seller.vendor_details.easy_returns_enabled &&
-        seller.vendor_details.secure_payments_enabled && (
+      {seller?.vendor_details?.warranty_months &&
+        seller.vendor_details?.easy_returns_enabled &&
+        seller.vendor_details?.secure_payments_enabled && (
           <>
             <Separator />
             <div className="p-4 text-sm">
-              {seller?.vendor_details.warranty_months && (
+              {seller?.vendor_details?.warranty_months && (
                 <StanderWarrantyDialog
                   brandName={
                     productData.product.brand?.name?.[locale] as string
                   }
                   warrantyYears={
-                    seller.vendor_details.warranty_months
+                    seller.vendor_details?.warranty_months
                       ? Math.max(
                           1,
                           Math.round(
-                            Number(seller.vendor_details.warranty_months) / 12,
+                            Number(seller.vendor_details?.warranty_months) / 12,
                           ),
                         )
                       : 1
@@ -128,22 +129,22 @@ const SellerCard = ({ productData }: Props) => {
                     >
                       <ShieldCheckIcon className="w-5 h-5 text-gray shrink-0" />
                       <p>
-                        {Number(seller?.vendor_details.warranty_months) >= 12
+                        {Number(seller?.vendor_details?.warranty_months) >= 12
                           ? t("yearManufacturerWarranty", {
                               years: Math.round(
-                                Number(seller?.vendor_details.warranty_months) /
+                                Number(seller?.vendor_details?.warranty_months) /
                                   12,
                               ),
                             })
                           : t("monthWarranty", {
-                              value: seller.vendor_details.warranty_months,
+                              value: seller.vendor_details?.warranty_months,
                             })}
                       </p>
                     </button>
                   }
                 />
               )}
-              {seller.vendor_details.easy_returns_enabled && (
+              {seller.vendor_details?.easy_returns_enabled && (
                 <EasyReturnsDialog
                   trigger={
                     <button
@@ -156,7 +157,7 @@ const SellerCard = ({ productData }: Props) => {
                   }
                 />
               )}
-              {seller.vendor_details.secure_payments_enabled && (
+              {seller.vendor_details?.secure_payments_enabled && (
                 <div className="flex items-center gap-2">
                   <ShieldCheckIcon className="w-5 h-5 text-gray shrink-0" />
                   <p>{t("securePayments")}</p>

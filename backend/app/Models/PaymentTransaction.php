@@ -2,24 +2,28 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use App\Enums\PaymentTransactionStatus;
 use App\Enums\PaymentTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Str;
 
 class PaymentTransaction extends Model
 {
     // UUID is supplied by the payment gateway — do NOT auto-generate.
     protected $keyType = 'string';
+
     public $incrementing = false;
 
     protected function casts(): array
     {
         return [
-            'amount' => \App\Casts\DecimalMoney::class,
-            'gateway_amount' => \App\Casts\DecimalMoney::class,
-            'gateway_fee' => \App\Casts\DecimalMoney::class,
+            'amount' => DecimalMoney::class,
+            'gateway_amount' => DecimalMoney::class,
+            'gateway_fee' => DecimalMoney::class,
             'raw_request' => 'array',
             'raw_response' => 'array',
             'processed_at' => 'datetime',
@@ -53,6 +57,22 @@ class PaymentTransaction extends Model
         'note',
         'processed_at',
     ];
+
+    /** Translated gateway name for admin screens, reusing the existing gateway / payment-method labels. */
+    public static function gatewayLabel(?string $gateway): string
+    {
+        if ($gateway === null || $gateway === '') {
+            return '—';
+        }
+
+        foreach (['admin.transactions.gateway_'.$gateway, 'admin.orders.payment_'.$gateway] as $key) {
+            if (Lang::has($key)) {
+                return __($key);
+            }
+        }
+
+        return Str::headline($gateway);
+    }
 
     public function order(): BelongsTo
     {

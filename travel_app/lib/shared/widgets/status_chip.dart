@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 
-enum StatusChipType { booking, package, campaign, inquiry, bankAccount }
+enum StatusChipType { booking, package, campaign, inquiry, bankAccount, agency }
 
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status, this.type = StatusChipType.booking});
@@ -23,6 +25,8 @@ class StatusChip extends StatelessWidget {
     'pending_review': AppColors.warning,
     'active': AppColors.success,
     'inactive': AppColors.error,
+    'rejected': AppColors.error,
+    'expired': AppColors.textSecondary,
     'sold_out': Colors.orange,
     'withdrawn': AppColors.textSecondary,
   };
@@ -31,6 +35,7 @@ class StatusChip extends StatelessWidget {
     'draft': AppColors.textSecondary,
     'pending_admin': AppColors.warning,
     'active': AppColors.success,
+    'auto_approved': AppColors.success,
     'paused': Colors.orange,
     'completed': AppColors.accent,
     'rejected': AppColors.error,
@@ -49,6 +54,12 @@ class StatusChip extends StatelessWidget {
     'rejected': AppColors.error,
   };
 
+  static const Map<String, Color> _agency = {
+    'pending': AppColors.warning,
+    'active': AppColors.success,
+    'suspended': AppColors.error,
+  };
+
   Color get _color {
     final map = switch (type) {
       StatusChipType.booking => _booking,
@@ -56,6 +67,7 @@ class StatusChip extends StatelessWidget {
       StatusChipType.campaign => _campaign,
       StatusChipType.inquiry => _inquiry,
       StatusChipType.bankAccount => _bankAccount,
+      StatusChipType.agency => _agency,
     };
     return map[status] ?? AppColors.textSecondary;
   }
@@ -71,7 +83,7 @@ class StatusChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(
-        status.replaceAll('_', ' '),
+        statusLabel(context.l10n, status),
         style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
       ),
     );

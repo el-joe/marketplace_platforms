@@ -16,11 +16,16 @@ use App\Models\MarketplaceShippingRule;
 use App\Models\StorageFeeFreePeriodRule;
 use App\Models\Warehouse;
 use App\Models\WarehouseInventory;
+use App\Services\Fbn\InboundProcessingFeeService;
 use App\Services\Fbn\StorageFeeRecalculationService;
 use App\Services\Fbn\StorageFeeStatusService;
 use App\Services\Inventory\InventoryService;
 use App\Support\Bilingual;
+use App\Support\Money;
 use App\Traits\HasDataTable;
+use App\Traits\HasExport;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,17 +33,23 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FbnController extends Controller
 {
     use HasDataTable;
+    use HasExport;
 
     // ══════════════════════════════════════════════════════════════════════════
     // FBN INBOUND REQUESTS
     // ══════════════════════════════════════════════════════════════════════════
 
-    public function inboundIndex(): View
+    public function inboundIndex(Request $request): View|StreamedResponse
     {
+        if ($request->filled('export')) {
+            return $this->exportInbound($request);
+        }
+
         $stats = [
             'total' => FbnInboundRequest::count(),
             'draft' => FbnInboundRequest::where('status', FbnInboundRequestStatus::Draft)->count(),
@@ -64,23 +75,7 @@ class FbnController extends Controller
 
     public function inboundDatatable(Request $request): JsonResponse
     {
-        $query = FbnInboundRequest::query()
-            ->select([
-                'fbn_inbound_requests.*',
-                'vendors.store_name as vendor_name',
-                'warehouses.name as warehouse_name',
-                'warehouses.code as warehouse_code',
-            ])
-            ->join('vendors', 'vendors.id', '=', 'fbn_inbound_requests.vendor_id')
-            ->join('warehouses', 'warehouses.id', '=', 'fbn_inbound_requests.warehouse_id')
-            ->with(['vendorListing.productVariant.product']);
-
-        if ($request->filled('status')) {
-            $query->where('fbn_inbound_requests.status', $request->status);
-        }
-        if ($request->filled('warehouse_id')) {
-            $query->where('fbn_inbound_requests.warehouse_id', $request->warehouse_id);
-        }
+        $query = $this->buildInboundQuery($request);
 
         return $this->dataTableResponse($request, $query, $this->datatableColumns([
             'fbn_inbound_requests.request_number',
@@ -113,12 +108,28 @@ class FbnController extends Controller
                 'warehouse' => '<span class="text-xs">'.e($row->warehouse_name).' <span class="badge badge-secondary">'.$row->warehouse_code.'</span></span>',
                 'qty' => $row->quantity_requested.' / <span class="text-green-600 font-semibold">'.$row->quantity_received.'</span>',
                 'status' => $statusBadge,
-                'expected' => $row->expected_arrival?->format('d M Y') ?? '—',
+                'expected' => $row->expected_arrival?->translatedFormat('d M Y') ?? '—',
                 'tracking' => $row->tracking_number ? '<span class="font-mono text-xs">'.e($row->tracking_number).'</span>' : '—',
-                'created_at' => admin_tz($row->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($row->created_at)?->translatedFormat('d M Y'),
+                'processing_fee' => $this->inboundFeeCell($row),
                 'actions' => $actions,
             ];
         });
+    }
+
+    /** M1-04: "Processing fee" cell — amount, "Free window" badge, or a dash when no fee applied. */
+    private function inboundFeeCell(FbnInboundRequest $row): string
+    {
+        $fee = $row->processingFee;
+        if (! $fee) {
+            return '<span class="text-gray-400">—</span>';
+        }
+        if ($fee->waived) {
+            return '<span class="badge badge-info">'.e($fee->statusLabel()).'</span>';
+        }
+
+        return '<span class="font-semibold" dir="ltr">'.e(Money::format($fee->amount).' '.$fee->currency).'</span>'
+            .' <span class="badge badge-'.$fee->statusColor().'">'.e($fee->statusLabel()).'</span>';
     }
 
     public function approveInbound(Request $request, FbnInboundRequest $inboundRequest): JsonResponse
@@ -190,8 +201,9 @@ class FbnController extends Controller
         ]);
 
         $arrivedAt = now();
+        $fee = null;
 
-        DB::transaction(function () use ($inboundRequest, $data, $arrivedAt) {
+        DB::transaction(function () use ($inboundRequest, $data, $arrivedAt, &$fee) {
             $inboundRequest->update([
                 'status' => FbnInboundRequestStatus::Received,
                 'quantity_received' => $data['quantity_received'],
@@ -224,32 +236,134 @@ class FbnController extends Controller
                 }
                 $inventory->save();
             }
+
+            // M1-04: charge the inbound processing fee (or record the free-window receipt) in the same transaction.
+            $fee = app(InboundProcessingFeeService::class)->chargeForReceipt($inboundRequest->refresh());
         });
 
-        return response()->json(['success' => true, 'message' => 'Items received and inventory updated.']);
+        $message = __('admin.fbn_inbound_fees.received_message');
+        if ($fee) {
+            $message .= ' '.($fee->waived
+                ? __('admin.fbn_inbound_fees.received_fee_free')
+                : __('admin.fbn_inbound_fees.received_fee_charged', ['amount' => Money::format($fee->amount), 'currency' => $fee->currency]));
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'fee' => $fee ? ['amount' => (float) $fee->amount, 'currency' => $fee->currency, 'waived' => $fee->waived, 'waive_reason' => $fee->waive_reason] : null,
+        ]);
+    }
+
+    /**
+     * M1-04: the processing fee the receive modal shows before the admin confirms the receipt.
+     */
+    public function inboundFeePreview(Request $request, FbnInboundRequest $inboundRequest, InboundProcessingFeeService $fees): JsonResponse
+    {
+        $quantity = max(1, min((int) $request->query('qty', $inboundRequest->quantity_requested), (int) $inboundRequest->quantity_requested));
+        $setting = $inboundRequest->vendor_id ? $fees->settingFor($inboundRequest->warehouse) : null;
+
+        if (! $setting || ! $setting->is_enabled) {
+            return response()->json(['text' => __('admin.fbn_inbound_fees.preview_none')]);
+        }
+
+        $probe = $inboundRequest->replicate();
+        $probe->received_at = now();
+        $quote = $fees->quote($setting, $inboundRequest, $quantity, $fees->windowDateFor($setting, $probe));
+
+        return response()->json([
+            'text' => $quote['free']
+                ? __('admin.fbn_inbound_fees.preview_free')
+                : __('admin.fbn_inbound_fees.preview_amount', ['amount' => Money::format($quote['amount']), 'currency' => $quote['currency']]),
+            'quote' => $quote,
+        ]);
+    }
+
+    /**
+     * Inbound requests query shared by the datatable and the export.
+     */
+    private function buildInboundQuery(Request $request): Builder
+    {
+        $query = FbnInboundRequest::query()
+            ->select([
+                'fbn_inbound_requests.*',
+                'vendors.store_name as vendor_name',
+                'warehouses.name as warehouse_name',
+                'warehouses.code as warehouse_code',
+            ])
+            ->join('vendors', 'vendors.id', '=', 'fbn_inbound_requests.vendor_id')
+            ->join('warehouses', 'warehouses.id', '=', 'fbn_inbound_requests.warehouse_id')
+            ->with(['vendorListing.productVariant.product', 'processingFee']);
+
+        if ($request->filled('status')) {
+            $query->where('fbn_inbound_requests.status', $request->status);
+        }
+        if ($request->filled('warehouse_id')) {
+            $query->where('fbn_inbound_requests.warehouse_id', $request->warehouse_id);
+        }
+
+        return $query;
+    }
+
+    private function exportInbound(Request $request): StreamedResponse
+    {
+        $requests = $this->buildInboundQuery($request)->orderByDesc('fbn_inbound_requests.created_at')->get();
+
+        $headers = [
+            __('admin.fbn_section.export_request_number'),
+            __('admin.fbn_section.export_vendor'),
+            __('admin.fbn_section.export_product'),
+            __('admin.fbn_section.export_warehouse'),
+            __('admin.fbn_section.export_qty_requested'),
+            __('admin.fbn_section.export_qty_received'),
+            __('admin.fbn_section.export_status'),
+            __('admin.fbn_section.export_expected_arrival'),
+            __('admin.fbn_section.export_tracking'),
+            __('admin.fbn_section.export_created_at'),
+        ];
+
+        $rows = $requests->map(fn (FbnInboundRequest $row) => [
+            $row->request_number,
+            $row->vendor_name,
+            $row->vendorListing?->productVariant?->product?->name_en ?? '—',
+            trim($row->warehouse_name.' '.$row->warehouse_code),
+            $row->quantity_requested,
+            $row->quantity_received,
+            $row->statusLabel(),
+            $row->expected_arrival?->translatedFormat('d M Y') ?? '—',
+            $row->tracking_number ?? '—',
+            admin_tz($row->created_at)?->translatedFormat('d M Y'),
+        ]);
+
+        $title = __('admin.fbn_section.export_inbound_title');
+
+        return match ($request->input('export')) {
+            'excel' => $this->exportExcel('fbn_inbound_requests', $headers, $rows),
+            'csv' => $this->exportCsv('fbn_inbound_requests', $headers, $rows),
+            'word' => $this->exportWord('fbn_inbound_requests', $title, $rows),
+            'pdf' => $this->exportPdf('fbn_inbound_requests', $title, $rows, $headers),
+            default => abort(400, __('common.invalid_export_format')),
+        };
     }
 
     // ══════════════════════════════════════════════════════════════════════════
     // FBN STORAGE FEES
     // ══════════════════════════════════════════════════════════════════════════
 
-    public function storageFeesIndex(): View
+    public function storageFeesIndex(Request $request): View|StreamedResponse
     {
-        $stats = [
-            'total' => FbnStorageFee::count(),
-            'pending' => FbnStorageFee::where('status', FbnStorageFeeStatus::Pending)->count(),
-            'invoiced' => FbnStorageFee::where('status', FbnStorageFeeStatus::Invoiced)->count(),
-            'paid' => FbnStorageFee::where('status', FbnStorageFeeStatus::Paid)->count(),
-            'pending_revenue' => FbnStorageFee::where('status', FbnStorageFeeStatus::Pending)->sum('total_fee'),
-            'paid_revenue' => FbnStorageFee::where('status', FbnStorageFeeStatus::Paid)->sum('total_fee'),
-            'currency' => FbnStorageFee::query()->value('currency') ?? '',
-        ];
+        if ($request->filled('export')) {
+            return $this->exportStorageFees($request);
+        }
+
+        $stats = $this->storageFeeStats();
 
         // Distinct months for filter
-        $months = FbnStorageFee::selectRaw('DATE_FORMAT(month, "%Y-%m-01") as month_key, DATE_FORMAT(month, "%M %Y") as month_label')
-            ->groupBy('month_key', 'month_label')
+        $months = FbnStorageFee::selectRaw('DATE_FORMAT(month, "%Y-%m-01") as month_key')
+            ->groupBy('month_key')
             ->orderByDesc('month_key')
-            ->get();
+            ->get()
+            ->each(fn ($month) => $month->month_label = Carbon::parse($month->month_key)->translatedFormat('F Y'));
 
         return view('admin.fbn.storage-fees.index', [
             'breadcrumbs' => [
@@ -262,26 +376,47 @@ class FbnController extends Controller
         ]);
     }
 
+    /**
+     * KPI figures shown above the storage fees table.
+     *
+     * @return array{total: int, pending: int, invoiced: int, paid: int, pending_revenue: float|int|string, paid_revenue: float|int|string, currency: string}
+     */
+    private function storageFeeStats(): array
+    {
+        return [
+            'total' => FbnStorageFee::count(),
+            'pending' => FbnStorageFee::where('status', FbnStorageFeeStatus::Pending)->count(),
+            'invoiced' => FbnStorageFee::where('status', FbnStorageFeeStatus::Invoiced)->count(),
+            'paid' => FbnStorageFee::where('status', FbnStorageFeeStatus::Paid)->count(),
+            'pending_revenue' => FbnStorageFee::where('status', FbnStorageFeeStatus::Pending)->sum('total_fee'),
+            'paid_revenue' => FbnStorageFee::where('status', FbnStorageFeeStatus::Paid)->sum('total_fee'),
+            'currency' => FbnStorageFee::query()->value('currency') ?? '',
+        ];
+    }
+
+    /**
+     * KPI figures formatted exactly like the Blade cards, keyed by `data-stat` attribute.
+     *
+     * @return array<string, string>
+     */
+    private function storageFeeStatsDisplay(): array
+    {
+        $stats = $this->storageFeeStats();
+        $currency = $stats['currency'] ? ' '.$stats['currency'] : '';
+
+        return [
+            'total' => number_format($stats['total']),
+            'pending' => number_format($stats['pending']),
+            'invoiced' => number_format($stats['invoiced']),
+            'paid' => number_format($stats['paid']),
+            'pending_revenue' => Money::format($stats['pending_revenue']).$currency,
+            'paid_revenue' => Money::format($stats['paid_revenue']).$currency,
+        ];
+    }
+
     public function storageFeesDatatable(Request $request): JsonResponse
     {
-        $query = FbnStorageFee::query()
-            ->select([
-                'fbn_storage_fees.*',
-                'vendors.store_name as vendor_name',
-                Bilingual::column('products.name', null, 'product_name'),
-            ])
-            ->join('vendors', 'vendors.id', '=', 'fbn_storage_fees.vendor_id')
-            ->leftJoin('warehouse_inventories', 'warehouse_inventories.id', '=', 'fbn_storage_fees.warehouse_inventory_id')
-            ->leftJoin('vendor_listings', 'vendor_listings.id', '=', 'warehouse_inventories.vendor_listing_id')
-            ->leftJoin('product_variants', 'product_variants.id', '=', 'vendor_listings.product_variant_id')
-            ->leftJoin('products', 'products.id', '=', 'product_variants.product_id');
-
-        if ($request->filled('status')) {
-            $query->where('fbn_storage_fees.status', $request->status);
-        }
-        if ($request->filled('month')) {
-            $query->whereDate('fbn_storage_fees.month', $request->month);
-        }
+        $query = $this->buildStorageFeesQuery($request);
 
         $canRevert = (bool) $request->user('admin')?->can(StorageFeeStatusService::REVERT_PERMISSION);
 
@@ -312,7 +447,7 @@ class FbnController extends Controller
                 'chargeable_weight' => number_format($row->chargeable_weight_grams),
                 'free_days' => number_format($row->free_days_applied),
                 'days_in_storage' => number_format($row->days_in_storage),
-                'stored_since' => $row->stored_since ? $row->stored_since->format('d M Y') : '—',
+                'stored_since' => $row->stored_since ? $row->stored_since->translatedFormat('d M Y') : '—',
                 'in_free_period' => $row->within_free_period
                     ? '<span class="badge badge-success">'.__('admin.yes').'</span>'
                     : '<span class="badge badge-secondary">'.__('admin.no').'</span>',
@@ -322,6 +457,76 @@ class FbnController extends Controller
                 'actions' => $actions,
             ];
         });
+    }
+
+    /**
+     * Storage fees query shared by the datatable and the export.
+     */
+    private function buildStorageFeesQuery(Request $request): Builder
+    {
+        $query = FbnStorageFee::query()
+            ->select([
+                'fbn_storage_fees.*',
+                'vendors.store_name as vendor_name',
+                Bilingual::column('products.name', null, 'product_name'),
+            ])
+            ->join('vendors', 'vendors.id', '=', 'fbn_storage_fees.vendor_id')
+            ->leftJoin('warehouse_inventories', 'warehouse_inventories.id', '=', 'fbn_storage_fees.warehouse_inventory_id')
+            ->leftJoin('vendor_listings', 'vendor_listings.id', '=', 'warehouse_inventories.vendor_listing_id')
+            ->leftJoin('product_variants', 'product_variants.id', '=', 'vendor_listings.product_variant_id')
+            ->leftJoin('products', 'products.id', '=', 'product_variants.product_id');
+
+        if ($request->filled('status')) {
+            $query->where('fbn_storage_fees.status', $request->status);
+        }
+        if ($request->filled('month')) {
+            $query->whereDate('fbn_storage_fees.month', $request->month);
+        }
+
+        return $query;
+    }
+
+    private function exportStorageFees(Request $request): StreamedResponse
+    {
+        $fees = $this->buildStorageFeesQuery($request)->orderByDesc('fbn_storage_fees.month')->get();
+
+        $headers = [
+            __('admin.fbn_section.export_vendor'),
+            __('admin.fbn_section.export_product'),
+            __('admin.fbn_section.export_month'),
+            __('admin.fbn_section.export_units_stored'),
+            __('admin.fbn_section.export_chargeable_weight'),
+            __('admin.fbn_section.export_days_in_storage'),
+            __('admin.fbn_section.export_free_days'),
+            __('admin.fbn_section.export_rate'),
+            __('admin.fbn_section.export_total_fee'),
+            __('admin.fbn_section.export_currency'),
+            __('admin.fbn_section.export_status'),
+        ];
+
+        $rows = $fees->map(fn (FbnStorageFee $row) => [
+            $row->vendor_name,
+            $row->product_name ?? '—',
+            $row->monthLabel(),
+            $row->units_stored,
+            $row->chargeable_weight_grams,
+            $row->days_in_storage,
+            $row->free_days_applied,
+            number_format((float) $row->rate_per_unit, 2),
+            number_format((float) $row->total_fee, 2),
+            $row->currency,
+            $row->status->label(),
+        ]);
+
+        $title = __('admin.fbn_section.export_storage_fees_title');
+
+        return match ($request->input('export')) {
+            'excel' => $this->exportExcel('fbn_storage_fees', $headers, $rows),
+            'csv' => $this->exportCsv('fbn_storage_fees', $headers, $rows),
+            'word' => $this->exportWord('fbn_storage_fees', $title, $rows),
+            'pdf' => $this->exportPdf('fbn_storage_fees', $title, $rows, $headers),
+            default => abort(400, __('common.invalid_export_format')),
+        };
     }
 
     public function storageFeesGenerationStatus(Request $request): JsonResponse
@@ -350,7 +555,11 @@ class FbnController extends Controller
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         }
 
-        return response()->json(['success' => true, 'message' => __('admin.fbn_section.status_updated')]);
+        return response()->json([
+            'success' => true,
+            'message' => __('admin.fbn_section.status_updated'),
+            'stats' => $this->storageFeeStatsDisplay(),
+        ]);
     }
 
     public function revertStorageFeeStatus(Request $request, FbnStorageFee $fee, StorageFeeStatusService $statusService): JsonResponse
@@ -371,6 +580,7 @@ class FbnController extends Controller
             'success' => true,
             'message' => __('admin.fbn_section.status_reverted', ['status' => $fee->status->label()]),
             'status' => $fee->status->value,
+            'stats' => $this->storageFeeStatsDisplay(),
         ]);
     }
 

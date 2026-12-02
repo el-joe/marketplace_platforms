@@ -60,6 +60,7 @@
                             <th class="px-3 py-2 text-start font-medium text-gray-500">{{ __('marketing_fees.country') }}</th>
                             <th class="px-3 py-2 text-start font-medium text-gray-500">{{ __('marketing_fees.fixed_amount') }}</th>
                             <th class="px-3 py-2 text-start font-medium text-gray-500">{{ __('marketing_fees.fixed_percentage') }}</th>
+                            <th class="px-3 py-2 text-start font-medium text-gray-500">{{ __('marketing_fees.scope.applies_to') }}</th>
                             <th class="px-3 py-2"></th>
                         </tr>
                     </thead>
@@ -73,6 +74,28 @@
                                     <td class="px-3 py-2 text-gray-900">{{ app()->getLocale() === 'ar' ? $country->name_ar : $country->name_en }} <span class="text-xs text-gray-400">{{ $country->currency_code }}</span></td>
                                     <td class="px-3 py-2"><input type="number" min="0" step="0.0001" name="fixed_amount" value="{{ $row?->fixed_amount ?? 0 }}" class="w-28 {{ $input }}" @disabled(! $canEdit)></td>
                                     <td class="px-3 py-2"><input type="number" min="0" max="100" step="0.0001" name="fixed_percentage" value="{{ $row?->fixed_percentage ?? 0 }}" class="w-28 {{ $input }}" @disabled(! $canEdit)></td>
+                                    @php
+                                        $rowTypes = (array) ($row?->applies_to_types ?? []);
+                                        $rowVerticals = $row?->applies_to_verticals;
+                                    @endphp
+                                    <td class="px-3 py-2 align-top" x-data="{ mode: @js($row?->applies_to_mode ?? 'all'), vScoped: @js($rowVerticals !== null) }" data-fixed-scope>
+                                        <select name="applies_to_mode" x-model="mode" class="{{ $input }} text-xs" @disabled(! $canEdit)>
+                                            @foreach (['all', 'selected', 'all_except'] as $mode)
+                                                <option value="{{ $mode }}">{{ __('marketing_fees.scope.modes.'.$mode) }}</option>
+                                            @endforeach
+                                        </select>
+                                        <div x-show="mode !== 'all'" x-cloak class="mt-1 flex flex-wrap gap-2 text-xs">
+                                            @foreach ($types as $type)
+                                                <label class="inline-flex items-center gap-1"><input type="checkbox" name="applies_to_types[]" value="{{ $type->value }}" @checked(in_array($type->value, $rowTypes, true)) @disabled(! $canEdit) class="rounded border-gray-300"> {{ $type->label() }}</label>
+                                            @endforeach
+                                        </div>
+                                        <label class="mt-2 flex items-center gap-1 text-xs text-gray-600"><input type="checkbox" name="verticals_scoped" value="1" x-model="vScoped" @disabled(! $canEdit) class="rounded border-gray-300"> {{ __('marketing_fees.scope.limit_verticals') }}</label>
+                                        <div x-show="vScoped" x-cloak class="mt-1 flex flex-wrap gap-2 text-xs">
+                                            @foreach ($verticals as $vertical)
+                                                <label class="inline-flex items-center gap-1"><input type="checkbox" name="applies_to_verticals[]" value="{{ $vertical->value }}" @checked(in_array($vertical->value, (array) $rowVerticals, true)) @disabled(! $canEdit) class="rounded border-gray-300"> {{ $vertical->label() }}</label>
+                                            @endforeach
+                                        </div>
+                                    </td>
                                     <td class="px-3 py-2">@if ($canEdit)<button type="submit" class="{{ $btn }}">{{ __('common.save') }}</button>@endif</td>
                                 </form>
                             </tr>
@@ -88,7 +111,7 @@
                 <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                     <h2 class="text-lg font-semibold text-gray-900 mb-1">{{ __('marketing_fees.add_rule') }}</h2>
                     <p class="text-xs text-gray-500 mb-4">{{ __('marketing_fees.variable_hint') }}</p>
-                    <form method="POST" action="{{ route('admin.marketing-fees.update-variable') }}" class="grid gap-4 md:grid-cols-3" x-data="{ all: false }">
+                    <form method="POST" action="{{ route('admin.marketing-fees.update-variable') }}" class="grid gap-4 md:grid-cols-3" x-data="{ mode: @js(old('types_mode', 'all')) }">
                         @csrf
                         <div>
                             <label class="block text-xs text-gray-500 mb-1">{{ __('marketing_fees.country') }}</label>
@@ -102,17 +125,21 @@
                             <x-form.async-select name="category_id" :label="__('marketing_fees.category')" :placeholder="__('marketing_fees.category_placeholder')"
                                 :search-url="route('admin.marketing-fees.categories')" :min-length="0" required />
                         </div>
-                        <div>
+                        <div class="md:col-span-3" data-variable-scope>
                             <label class="block text-xs text-gray-500 mb-1">{{ __('marketing_fees.type') }}</label>
-                            <select name="fulfillment_type" :disabled="all" class="w-full {{ $input }}">
-                                <option value="">{{ __('marketing_fees.type_placeholder') }}</option>
-                                @foreach ($types as $type)
-                                    <option value="{{ $type->value }}" @selected(old('fulfillment_type') === $type->value)>{{ $type->label() }}</option>
+                            <div class="inline-flex flex-wrap rounded-lg border overflow-hidden text-xs">
+                                @foreach (['all', 'selected', 'all_except'] as $mode)
+                                    <label class="px-3 py-1.5 cursor-pointer border-e last:border-e-0" :class="mode === '{{ $mode }}' ? 'bg-gray-900 text-white' : 'bg-white text-gray-700'">
+                                        <input type="radio" class="sr-only" name="types_mode" value="{{ $mode }}" x-model="mode"> {{ __('marketing_fees.scope.modes.'.$mode) }}
+                                    </label>
                                 @endforeach
-                            </select>
-                            <label class="mt-2 flex items-center gap-2 text-xs text-gray-600">
-                                <input type="checkbox" name="all_types" value="1" x-model="all" class="rounded border-gray-300"> {{ __('marketing_fees.all_types') }}
-                            </label>
+                            </div>
+                            <div x-show="mode !== 'all'" x-cloak class="mt-2 flex flex-wrap gap-3 text-xs">
+                                @foreach ($types as $type)
+                                    <label class="inline-flex items-center gap-1"><input type="checkbox" name="types[]" value="{{ $type->value }}" @checked(in_array($type->value, (array) old('types', []), true)) class="rounded border-gray-300"> {{ $type->label() }}</label>
+                                @endforeach
+                            </div>
+                            <p x-show="mode === 'all_except'" x-cloak class="mt-1 text-xs text-gray-500">{{ __('marketing_fees.scope.except_hint') }}</p>
                         </div>
                         <div>
                             <label class="block text-xs text-gray-500 mb-1">{{ __('marketing_fees.fixed_amount') }}</label>
@@ -157,7 +184,9 @@
                                 <tr>
                                     <td class="px-3 py-2">{{ app()->getLocale() === 'ar' ? $row->country?->name_ar : $row->country?->name_en }}</td>
                                     <td class="px-3 py-2">{{ $row->category?->name }}</td>
-                                    <td class="px-3 py-2">{{ $row->fulfillment_type->label() }}</td>
+                                    <td class="px-3 py-2">{{ $row->fulfillment_type->label() }}
+                                        @if ($row->is_excluded)<span class="ms-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">{{ __('marketing_fees.scope.excluded') }}</span>@endif
+                                    </td>
                                     <td class="px-3 py-2">{{ $row->fixed_amount }}</td>
                                     <td class="px-3 py-2">{{ $row->percentage }}%</td>
                                     <td class="px-3 py-2">

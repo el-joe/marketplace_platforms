@@ -92,7 +92,7 @@
     </section>
 
     <div class="flex gap-3">
-        <button class="px-5 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm">{{ __('marketer.save') }}</button>
+        <button class="px-5 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">{{ __('marketer.save') }}</button>
         <a href="{{ route('marketer.classified-listings.index') }}" class="px-5 py-2 border rounded-lg text-sm">{{ __('marketer.cancel') }}</a>
     </div>
 </form>

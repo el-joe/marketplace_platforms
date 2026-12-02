@@ -31,6 +31,8 @@ return [
         'travel' => env('APP_TRAVEL_SUBDOMAIN', 'travel-agency'),
         'carrier' => env('APP_CARRIER_SUBDOMAIN', 'carrier'),
         'marketer' => env('APP_MARKETER_SUBDOMAIN', 'marketer'),
+        // M1-02 in-store cashier panel; no .env variable (owner rule) — the name is fixed.
+        'pos' => 'pos',
     ],
 
     /*

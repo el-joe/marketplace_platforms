@@ -2,6 +2,7 @@
 
 namespace App\Http\Responses;
 
+use App\Support\ApiLocale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -10,6 +11,10 @@ class ApiResponse
 {
     public static function success(mixed $data = null, string $message = 'Success', int $code = 200): JsonResponse
     {
+        if ($message === 'Success') {
+            $message = ApiLocale::trans('api.success');
+        }
+
         $payload = ['success' => true, 'message' => $message];
 
         if ($data !== null) {
@@ -23,7 +28,7 @@ class ApiResponse
     {
         $payload = ['success' => false, 'message' => $message];
 
-        if (!empty($errors)) {
+        if (! empty($errors)) {
             $payload['errors'] = $errors;
         }
 

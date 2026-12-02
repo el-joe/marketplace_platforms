@@ -9,6 +9,7 @@ import TopBannerSlides from "./top-banner-slides";
 import { useCartContext } from "@/src/providers/cart-provider";
 import { Skeleton } from "@/src/components/ui/skeleton";
 import CheckoutButton from "./checkout-button";
+import NawyOptionsUpsell from "./nawy-options-upsell";
 
 export default function Cart() {
   const { cart, isLoading } = useCartContext();
@@ -30,6 +31,8 @@ export default function Cart() {
             <div className="flex gap-4 flex-col md:flex-row lg:gap-8 flex-wrap px-4 lg:px-0 w-full">
               <div className="flex flex-col gap-8 flex-1s md:w-[440px] lg:w-[calc(100%-(428px+32px))]">
                 <CartItems />
+                {/* M1-01: always shown while the cart has items (mobile + desktop) */}
+                <NawyOptionsUpsell />
                 <SuggestedProductsSection />
               </div>
               <div className="flex flex-col gap-8 flex-1 md:min-w-[260px] lg:w-[428px] lg:min-w-[428px]">

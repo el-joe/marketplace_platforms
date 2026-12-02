@@ -26,6 +26,10 @@ import FloatingProductSummary from "./floating-product-summary";
 import InlineBannerSlot from "./inline-banner-slot";
 import SmallScreenHeader from "./small-screen-header";
 import SmallScreenPrice from "./small-screen-price";
+import TryOn from "./try-on";
+import CartButton from "./cart-button";
+import CustomMeasurements from "./custom-measurements";
+import { CustomMeasurementsProvider } from "./custom-measurements/helpers/custom-measurements-context";
 
 export default async function ProductView({ slug }: { slug: string }) {
   const t = await getTranslations("productView");
@@ -36,6 +40,13 @@ export default async function ProductView({ slug }: { slug: string }) {
       {productData.cross_sell_ad && <AdBar ad={productData.cross_sell_ad} />}
       <div className="container">
         <WarrantySelectionProvider productData={productData}>
+          <CustomMeasurementsProvider
+            attributes={
+              productData.product.has_custom_attributes
+                ? (productData.product.custom_attributes ?? [])
+                : []
+            }
+          >
           {/* breadcrumb */}
           <Breadcrumb
             list={[
@@ -58,6 +69,20 @@ export default async function ProductView({ slug }: { slug: string }) {
             {/* product images preview - col one */}
             <div className="lg:col-span-8 lg:sticky top-28">
               <ProductImagesPreview product={productData} />
+              {/* M2-10 virtual try-on (shown only when the category has a live try-on type) */}
+              <TryOn
+                listingId={productData.listing.listing_id}
+                listingType={resolveListingType(productData.listing)}
+              >
+                <CartButton
+                  listingId={productData.listing.listing_id}
+                  listingType={resolveListingType(productData.listing)}
+                  hasCustomAttributes={!!productData.product.has_custom_attributes}
+                  customAttributes={productData.product.custom_attributes ?? []}
+                  sizeGuide={productData.product.size_guide}
+                  sizeGuideImage={productData.product.size_guide_image}
+                />
+              </TryOn>
             </div>
             {/* col two */}
             <div className="lg:col-span-9">
@@ -93,8 +118,21 @@ export default async function ProductView({ slug }: { slug: string }) {
               {!!productData.product_attributes.length && (
                 <>
                   <Separator className={"hidden md:block my-6"} />
-                  <Variants variantsData={productData.product_attributes} />
+                  <Variants
+                    variantsData={productData.product_attributes}
+                    sizeGuide={productData.product.size_guide}
+                  />
                 </>
+              )}
+              {/* M2-34: measurements entered here, before add-to-cart (not in the cart) */}
+              {!!productData.product.has_custom_attributes && (
+                <div className="mt-4 md:mt-6">
+                  <CustomMeasurements
+                    productId={productData.product.id}
+                    sizeGuide={productData.product.size_guide}
+                    sizeGuideImage={productData.product.size_guide_image}
+                  />
+                </div>
               )}
               {!!productData.warranty_plans.length && (
                 <>
@@ -172,6 +210,7 @@ export default async function ProductView({ slug }: { slug: string }) {
           <FloatingProductSummary product={productData} />
           {/* added to cart side sheet */}
           <AddedToCartSheet productData={productData} />
+          </CustomMeasurementsProvider>
         </WarrantySelectionProvider>
       </div>
     </>

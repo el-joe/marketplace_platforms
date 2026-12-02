@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/account/data/account_models.dart';
+import '../../features/ai/ui/assistant_screen.dart';
+import '../../features/ai/ui/image_search.dart';
 import '../../features/account/ui/account_screen.dart';
 import '../../features/account/ui/activity_screens.dart';
 import '../../features/account/ui/addresses_screen.dart';
@@ -33,9 +35,11 @@ import '../../features/deals/ui/deals_screen.dart';
 import '../../features/debug/ui/widget_gallery_screen.dart';
 import '../../features/home/ui/home_screen.dart';
 import '../../features/listing/ui/listing_screen.dart';
+import '../../features/loyalty/ui/nawy_card_screen.dart';
 import '../../features/product/ui/product_screen.dart';
 import '../../features/product/ui/reviews_screen.dart';
 import '../../features/search/ui/search_screen.dart';
+import '../../features/seller/ui/seller_screen.dart';
 import '../../features/wishlist/ui/wishlist_screen.dart';
 import '../../features/verticals/ui/classifieds_screens.dart';
 import '../../features/verticals/ui/giftcard_store_screens.dart';
@@ -48,6 +52,9 @@ import '../../features/shell/ui/main_shell.dart';
 import '../../features/splash/ui/splash_screen.dart';
 import '../config/site_controller.dart';
 import '../widgets/placeholder_page.dart';
+import '../../features/account/ui/special_requests_screens.dart';
+import '../../features/links/ui/short_link_screen.dart';
+import 'app_links.dart';
 import 'routes.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -107,17 +114,6 @@ class _RouterRefresh extends ChangeNotifier {
   }
 }
 
-GoRoute _ph(String path, String title, String phase, {List<RouteBase> routes = const [], bool root = false}) => GoRoute(
-      path: path,
-      parentNavigatorKey: root ? rootNavigatorKey : null,
-      routes: routes,
-      // TODO(phase): placeholder until the owning phase builds the screen.
-      builder: (context, state) => PlaceholderPage(title: title, phase: phase, params: {
-        ...state.pathParameters,
-        ...state.uri.queryParameters,
-      }),
-    );
-
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
   ref.onDispose(refresh.dispose);
@@ -127,12 +123,16 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: Routes.home,
     refreshListenable: refresh,
     debugLogDiagnostics: false,
-    redirect: (context, state) => redirectFor(
-      uri: state.uri,
-      splashDone: ref.read(splashDoneProvider),
-      auth: ref.read(authProvider).status,
-      hasSite: ref.read(siteProvider) != null,
-    ),
+    redirect: (context, state) =>
+        redirectFor(
+          uri: state.uri,
+          splashDone: ref.read(splashDoneProvider),
+          auth: ref.read(authProvider).status,
+          hasSite: ref.read(siteProvider) != null,
+        ) ??
+        // WP4: an incoming web link (app link / deep link) whose path is not an
+        // app route → the matching in-app page (short links → /link/...).
+        (state.error != null ? AppLinks.incoming(state.uri) : null),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
@@ -228,7 +228,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ]),
                 ]),
                 GoRoute(path: 'inquiries', builder: (_, _) => const MyAdsScreen(initialTab: 1)),
+                // WP4 — special requests (web `(profile)/special-requests`)
+                GoRoute(path: 'special-requests', builder: (_, _) => const SpecialRequestsScreen(), routes: [
+                  GoRoute(path: 'new', builder: (_, _) => const NewSpecialRequestScreen()),
+                  GoRoute(path: ':id', builder: (_, s) => SpecialRequestScreen(id: s.pathParameters['id']!)),
+                ]),
                 GoRoute(path: 'qr-code', builder: (_, _) => const QrCodeScreen()),
+                // M1-02 — Nawy card & points + in-store receipts
+                GoRoute(path: 'nawy-card', builder: (_, _) => const NawyCardScreen(), routes: [
+                  GoRoute(path: 'purchases/:n', builder: (_, s) => StorePurchaseScreen(saleNumber: s.pathParameters['n']!)),
+                ]),
                 GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen(), routes: [
                   GoRoute(path: 'settings', builder: (_, _) => const NotificationPrefsScreen()),
                 ]),
@@ -279,6 +288,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, s) => SearchScreen(initialQuery: s.uri.queryParameters['q']),
       ),
+      // WP3 — Nawy AI
+      GoRoute(
+        path: Routes.aiImageSearch,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, s) => ImageSearchScreen.fromExtra(s.extra),
+      ),
+      GoRoute(
+        path: Routes.aiAssistant,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const AssistantScreen(),
+      ),
       GoRoute(
         path: '/products',
         parentNavigatorKey: rootNavigatorKey,
@@ -303,7 +323,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ? ClassifiedListScreen(section: s.pathParameters['id']!)
                 : s.pathParameters['type'] == 'travel'
                     ? TravelScreen(categoryId: s.pathParameters['id'])
-                    : PlaceholderPage(title: 'Browse', phase: 'P8', params: s.pathParameters),
+                    : const PlaceholderPage(),
       ),
       GoRoute(
         path: '/p/:urlParam',
@@ -322,7 +342,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, s) => ListingScreen(brand: s.pathParameters['id']),
       ),
-      _ph('/vendors/:id', 'Seller', 'P5', root: true),
+      GoRoute(
+        path: '/vendors/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, s) => SellerScreen(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id']!),
+      ),
 
       // P6 — checkout
       GoRoute(
@@ -336,7 +360,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'pay',
             parentNavigatorKey: rootNavigatorKey,
-            builder: (_, s) => PaymentScreen(orderNumber: s.uri.queryParameters['order'] ?? '', url: s.uri.queryParameters['url'] ?? ''),
+            builder: (_, s) => PaymentScreen(
+              orderNumber: s.uri.queryParameters['order'] ?? '',
+              url: s.uri.queryParameters['url'] ?? '',
+              kind: s.uri.queryParameters['for'] == 'giftcard' ? PaymentKind.giftCard : PaymentKind.order,
+            ),
           ),
           GoRoute(path: 'address/new', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const AddressFormScreen()),
           GoRoute(
@@ -443,16 +471,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
+      // WP4 — tracked short links (/r, /s, /n, /c) resolved through the API.
+      GoRoute(
+        path: '/link/:type/:code',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, s) => ShortLinkScreen(
+          key: ValueKey('${s.pathParameters['type']}/${s.pathParameters['code']}'),
+          type: s.pathParameters['type']!,
+          code: s.pathParameters['code']!,
+          channel: s.uri.queryParameters['c'],
+        ),
+      ),
+
       // Hidden debug gallery
       GoRoute(
         path: Routes.widgetGallery,
         parentNavigatorKey: rootNavigatorKey,
         // Debug tool: not reachable in release builds (PLAN §8).
         builder: (_, s) => kReleaseMode
-            ? PlaceholderPage(title: 'Not found', phase: '404', params: {'path': s.uri.toString()})
+            ? const PlaceholderPage()
             : const WidgetGalleryScreen(),
       ),
     ],
-    errorBuilder: (context, state) => PlaceholderPage(title: 'Not found', phase: '404', params: {'path': state.uri.toString()}),
+    errorBuilder: (context, state) => const PlaceholderPage(),
   );
 });

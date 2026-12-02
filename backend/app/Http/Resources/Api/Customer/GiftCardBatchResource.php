@@ -16,7 +16,7 @@ class GiftCardBatchResource extends JsonResource
             'description' => $this->description,
             'amount' => $this->amount,
             'currency_code' => $this->currency_code,
-            'image_url' => $this->image_url,
+            'image_url' => $this->display_image_url,
             'min_quantity' => $this->min_quantity,
             'max_quantity' => $this->max_quantity,
             'available_count' => $this->available_count,

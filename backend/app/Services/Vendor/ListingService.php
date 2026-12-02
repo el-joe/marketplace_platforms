@@ -7,9 +7,9 @@ use App\Models\Country;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\Setting;
-use App\Models\SubOrder;
-use App\Models\VendorListing;
 use App\Models\Vendor;
+use App\Models\VendorListing;
+use App\Services\Fbn\FbnMinimumPriceService;
 use App\Services\ListingCertificationGate;
 use App\Services\ListingContractGate;
 use App\Services\ListingShippingResolver;
@@ -36,21 +36,30 @@ class ListingService
         // signed before the listing exists; the global Seller Agreement never stands in for it.
         app(CategoryContractService::class)->assertCoveredForProduct($vendor, $variant->product);
 
-        return VendorListing::create([
-            'id'                     => (string) Str::uuid(),
-            'vendor_id'              => $vendor->id,
-            'product_variant_id'     => $data['product_variant_id'],
-            'country_id'             => $data['country_id'],
-            'price'                  => $data['price'],
-            'currency'               => Country::find($data['country_id'])?->currency_code ?? '',
-            'compare_at_price'       => $data['compare_at_price'] ?? null,
-            'condition'              => $data['condition'],
-            'fulfillment_model'      => $data['fulfillment_model'],
-            'status'                 => 'pending_review',
+        // M2-07: FBN minimum price (reject, or vendor pays delivery after accepting fbn_below_min_accepted).
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforce(
+            (string) $data['country_id'],
+            $variant->product?->category_id,
+            $data['fulfillment_model'] ?? null,
+            (float) $data['price'],
+            (bool) ($data[FbnMinimumPriceService::ACCEPT_FIELD] ?? request()->boolean(FbnMinimumPriceService::ACCEPT_FIELD)),
+        );
+
+        return VendorListing::create($fbnMinAttributes + [
+            'id' => (string) Str::uuid(),
+            'vendor_id' => $vendor->id,
+            'product_variant_id' => $data['product_variant_id'],
+            'country_id' => $data['country_id'],
+            'price' => $data['price'],
+            'currency' => Country::find($data['country_id'])?->currency_code ?? '',
+            'compare_at_price' => $data['compare_at_price'] ?? null,
+            'condition' => $data['condition'],
+            'fulfillment_model' => $data['fulfillment_model'],
+            'status' => 'pending_review',
             'influencer_commission_percentage' => $data['influencer_commission_percentage'] ?? null,
-            'affiliate_commission_percentage'  => $data['affiliate_commission_percentage'] ?? null,
-            'influencer_sample_quota'          => $data['influencer_sample_quota'] ?? null,
-            'affiliate_sample_quota'           => $data['affiliate_sample_quota'] ?? null,
+            'affiliate_commission_percentage' => $data['affiliate_commission_percentage'] ?? null,
+            'influencer_sample_quota' => $data['influencer_sample_quota'] ?? null,
+            'affiliate_sample_quota' => $data['affiliate_sample_quota'] ?? null,
         ]);
     }
 
@@ -91,8 +100,14 @@ class ListingService
 
     public function updatePrice(VendorListing $listing, array $data): VendorListing
     {
-        $listing->update([
-            'price'            => $data['price'],
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing(
+            $listing,
+            (float) $data['price'],
+            (bool) ($data[FbnMinimumPriceService::ACCEPT_FIELD] ?? request()->boolean(FbnMinimumPriceService::ACCEPT_FIELD)),
+        );
+
+        $listing->update($fbnMinAttributes + [
+            'price' => $data['price'],
             'compare_at_price' => $data['compare_at_price'] ?? null,
         ]);
 

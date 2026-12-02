@@ -25,7 +25,7 @@
     <div class="absolute inset-x-0 inset-y-0 flex items-center md:items-center">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div class="max-w-[560px] {{ $isAr ? 'text-right' : 'text-left' }}">
-                <h1 class="text-[#0F807E] font-black leading-[1.1] text-[40px] sm:text-[44px] md:text-[50px] mb-2">
+                <h1 class="text-primary-500 font-black leading-[1.1] text-[40px] sm:text-[44px] md:text-[50px] mb-2">
                     {{ portal_content('smart-tools', 'hero', 'title', 'Grow Smarter', 'نمِّ أعمالك بذكاء') }}
                 </h1>
                 <h2 class="text-white font-bold text-[24px] sm:text-[28px] md:text-[32px] leading-tight">

@@ -18,7 +18,7 @@
         </div>
         @error('job_keys') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
         @error('job_keys.*') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
-        <button class="bg-yellow-400 text-gray-900 font-bold rounded-lg px-6 py-2">{{ __('marketer.next') }}</button>
+        <button class="bg-primary-600 text-white font-bold rounded-lg px-6 py-2 hover:bg-primary-700">{{ __('marketer.next') }}</button>
     </form>
 </div>
 @endsection

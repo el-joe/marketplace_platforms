@@ -5,7 +5,7 @@
 @section('content')
 
     <div class="mb-6">
-        <h1 class="text-2xl font-black text-gray-900">{{ __('carrier.assignments.unassigned_title') }}</h1>
+        <h1 class="text-2xl font-bold text-gray-900">{{ __('carrier.assignments.unassigned_title') }}</h1>
         <p class="text-sm text-gray-500 mt-0.5">{{ __('carrier.assignments.unassigned_subtitle') }}</p>
     </div>
 
@@ -28,12 +28,12 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
                         <tr>
-                            <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.tracking_number') }}</th>
-                            <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.order_number') }}</th>
-                            <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.city') }}</th>
-                            <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.since') }}</th>
+                            <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.tracking_number') }}</th>
+                            <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.order_number') }}</th>
+                            <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.city') }}</th>
+                            <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.since') }}</th>
                             @if(auth('shipping_supervisor')->user()->hasPermission('assign_orders'))
-                                <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.assign_agent') }}</th>
+                                <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.assign_agent') }}</th>
                             @endif
                         </tr>
                     </thead>
@@ -47,15 +47,15 @@
                                     : ($rawCity ?? '—');
                             @endphp
                             <tr class="hover:bg-gray-50">
-                                <td class="px-6 py-3 font-mono text-xs text-gray-600">{{ $shipment->tracking_number }}</td>
-                                <td class="px-6 py-3 font-mono text-xs text-gray-600">
+                                <td class="px-4 py-2.5 font-mono text-xs text-gray-600">{{ $shipment->tracking_number }}</td>
+                                <td class="px-4 py-2.5 font-mono text-xs text-gray-600">
                                     {{ $shipment->subOrder?->sub_order_number ?? '—' }}</td>
-                                <td class="px-6 py-3 text-gray-700">{{ $city }}</td>
-                                <td class="px-6 py-3 text-gray-500 text-xs">{{ $shipment->created_at->diffForHumans() }}</td>
+                                <td class="px-4 py-2.5 text-gray-700">{{ $city }}</td>
+                                <td class="px-4 py-2.5 text-gray-500 text-xs">{{ $shipment->created_at->diffForHumans() }}</td>
                                 @if(auth('shipping_supervisor')->user()->hasPermission('assign_orders'))
-                                    <td class="px-6 py-3">
+                                    <td class="px-4 py-2.5">
                                         <button onclick="openAssignModal('{{ $shipment->id }}', '{{ $shipment->tracking_number }}')"
-                                            class="text-indigo-600 hover:underline text-xs font-medium">
+                                            class="text-primary-700 hover:underline text-xs font-medium">
                                             {{ __('carrier.assignments.assign_agent') }}
                                         </button>
                                     </td>
@@ -88,8 +88,8 @@
                     <div class="space-y-2 max-h-72 overflow-y-auto mb-5">
                         @foreach($agents as $agent)
                             <label
-                                class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-indigo-400 transition has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
-                                <input type="radio" name="assign_agent" value="{{ $agent->id }}" class="accent-indigo-600">
+                                class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-primary-400 transition has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+                                <input type="radio" name="assign_agent" value="{{ $agent->id }}" class="accent-primary-600">
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm font-semibold text-gray-900">{{ $agent->name }}</p>
                                     <p class="text-xs text-gray-500">
@@ -106,7 +106,7 @@
                         @endforeach
                     </div>
                     <button onclick="submitAssign()"
-                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition text-sm">
+                        class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-xl transition text-sm">
                         {{ __('carrier.assignments.confirm_assign') }}
                     </button>
                 @endif

@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Delivery;
 
-use App\Enums\DeliveryAgentEarningStatus;
 use App\Enums\DeliveryAssignmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryAgent;
 use App\Models\DeliveryAssignment;
-use App\Models\DeliveryAgentEarning;
-use App\Models\PaymentTransaction;
+use App\Services\Delivery\AssignmentService;
 use App\Services\FileService;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
@@ -27,9 +25,8 @@ class AssignmentController extends Controller
 
     public function __construct(
         private readonly FileService $fileService,
-        private readonly \App\Services\Delivery\AssignmentService $assignmentService,
-    ) {
-    }
+        private readonly AssignmentService $assignmentService,
+    ) {}
 
     /** Today's assignments grouped by status (or filtered range when status/date filters are given). */
     public function index(Request $request): View|StreamedResponse
@@ -63,7 +60,7 @@ class AssignmentController extends Controller
         $query = DeliveryAssignment::where('agent_id', $agent->id);
 
         // Default to "today" only when no explicit status/date range was requested.
-        if (!$request->filled('status') && !$request->filled('date_from') && !$request->filled('date_to')) {
+        if (! $request->filled('status') && ! $request->filled('date_from') && ! $request->filled('date_to')) {
             $query->whereDate('assigned_at', today());
         }
 
@@ -95,6 +92,7 @@ class AssignmentController extends Controller
             'excel' => $this->exportExcel('delivery-assignments', $headers, $rows),
             'csv' => $this->exportCsv('delivery-assignments', $headers, $rows),
             'word' => $this->exportWord('delivery-assignments', 'Delivery Assignments', $rows),
+            'pdf' => $this->exportPdf('delivery-assignments', 'Delivery Assignments', $rows, $headers ?? []),
             default => abort(400, __('delivery.messages.common.invalid_export_format')),
         };
     }
@@ -177,14 +175,14 @@ class AssignmentController extends Controller
         $isCod = $order && $order->payment_method === 'cod';
 
         $validated = $request->validate([
-            'otp_code'             => ['required', 'digits:6'],
-            'proof_image'          => ['nullable', 'image', 'max:5120'],
-            'latitude'             => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude'            => ['nullable', 'numeric', 'between:-180,180'],
+            'otp_code' => ['required', 'digits:6'],
+            'proof_image' => ['nullable', 'image', 'max:5120'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'cod_amount_collected' => $isCod
                 ? ['required', 'numeric', 'decimal:0,2', 'min:1']
                 : ['nullable', 'numeric', 'decimal:0,2', 'min:1'],
-            'discrepancy_note'     => ['nullable', 'string', 'max:500'],
+            'discrepancy_note' => ['nullable', 'string', 'max:500'],
         ]);
 
         // OTP validation (max 3 attempts)
@@ -243,7 +241,7 @@ class AssignmentController extends Controller
         $this->authorizeAssignment($assignment);
 
         if (
-            !in_array($assignment->status, [
+            ! in_array($assignment->status, [
                 DeliveryAssignment::STATUS_ACCEPTED,
                 DeliveryAssignment::STATUS_PICKED_UP,
             ])

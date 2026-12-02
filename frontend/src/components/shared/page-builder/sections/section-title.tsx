@@ -5,6 +5,7 @@ import useLocale from "@/src/hooks/use-locale";
 import { Name } from "@/types/globals";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { pickLocalized } from "../helpers/pick-localized";
 
 type Props = {
   title: string | Name;
@@ -19,7 +20,7 @@ const SectionTitle = ({ title, showVewAllButton, viewAllUrl }: Props) => {
   const resolvedTitle =
     typeof title === "string"
       ? title
-      : ((title as Name)?.[locale] ?? (title as Name)?.en ?? "");
+      : pickLocalized(title as Name, locale);
 
   return (
     <div className="flex items-center justify-between my-4">

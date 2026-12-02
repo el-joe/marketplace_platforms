@@ -39,7 +39,7 @@ export default function ClassifiedSidebar({
           phoneRevealed ? (
             <a
               href={`tel:${seller.phone}`}
-              className="w-full bg-[#0070f3] hover:bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-xs flex items-center justify-center gap-2.5 text-base sm:text-lg transition-colors"
+              className="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold py-3 px-4 rounded-xl shadow-xs flex items-center justify-center gap-2.5 text-base sm:text-lg transition-colors"
             >
               <Phone className="w-5 h-5 fill-white text-white" />
               <span dir="ltr">{seller.phone}</span>
@@ -48,7 +48,7 @@ export default function ClassifiedSidebar({
             <button
               type="button"
               onClick={() => setPhoneRevealed(true)}
-              className="w-full bg-[#0070f3] hover:bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-xs flex items-center justify-center gap-2.5 text-base sm:text-lg transition-colors cursor-pointer"
+              className="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold py-3 px-4 rounded-xl shadow-xs flex items-center justify-center gap-2.5 text-base sm:text-lg transition-colors cursor-pointer"
             >
               <Phone className="w-5 h-5 fill-white text-white" />
               <span dir="ltr">{seller.phoneMasked || t("showPhone")}</span>
@@ -92,7 +92,7 @@ export default function ClassifiedSidebar({
               </h3>
               <button
                 onClick={() => setIsFollowing(!isFollowing)}
-                className="mt-1 text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-0.5"
+                className="mt-1 text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-0.5"
               >
                 {isFollowing ? (
                   <>
@@ -147,7 +147,7 @@ export default function ClassifiedSidebar({
         {seller.vendorId ? (
           <Link
             href={`/seller/${seller.vendorId}`}
-            className="text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 hover:underline"
+            className="text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 hover:underline"
           >
             <span>{t("viewAllListings", { count: seller.totalListings })}</span>
             <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
@@ -155,7 +155,7 @@ export default function ClassifiedSidebar({
         ) : (
           <a
             href="#seller-listings"
-            className="text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 hover:underline"
+            className="text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 hover:underline"
           >
             <span>{t("viewAllListings", { count: seller.totalListings })}</span>
             <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
@@ -196,7 +196,7 @@ export default function ClassifiedSidebar({
           </p>
           <a
             href="/classified/new"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 mt-0.5 hover:underline"
+            className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 mt-0.5 hover:underline"
           >
             <span>{t("addNewListing")}</span>
             <ArrowRight className="w-3 h-3 rtl:rotate-180" />
@@ -218,7 +218,7 @@ export default function ClassifiedSidebar({
           </p>
           <a
             href="/classified/promote"
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 mt-0.5 hover:underline"
+            className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 mt-0.5 hover:underline"
           >
             <span>{t("exploreMore")}</span>
             <ArrowRight className="w-3 h-3 rtl:rotate-180" />

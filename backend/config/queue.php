@@ -44,6 +44,18 @@ return [
             'after_commit' => false,
         ],
 
+        // Same jobs table, read only by the `mp-queue-ai` PM2 worker (`queue:work database_ai --queue=ai --timeout=180`).
+        // AI jobs (try-on image edits, embeddings) can run up to ~3 minutes, so a reserved job is only released
+        // for retry after 240 s — the default connection's 90 s would let a second worker pick up a running job.
+        'database_ai' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'ai',
+            'retry_after' => 240,
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

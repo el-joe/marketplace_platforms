@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'tryon_failed' => 'We could not create your try-on image. Please try again with another photo.',
     // Navigation
     'dashboard' => 'Dashboard',
     'logout' => 'Logout',
@@ -50,6 +51,7 @@ return [
     'export_excel' => 'Export Excel',
     'export_csv' => 'Export CSV',
     'export_word' => 'Export Word',
+    'export_pdf' => 'Export PDF',
     'last_7_days' => '7D',
     'last_30_days' => '30D',
     'last_90_days' => '90D',
@@ -455,6 +457,7 @@ return [
             'updated' => 'Profile updated.',
             'password_updated' => 'Password updated. Please log in again.',
             'account_deleted' => 'Account deleted.',
+            'avatar_updated' => 'Profile photo updated.',
             'retrieved' => 'Profile retrieved.',
         ],
 
@@ -477,6 +480,9 @@ return [
             'cod_limit_exceeded' => 'Your cart total exceeds the maximum allowed for Cash on Delivery (:limit).',
             'cod_supermall_limit_exceeded' => 'Your Super Mall items exceed the maximum allowed for Cash on Delivery (:limit).',
             'cod_international_not_allowed' => 'Cash on delivery is not available for international items in your cart. Please choose a prepaid payment method.',
+            'cod_wallet_minimum_required' => 'Cash on delivery requires a wallet balance of at least :amount :currency. Top up your wallet or choose another payment method.',
+            'cod_only_cart' => 'Your cart contains a product that can only be paid cash on delivery.',
+            'cod_only_cart_gateway_not_allowed' => 'Your cart contains a cash-on-delivery-only product. Please choose Cash on Delivery.',
             'international_shipping_ineligible' => 'This item cannot be shipped to your selected country.',
             'invalid_coupon' => 'Invalid coupon code.',
             'order_already_placed' => 'Order already placed.',
@@ -513,6 +519,7 @@ return [
                 'monthly_limit_reached' => 'You have reached your monthly limit for this coupon.',
                 'shipping_type_restricted' => 'This coupon is not valid for the selected shipping type.',
                 'no_applicable_items' => 'This coupon does not apply to any items in your cart.',
+                'not_allowed_on_campaign_items' => 'This coupon cannot be used on campaign items in your cart.',
                 'account_required' => 'You must be logged in to use this coupon.',
             ],
             'idempotency_key_reused' => 'This idempotency key was already used for a different request.',

@@ -38,7 +38,7 @@ export default function ClassifiedSpecsTable({
                 {item.isLink ? (
                   <a
                     href={item.href || "#"}
-                    className="text-blue-600 hover:underline"
+                    className="text-brand-600 hover:underline"
                   >
                     {item.value}
                   </a>
@@ -64,7 +64,7 @@ export default function ClassifiedSpecsTable({
                 {item.isLink ? (
                   <a
                     href={item.href || "#"}
-                    className="text-blue-600 hover:underline"
+                    className="text-brand-600 hover:underline"
                   >
                     {item.value}
                   </a>
@@ -81,7 +81,7 @@ export default function ClassifiedSpecsTable({
       {(column1.length > 6 || column2.length > 6) && (
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="mt-2.5 text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors"
+          className="mt-2.5 text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors"
         >
           <span>{isExpanded ? "View Less" : "View More"}</span>
           {isExpanded ? (

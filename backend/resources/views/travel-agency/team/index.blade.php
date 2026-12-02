@@ -29,7 +29,7 @@
                         class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
                     {{ __('travel.team.show_deleted') }}
                 </label>
-                <a id="team-export" href="#" class="text-xs text-blue-600 hover:underline">{{ __('travel.reports.export_csv') }}</a>
+                <a id="team-export" href="#" class="text-xs text-primary-700 hover:underline">{{ __('travel.reports.export_csv') }}</a>
                 @if ($canInvite)
                     <a href="{{ route('travel-agency.team.create') }}"
                         class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 transition-colors">

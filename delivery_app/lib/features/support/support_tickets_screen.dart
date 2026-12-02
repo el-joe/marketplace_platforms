@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/empty_view.dart';
@@ -17,25 +18,27 @@ class SupportTicketsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ticketsAsync = ref.watch(ticketsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Support')),
+      appBar: AppBar(title: Text(l10n.supportTitle)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push('/support/new'),
+        tooltip: l10n.newTicket,
         child: const Icon(Icons.add),
       ),
       body: ticketsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load tickets.',
+          message: e is ApiException ? e.message : l10n.ticketsLoadFailed,
           onRetry: () => ref.read(ticketsProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(ticketsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyView(message: 'No support tickets yet.', icon: Icons.support_agent_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyView(message: l10n.noTickets, icon: Icons.support_agent_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),

@@ -1,8 +1,14 @@
 {
+  "meta": {
+    "siteName": "ناوي",
+    "description": "تسوّق أونلاين في الإمارات ومصر والمنطقة مع توصيل سريع."
+  },
   "header": {
+    "viewAllSection": "عرض الكل",
     "other": "أخرى",
     "signOut": "تسجيل الخروج",
     "noonCredits": "أرصدة ناوي",
+    "nawyCard": "بطاقة ناوي والنقاط",
     "warrantyClaims": "مطالبات الضمان",
     "locationButtonLabel": "اختر الموقع",
     "otherLang": "english",
@@ -58,7 +64,9 @@
       "topBrands": "أفضل الماركات",
       "openSouq": "الإعلانات المبوبة",
       "travel": "السفر",
-      "marketers": "الماركترز"
+      "marketers": "الماركترز",
+      "prev": "الفئات السابقة",
+      "next": "مزيد من الفئات"
     },
     "deliverTo": "التوصيل إلى"
   },
@@ -114,12 +122,26 @@
     "home": "الرئيسية",
     "categories": "الفئات",
     "myAccount": "حسابي",
-    "cart": "السلة"
+    "cart": "السلة",
+    "noCategories": "لا توجد فئات متاحة حالياً."
+  },
+  "categoryScopes": {
+    "tabsLabel": "أقسام الفئات",
+    "all": "الكل",
+    "nawy_options": "ناوي أوبشن",
+    "general": "عامة",
+    "global": "عالمي",
+    "sortLabel": "الترتيب",
+    "sort_default": "المقترح",
+    "sort_name": "أبجديًا",
+    "sort_newest": "الأحدث",
+    "sort_oldest": "الأقدم",
+    "empty": "لا توجد فئات في هذا القسم بعد."
   },
   "footer": {
     "shopONTheGo": "تسوق أثناء التنقل",
     "contactWithUs": "تواصل معنا",
-    "rights": "© 2026 العلامة التجارية. جميع الحقوق محفوظة",
+    "rights": "© {year} ناوي. جميع الحقوق محفوظة",
     "staticGroups": {
       "company": "الشركة",
       "policies": "السياسات",
@@ -132,6 +154,7 @@
     "lastUpdated": "آخر تحديث {date}"
   },
   "home": {
+    "featuredMarketers": "مسوقون مميزون",
     "moreReasonsToShop": "المزيد من أسباب التسوق",
     "megaDeals": "عروض ضخمة",
     "inFocus": "في الواجهة",
@@ -142,6 +165,7 @@
     "bestsellersForYou": "الأكثر مبيعًا لك",
     "travelStore": "متجر السفر",
     "viewAll": "عرض الكل",
+    "dealsPageTitle": "العروض",
     "pageUnderConstruction": "الصفحة قيد الإنشاء"
   },
   "productView": {
@@ -289,9 +313,17 @@
     "inclusiveOfVat": "شامل ضريبة القيمة المضافة",
     "sizeGuide": "دليل المقاسات",
     "cancel": "إلغاء",
-    "warrantyAddedToCart": "تمت الإضافة إلى المنتج في سلتك"
+    "warrantyAddedToCart": "تمت الإضافة إلى المنتج في سلتك",
+    "quantityOfferPercent": "اشترِ {qty} ووفّر {value}%",
+    "quantityOfferAmount": "اشترِ {qty} ووفّر {value} {currency} للقطعة",
+    "quantityOfferFree": "اشترِ {qty} واحصل على {free} مجانًا",
+    "quantityOffersTitle": "اشترِ أكثر ووفّر أكثر",
+    "campaignLabel": "الحملة: {name}",
+    "quantityOfferApplied": "عرض الكمية: {label}",
+    "campaignOnlyOffer": "خلال الحملة"
   },
   "profile": {
+    "nawyCard": "بطاقة ناوي والنقاط",
     "disputes": "النزاعات",
     "greeting": "هلا {name}!",
     "profileCompletion": "اكتمال الملف الشخصي",
@@ -538,6 +570,13 @@
     "coverageFrom": "من",
     "coverageUntil": "حتى",
     "warrantyPendingNote": "تبدأ التغطية بعد استلام طلبك",
+    "warrantyProvidedBy": "مقدم من",
+    "warrantyProviderPlatform": "ناوي",
+    "warrantyRemaining": "متبقي {days} يوم",
+    "warrantyRemainingMonths": "متبقي {months} شهر ({days} يوم)",
+    "warrantyCoverageDetails": "تفاصيل التغطية",
+    "warrantySellerFirst": "يسري ضمان البائع لمدة {months} شهر أولاً. تبدأ التغطية الممتدة في {date}.",
+    "warrantyExpiredNote": "انتهت صلاحية هذا الضمان",
     "warrantyStatus": {
       "active": "نشط",
       "pending": "في الانتظار",
@@ -818,7 +857,9 @@
     "offersCount": "{count, plural, one {كوبون واحد} two {كوبونان} few {# كوبونات} many {# كوبوناً} other {# كوبون}} لمنتجات سلتك",
     "validUntil": "صالح حتى {date}",
     "saveAmount": "وفّر <amount></amount>",
-    "couponOffer": "عرض كوبون"
+    "couponOffer": "عرض كوبون",
+    "campaignLabel": "الحملة: {name}",
+    "quantityOfferSaving": "عرض الكمية: {label} (−{saving})"
   },
   "wishlist": {
     "wishlist": "المفضلة",
@@ -854,6 +895,8 @@
     "readyToMakeAWishDescription": "ابدأ بإضافة المنتجات التي تحبها إلى قائمة المفضلة بالنقر على أيقونة القلب"
   },
   "checkout": {
+    "pageTitle": "إتمام الطلب",
+    "successPageTitle": "تم تقديم الطلب",
     "yourCartIsEmpty": "سلة التسوق فارغة",
     "whatWouldYouLikeToDo": "ماذا تريد أن تفعل؟",
     "ReturnToCart": "العودة إلى سلة التسوق",
@@ -1216,6 +1259,7 @@
   "we'reAlwaysHereToHelp": "نحن هنا دائمًا لمساعدتك",
   "reachOutToUsThroughAnyOfTheseSupportChannels": "تواصل معنا عبر أي من قنوات الدعم هذه",
   "helpCenter": "مركز المساعدة",
+  "openSupportTicket": "افتح تذكرة دعم",
   "emailSupport": "دعم البريد الإلكتروني",
   "support": {
     "ticketsTitle": "تذاكر الدعم",
@@ -1295,6 +1339,7 @@
   "anErrorHasOccurred": "حدث خطأ",
   "weAreVerySorryButSomethingHasGoneWrongPleaseTryAgain": "نأسف بشدة، حدث خطأ ما، يرجى المحاولة مرة أخرى",
   "shop": {
+    "resultsCountFor": "{count, plural, =0 {لا توجد نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}} لـ «{name}»",
     "cantFindIt": "لم تجد ما تبحث عنه؟",
     "sendSpecialRequest": "أرسل طلبًا خاصًا",
     "resultsFor": "النتائج لـ",
@@ -1372,8 +1417,8 @@
     "wantToSeeYourStuffDesc": "اكسب مال إضافي ببيع أي شيء، أضف إعلانك الآن بسرعة وسهولة",
     "addNewListing": "أضف إعلانك الآن",
     "verifiedUser": "مستخدم موثق",
-    "openSooqWatermarkAr": "السوق المفتوح",
-    "openSooqWatermarkEn": "OpenSooq",
+    "openSooqWatermarkAr": "ناوي",
+    "openSooqWatermarkEn": "Nawy",
     "chat": "دردش",
     "currency": "جنيه",
     "hoursAgo": "قبل {count} ساعات",
@@ -1422,7 +1467,7 @@
     "tipPublicPlaces": "قابل البائع في مكان عام فقط",
     "tipNoAdvancePayment": "لا تدفع أو تحول أي مبلغ مقدمًا",
     "tipInspectProduct": "افحص المنتج قبل الشراء",
-    "sellAnything": "بيع أي شيء على OpenSooq",
+    "sellAnything": "بِع أي شيء على ناوي",
     "similarListingPrompt": "هل لديك إعلان مشابه؟",
     "addNewListing": "إضافة إعلان جديد",
     "wantMoreViews": "تريد المزيد من المشاهدات؟",
@@ -1444,7 +1489,13 @@
   },
   "classifiedHeaderDetails": {
     "exclusiveContract": "عقد حصري",
-    "until": "حتى"
+    "until": "حتى",
+    "notifyPriceDrop": "نبّهني عند انخفاض السعر",
+    "priceDropAlertSet": "تم ضبط تنبيه انخفاض السعر",
+    "share": "مشاركة",
+    "linkCopied": "تم نسخ الرابط!",
+    "reviewsCount": "{count} تقييمات",
+    "favorite": "أضف إلى المفضلة"
   },
   "classifiedGallery": {
     "promotedTurbo": "إعلان مميز",
@@ -1506,7 +1557,7 @@
     "customerSupport": "خدمة العملاء"
   },
   "marketers": {
-    "pageTitle": "الماركترز | ناوي",
+    "pageTitle": "الماركترز",
     "pageDescription": "تسوّق من صفحات المؤثرين والماركترز على ناوي",
     "heading": "الماركترز والمؤثرين",
     "subtitle": "تسوّق منتجات مختارة من أبرز المؤثرين",
@@ -1542,14 +1593,21 @@
     "errorTitle": "حدث خطأ ما",
     "errorDescription": "تعذّر تحميل المسوّقين. يرجى المحاولة مرة أخرى.",
     "retry": "إعادة المحاولة",
-    "back": "رجوع"
+    "back": "رجوع",
+    "cardSales": "مبيعات",
+    "cardAds": "إعلانات",
+    "searchLabel": "ابحث في المتاجر",
+    "searchPlaceholder": "ابحث في متاجر المشاهير والمؤثرين",
+    "azLabel": "تصفح حسب الحرف الأول",
+    "clearSearch": "مسح",
+    "noMatches": "لا توجد متاجر مطابقة لبحثك"
   },
   "marketerProfile": {
     "contractType": "نوع التعاقد:",
     "classifiedListings": "الإعلانات المبوبة",
     "activeExclusiveContracts": "عقود حصرية نشطة",
     "priceNegotiable": "قابل للتفاوض",
-    "pageTitleFallback": "ماركتر | ناوي",
+    "pageTitleFallback": "ماركتر",
     "pageDescriptionFallback": "تسوّق منتجات مختارة من هذا الماركتر على ناوي",
     "brandName": "ناوي",
     "selectedProducts": "المنتجات المختارة",
@@ -1641,16 +1699,20 @@
     "ownListings": "إعلانات المالك",
     "campaignListings": "إعلانات الحملات",
     "vendorCampaignListings": "إعلانات حملات البائعين",
-    "marketerCampaignListings": "إعلانات حملات المسوّقين"
+    "marketerCampaignListings": "إعلانات حملات المسوّقين",
+    "followers": "المتابعون",
+    "curatedPicks": "اختيارات {name}"
   },
   "nawyOptions": {
-    "label": "Nawy Options",
-    "ariaLabel": "تسوق Nawy Options",
+    "label": "ناوي أوبشن",
+    "ariaLabel": "تسوق ناوي أوبشن",
     "justForYou": "فقط من أجلك",
     "nawyToPPicks": "اختيارات Nawy Options",
     "recentlyViewedCategories": "الفئات التي تم عرضها مؤخرًا"
   },
   "liveStreams": {
+    "onAir": "على الهواء",
+    "streamsButton": "البث المباشر",
     "pageTitle": "البث المباشر",
     "pageSubtitle": "شاهد البث المباشر والقادم والسابق",
     "liveNow": "مباشر الآن",
@@ -1832,6 +1894,11 @@
     "recordedNote": "يعرض هذا السجل العقد كما ظهر لك تماماً، مع الاسم الذي كتبته وتاريخ ووقت قبولك."
   },
   "sizeGuide": {
+    "yourMeasurements": "مقاساتك",
+    "measurementsHint": "أدخل مقاساتك هنا قبل الإضافة إلى السلة، ويمكنك مراجعتها في السلة.",
+    "useLastMeasurements": "استخدم مقاساتي السابقة",
+    "outOfRange": "يجب أن يكون {field} بين {min} و{max} {unit}",
+    "chooseSize": "اختر مقاسك",
     "open": "دليل المقاسات",
     "hide": "إخفاء دليل المقاسات",
     "openFullPage": "فتح دليل المقاسات كاملاً",
@@ -1878,5 +1945,136 @@
     "freeByOrderAmount": "توصيل مجاني · على بُعد {distance} كم",
     "tier": "{distance} كم · رسوم التوصيل",
     "unavailable": "غير متاح لعنوانك: على بُعد {distance} كم، والحد الأقصى {max} كم"
+  },
+  "ai": {
+    "imageSearch": {
+      "open": "البحث بالصورة",
+      "title": "البحث بالصورة",
+      "subtitle": "التقط أو ارفع صورة منتج وسنجد لك منتجات مشابهة.",
+      "takePhoto": "التقط صورة",
+      "chooseGallery": "اختر من المعرض",
+      "privacy": "تُستخدم صورتك لهذا البحث فقط ولا يتم حفظها.",
+      "searching": "نبحث عن منتجات مشابهة…",
+      "resultsTitle": "مشابه لصورتك",
+      "resultsCount": "{count} منتج",
+      "noResults": "لم نجد منتجات مشابهة. جرّب صورة أخرى أو ابحث بالكلمات.",
+      "refine": "ابحث عن «{query}»",
+      "tryAnother": "جرّب صورة أخرى"
+    },
+    "assistant": {
+      "entry": "ناوي AI",
+      "title": "مساعد ناوي الذكي",
+      "subtitle": "أخبرني بما تحتاجه — وسأجده لك على ناوي.",
+      "welcome": "أهلًا! صف ما تبحث عنه، ولمن، وميزانيتك.",
+      "placeholder": "مثال: هدية لأمي بميزانية 200",
+      "send": "إرسال",
+      "newChat": "محادثة جديدة",
+      "deleteChat": "حذف المحادثة",
+      "thinking": "نبحث عن أفضل الاختيارات…",
+      "overBudget": "لا يوجد ما يناسب الميزانية تمامًا — هذه أقرب الخيارات.",
+      "disclaimer": "اقتراحات بالذكاء الاصطناعي. الأسعار والتوفر من المتجر.",
+      "starters": [
+        "هدية لأمي بميزانية 200",
+        "سماعات لاسلكية",
+        "أدوات مطبخ"
+      ]
+    },
+    "tryOn": {
+      "button": "جرّبه عليك",
+      "beta": "تجريبي",
+      "title": "التجربة الافتراضية",
+      "consentTitle": "قبل أن تبدأ",
+      "consentText": "تتم معالجة صورتك بالذكاء الاصطناعي لإنشاء هذه المعاينة. تُحفظ لمدة أقصاها {hours} ساعة، ولا تُستخدم أبدًا لتدريب نماذج الذكاء الاصطناعي، ويمكنك حذفها في أي وقت.",
+      "consentAgree": "أوافق، متابعة",
+      "tips": {
+        "glasses": "استخدم صورة واضحة لوجهك من الأمام بإضاءة جيدة.",
+        "watch": "استخدم صورة لمعصمك بإضاءة جيدة مع ظهور المعصم بوضوح.",
+        "apparel": "استخدم صورة لكامل الجسم واقفًا بشكل مستقيم وبخلفية سادة.",
+        "abaya": "استخدم صورة لكامل الجسم واقفًا بشكل مستقيم وبخلفية سادة.",
+        "shoes": "استخدم صورة لقدميك بإضاءة جيدة."
+      },
+      "takePhoto": "التقط صورة",
+      "chooseGallery": "اختر من المعرض",
+      "remaining": "متبقٍ {count} تجارب مجانية اليوم",
+      "noneLeft": "استخدمت التجارب المجانية لليوم. عُد غدًا.",
+      "processing": "نُنشئ المعاينة…",
+      "processingHint": "قد يستغرق ذلك حتى دقيقة.",
+      "resultDisclaimer": "معاينة بالذكاء الاصطناعي — قد يختلف المنتج الفعلي.",
+      "addToCart": "أضف إلى السلة",
+      "deletePhoto": "احذف صورتي",
+      "deleted": "تم حذف صورتك.",
+      "tryAgain": "جرّب صورة أخرى",
+      "helpful": "مفيد",
+      "notHelpful": "غير مفيد",
+      "thanks": "شكرًا لملاحظاتك!",
+      "loginRequired": "سجّل الدخول لتجربة هذا المنتج على صورتك.",
+      "login": "تسجيل الدخول"
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. حاول مرة أخرى."
+    }
+  },
+  "nawyCard": {
+    "title": "بطاقة ناوي والنقاط",
+    "subtitle": "اعرض بطاقتك في أي فرع من فروع ناوي لتكسب النقاط وتستخدمها. نقاط الموقع والفروع في رصيد واحد.",
+    "brand": "ناوي",
+    "balance": "رصيد النقاط",
+    "worth": "قيمتها {value} {currency}",
+    "pending": "+{points} معلّقة (تتاح بعد انتهاء فترة الإرجاع)",
+    "qrAlt": "رمز QR لعضوية ناوي",
+    "qrUnavailable": "الرمز غير متاح",
+    "refresh": "تحديث",
+    "expiring": "تنتهي {points} نقطة في {date}",
+    "toNextTier": "باقي {points} نقطة للوصول إلى {tier}",
+    "topTier": "أنت في أعلى مستوى",
+    "howItWorks": "كيف تعمل",
+    "earnRule": "اكسب {rate} نقطة لكل 1 {currency} تنفقه أونلاين أو في فروعنا.",
+    "redeemRule": "100 نقطة = {value} {currency}. تُستخدم من {min} نقطة، وحتى {pct}% من الفاتورة.",
+    "expiryRule": "تنتهي النقاط بعد {months} شهرًا من كسبها (الأقدم أولًا).",
+    "inStoreHint": "في الفرع: افتح هذه الصفحة ودع الكاشير يمسح رمز QR. الرمز يتغير كل دقيقة، لذلك لن تعمل لقطة الشاشة.",
+    "history": "سجل النقاط",
+    "emptyHistory": "لا توجد حركات نقاط بعد.",
+    "loadMore": "عرض المزيد",
+    "expires": "تنتهي",
+    "filters": {
+      "all": "الكل",
+      "in_store": "في الفرع",
+      "online": "أونلاين",
+      "redeemed": "المستخدمة",
+      "expired": "المنتهية"
+    },
+    "storePurchases": "المشتريات من الفروع",
+    "items": "{count} منتج",
+    "pointsShort": "نقطة",
+    "pointsEarned": "+{points} نقطة",
+    "saleStatuses": {
+      "completed": "مكتملة",
+      "voided": "ملغاة",
+      "partially_refunded": "مسترجعة جزئيًا",
+      "refunded": "مسترجعة"
+    },
+    "types": {
+      "earn": "نقاط مكتسبة",
+      "redeem": "نقاط مستخدمة",
+      "expire": "نقاط منتهية",
+      "reverse_earn": "نقاط مسحوبة (استرجاع)",
+      "reverse_redeem": "نقاط مُعادة",
+      "adjust": "تعديل",
+      "signup_bonus": "مكافأة الترحيب",
+      "referral_bonus": "مكافأة الإحالة",
+      "migration_opening": "الرصيد الافتتاحي"
+    },
+    "statuses": {
+      "pending": "معلّقة",
+      "available": "متاحة",
+      "void": "ملغاة"
+    }
+  },
+  "campaigns": {
+    "startsIn": "تبدأ خلال",
+    "endsIn": "تنتهي خلال",
+    "countdown": "{d}ي {h}:{m}:{s}",
+    "notAvailable": "هذه الحملة غير متاحة.",
+    "noProducts": "لا توجد منتجات في هذه الحملة بعد."
   }
 }

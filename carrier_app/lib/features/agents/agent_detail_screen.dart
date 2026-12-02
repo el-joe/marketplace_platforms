@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/agent.dart';
 import '../../shared/models/zone.dart';
@@ -20,13 +22,15 @@ class AgentDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final agentAsync = ref.watch(agentDetailProvider(agentId));
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Agent Details'),
+        title: Text(l10n.agentDetails),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
+            tooltip: l10n.editAgentTooltip,
             onPressed: () => context.push('/agents/$agentId/edit'),
           ),
         ],
@@ -34,7 +38,7 @@ class AgentDetailScreen extends ConsumerWidget {
       body: agentAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load agent.',
+          message: e is ApiException ? e.message : l10n.agentLoadFailed,
           onRetry: () => ref.read(agentDetailProvider(agentId).notifier).refresh(),
         ),
         data: (agent) => RefreshIndicator(
@@ -60,11 +64,11 @@ class AgentDetailScreen extends ConsumerWidget {
                     if (agent.phone != null) _InfoRow(icon: Icons.phone_outlined, label: agent.phone!),
                     if (agent.vehicleType != null)
                       _InfoRow(icon: Icons.motorcycle_outlined,
-                          label: '${agent.vehicleType} ${agent.vehiclePlate ?? ''}'.trim()),
+                          label: '${vehicleLabel(l10n, agent.vehicleType!)} ${agent.vehiclePlate ?? ''}'.trim()),
                     if (agent.ratingAvg != null)
                       _InfoRow(icon: Icons.star_outline, label: agent.ratingAvg!.toStringAsFixed(1)),
                     if (agent.totalDeliveries != null)
-                      _InfoRow(icon: Icons.local_shipping_outlined, label: '${agent.totalDeliveries} deliveries'),
+                      _InfoRow(icon: Icons.local_shipping_outlined, label: l10n.deliveriesCount(agent.totalDeliveries!)),
                   ],
                 ),
               ),
@@ -75,16 +79,16 @@ class AgentDetailScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
-                          child: Text('Zone', style: TextStyle(fontWeight: FontWeight.w600)),
+                        Expanded(
+                          child: Text(l10n.zone, style: const TextStyle(fontWeight: FontWeight.w600)),
                         ),
                         TextButton(
                           onPressed: () => _showChangeZoneSheet(context, ref, agent),
-                          child: const Text('Change Zone'),
+                          child: Text(l10n.changeZone),
                         ),
                       ],
                     ),
-                    Text(agent.zone?.name ?? 'Unassigned', style: const TextStyle(color: AppTheme.textSecondary)),
+                    Text(agent.zone?.name ?? l10n.unassigned, style: const TextStyle(color: AppTheme.textSecondary)),
                   ],
                 ),
               ),
@@ -94,7 +98,7 @@ class AgentDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Emergency Contact', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(l10n.emergencyContact, style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       if (agent.emergencyContactName != null)
                         _InfoRow(icon: Icons.person_outline, label: agent.emergencyContactName!),
@@ -110,7 +114,7 @@ class AgentDetailScreen extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.lock_reset_outlined),
-                      label: const Text('Reset Password'),
+                      label: Text(l10n.resetPassword),
                       onPressed: () => _showResetPasswordDialog(context, ref),
                     ),
                   ),
@@ -123,7 +127,7 @@ class AgentDetailScreen extends ConsumerWidget {
                     ? ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(backgroundColor: AppTheme.success),
                         icon: const Icon(Icons.play_circle_outline),
-                        label: const Text('Activate Agent'),
+                        label: Text(l10n.activateAgent),
                         onPressed: () async {
                           try {
                             await ref.read(agentDetailProvider(agentId).notifier).activate();
@@ -135,7 +139,7 @@ class AgentDetailScreen extends ConsumerWidget {
                     : ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
                         icon: const Icon(Icons.block_outlined),
-                        label: const Text('Suspend Agent'),
+                        label: Text(l10n.suspendAgent),
                         onPressed: () async {
                           try {
                             await ref.read(agentDetailProvider(agentId).notifier).suspend();
@@ -154,23 +158,24 @@ class AgentDetailScreen extends ConsumerWidget {
 
   void _showError(BuildContext context, Object e) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(e is ApiException ? e.message : 'Something went wrong.')),
+      SnackBar(content: Text(e is ApiException ? e.message : context.l10n.somethingWentWrong)),
     );
   }
 
   void _showResetPasswordDialog(BuildContext context, WidgetRef ref) {
     final controller = TextEditingController();
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset Password'),
+        title: Text(l10n.resetPassword),
         content: TextField(
           controller: controller,
           obscureText: true,
-          decoration: const InputDecoration(labelText: 'New password (min 8 characters)'),
+          decoration: InputDecoration(labelText: l10n.newPasswordMin8),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () async {
               final password = controller.text;
@@ -179,13 +184,13 @@ class AgentDetailScreen extends ConsumerWidget {
               try {
                 await ref.read(agentDetailProvider(agentId).notifier).resetPassword(password);
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password reset.')));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.passwordResetDone)));
                 }
               } catch (e) {
                 if (context.mounted) _showError(context, e);
               }
             },
-            child: const Text('Reset'),
+            child: Text(l10n.reset),
           ),
         ],
       ),
@@ -198,19 +203,20 @@ class AgentDetailScreen extends ConsumerWidget {
       builder: (sheetContext) => Consumer(
         builder: (context, ref, _) {
           final zonesAsync = ref.watch(zonesProvider);
+          final l10n = context.l10n;
           return SafeArea(
             child: zonesAsync.when(
               loading: () => const Padding(padding: EdgeInsets.all(32), child: LoadingView()),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.all(16),
-                child: ErrorView(message: e is ApiException ? e.message : 'Failed to load zones.'),
+                child: ErrorView(message: e is ApiException ? e.message : l10n.zonesLoadFailed),
               ),
               data: (zones) => ListView(
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
                   ListTile(
-                    title: const Text('Unassigned'),
+                    title: Text(l10n.unassigned),
                     trailing: agent.zone == null ? const Icon(Icons.check, color: AppTheme.primary) : null,
                     onTap: () async {
                       Navigator.of(sheetContext).pop();
@@ -219,7 +225,7 @@ class AgentDetailScreen extends ConsumerWidget {
                   ),
                   ...zones.map((Zone zone) => ListTile(
                         title: Text(zone.name),
-                        subtitle: zone.atCapacity ? const Text('At capacity', style: TextStyle(color: AppTheme.danger)) : null,
+                        subtitle: zone.atCapacity ? Text(l10n.atCapacity, style: const TextStyle(color: AppTheme.danger)) : null,
                         trailing: agent.zone?.id == zone.id ? const Icon(Icons.check, color: AppTheme.primary) : null,
                         onTap: () async {
                           Navigator.of(sheetContext).pop();

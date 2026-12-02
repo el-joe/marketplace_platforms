@@ -4,16 +4,19 @@ import Card from "@/src/components/shared/Card";
 import FormInput from "@/src/components/ui/form-inputs/form-input";
 import FormSelect from "@/src/components/ui/form-inputs/form-select";
 import { getCountries } from "@/src/services/get";
+import getLocale from "@/src/helpers/getLocale";
+import { countryDisplayName } from "@/src/helpers/country-display-name";
 import GenderField from "./gender-field";
 
 export default async function ProfileFormFields() {
-  const [t, countries] = await Promise.all([
+  const [t, countries, locale] = await Promise.all([
     getTranslations("profile"),
     getCountries(),
+    getLocale(),
   ]);
 
   const nationalityItems = countries.map((country) => ({
-    label: country.name,
+    label: countryDisplayName(country, locale) ?? country.name,
     value: country.id,
   }));
 

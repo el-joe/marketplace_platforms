@@ -18,7 +18,7 @@
                     <form method="POST" action="{{ route('travel-agency.packages.submit', $package) }}" class="inline">
                         @csrf
                         <button type="submit"
-                            class="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm font-medium hover:bg-blue-400">
+                            class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
                             {{ __('travel.packages.submit_for_review') }}
                         </button>
                     </form>
@@ -211,7 +211,7 @@
             <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                 <h3 class="font-semibold text-gray-700 text-sm uppercase tracking-wide">{{ __('travel.packages.bookable_units', [], null, 'Bookable Units') }}</h3>
                 <a href="{{ route('travel-agency.bookable-units.create', ['package_id' => $package->id]) }}"
-                    class="text-xs text-blue-600 hover:underline">+ {{ __('travel.packages.add_unit', [], null, 'Add Unit to this Package') }}</a>
+                    class="text-xs text-primary-700 hover:underline">+ {{ __('travel.packages.add_unit', [], null, 'Add Unit to this Package') }}</a>
             </div>
             <table class="min-w-full divide-y divide-gray-100 text-sm">
                 <thead class="bg-gray-50">
@@ -248,7 +248,7 @@
                             <td class="px-4 py-3 text-gray-600">{{ $unit->booking_days_count }}</td>
                             <td class="px-4 py-3">
                                 <a href="{{ route('travel-agency.bookable-units.show', $unit) }}"
-                                    class="text-xs text-blue-600 hover:underline">{{ __('travel.packages.view', [], null, 'View') }}</a>
+                                    class="text-xs text-primary-700 hover:underline">{{ __('travel.packages.view', [], null, 'View') }}</a>
                             </td>
                         </tr>
                     @empty

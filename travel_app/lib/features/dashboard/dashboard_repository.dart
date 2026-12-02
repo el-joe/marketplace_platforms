@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/endpoints.dart';
+import '../../core/utils/json.dart';
 
 class DashboardData {
   const DashboardData({
@@ -11,28 +12,34 @@ class DashboardData {
     required this.pendingBookings,
     required this.confirmedBookings,
     required this.newInquiries,
+    required this.bookingsThisMonth,
     required this.revenueByCurrency,
     required this.recentBookings,
     required this.recentPackages,
     required this.recentInquiries,
   });
 
+  /// `package_counts` / `booking_counts` are `{status: count}` maps, sent as
+  /// an empty JSON list `[]` when the agency has none yet.
+  static int _count(dynamic counts, String status) {
+    return asInt(asMap(counts)[status]);
+  }
+
   factory DashboardData.fromJson(Map<String, dynamic> json) {
-    final packageCounts = json['package_counts'] as Map<String, dynamic>? ?? {};
+    final packageCounts = json['package_counts'];
+    final bookingCounts = json['booking_counts'];
     return DashboardData(
-      activePackages: packageCounts['active'] as int? ?? 0,
-      totalBookings: json['total_bookings'] as int? ?? 0,
-      pendingBookings: json['pending_bookings'] as int? ?? 0,
-      confirmedBookings: json['confirmed_bookings'] as int? ?? 0,
-      newInquiries: json['new_inquiries'] as int? ?? 0,
-      revenueByCurrency: (json['revenue_by_currency'] as List<dynamic>? ?? [])
-          .cast<Map<String, dynamic>>(),
-      recentBookings: (json['recent_bookings'] as List<dynamic>? ?? [])
-          .cast<Map<String, dynamic>>(),
-      recentPackages: (json['recent_packages'] as List<dynamic>? ?? [])
-          .cast<Map<String, dynamic>>(),
-      recentInquiries: (json['recent_inquiries'] as List<dynamic>? ?? [])
-          .cast<Map<String, dynamic>>(),
+      activePackages: _count(packageCounts, 'active'),
+      totalBookings: (json['total_bookings'] as num?)?.toInt() ?? 0,
+      pendingBookings: _count(bookingCounts, 'pending_documents'),
+      confirmedBookings: _count(bookingCounts, 'confirmed'),
+      newInquiries: (json['open_inquiries_count'] as num?)?.toInt() ?? 0,
+      bookingsThisMonth: asInt(json['bookings_this_month']),
+      // `[{currency, revenue}]` — completed bookings, all time.
+      revenueByCurrency: asMapList(json['revenue_by_currency']),
+      recentBookings: asMapList(json['recent_bookings']),
+      recentPackages: asMapList(json['recent_packages']),
+      recentInquiries: asMapList(json['recent_inquiries']),
     );
   }
 
@@ -41,6 +48,7 @@ class DashboardData {
   final int pendingBookings;
   final int confirmedBookings;
   final int newInquiries;
+  final int bookingsThisMonth;
   final List<Map<String, dynamic>> revenueByCurrency;
   final List<Map<String, dynamic>> recentBookings;
   final List<Map<String, dynamic>> recentPackages;

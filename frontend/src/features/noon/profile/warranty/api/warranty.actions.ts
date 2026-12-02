@@ -1,8 +1,10 @@
 import { fetchInstance } from "@/src/lib/utils";
 
 type ApiEnvelope<T> = { success: boolean; data: T };
-type PaginatedEnvelope<T> = ApiEnvelope<{
-  data: T[];
+
+/** ApiResponse::paginated() shape: `{ items, meta }`. */
+type PaginatedItemsEnvelope<T> = ApiEnvelope<{
+  items: T[];
   meta: { current_page: number; last_page: number; per_page: number; total: number };
 }>;
 
@@ -36,6 +38,17 @@ export type WarrantyPurchase = {
     sku: string | null;
     image: string | null;
   };
+  /** M2-23: the seller behind the covered item, or the platform. */
+  provider: {
+    type: "vendor" | "platform";
+    id: string | null;
+    name: string | null;
+    warranty_months: number | null;
+  };
+  /** False while the seller/brand warranty still runs ahead of the extended plan. */
+  coverage_started: boolean;
+  /** Time left on the extended coverage; null unless active and not yet ended. */
+  remaining: { days: number; months: number } | null;
   order_id: string;
   order_item_id: string;
   is_claimable: boolean;
@@ -92,12 +105,12 @@ export async function getWarrantyPlans(orderItemId: string): Promise<WarrantyPla
   return envelope.data;
 }
 
-/** GET /warranty/purchases — customer's warranty policies */
+/** GET /warranty/purchases — customer's warranty policies (pending, active, expired) */
 export async function getWarrantyPurchases(page = 1): Promise<{
-  data: WarrantyPurchase[];
+  items: WarrantyPurchase[];
   meta: { current_page: number; last_page: number; per_page: number; total: number };
 }> {
-  const envelope = await fetchInstance<PaginatedEnvelope<WarrantyPurchase>>(
+  const envelope = await fetchInstance<PaginatedItemsEnvelope<WarrantyPurchase>>(
     `/warranty/purchases?page=${page}`,
   );
   return envelope.data;
@@ -105,10 +118,10 @@ export async function getWarrantyPurchases(page = 1): Promise<{
 
 /** GET /warranty/claims — customer's warranty claims */
 export async function getWarrantyClaims(page = 1): Promise<{
-  data: WarrantyClaim[];
+  items: WarrantyClaim[];
   meta: { current_page: number; last_page: number; per_page: number; total: number };
 }> {
-  const envelope = await fetchInstance<PaginatedEnvelope<WarrantyClaim>>(
+  const envelope = await fetchInstance<PaginatedItemsEnvelope<WarrantyClaim>>(
     `/warranty/claims?page=${page}`,
   );
   return envelope.data;

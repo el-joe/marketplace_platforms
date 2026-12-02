@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../shared/widgets/primary_button.dart';
 import 'support_provider.dart';
 
@@ -62,8 +64,9 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('New Support Ticket')),
+      appBar: AppBar(title: Text(l10n.newTicketTitle)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -72,34 +75,34 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
             children: [
               DropdownButtonFormField<String>(
                 initialValue: _category,
-                decoration: const InputDecoration(labelText: 'Category'),
+                decoration: InputDecoration(labelText: l10n.category),
                 items: _categories
-                    .map((c) => DropdownMenuItem(value: c, child: Text(c.replaceAll('_', ' '))))
+                    .map((c) => DropdownMenuItem(value: c, child: Text(ticketCategoryLabel(l10n, c))))
                     .toList(),
                 onChanged: (v) => setState(() => _category = v!),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _priority,
-                decoration: const InputDecoration(labelText: 'Priority'),
-                items: _priorities.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                decoration: InputDecoration(labelText: l10n.priority),
+                items: _priorities.map((p) => DropdownMenuItem(value: p, child: Text(ticketPriorityLabel(l10n, p)))).toList(),
                 onChanged: (v) => setState(() => _priority = v!),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _subjectController,
-                decoration: const InputDecoration(labelText: 'Subject'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                decoration: InputDecoration(labelText: l10n.subject),
+                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _messageController,
                 maxLines: 5,
-                decoration: const InputDecoration(labelText: 'Message'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                decoration: InputDecoration(labelText: l10n.message),
+                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
               ),
               const SizedBox(height: 24),
-              PrimaryButton(label: 'Submit Ticket', onPressed: _submit, loading: _loading),
+              PrimaryButton(label: l10n.submitTicket, onPressed: _submit, loading: _loading),
             ],
           ),
         ),

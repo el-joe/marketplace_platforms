@@ -13,6 +13,7 @@ import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'classifieds_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class ClassifiedsListScreen extends ConsumerWidget {
   const ClassifiedsListScreen({super.key});
@@ -23,21 +24,21 @@ class ClassifiedsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Classifieds'),
+        title: Text(context.l10n.myClassifieds),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: classifiedsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load classifieds.',
+          message: e is ApiException ? e.message : context.l10n.classifiedsLoadFailed,
           onRetry: () => ref.read(classifiedsProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(classifiedsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No classified listings.', icon: Icons.storefront_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noClassifieds, icon: Icons.storefront_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -78,7 +79,7 @@ class ClassifiedsListScreen extends ConsumerWidget {
                                 Text(MoneyFormatter.format(c['price'] as num?, c['currency'] as String?),
                                     style: const TextStyle(color: AppTheme.success)),
                                 const SizedBox(height: 2),
-                                Text('${c['views_count'] ?? 0} views · ${c['inquiries_count'] ?? 0} inquiries',
+                                Text(context.l10n.viewsInquiries(c['views_count'] ?? 0, c['inquiries_count'] ?? 0),
                                     style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                               ],
                             ),

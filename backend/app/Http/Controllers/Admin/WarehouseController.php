@@ -33,6 +33,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class WarehouseController extends Controller
@@ -129,7 +130,7 @@ class WarehouseController extends Controller
                     ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">Active</span>'
                     : '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-500">Inactive</span>',
                 'actions' => '<div class="flex items-center gap-1">'
-                    .'<a href="'.$showUrl.'" class="btn btn-xs btn-ghost">View</a>'
+                    .'<a href="'.$showUrl.'" class="btn btn-xs btn-ghost">'.e(__('admin.view')).'</a>'
                     .'<a href="'.$editUrl.'" class="btn btn-xs btn-secondary">Edit</a>'
                     .'<button class="btn btn-xs btn-ghost js-toggle-active" data-url="'.$toggleUrl.'" data-active="'.(int) $wh->is_active.'">'.($wh->is_active ? 'Disable' : 'Enable').'</button>'
                     .'</div>',
@@ -138,6 +139,21 @@ class WarehouseController extends Controller
     }
 
     // ─── Show ────────────────────────────────────────────────────────────────
+
+    /**
+     * M2-25: delete a warehouse (soft delete → admin trash bin). Refused while it holds stock, open inbound requests
+     * or active listings (TrashRegistry guard).
+     */
+    public function destroy(Warehouse $warehouse): RedirectResponse
+    {
+        try {
+            $warehouse->delete();
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        }
+
+        return redirect()->route('admin.warehouses.index');
+    }
 
     public function show(Warehouse $warehouse): View
     {
@@ -641,7 +657,7 @@ class WarehouseController extends Controller
                 'vendor' => e($transfer->vendor_name ?? '—'),
                 'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$statusBadge.'">'.e($transfer->status->label()).'</span>',
                 'created_at' => admin_tz($transfer->created_at)?->format('Y-m-d H:i'),
-                'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-ghost">View</a>',
+                'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-ghost">'.e(__('admin.view')).'</a>',
             ];
         });
     }

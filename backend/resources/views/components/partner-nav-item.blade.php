@@ -3,24 +3,30 @@
     'icon'  => 'squares-2x2',
     'label' => '',
     'badge' => null,
+    // Redesign 2026-12: optional extra route patterns that also highlight this item
+    // (e.g. 'partner.orders.*' so the order detail page keeps "My Orders" active).
+    // Presentation only: the link target is always route($route).
+    'match' => null,
 ])
 
 @php
-    $isActive = request()->routeIs($route);
+    $isActive = request()->routeIs($route) || ($match && request()->routeIs(...(array) $match));
     $href = Route::has($route) ? route($route) : '#';
 @endphp
 
+{{-- Redesign 2026-12: classes `nav-item nav-subitem` + data-nav-search feed the menu search in
+     resources/js/components/layout.js; data-nav-active is what <x-partner-nav-group> checks to auto-open. --}}
 <a href="{{ $href }}"
+   title="{{ $label }}"
+   data-nav-search="{{ $label }} {{ $route }}"
+   @if($isActive) data-nav-active="1" aria-current="page" @endif
    @class([
-       'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors duration-150',
-       'bg-yellow-400/10 text-yellow-400'       => $isActive,
-       'text-gray-300 hover:text-white hover:bg-gray-700/70' => !$isActive,
+       'pn-item nav-item nav-subitem',
+       'is-active' => $isActive,
    ])>
-    <x-heroicon :name="$icon" class="w-4 h-4 flex-shrink-0" />
-    <span class="flex-1">{{ $label }}</span>
+    <x-heroicon :name="$icon" class="pn-item-icon" />
+    <span class="pn-item-label sidebar-label">{{ $label }}</span>
     @if($badge)
-        <span class="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full leading-none">
-            {{ $badge }}
-        </span>
+        <span class="pn-item-badge sidebar-badge">{{ $badge }}</span>
     @endif
 </a>

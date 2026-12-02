@@ -48,6 +48,15 @@
              TAB: Carriers
              ════════════════════════════════════════════════════════════════════ --}}
         <div x-show="activeTab === 'carriers'" x-cloak>
+            {{-- Carrier API credentials (Aramex, Bosta, DHL, FedEx) — moved here from Settings → Integrations. --}}
+            @include('admin.settings.partials._service-group-card', [
+                'serviceSettings' => $carrierCredentials,
+                'saveUrl' => route('admin.shipping-settings.carrier-credentials'),
+                'title' => __('admin.shipping_section.carrier_credentials_title'),
+                'description' => __('admin.shipping_section.carrier_credentials_desc'),
+                'formId' => 'carrier-credentials-form',
+            ])
+
             <div class="mb-4 flex justify-end">
                 <button type="button" id="btn-add-carrier"
                         class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700">

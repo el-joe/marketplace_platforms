@@ -4,8 +4,8 @@
     $country = $country ?? \App\Models\Country::resolveSiteCode(null);
 
     $fieldClass = fn (string $field) => 'w-full rounded-xl border px-4 py-3 text-sm text-gray-900 placeholder-gray-400 '
-        . 'focus:outline-none focus:ring-2 focus:ring-[#feee00]/30 transition-colors '
-        . ($errors->has($field) ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#feee00]');
+        . 'focus:outline-none focus:ring-2 focus:ring-primary-400/30 transition-colors '
+        . ($errors->has($field) ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-primary-400');
 
     $formIcon = portal_image('advertise-request', 'form', 'icon', 'https://advertise.noon.com/images/contactUs.png', 'Contact us', 'اتصل بنا');
 @endphp
@@ -20,7 +20,7 @@
                     <img src="{{ $formIcon['src'] }}" alt="{{ $formIcon['alt'] }}"
                          loading="lazy" class="w-9 h-9 object-contain">
                 </div>
-                <p class="text-[#0F807E] font-black text-xs sm:text-sm uppercase tracking-wider mb-3">
+                <p class="text-primary-500 font-black text-xs sm:text-sm uppercase tracking-wider mb-3">
                     {{ portal_content('advertise-request', 'form', 'eyebrow', 'Contact us', 'اتصل بنا') }}
                 </p>
                 <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-gray-900 mb-4 text-pretty">
@@ -105,7 +105,7 @@
                     </div>
 
                     <button type="submit"
-                            class="w-full inline-flex items-center justify-center bg-[#0F807E] hover:bg-[#0c6665] text-white
+                            class="w-full inline-flex items-center justify-center bg-primary-600 hover:bg-primary-700 text-white
                                    font-black text-sm sm:text-base px-6 py-3 rounded-full transition-colors">
                         {{ portal_content('advertise-request', 'form', 'submit_button', 'Submit', 'قدّم') }}
                     </button>

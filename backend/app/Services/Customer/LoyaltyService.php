@@ -2,181 +2,282 @@
 
 namespace App\Services\Customer;
 
-use App\Support\Money;
+use App\Models\Country;
 use App\Models\Customer;
+use App\Models\LoyaltyProgram;
+use App\Models\LoyaltyTransaction;
 use App\Models\Order;
-use App\Models\Setting;
+use App\Models\Refund;
 use App\Models\SubOrder;
-use Illuminate\Support\Facades\DB;
+use App\Services\Loyalty\LoyaltyEarnCalculator;
+use App\Services\Loyalty\LoyaltyLedgerService;
+use App\Services\Loyalty\LoyaltyProgramResolver;
+use App\Support\Money;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Loyalty Points Service
+ * Online loyalty (earn on delivered sub-orders, redeem at checkout).
  *
- * Points are DECIMAL (not BIGINT monetary). They are earned as a floating-point
- * rate on the sub-order subtotal and converted to a base-currency discount at
- * redemption using FLOOR() for the discount amount calculation.
- *
- * All point mutations use lockForUpdate() inside DB::transaction() to prevent
- * race conditions when concurrent requests modify the same customer's balance.
+ * M1-02 phase 1: every mutation now goes through App\Services\Loyalty\LoyaltyLedgerService, and every rate comes
+ * from the order country's LoyaltyProgram (per currency) instead of the old global settings:
+ * - earn: pending when the sub-order is delivered, available when it is completed (or after the program's
+ *   pending days), reversed proportionally on refund/return (Refund observer → reverseForRefund());
+ * - redeem: capped by the program's minimum and max % of the order; only the points the discount actually needs
+ *   are debited; a rollback / cancellation restores the consumed lots with their original expiry.
+ * Public signatures are unchanged (CheckoutController / CheckoutRollbackService / OrderCancellationService call
+ * them); $country on calculateRedemptionDiscount() is optional and defaults to the customer's country.
  */
 class LoyaltyService
 {
+    private readonly LoyaltyLedgerService $ledger;
+
+    private readonly LoyaltyProgramResolver $programs;
+
+    private readonly LoyaltyEarnCalculator $calculator;
+
+    /** Optional arguments: several callers still build this service with `new LoyaltyService`. */
+    public function __construct(
+        ?LoyaltyLedgerService $ledger = null,
+        ?LoyaltyProgramResolver $programs = null,
+        ?LoyaltyEarnCalculator $calculator = null,
+    ) {
+        $this->ledger = $ledger ?? app(LoyaltyLedgerService::class);
+        $this->programs = $programs ?? app(LoyaltyProgramResolver::class);
+        $this->calculator = $calculator ?? app(LoyaltyEarnCalculator::class);
+    }
+
     // ── Earn ──────────────────────────────────────────────────────────────────
 
-    /**
-     * Award loyalty points for a delivered sub-order.
-     *
-     * Called from SubOrderObserver when status transitions to 'delivered'.
-     * Uses the sub-order subtotal (not total) — shipping, tax, and discounts
-     * do NOT earn points. Only items earn points.
-     *
-     * Points = FLOOR(subtotal * earn_rate)
-     * Stored as DECIMAL(10,2) on customers.loyalty_points.
-     */
+    /** Called from SubOrderObserver when the sub-order becomes 'delivered': creates a pending earn lot. */
     public function earnForSubOrder(SubOrder $subOrder): void
     {
-        if (! $this->isEnabled()) {
+        $order = $subOrder->order;
+        $customer = $order?->customer;
+        $program = $this->programs->forCountryId($order?->country_id);
+        if (! $customer || ! $program?->is_enabled) {
             return;
         }
 
-        $earnRate   = (float) Setting::get('loyalty_earn_rate', 0.01);
-        $subtotal   = (float) $subOrder->subtotal; // DECIMAL(19,4) base-currency amount
-        $pointsEarned = floor($subtotal * $earnRate * 100) / 100; // DECIMAL(10,2)
-
-        if ($pointsEarned <= 0) {
+        $key = 'earn:sub_order:'.$subOrder->id;
+        if (LoyaltyTransaction::where('idempotency_key', $key)->exists()) {
             return;
         }
 
-        DB::transaction(function () use ($subOrder, $pointsEarned): void {
-            // Lock the customer row to prevent concurrent point mutations.
-            $customer = Customer::where('id', $subOrder->order->customer_id)
-                ->lockForUpdate()
-                ->first();
+        $lines = $subOrder->items()->with('productVariant.product')->get()->map(fn ($item) => [
+            'amount' => max(0, (float) $item->line_subtotal - (float) $item->line_discount),
+            'category_id' => $item->commission_category_id ?? $item->productVariant?->product?->category_id,
+            'product_id' => $item->productVariant?->product_id,
+            'brand_id' => $item->productVariant?->product?->brand_id,
+        ])->all();
+        if ($lines === []) {
+            $lines = [['amount' => (float) $subOrder->subtotal]];
+        }
 
-            if (! $customer) {
-                return;
+        $result = $this->calculator->calculate($program, $customer, LoyaltyTransaction::CHANNEL_ONLINE, $lines);
+        if ($result['points'] <= 0) {
+            return;
+        }
+
+        $this->ledger->credit($customer, $program->country_id, $result['points'], [
+            'idempotency_key' => $key,
+            'pending' => true,
+            'available_at' => $program->pending_days_online > 0 ? now()->addDays($program->pending_days_online) : null,
+            'source_type' => 'sub_order',
+            'source_id' => $subOrder->id,
+            'channel' => LoyaltyTransaction::CHANNEL_ONLINE,
+            'base_amount' => array_sum(array_column($lines, 'amount')),
+            'currency' => $order->currency,
+            'note' => $order->order_number,
+        ]);
+
+        $order->increment('loyalty_points_earned', $result['points']);
+    }
+
+    /** The sub-order completed (return window over): its pending points become spendable. */
+    public function releaseForSubOrder(SubOrder $subOrder): void
+    {
+        $this->ledger->releaseBySource('sub_order', $subOrder->id);
+    }
+
+    /**
+     * A refund/return completed: take back the points earned on the refunded share, proportionally
+     * (refund amount ÷ the sub-order's or order's total). Idempotent per refund.
+     */
+    public function reverseForRefund(Refund $refund): void
+    {
+        $order = $refund->order;
+        if (! $order) {
+            return;
+        }
+
+        $subOrders = $refund->sub_order_id
+            ? SubOrder::whereKey($refund->sub_order_id)->get()
+            : $order->subOrders()->get();
+        $denominator = $refund->sub_order_id
+            ? (float) $subOrders->sum(fn (SubOrder $s) => (float) $s->subtotal + (float) $s->tax + (float) $s->shipping)
+            : (float) $order->total;
+        if ($denominator <= 0) {
+            return;
+        }
+        $fraction = min(1, (float) $refund->amount / $denominator);
+
+        $lots = LoyaltyTransaction::where('source_type', 'sub_order')
+            ->whereIn('source_id', $subOrders->pluck('id'))
+            ->where('type', LoyaltyTransaction::TYPE_EARN)
+            ->get();
+
+        foreach ($lots as $lot) {
+            $points = round((float) $lot->points * $fraction, 2);
+            if ($points <= 0) {
+                continue;
             }
-
-            $customer->increment('loyalty_points', $pointsEarned);
-
-            // Accumulate on the parent order for reporting.
-            $subOrder->order->increment('loyalty_points_earned', $pointsEarned);
-        });
+            $this->ledger->reverseEarn($lot, $points, [
+                'idempotency_key' => 'reverse_earn:refund:'.$refund->id.':'.$lot->id,
+                'source_type' => 'refund',
+                'source_id' => $refund->id,
+                'note' => $order->order_number,
+            ]);
+        }
     }
 
     // ── Redeem ────────────────────────────────────────────────────────────────
 
     /**
-     * Calculate the base-currency discount amount for a given redemption request.
+     * Discount (in the order currency) for redeeming $pointsToUse. Does NOT mutate balances.
      *
-     * Returns the discount in base-currency units, floored to 2 decimals.
-     * Does NOT mutate any balances — call this at checkout preview time.
-     *
-     * @throws ValidationException if points are below minimum or customer has insufficient balance.
+     * @throws ValidationException
      */
-    public function calculateRedemptionDiscount(Customer $customer, float $pointsToUse, int|float $orderTotal): int|float
+    public function calculateRedemptionDiscount(Customer $customer, float $pointsToUse, int|float $orderTotal, ?Country $country = null): int|float
     {
-        if (! $this->isEnabled()) {
-            throw ValidationException::withMessages([
-                'loyalty_points_to_use' => ['Loyalty redemption is currently disabled.'],
-            ]);
+        $program = $country ? $this->programs->forCountryId($country->id) : $this->programs->forCustomer($customer);
+        if (! $program?->is_enabled) {
+            throw ValidationException::withMessages(['loyalty_points_to_use' => [__('loyalty.errors.disabled')]]);
         }
 
-        $minRedeem  = (int) Setting::get('loyalty_min_redeem', 100);
-        $redeemRate = (float) Setting::get('loyalty_redeem_rate', 1.0);
-
-        if ($pointsToUse < $minRedeem) {
-            throw ValidationException::withMessages([
-                'loyalty_points_to_use' => ["Minimum redemption is {$minRedeem} points."],
-            ]);
+        if ($pointsToUse < $program->min_redeem_points) {
+            throw ValidationException::withMessages(['loyalty_points_to_use' => [__('loyalty.errors.min_redeem', ['points' => $program->min_redeem_points])]]);
         }
 
-        if ($customer->loyalty_points < $pointsToUse) {
-            throw ValidationException::withMessages([
-                'loyalty_points_to_use' => ['Insufficient loyalty points balance.'],
-            ]);
+        if ($this->ledger->availableBalance($customer->id, $program->country_id) + 1e-6 < $pointsToUse) {
+            throw ValidationException::withMessages(['loyalty_points_to_use' => [__('loyalty.errors.insufficient_balance')]]);
         }
 
-        // FLOOR for the monetary conversion — never round up discounts.
-        $discountAmount = Money::number(floor($pointsToUse * $redeemRate * 100 + 1e-9) / 100);
+        $cap = $this->maxDiscountFor($program, (float) $orderTotal);
 
-        // Redemption cannot exceed the order total.
-        return Money::number(min($discountAmount, (float) $orderTotal));
+        return Money::number(min($program->valueOf($pointsToUse), $cap));
     }
 
     /**
-     * Debit loyalty points from the customer and record on the order.
-     *
-     * Must be called inside an existing DB::transaction() — it uses
-     * lockForUpdate() to guard against concurrent mutations.
-     *
-     * @param  float  $pointsToUse  Points to deduct (as provided by customer)
-     * @param  int    $discountAmount  Pre-calculated discount (from calculateRedemptionDiscount)
+     * Debit the points of an order inside the checkout transaction. Only the points the (possibly capped)
+     * discount needs are taken; orders.loyalty_points_used records that number.
      */
-    public function debitPointsForOrder(Customer $customer, Order $order, float $pointsToUse, int $discountAmount): void
+    public function debitPointsForOrder(Customer $customer, Order $order, float $pointsToUse, int|float $discountAmount): void
     {
-        // Re-lock and re-check inside the transaction for safety.
-        $lockedCustomer = Customer::where('id', $customer->id)->lockForUpdate()->first();
+        $program = $this->programs->forCountryId($order->country_id) ?? $this->programs->forCustomer($customer);
+        if (! $program) {
+            throw new \DomainException('No loyalty program for this country.');
+        }
 
-        if (! $lockedCustomer || $lockedCustomer->loyalty_points < $pointsToUse) {
+        $points = min($pointsToUse, max($program->min_redeem_points, $program->pointsFor((float) $discountAmount)));
+
+        try {
+            $this->ledger->redeem($customer, $program->country_id, $points, [
+                'idempotency_key' => 'redeem:order:'.$order->id,
+                'source_type' => 'order',
+                'source_id' => $order->id,
+                'channel' => LoyaltyTransaction::CHANNEL_ONLINE,
+                'base_amount' => $discountAmount,
+                'currency' => $order->currency,
+                'note' => $order->order_number,
+            ]);
+        } catch (\DomainException) {
             throw new \DomainException('Insufficient loyalty points at time of order placement.');
         }
 
-        $lockedCustomer->decrement('loyalty_points', $pointsToUse);
-
         $order->update([
-            'loyalty_discount'     => $discountAmount,
-            'loyalty_points_used'  => $pointsToUse,
+            'loyalty_discount' => $discountAmount,
+            'loyalty_points_used' => $points,
         ]);
     }
 
-    /**
-     * enhancement.md P-05 task 4: reverse debitPointsForOrder() when an
-     * order's payment fails or is rolled back. Credits the points back to
-     * the customer; leaves the historical loyalty_discount/points_used
-     * figures on the (now cancelled) order as-is for audit purposes.
-     */
+    /** Payment failed / rolled back: restore every point of the order's redemption. */
     public function creditPointsBackForOrder(Order $order): void
     {
-        if ((float) $order->loyalty_points_used <= 0) {
+        $this->restoreForOrder($order, null, 'rollback');
+    }
+
+    /**
+     * Restore (part of) the points an order redeemed. $points null = everything not yet restored.
+     * Legacy orders redeemed before the ledger existed get the points back as a new lot.
+     */
+    public function restoreForOrder(Order $order, ?float $points, string $reason): void
+    {
+        if ((float) $order->loyalty_points_used <= 0 || ! $order->customer) {
             return;
         }
 
-        DB::transaction(function () use ($order) {
-            $customer = Customer::where('id', $order->customer_id)->lockForUpdate()->first();
+        $redeem = LoyaltyTransaction::where('idempotency_key', 'redeem:order:'.$order->id)->first();
+        $suffix = $reason.':'.($points === null ? 'all' : number_format($points, 2, '.', '')).':'.LoyaltyTransaction::where('source_type', 'order')->where('source_id', $order->id)->where('type', LoyaltyTransaction::TYPE_REVERSE_REDEEM)->count();
 
-            if ($customer) {
-                $customer->increment('loyalty_points', $order->loyalty_points_used);
-            }
-        });
+        if ($redeem) {
+            $this->ledger->reverseRedeem($redeem, $points, [
+                'idempotency_key' => 'reverse_redeem:order:'.$order->id.':'.$suffix,
+                'note' => $order->order_number,
+            ]);
+
+            return;
+        }
+
+        $countryId = $order->country_id ?? $this->programs->countryIdForCustomer($order->customer);
+        if ($countryId) {
+            $this->ledger->credit($order->customer, $countryId, $points ?? (float) $order->loyalty_points_used, [
+                'idempotency_key' => 'legacy_restore:order:'.$order->id.':'.$suffix,
+                'type' => LoyaltyTransaction::TYPE_ADJUST,
+                'source_type' => 'order',
+                'source_id' => $order->id,
+                'channel' => LoyaltyTransaction::CHANNEL_SYSTEM,
+                'note' => $order->order_number,
+            ]);
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    /** Global kill switch (Admin → Settings) — each country program has its own toggle too. */
     public function isEnabled(): bool
     {
-        return (bool) Setting::get('loyalty_enabled', true);
+        return (bool) setting('loyalty_enabled', true);
     }
 
-    /**
-     * Customer-facing loyalty info for checkout preview.
-     */
+    /** Customer-facing loyalty info for the checkout preview (rates of the order currency's country). */
     public function previewInfo(Customer $customer, string $currency): array
     {
-        $redeemRate = (float) Setting::get('loyalty_redeem_rate', 1.0);
-        $minRedeem  = (int)   Setting::get('loyalty_min_redeem', 100);
-        $balance    = (float) $customer->loyalty_points;
-        $enabled    = $this->isEnabled();
+        $program = $this->programs->forCurrency($currency) ?? $this->programs->forCustomer($customer);
+        $enabled = $this->isEnabled() && (bool) $program?->is_enabled;
+        $balance = $program ? $this->ledger->availableBalance($customer->id, $program->country_id) : 0.0;
 
         return [
-            'enabled'          => $enabled,
-            'balance'          => $balance,
-            'min_redeem'       => $minRedeem,
-            'redeem_rate'      => $redeemRate,
-            'max_discount'     => $enabled ? Money::number(floor($balance * $redeemRate * 100 + 1e-9) / 100) : 0,
-            'currency'         => $currency,
-            'applicable'       => $enabled && $balance >= $minRedeem,
+            'enabled' => $enabled,
+            'balance' => $balance,
+            'min_redeem' => (int) ($program?->min_redeem_points ?? 0),
+            'redeem_rate' => (float) ($program?->point_value ?? 0),
+            'max_redeem_pct' => (int) ($program?->max_redeem_pct ?? 0),
+            'max_discount' => $enabled && $balance > 0 ? $program->valueOf($balance) : 0,
+            'currency' => $currency,
+            'applicable' => $enabled && $balance >= (int) $program->min_redeem_points,
         ];
+    }
+
+    private function maxDiscountFor(LoyaltyProgram $program, float $orderTotal): float
+    {
+        $pct = $program->max_redeem_pct > 0 ? min(100, $program->max_redeem_pct) : 100;
+
+        return floor($orderTotal * $pct + 1e-9) / 100;
+    }
+
+    public static function logFailure(string $what, \Throwable $e, array $context = []): void
+    {
+        Log::error("LoyaltyService: {$what} failed", $context + ['error' => $e->getMessage()]);
     }
 }

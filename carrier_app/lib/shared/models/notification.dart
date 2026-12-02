@@ -1,3 +1,5 @@
+import '../../core/i18n/locale_controller.dart';
+
 class AppNotification {
   final String id;
   final String? type;
@@ -23,6 +25,6 @@ class AppNotification {
         createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at']) : null,
       );
 
-  String get title => data['title'] as String? ?? 'Notification';
+  String get title => data['title'] as String? ?? AppLanguage.strings.notificationFallback;
   String get body => data['message'] as String? ?? data['body'] as String? ?? '';
 }

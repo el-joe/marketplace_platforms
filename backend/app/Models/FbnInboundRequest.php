@@ -6,6 +6,7 @@ use App\Enums\FbnInboundRequestStatus;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 class FbnInboundRequest extends Model
@@ -70,6 +71,12 @@ class FbnInboundRequest extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    /** M1-04: the processing fee charged at receipt (credits for reversals are separate rows). */
+    public function processingFee(): HasOne
+    {
+        return $this->hasOne(FbnInboundFee::class, 'fbn_inbound_request_id')->whereNull('credit_for_fee_id');
     }
 
     public function approvedByAdmin(): BelongsTo

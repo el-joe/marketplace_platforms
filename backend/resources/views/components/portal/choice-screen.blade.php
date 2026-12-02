@@ -179,14 +179,14 @@
         </div>
 
         @if (session('join_status'))
-            <div class="choice-alert mt-8 max-w-2xl mx-auto rounded-xl border border-[#feee00]/40 bg-[#feee00]/10 px-5 py-4 text-sm font-medium text-[#feee00]">
+            <div class="choice-alert mt-8 max-w-2xl mx-auto rounded-xl border border-primary-400/40 bg-primary-500/10 px-5 py-4 text-sm font-medium text-primary-300">
                 {{ session('join_status') }}
             </div>
         @endif
 
         @if ($errors->any())
             <div class="choice-alert mt-8 max-w-2xl mx-auto rounded-xl border border-red-500/40 bg-red-500/10 px-5 py-4 text-sm text-red-300">
-                <ul class="space-y-1 {{ $isAr ? 'list-disc pr-5' : 'list-disc pl-5' }}">
+                <ul class="space-y-1 list-disc ps-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -209,8 +209,8 @@
                 @foreach ($cards as $card)
                     <button type="button" @click="selected = '{{ $card['value'] }}'"
                         :aria-pressed="selected === '{{ $card['value'] }}' ? 'true' : 'false'"
-                        class="group relative flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-gray-900 text-start transition-all duration-300 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#feee00] focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-                        :style="selected === '{{ $card['value'] }}' ? 'border-color: #feee00' : 'border-color: #1f2937'">
+                        class="group relative flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-gray-900 text-start transition-all duration-300 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
+                        :style="selected === '{{ $card['value'] }}' ? 'border-color: #3fa5a2' : 'border-color: #1f2937'">
 
                         <div class="choice-card-media relative w-full overflow-hidden bg-gray-800">
                             <img src="{{ $card['image']['src'] }}" alt="{{ $card['image']['alt'] }}" loading="lazy"
@@ -223,31 +223,33 @@
                         </div>
 
                         <span x-show="selected === '{{ $card['value'] }}'" x-cloak
-                            class="pointer-events-none absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#feee00] text-gray-950 shadow-lg">
+                            class="pointer-events-none absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary-600 text-white shadow-lg">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3"
                                 stroke="currentColor" width="18" height="18">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                             </svg>
                         </span>
                     </button>
+                    @if ($hasReveal && $card['value'] === $revealValue)
+                        {{-- The sub-options sit in the grid right after their own card, so on phones and
+                             tablets (one column) they open directly beneath it, not after every other card.
+                             From lg (cards side by side) they move below the whole row. --}}
+                        <div x-show="selected === '{{ $revealValue }}'" x-cloak x-transition.opacity.duration.200ms
+                            class="choice-reveal col-span-full -mt-2 sm:mt-0 lg:order-last lg:mt-4">
+                            @if ($revealTitle)
+                                <h3 class="text-white font-bold text-lg mb-4">{{ $revealTitle }}</h3>
+                            @endif
+                            {{ $slot }}
+                        </div>
+                    @endif
                 @endforeach
             </div>
 
-            @if ($hasReveal)
-                <div x-show="selected === '{{ $revealValue }}'" x-cloak x-transition.opacity.duration.200ms
-                    class="choice-reveal mt-8 sm:mt-10">
-                    @if ($revealTitle)
-                        <h3 class="text-white font-bold text-lg mb-4">{{ $revealTitle }}</h3>
-                    @endif
-                    {{ $slot }}
-                </div>
-            @endif
-
             <div class="choice-actions mt-9 flex flex-col items-center gap-3">
                 <button type="submit" :disabled="!({{ $canContinue }})" @if ($selected === null) disabled @endif
-                    class="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-full px-8 py-4 text-base font-extrabold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#feee00] focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 disabled:cursor-not-allowed"
+                    class="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-full px-8 py-4 text-base font-extrabold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 disabled:cursor-not-allowed"
                     :class="({{ $canContinue }})
-                        ? 'bg-[#feee00] text-gray-950 hover:bg-[#e6d700] active:scale-[0.98]'
+                        ? 'bg-primary-600 text-white hover:bg-primary-500 active:scale-[0.98]'
                         : 'bg-gray-800 text-gray-500'">
                     {{ $submit }}
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"

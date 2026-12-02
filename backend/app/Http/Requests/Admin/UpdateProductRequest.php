@@ -3,10 +3,11 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\ProductStatus;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Product;
 use App\Services\Shared\PromoBadgeSyncService;
 use App\Services\Vendor\ContractAssignmentService;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateProductRequest extends FormRequest
@@ -25,7 +26,7 @@ class UpdateProductRequest extends FormRequest
             'name_ar' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],
             'brand_id' => ['nullable', 'exists:brands,id'],
-            'gtin' => ['nullable', 'string', 'regex:/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/', Rule::unique("products", "gtin")->ignore($productId)],
+            'gtin' => ['nullable', 'string', 'regex:/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/', Rule::unique('products', 'gtin')->ignore($productId)],
             'model_number' => ['nullable', 'string', 'max:100'],
             'description_en' => ['nullable', 'string'],
             'description_ar' => ['nullable', 'string'],
@@ -38,9 +39,10 @@ class UpdateProductRequest extends FormRequest
             'is_age_restricted' => ['boolean'],
             'min_age' => ['nullable', 'integer', 'min:1', 'max:99', 'required_if:is_age_restricted,1'],
             'is_hazardous' => ['boolean'],
+            'is_cod_only' => ['boolean'],
             'has_custom_attributes' => ['boolean'],
             ...app(ContractAssignmentService::class)->rules('product'),
-            'contract_requirement' => ['nullable', Rule::in(\App\Models\Product::contractRequirements())],
+            'contract_requirement' => ['nullable', Rule::in(Product::contractRequirements())],
             'seo_title' => ['nullable', 'string', 'max:70'],
             'seo_description' => ['nullable', 'string', 'max:160'],
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($productId)],

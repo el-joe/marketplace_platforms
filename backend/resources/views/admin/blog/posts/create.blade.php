@@ -34,6 +34,8 @@
                 {{-- Content section --}}
                 <x-card title="{{ __('admin.blog.title') }}">
                     <div class="p-6 space-y-5">
+                        {{-- M2-09 wave 3: AI writing + Arabic ↔ English translation --}}
+                        <x-ai.assist panel="admin" subject="blog_post" :fields="['title', 'excerpt', 'body', 'seo_title', 'seo_description']" :context-fields="[]" />
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>

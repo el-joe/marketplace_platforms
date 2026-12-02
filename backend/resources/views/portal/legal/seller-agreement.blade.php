@@ -42,8 +42,8 @@
                 @if ($inForce->effective_at) · {{ __('portal.legal.effective', ['date' => $inForce->effective_at->format('d/m/Y')]) }} @endif
             </p>
             <div class="flex gap-2">
-                <button type="button" @click="lang = 'en'" :class="lang === 'en' ? 'bg-[#0F807E] text-gray-900' : 'bg-gray-800 text-gray-300'" class="rounded px-3 py-1 text-xs font-medium">EN</button>
-                <button type="button" @click="lang = 'ar'" :class="lang === 'ar' ? 'bg-[#0F807E] text-gray-900' : 'bg-gray-800 text-gray-300'" class="rounded px-3 py-1 text-xs font-medium">AR</button>
+                <button type="button" @click="lang = 'en'" :class="lang === 'en' ? 'bg-primary-600 text-white' : 'bg-gray-800 text-gray-300'" class="rounded px-3 py-1 text-xs font-medium">EN</button>
+                <button type="button" @click="lang = 'ar'" :class="lang === 'ar' ? 'bg-primary-600 text-white' : 'bg-gray-800 text-gray-300'" class="rounded px-3 py-1 text-xs font-medium">AR</button>
             </div>
         </div>
 
@@ -56,7 +56,7 @@
                             @if ($file['inline'])
                                 <iframe src="{{ $file['url'] }}" title="{{ $file['name'] }}" class="h-[40rem] w-full rounded-lg border"></iframe>
                             @endif
-                            <a href="{{ $file['url'] }}?download=1" class="mt-3 inline-block text-sm font-medium text-[#0F807E] hover:underline">{{ __('portal.legal.download') }} · {{ $file['name'] }}</a>
+                            <a href="{{ $file['url'] }}?download=1" class="mt-3 inline-block text-sm font-medium text-primary-500 hover:underline">{{ __('portal.legal.download') }} · {{ $file['name'] }}</a>
                         @endif
                     </div>
                 @endforeach

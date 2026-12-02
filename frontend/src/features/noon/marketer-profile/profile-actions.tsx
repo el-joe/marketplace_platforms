@@ -49,20 +49,25 @@ export default function ProfileActions({
 
       {showQr && qrCodeUrl && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
           onClick={() => setShowQr(false)}
         >
           <div
-            className="relative mx-4 w-full max-w-xs rounded-2xl bg-white p-6 text-center shadow-xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="marketer-qr-title"
+            className="relative mx-4 w-full max-w-xs rounded-2xl bg-white p-6 text-center shadow-e3"
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
+              aria-label={t("close")}
               onClick={() => setShowQr(false)}
-              className="absolute top-3 ltr:right-3 rtl:left-3 rounded-full p-1 text-gray hover:bg-gray-2"
+              className="absolute top-3 end-3 rounded-full p-1 text-gray hover:bg-gray-2"
             >
               <X className="h-4 w-4" />
             </button>
-            <h3 className="mb-3 text-lg font-bold text-primary">
+            <h3 id="marketer-qr-title" className="mb-3 text-lg font-bold text-primary">
               {t("qrTitle")}
             </h3>
             <Image
@@ -79,7 +84,7 @@ export default function ProfileActions({
               <a
                 href={qrCodeUrl}
                 download={`marketer-${marketerName}-qr.png`}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-main py-2 text-sm font-bold text-primary hover:brightness-95"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-main py-2 text-sm font-bold text-white hover:bg-brand-700"
               >
                 <Download className="h-3.5 w-3.5" />
                 {t("download")}

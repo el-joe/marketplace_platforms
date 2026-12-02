@@ -1,9 +1,15 @@
 {
+  "meta": {
+    "siteName": "Nawy",
+    "description": "Shop online in the UAE, Egypt and across the region with fast delivery."
+  },
   "header": {
+    "viewAllSection": "View all",
     "other": "Other",
     "deliverTo": "Deliver to",
     "signOut": "Sign out",
     "noonCredits": "Nawy Credits",
+    "nawyCard": "Nawy card & points",
     "warrantyClaims": "Warranty Claims",
     "locationButtonLabel": "Select Location",
     "otherLang": "العربية",
@@ -59,7 +65,9 @@
       "topBrands": "Top Brands",
       "openSouq": "Classifieds",
       "travel": "Travel",
-      "marketers": "Marketers"
+      "marketers": "Marketers",
+      "prev": "Previous categories",
+      "next": "More categories"
     }
   },
   "authDialog": {
@@ -114,12 +122,26 @@
     "home": "Home",
     "categories": "Categories",
     "myAccount": "My Account",
-    "cart": "Cart"
+    "cart": "Cart",
+    "noCategories": "No categories available right now."
+  },
+  "categoryScopes": {
+    "tabsLabel": "Category sections",
+    "all": "All",
+    "nawy_options": "Nawy Options",
+    "general": "General",
+    "global": "Global",
+    "sortLabel": "Sort",
+    "sort_default": "Recommended",
+    "sort_name": "A–Z",
+    "sort_newest": "Newest",
+    "sort_oldest": "Oldest",
+    "empty": "No categories in this section yet."
   },
   "footer": {
     "shopONTheGo": "Shop on the go",
     "contactWithUs": "Contact with us",
-    "rights": "© 2026 brand. all rights reserved",
+    "rights": "© {year} Nawy. All rights reserved",
     "staticGroups": {
       "company": "Company",
       "policies": "Policies",
@@ -132,6 +154,7 @@
     "lastUpdated": "Last updated {date}"
   },
   "home": {
+    "featuredMarketers": "Featured marketers",
     "moreReasonsToShop": "More reasons to shop",
     "megaDeals": "Mega deals",
     "inFocus": "In focus",
@@ -142,6 +165,7 @@
     "bestsellersForYou": "bestsellers for you",
     "travelStore": "Travel store",
     "viewAll": "View all",
+    "dealsPageTitle": "Deals",
     "pageUnderConstruction": "Page under construction"
   },
   "productView": {
@@ -289,9 +313,17 @@
     "customize": "Customize your item",
     "sizeGuide": "Size guide",
     "cancel": "Cancel",
-    "warrantyAddedToCart": "Added to your cart item"
+    "warrantyAddedToCart": "Added to your cart item",
+    "quantityOfferPercent": "Buy {qty}, save {value}%",
+    "quantityOfferAmount": "Buy {qty}, save {value} {currency} each",
+    "quantityOfferFree": "Buy {qty}, get {free} free",
+    "quantityOffersTitle": "Buy more, save more",
+    "campaignLabel": "Campaign: {name}",
+    "quantityOfferApplied": "Quantity offer: {label}",
+    "campaignOnlyOffer": "During the campaign"
   },
   "profile": {
+    "nawyCard": "Nawy card & points",
     "disputes": "Disputes",
     "greeting": "Hala {name}!",
     "profileCompletion": "Profile Completion",
@@ -538,6 +570,13 @@
     "coverageFrom": "From",
     "coverageUntil": "Until",
     "warrantyPendingNote": "Coverage activates once your order is delivered",
+    "warrantyProvidedBy": "Provided by",
+    "warrantyProviderPlatform": "Nawy",
+    "warrantyRemaining": "{days, plural, one {# day} other {# days}} left",
+    "warrantyRemainingMonths": "{months, plural, one {# month} other {# months}} ({days, plural, one {# day} other {# days}}) left",
+    "warrantyCoverageDetails": "Coverage details",
+    "warrantySellerFirst": "The seller's {months}-month warranty applies first. Extended coverage starts on {date}.",
+    "warrantyExpiredNote": "This warranty has expired",
     "warrantyStatus": {
       "active": "Active",
       "pending": "Pending",
@@ -818,7 +857,9 @@
     "offersCount": "{count, plural, one {# coupon} other {# coupons}} for items in your cart",
     "validUntil": "Valid until {date}",
     "saveAmount": "Save <amount></amount>",
-    "couponOffer": "Coupon offer"
+    "couponOffer": "Coupon offer",
+    "campaignLabel": "Campaign: {name}",
+    "quantityOfferSaving": "Quantity offer: {label} (−{saving})"
   },
   "wishlist": {
     "wishlist": "Wishlist",
@@ -854,6 +895,8 @@
     "readyToMakeAWishDescription": "Start adding items you love to your wishlist by tapping on the heart icon"
   },
   "checkout": {
+    "pageTitle": "Checkout",
+    "successPageTitle": "Order placed",
     "yourCartIsEmpty": "Your cart is empty",
     "whatWouldYouLikeToDo": "What would you like to do?",
     "ReturnToCart": "Return to cart",
@@ -1216,6 +1259,7 @@
   "we'reAlwaysHereToHelp": "We're Always Here To Help",
   "reachOutToUsThroughAnyOfTheseSupportChannels": "Reach out to us through any of these support channels",
   "helpCenter": "Help center",
+  "openSupportTicket": "Open a support ticket",
   "emailSupport": "Email support",
   "support": {
     "ticketsTitle": "Support Tickets",
@@ -1295,6 +1339,7 @@
   "anErrorHasOccurred": "An error has occurred",
   "weAreVerySorryButSomethingHasGoneWrongPleaseTryAgain": "We are very sorry but something has gone wrong, please try again",
   "shop": {
+    "resultsCountFor": "{count, plural, =0 {No results} one {# result} other {# results}} for “{name}”",
     "cantFindIt": "Cannot find what you need?",
     "sendSpecialRequest": "Send a special request",
     "resultsFor": "Results for",
@@ -1372,8 +1417,8 @@
     "wantToSeeYourStuffDesc": "Make some extra cash by selling anything. Go on, it's quick and easy.",
     "addNewListing": "Add New Listing",
     "verifiedUser": "Verified User",
-    "openSooqWatermarkAr": "السوق المفتوح",
-    "openSooqWatermarkEn": "OpenSooq",
+    "openSooqWatermarkAr": "ناوي",
+    "openSooqWatermarkEn": "Nawy",
     "chat": "Chat",
     "currency": "EGP",
     "hoursAgo": "{count} hours ago",
@@ -1422,7 +1467,7 @@
     "tipPublicPlaces": "Only meet in public places",
     "tipNoAdvancePayment": "Never pay or transfer money in advance",
     "tipInspectProduct": "Inspect the product before you buy it",
-    "sellAnything": "Sell Anything on OpenSooq",
+    "sellAnything": "Sell anything on Nawy",
     "similarListingPrompt": "Do you have a similar Listing?",
     "addNewListing": "Add New Listing",
     "wantMoreViews": "Want more views?",
@@ -1444,7 +1489,13 @@
   },
   "classifiedHeaderDetails": {
     "exclusiveContract": "Exclusive contract",
-    "until": "until"
+    "until": "until",
+    "notifyPriceDrop": "Notify me if price drops",
+    "priceDropAlertSet": "Alert set for price drops",
+    "share": "Share",
+    "linkCopied": "Link copied!",
+    "reviewsCount": "{count} reviews",
+    "favorite": "Add to favorites"
   },
   "classifiedGallery": {
     "promotedTurbo": "Promoted Turbo",
@@ -1506,7 +1557,7 @@
     "customerSupport": "customer support"
   },
   "marketers": {
-    "pageTitle": "Marketers | Nawy",
+    "pageTitle": "Marketers",
     "pageDescription": "Shop from influencer and marketer pages on Nawy",
     "heading": "Marketers & Influencers",
     "subtitle": "Shop curated products from top influencers",
@@ -1542,14 +1593,21 @@
     "errorTitle": "Something went wrong",
     "errorDescription": "We couldn't load the marketers. Please try again.",
     "retry": "Try again",
-    "back": "Back"
+    "back": "Back",
+    "cardSales": "sales",
+    "cardAds": "ads",
+    "searchLabel": "Search stores",
+    "searchPlaceholder": "Search celebrity & influencer stores",
+    "azLabel": "Browse by first letter",
+    "clearSearch": "Clear",
+    "noMatches": "No stores match your search"
   },
   "marketerProfile": {
     "contractType": "Contract type:",
     "classifiedListings": "Classifieds",
     "activeExclusiveContracts": "Active exclusive contracts",
     "priceNegotiable": "Negotiable",
-    "pageTitleFallback": "Marketer | Nawy",
+    "pageTitleFallback": "Marketer",
     "pageDescriptionFallback": "Shop curated products from this marketer on Nawy",
     "brandName": "Nawy",
     "selectedProducts": "Selected Products",
@@ -1641,7 +1699,9 @@
     "ownListings": "Owner listings",
     "campaignListings": "Campaign listings",
     "vendorCampaignListings": "Vendor campaign listings",
-    "marketerCampaignListings": "Marketer campaign listings"
+    "marketerCampaignListings": "Marketer campaign listings",
+    "followers": "Followers",
+    "curatedPicks": "{name}'s picks"
   },
   "nawyOptions": {
     "label": "Nawy Options",
@@ -1651,6 +1711,8 @@
     "recentlyViewedCategories": "Recently viewed categories"
   },
   "liveStreams": {
+    "onAir": "On Air",
+    "streamsButton": "Streams",
     "pageTitle": "Live Streams",
     "pageSubtitle": "Watch live, upcoming, and past broadcasts",
     "liveNow": "Live Now",
@@ -1832,6 +1894,11 @@
     "recordedNote": "This record shows the contract exactly as it was shown to you, with the name you typed and the date and time of your acceptance."
   },
   "sizeGuide": {
+    "yourMeasurements": "Your measurements",
+    "measurementsHint": "Enter your measurements here before adding to cart. You can review them in the cart.",
+    "useLastMeasurements": "Use my last measurements",
+    "outOfRange": "{field} must be between {min} and {max} {unit}",
+    "chooseSize": "Choose your size",
     "open": "Size guide",
     "hide": "Hide size guide",
     "openFullPage": "Open the full size guide",
@@ -1878,5 +1945,136 @@
     "freeByOrderAmount": "Free delivery · {distance} km away",
     "tier": "{distance} km · delivery",
     "unavailable": "Not available for your address: {distance} km away, max {max} km"
+  },
+  "ai": {
+    "imageSearch": {
+      "open": "Search by photo",
+      "title": "Search by photo",
+      "subtitle": "Snap or upload a photo of a product and we'll find similar items.",
+      "takePhoto": "Take a photo",
+      "chooseGallery": "Choose from gallery",
+      "privacy": "Your photo is used only for this search and is not stored.",
+      "searching": "Looking for similar products…",
+      "resultsTitle": "Similar to your photo",
+      "resultsCount": "{count} products",
+      "noResults": "We couldn't find similar products. Try another photo or search by text.",
+      "refine": "Search for “{query}”",
+      "tryAnother": "Try another photo"
+    },
+    "assistant": {
+      "entry": "Nawy AI",
+      "title": "Nawy AI assistant",
+      "subtitle": "Tell me what you need — I'll find it on Nawy.",
+      "welcome": "Hi! Describe what you're looking for, who it's for and your budget.",
+      "placeholder": "e.g. a gift for my mom under 200",
+      "send": "Send",
+      "newChat": "New chat",
+      "deleteChat": "Delete chat",
+      "thinking": "Finding the best picks…",
+      "overBudget": "Nothing fits the budget exactly — these are the closest options.",
+      "disclaimer": "AI suggestions. Prices and stock come from the store.",
+      "starters": [
+        "Gift for my mom under 200",
+        "Wireless headphones",
+        "Kitchen essentials"
+      ]
+    },
+    "tryOn": {
+      "button": "Try it on",
+      "beta": "Beta",
+      "title": "Virtual try-on",
+      "consentTitle": "Before you start",
+      "consentText": "Your photo is processed by AI to create this preview. It is kept for at most {hours} hours, is never used to train AI models, and you can delete it at any time.",
+      "consentAgree": "I agree, continue",
+      "tips": {
+        "glasses": "Use a clear, front-facing photo of your face in good light.",
+        "watch": "Use a photo of your wrist, in good light, with the wrist visible.",
+        "apparel": "Use a full-body photo, standing straight, plain background.",
+        "abaya": "Use a full-body photo, standing straight, plain background.",
+        "shoes": "Use a photo of your feet in good light."
+      },
+      "takePhoto": "Take a photo",
+      "chooseGallery": "Choose from gallery",
+      "remaining": "{count} free try-ons left today",
+      "noneLeft": "You've used today's free try-ons. Come back tomorrow.",
+      "processing": "Creating your preview…",
+      "processingHint": "This can take up to a minute.",
+      "resultDisclaimer": "AI preview — the actual product may differ.",
+      "addToCart": "Add to cart",
+      "deletePhoto": "Delete my photo",
+      "deleted": "Your photo has been deleted.",
+      "tryAgain": "Try another photo",
+      "helpful": "Helpful",
+      "notHelpful": "Not helpful",
+      "thanks": "Thanks for your feedback!",
+      "loginRequired": "Sign in to try this product on with your own photo.",
+      "login": "Sign in"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "nawyCard": {
+    "title": "Nawy card & points",
+    "subtitle": "Show your card at any Nawy store to earn and spend points. Online and in-store points share one balance.",
+    "brand": "Nawy",
+    "balance": "Points balance",
+    "worth": "Worth {value} {currency}",
+    "pending": "+{points} pending (available after the return window)",
+    "qrAlt": "Nawy membership QR code",
+    "qrUnavailable": "QR unavailable",
+    "refresh": "Refresh",
+    "expiring": "{points} pts expire on {date}",
+    "toNextTier": "{points} points to {tier}",
+    "topTier": "You are at the top tier",
+    "howItWorks": "How it works",
+    "earnRule": "Earn {rate} point for every 1 {currency} you spend online or in our stores.",
+    "redeemRule": "100 points = {value} {currency}. Use from {min} points, up to {pct}% of a bill.",
+    "expiryRule": "Points expire {months} months after you earn them (oldest first).",
+    "inStoreHint": "In store: open this page and let the cashier scan your QR. The code changes every minute, so a screenshot will not work.",
+    "history": "Points history",
+    "emptyHistory": "No points movements yet.",
+    "loadMore": "Load more",
+    "expires": "Expires",
+    "filters": {
+      "all": "All",
+      "in_store": "In store",
+      "online": "Online",
+      "redeemed": "Redeemed",
+      "expired": "Expired"
+    },
+    "storePurchases": "In-store purchases",
+    "items": "{count} item(s)",
+    "pointsShort": "pts",
+    "pointsEarned": "+{points} pts",
+    "saleStatuses": {
+      "completed": "Completed",
+      "voided": "Voided",
+      "partially_refunded": "Partly refunded",
+      "refunded": "Refunded"
+    },
+    "types": {
+      "earn": "Points earned",
+      "redeem": "Points spent",
+      "expire": "Points expired",
+      "reverse_earn": "Points reversed (refund)",
+      "reverse_redeem": "Points returned",
+      "adjust": "Adjustment",
+      "signup_bonus": "Welcome bonus",
+      "referral_bonus": "Referral bonus",
+      "migration_opening": "Opening balance"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "available": "Available",
+      "void": "Void"
+    }
+  },
+  "campaigns": {
+    "startsIn": "Starts in",
+    "endsIn": "Ends in",
+    "countdown": "{d}d {h}:{m}:{s}",
+    "notAvailable": "This campaign is not available.",
+    "noProducts": "No products in this campaign yet."
   }
 }

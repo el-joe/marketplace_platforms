@@ -14,6 +14,7 @@ import '../../home/ui/home_header.dart';
 import '../data/vertical_models.dart';
 import '../data/verticals_repository.dart';
 import 'classifieds_screens.dart' show AsyncValueView;
+import 'travel_calendar.dart';
 import 'vertical_auth.dart';
 import 'vertical_widgets.dart';
 
@@ -467,6 +468,7 @@ class TravelBookScreen extends ConsumerStatefulWidget {
 
 class _TravelBookScreenState extends ConsumerState<TravelBookScreen> {
   late int _travelers = widget.travelers;
+  UnitSelection? _unitDays;
   TravelBookingResult? _result;
   bool _busy = false;
   String? _error;
@@ -480,17 +482,20 @@ class _TravelBookScreenState extends ConsumerState<TravelBookScreen> {
       _error = null;
     });
     try {
-      final r = await ref.read(verticalsRepositoryProvider).bookTravel(widget.slug, travelers: _travelers, unitId: widget.unitId);
+      final r = await ref.read(verticalsRepositoryProvider).bookTravel(widget.slug, travelers: _travelers, unitId: widget.unitId, unitDays: _unitDays?.days);
       ref.invalidate(travelPackageProvider(widget.slug));
       if (mounted) setState(() => _result = r);
     } catch (e) {
       if (!mounted) return;
-      final fe = e is ApiException ? (e.fieldError('travelers_count') ?? e.fieldError('unit_id')) : null;
+      final fe = e is ApiException ? (e.fieldError('travelers_count') ?? e.fieldError('unit_id') ?? e.fieldError('unit_days')) : null;
       setState(() => _error = fe ?? apiErrorText(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  /// Package total plus the picked unit days (web `booking-form.tsx`).
+  num? _withUnit(num? total) => total == null ? null : total + (_unitDays?.subtotal ?? 0);
 
   Future<void> _sign() async {
     final l10n = context.l10n;
@@ -543,6 +548,8 @@ class _TravelBookScreenState extends ConsumerState<TravelBookScreen> {
                 ),
               ]),
             ),
+            if (r == null && widget.unitId != null && widget.unitId!.isNotEmpty)
+              UnitCalendarCard(unitId: widget.unitId!, currency: p.currency, onChanged: (s) => setState(() => _unitDays = s)),
             if (r == null)
               VCard(
                 child: Column(children: [
@@ -553,7 +560,7 @@ class _TravelBookScreenState extends ConsumerState<TravelBookScreen> {
                   const Divider(height: 24),
                   Row(children: [
                     Expanded(child: Text(l10n.trTotal, style: NawyText.titleSm.copyWith(color: c.textPrimary))),
-                    TestId(id: 'travel.book.total', child: VPrice(p.totalFor(_travelers), p.currency, style: NawyText.priceMd)),
+                    TestId(id: 'travel.book.total', child: VPrice(_withUnit(p.totalFor(_travelers)), p.currency, style: NawyText.priceMd)),
                   ]),
                   if (_error != null) ...[
                     const SizedBox(height: 8),

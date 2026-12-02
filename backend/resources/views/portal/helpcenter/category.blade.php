@@ -26,11 +26,11 @@
     <div data-portal-section="category" class="flex flex-col gap-10 pt-4">
         <div>
             <div class="mb-5">
-                <div class="flex h-14 w-14 items-center justify-center rounded-[10px] bg-[#0F807E]/5">
+                <div class="flex h-14 w-14 items-center justify-center rounded-[10px] bg-primary-600/5">
                     @if($category->icon)
                         <img class="h-9 w-9" src="{{ $category->icon }}" alt="" loading="lazy">
                     @else
-                        <svg class="h-8 w-8 text-[#0F807E]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <svg class="h-8 w-8 text-primary-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                     @endif
                 </div>
             </div>
@@ -49,7 +49,7 @@
             @if($category->articles->isNotEmpty())
                 <section class="flex flex-col rounded-[10px] border border-solid border-[#e6e6e6] bg-white p-2 sm:p-3">
                     @foreach($category->articles as $article)
-                        <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-2 no-underline transition ease-linear hover:bg-[#0F807E]/5 sm:py-3"
+                        <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-2 no-underline transition ease-linear hover:bg-primary-600/5 sm:py-3"
                            href="{{ route('portal.helpcenter.article.show', ['country' => $country, 'article' => $article->slug]) }}">
                             <span class="m-0 text-base text-black group-hover/article:text-[#0B6866]">{{ $article->localizedTitle() }}</span>
                             <svg class="block h-4 w-4 shrink-0 text-black {{ $isAr ? 'rotate-90' : '-rotate-90' }}" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
@@ -66,7 +66,7 @@
                     </div>
                     <hr class="mx-3 mb-2 mt-0 border-0 border-t border-solid border-[#e6e6e6]">
                     @foreach($child->articles as $article)
-                        <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-2 no-underline transition ease-linear hover:bg-[#0F807E]/5 sm:py-3"
+                        <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-2 no-underline transition ease-linear hover:bg-primary-600/5 sm:py-3"
                            href="{{ route('portal.helpcenter.article.show', ['country' => $country, 'article' => $article->slug]) }}">
                             <span class="m-0 text-base text-black group-hover/article:text-[#0B6866]">{{ $article->localizedTitle() }}</span>
                             <svg class="block h-4 w-4 shrink-0 text-black {{ $isAr ? 'rotate-90' : '-rotate-90' }}" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>

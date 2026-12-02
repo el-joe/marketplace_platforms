@@ -1,6 +1,7 @@
 import '../../../core/models/product_summary.dart';
 import '../../../core/utils/json.dart';
 import '../../../core/utils/translated.dart';
+import '../../product/data/placement_banner.dart';
 
 /// `GET /{site}/cart` (API_CONTRACT §6.1). Every field is read leniently:
 /// mutations return different envelopes (`data.cart` vs the cart itself), so
@@ -21,6 +22,7 @@ class Cart {
     this.installments = const [],
     this.cardOffers = const [],
     this.guestToken,
+    this.banner,
   });
 
   final String? id;
@@ -39,6 +41,9 @@ class Cart {
   final List<Map<String, dynamic>> installments;
   final List<Map<String, dynamic>> cardOffers;
   final String? guestToken;
+
+  /// `cart_banner` placement (storefront cart `top-banner-slides`).
+  final PlacementBanner? banner;
 
   static const empty = Cart();
 
@@ -104,6 +109,7 @@ class Cart {
       installments: asMapList(savings['installments']),
       cardOffers: asMapList(savings['card_offers']),
       guestToken: asString(d['guest_cart_token']) ?? asString(cart['session_token']),
+      banner: PlacementBanner.tryParse(d['cart_banner']),
     );
   }
 }

@@ -66,12 +66,12 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 border-b border-gray-100">
                     <tr class="text-xs text-gray-500 uppercase">
-                        <th class="text-right py-3 px-5 font-medium">{{ __('travel.change_requests.column_section') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('travel.change_requests.column_changes') }}</th>
+                        <th class="text-start py-3 px-5 font-medium">{{ __('travel.change_requests.column_section') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('travel.change_requests.column_changes') }}</th>
                         <th class="text-center py-3 px-4 font-medium">{{ __('travel.change_requests.column_status') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('travel.change_requests.column_submitted') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('travel.change_requests.column_reviewed') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('travel.change_requests.column_admin_note') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('travel.change_requests.column_submitted') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('travel.change_requests.column_reviewed') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('travel.change_requests.column_admin_note') }}</th>
                         <th class="py-3 px-4"></th>
                     </tr>
                 </thead>
@@ -99,10 +99,10 @@
                                     {{ $statusLabel }}
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-right text-xs text-gray-400">
+                            <td class="py-3 px-4 text-start text-xs text-gray-400">
                                 {{ $cr->created_at->format('Y/m/d H:i') }}
                             </td>
-                            <td class="py-3 px-4 text-right text-xs text-gray-400">
+                            <td class="py-3 px-4 text-start text-xs text-gray-400">
                                 {{ $cr->reviewed_at?->format('Y/m/d H:i') ?? '—' }}
                             </td>
                             <td class="py-3 px-4 text-xs text-gray-600">

@@ -44,8 +44,8 @@
             </div>
             @if ($inForceDoc)
                 <div class="flex gap-2">
-                    <button type="button" @click="lang = 'en'" :class="lang === 'en' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">EN</button>
-                    <button type="button" @click="lang = 'ar'" :class="lang === 'ar' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">AR</button>
+                    <button type="button" @click="lang = 'en'" :class="lang === 'en' ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">EN</button>
+                    <button type="button" @click="lang = 'ar'" :class="lang === 'ar' ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">AR</button>
                 </div>
             @endif
         </div>
@@ -59,9 +59,9 @@
             </div>
             <div class="flex flex-wrap gap-3 text-sm">
                 @if ($signature->hasSignedFile())
-                    <a href="{{ route('partner.legal.signed-file', $signature) }}" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">{{ __('partner.legal.download_signed_copy') }}</a>
+                    <a href="{{ route('partner.legal.signed-file', $signature) }}" class="rounded-lg bg-primary-600 px-4 py-2 font-medium text-white hover:bg-primary-700">{{ __('partner.legal.download_signed_copy') }}</a>
                 @else
-                    <a href="{{ route('partner.contracts.signed', $signature) }}" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">{{ __('partner.legal.view_signed_copy') }}</a>
+                    <a href="{{ route('partner.contracts.signed', $signature) }}" class="rounded-lg bg-primary-600 px-4 py-2 font-medium text-white hover:bg-primary-700">{{ __('partner.legal.view_signed_copy') }}</a>
                 @endif
             </div>
         @elseif ($inForce)

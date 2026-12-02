@@ -18,6 +18,9 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
+    /** jwt.ttl is null (cast to 0 minutes), so every token this API issues needs an explicit TTL. */
+    private const ACCESS_TTL_MINUTES = 60;
+
     public function login(Request $request): JsonResponse
     {
         $request->validate([
@@ -31,7 +34,7 @@ class AuthController extends Controller
             'is_active' => 1,
         ];
 
-        if (! $token = Auth::guard('marketer_api')->attempt($credentials)) {
+        if (! $token = Auth::guard('marketer_api')->setTTL(self::ACCESS_TTL_MINUTES)->attempt($credentials)) {
             return response()->json(['success' => false, 'message' => 'بيانات الدخول غير صحيحة.'], 401);
         }
 
@@ -123,7 +126,7 @@ class AuthController extends Controller
 
     public function refresh(): JsonResponse
     {
-        $token = Auth::guard('marketer_api')->refresh();
+        $token = Auth::guard('marketer_api')->setTTL(self::ACCESS_TTL_MINUTES)->refresh();
 
         return response()->json(['success' => true, 'token' => $token]);
     }

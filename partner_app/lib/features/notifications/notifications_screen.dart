@@ -9,6 +9,7 @@ import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import 'notifications_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -19,26 +20,26 @@ class NotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(context.l10n.notifications),
         actions: [
           TextButton(
             onPressed: () => ref.read(notificationsProvider.notifier).markAllRead(),
-            child: const Text('Mark all read'),
+            child: Text(context.l10n.markAllRead),
           ),
         ],
       ),
       body: notificationsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load notifications.',
+          message: e is ApiException ? e.message : context.l10n.notificationsLoadFailed,
           onRetry: () => ref.read(notificationsProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No notifications yet.', icon: Icons.notifications_none),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noNotifications, icon: Icons.notifications_none),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -55,7 +56,7 @@ class NotificationsScreen extends ConsumerWidget {
                             Container(
                               width: 8,
                               height: 8,
-                              margin: const EdgeInsets.only(right: 10, top: 6),
+                              margin: const EdgeInsetsDirectional.only(end: 10, top: 6),
                               decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
                             ),
                           Expanded(

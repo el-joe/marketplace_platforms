@@ -88,6 +88,13 @@
         </a>
     </div>
 
+    {{-- Promotions engine: lock banner (M2-15), Nawy promotions opt-in (M2-12), quantity offers (M2-03) --}}
+    @include('shared.promotions.listing-card', [
+        'promoListing' => $listing,
+        'consentUrl' => route('partner.listings.promo-consent.update', $listing),
+        'offersUrl' => route('partner.listings.quantity-offers.update', $listing),
+    ])
+
     {{-- WS12 #24: the vendor's own product link / QR code --}}
     <details class="bg-white rounded-xl border border-gray-200 mb-4" data-product-link>
         <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-gray-800">{{ __('product_link.partner.button') }}</summary>
@@ -253,6 +260,10 @@
                             {{ number_format($listing->price, 2) }}
                         </span>
                         <span class="text-xs text-gray-500 mr-1">{{ $listing->currency }}</span>
+                        @if($listing->fbn_below_min)
+                            {{-- M2-07 --}}
+                            <span class="mt-1 block w-fit rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800" title="{{ \App\Support\Money::format($listing->fbn_min_price_snapshot) }} {{ $listing->currency }}">{{ __('partner.fbn_min_price.badge') }}</span>
+                        @endif
                     </div>
                     <div>
                         <span class="text-xs text-gray-400 block mb-0.5">{{ __('partner.listings.show.condition') }}</span>
@@ -296,7 +307,7 @@
                     <div class="mt-4 pt-4 border-t border-gray-50">
                         <label class="flex items-start gap-2 cursor-pointer">
                             <input type="checkbox" id="vendor-covers-delivery-toggle" @checked($listing->vendor_covers_delivery)
-                                class="mt-1 rounded border-gray-300 text-yellow-500 focus:ring-yellow-400/40">
+                                class="mt-1 rounded border-gray-300 text-yellow-500 focus:ring-primary-500/30">
                             <span class="text-sm text-gray-700">
                                 {{ __('partner.listings.show.cover_delivery_label') }}
                             </span>
@@ -367,7 +378,7 @@
                         <table class="w-full text-sm">
                             <thead>
                                 <tr class="text-xs text-gray-500 border-b border-gray-100">
-                                    <th class="text-right py-2 font-medium">{{ __('partner.listings.show.warehouse') }}</th>
+                                    <th class="text-start py-2 font-medium">{{ __('partner.listings.show.warehouse') }}</th>
                                     <th class="py-2 text-center font-medium">{{ __('partner.listings.show.available_for_sale') }}</th>
                                     <th class="py-2 text-center font-medium">{{ __('partner.listings.show.on_hand') }}</th>
                                     <th class="py-2 text-center font-medium">{{ __('partner.listings.show.reserved') }}</th>
@@ -430,11 +441,11 @@
                         <table class="w-full text-xs">
                             <thead>
                                 <tr class="text-gray-400 border-b border-gray-50">
-                                    <th class="text-right py-2 font-medium">{{ __('partner.listings.show.movement_type') }}</th>
+                                    <th class="text-start py-2 font-medium">{{ __('partner.listings.show.movement_type') }}</th>
                                     <th class="py-2 text-center font-medium">{{ __('partner.listings.show.quantity') }}</th>
                                     <th class="py-2 text-center font-medium">{{ __('partner.listings.show.after') }}</th>
-                                    <th class="text-right py-2 font-medium">{{ __('partner.listings.show.reason') }}</th>
-                                    <th class="text-right py-2 font-medium">{{ __('partner.listings.show.date') }}</th>
+                                    <th class="text-start py-2 font-medium">{{ __('partner.listings.show.reason') }}</th>
+                                    <th class="text-start py-2 font-medium">{{ __('partner.listings.show.date') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-50">
@@ -514,7 +525,7 @@
 
                     {{-- Update Price --}}
                     <button id="btn-update-price"
-                        class="w-full bg-yellow-400 hover:bg-yellow-300 text-gray-900 text-sm font-semibold py-2.5 rounded-xl transition-colors">
+                        class="w-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors">
                         {{ __('partner.listings.show.update_price') }}
                     </button>
 
@@ -605,14 +616,14 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.inventory.adjustment_label') }} <span
                             class="text-xs text-gray-400">{{ __('partner.listings.show.adjustment_hint') }}</span></label>
                     <input type="number" name="adjustment" required
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                         placeholder="{{ __('partner.inventory.adjustment_placeholder') }}">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.inventory.reason_label') }} <span
                             class="text-red-500">*</span></label>
                     <select name="reason" required
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         <option value="">{{ __('partner.inventory.select_reason') }}</option>
                         <option value="received_stock">{{ __('partner.inventory.reasons.received_stock') }}</option>
                         <option value="damaged_goods">{{ __('partner.inventory.reasons.damaged_goods') }}</option>
@@ -653,12 +664,17 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.show.new_price') }}</label>
                     <input type="number" id="new-price-input" name="price" step="0.01" min="1"
                         value="{{ $listing->price }}"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                 </div>
+                {{-- M2-07: acceptance to pay delivery when the new price is below the FBN minimum (vendor-pays policy) --}}
+                <label class="flex items-start gap-2 text-xs text-gray-600">
+                    <input type="checkbox" id="price-fbn-accept" name="fbn_below_min_accepted" value="1" class="mt-0.5 rounded border-gray-300" @checked($listing->fbn_below_min)>
+                    <span>{{ __('partner.fbn_min_price.accept_label') }}</span>
+                </label>
                 <div id="price-update-error" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-3"></div>
                 <div class="flex gap-2">
                     <button type="submit"
-                        class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('partner.listings.show.save') }}</button>
+                        class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('partner.listings.show.save') }}</button>
                     <button type="button" id="price-close-btn"
                         class="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('partner.listings.show.cancel') }}</button>
                 </div>
@@ -681,7 +697,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.show.shipping_method') }}</label>
                     <select id="shipping-method-select" name="primary_shipping_method_id"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         @forelse($availableShippingMethods as $method)
                             <option value="{{ $method->id }}" @selected($listing->primary_shipping_method_id === $method->id)>{{ $method->name }}</option>
                         @empty
@@ -692,7 +708,7 @@
                 <div id="shipping-update-error" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-3"></div>
                 <div class="flex gap-2">
                     <button type="submit" @disabled($availableShippingMethods->isEmpty())
-                        class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold py-2.5 rounded-xl text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{{ __('partner.listings.show.save') }}</button>
+                        class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{{ __('partner.listings.show.save') }}</button>
                     <button type="button" id="shipping-close-btn"
                         class="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('partner.listings.show.cancel') }}</button>
                 </div>
@@ -728,17 +744,17 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.show.dimensions_modal.product_weight_grams') }}</label>
                     <input type="number" name="declared_weight_grams" min="1" step="1" required x-model.number="actual"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.show.dimensions_modal.packaged_dimensions_cm') }}</label>
                     <div class="grid grid-cols-3 gap-3">
                         <input type="number" name="declared_length_cm" min="0.1" step="0.1" x-model.number="l" placeholder="L"
-                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         <input type="number" name="declared_width_cm" min="0.1" step="0.1" x-model.number="w" placeholder="W"
-                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         <input type="number" name="declared_height_cm" min="0.1" step="0.1" x-model.number="h" placeholder="H"
-                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                     </div>
                     <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.show.dimensions_modal.volumetric_formula_hint') }}</p>
                 </div>
@@ -758,7 +774,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.show.dimensions_modal.handling_class') }}</label>
                     <select name="handling_class"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         <option value="standard" @selected($listing->handling_class === 'standard')>{{ __('partner.listings.show.dimensions_modal.handling_options.standard') }}</option>
                         <option value="refrigerated" @selected($listing->handling_class === 'refrigerated')>{{ __('partner.listings.show.dimensions_modal.handling_options.refrigerated') }}</option>
                         <option value="fragile" @selected($listing->handling_class === 'fragile')>{{ __('partner.listings.show.dimensions_modal.handling_options.fragile') }}</option>
@@ -769,7 +785,7 @@
                 <div id="dimensions-update-error" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-3"></div>
                 <div class="flex gap-2">
                     <button type="submit"
-                        class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('partner.listings.show.save') }}</button>
+                        class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('partner.listings.show.save') }}</button>
                     <button type="button" id="dimensions-close-btn"
                         class="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('partner.listings.show.cancel') }}</button>
                 </div>
@@ -851,6 +867,9 @@
                         <input type="text" x-model="newAttr.label"
                                placeholder="{{ __('partner.listings.custom_attributes.label_placeholder') }}"
                                class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary-500">
+                        <input type="text" x-model="newAttr.label_ar" dir="rtl"
+                               placeholder="{{ __('partner.listings.custom_attributes.label_ar_placeholder') }}"
+                               class="mt-1 w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">
@@ -893,7 +912,7 @@
                         </button>
                         <button type="button" @click="saveAttribute()"
                                 :disabled="!newAttr.label.trim() || saving"
-                                class="bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-gray-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+                                class="bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
                             <span x-show="!saving">{{ __('common.save') }}</span>
                             <span x-show="saving">...</span>
                         </button>
@@ -946,7 +965,7 @@
                 saving: false,
                 error: '',
                 typeLabels: @js(__('partner.listings.custom_attributes.types')),
-                newAttr: { label: '', type: 'text', unit: '', optionsText: '', is_required: false },
+                newAttr: { label: '', label_ar: '', type: 'text', unit: '', optionsText: '', is_required: false },
                 sizeGuideId: window.LISTING_DETAIL.sizeGuideId ?? '',
                 sizeGuideSaved: false,
 
@@ -992,6 +1011,7 @@
                     if (!this.newAttr.label.trim()) return;
                     const payload = {
                         label: this.newAttr.label.trim(),
+                        label_ar: (this.newAttr.label_ar || '').trim() || null,
                         type: this.newAttr.type,
                         unit: this.newAttr.unit || null,
                         is_required: this.newAttr.is_required,
@@ -1029,7 +1049,7 @@
                 },
 
                 resetForm() {
-                    this.newAttr = { label: '', type: 'text', unit: '', optionsText: '', is_required: false };
+                    this.newAttr = { label: '', label_ar: '', type: 'text', unit: '', optionsText: '', is_required: false };
                     this.error = '';
                 }
             };

@@ -105,7 +105,7 @@ class DisputeController extends Controller
                 'assigned_to' => $d->assigned_admin_name
                     ? '<span class="text-xs text-gray-700">'.e($d->assigned_admin_name).'</span>'
                     : '<span class="text-xs text-gray-300 italic">'.e(__('admin.disputes_section.unassigned')).'</span>',
-                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($d->created_at))->format('M d, Y H:i').'</span>',
+                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($d->created_at))->translatedFormat('M d, Y H:i').'</span>',
                 'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-secondary">'.e(__('common.view')).'</a>',
             ];
         });
@@ -157,13 +157,14 @@ class DisputeController extends Controller
             $d->order_number,
             $d->status?->value,
             $d->reason?->value,
-            optional(admin_tz($d->created_at))->format('d M Y H:i'),
+            optional(admin_tz($d->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('disputes', $headers, $rows),
             'csv' => $this->exportCsv('disputes', $headers, $rows),
             'word' => $this->exportWord('disputes', 'Disputes', $rows),
+            'pdf' => $this->exportPdf('disputes', 'Disputes', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }

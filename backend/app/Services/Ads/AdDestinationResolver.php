@@ -17,9 +17,7 @@ use DomainException;
 
 class AdDestinationResolver
 {
-    public function __construct(private readonly ListingIdentifierService $listingIdentifierService)
-    {
-    }
+    public function __construct(private readonly ListingIdentifierService $listingIdentifierService) {}
 
     /**
      * Never accepts a URL from vendor/marketer input — destination URLs are always built here.
@@ -207,7 +205,7 @@ class AdDestinationResolver
         // VERIFY: marketer_campaigns has no starts_at/ends_at columns in the current schema,
         // so there is no campaign date window to validate the booking dates against here.
 
-        $url = rtrim(config('app.url'), '/').'/r/'.$invitation->referral_code;
+        $url = MarketerCampaignInvitation::referralUrlFor($invitation->referral_code);
 
         return [
             'destination_type' => PaidAdDestinationType::Campaign->value,

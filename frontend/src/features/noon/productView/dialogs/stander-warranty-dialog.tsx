@@ -46,7 +46,7 @@ export default function StanderWarrantyDialog({
           <h2 className="text-base sm:text-lg font-bold text-gray-900">
             {t("coveredBy", { brand: brandName })}
           </h2>
-          <BadgeCheck className="w-5 h-5 text-white fill-blue-600 shrink-0" />
+          <BadgeCheck className="w-5 h-5 text-white fill-brand-600 shrink-0" />
         </div>
 
         {/* Features Container Card */}
@@ -132,17 +132,17 @@ export default function StanderWarrantyDialog({
         <Link
           href={policyUrl}
           target="_blank"
-          className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl border border-blue-100 bg-[#f8faff] hover:bg-blue-50/70 transition-colors group"
+          className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl border border-brand-100 bg-[#f8faff] hover:bg-brand-50/70 transition-colors group"
         >
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-bold text-blue-600 group-hover:underline">
+            <span className="text-sm font-bold text-brand-600 group-hover:underline">
               {t("noonWarrantyPolicy")}
             </span>
             <span className="text-xs text-gray-500">
               {t("noonWarrantyPolicyDesc")}
             </span>
           </div>
-          <ExternalLink className="w-4 h-4 text-blue-600 shrink-0 ms-2" />
+          <ExternalLink className="w-4 h-4 text-brand-600 shrink-0 ms-2" />
         </Link>
       </DialogContent>
     </Dialog>

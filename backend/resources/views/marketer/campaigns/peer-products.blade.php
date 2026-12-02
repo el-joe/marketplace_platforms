@@ -9,7 +9,7 @@
         <form method="GET" action="{{ route('marketer.campaigns.peer-products') }}" class="mt-3 flex gap-2">
             <input type="text" name="q" value="{{ $q }}" placeholder="{{ __('marketer.campaigns.peer.search_placeholder') }}"
                    class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <button class="px-4 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm">{{ __('marketer.campaigns.peer.search') }}</button>
+            <button class="px-4 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">{{ __('marketer.campaigns.peer.search') }}</button>
         </form>
     </div>
 
@@ -34,7 +34,7 @@
                     @csrf
                     <input type="hidden" name="listing_id" value="{{ $listing->id }}">
                     <input type="hidden" name="listing_type" value="marketer_listing">
-                    <button class="px-4 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm">{{ __('marketer.campaigns.peer.promote') }}</button>
+                    <button class="px-4 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">{{ __('marketer.campaigns.peer.promote') }}</button>
                 </form>
             @endif
         </div>

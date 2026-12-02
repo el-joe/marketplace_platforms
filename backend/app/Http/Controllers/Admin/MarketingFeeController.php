@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -113,17 +114,35 @@ class MarketingFeeController extends Controller
 
     public function updateFixed(Request $request): RedirectResponse
     {
+        $typeValues = array_map(fn (MarketingFeeType $t) => $t->value, MarketingFeeType::cases());
         $validated = $request->validate([
             'country_id' => ['required', 'uuid', 'exists:countries,id'],
             'fixed_amount' => $this->amountRules(),
             'fixed_percentage' => $this->percentRules(),
+            // M2-06: which billing types (FBM / FBN / FBP) the fixed fee applies to.
+            'applies_to_mode' => ['nullable', Rule::in(['all', 'selected', 'all_except'])],
+            'applies_to_types' => ['nullable', 'array'],
+            'applies_to_types.*' => [Rule::in($typeValues)],
+            'verticals_scoped' => ['nullable', 'boolean'],
+            'applies_to_verticals' => ['nullable', 'array'],
+            'applies_to_verticals.*' => [Rule::in(array_map(fn ($v) => $v->value, MarketingFeeVerticalSetting::VERTICALS))],
         ]);
+
+        $mode = $validated['applies_to_mode'] ?? 'all';
+        $types = $mode === 'all' ? null : array_values(array_unique($validated['applies_to_types'] ?? []));
+        if ($mode !== 'all' && $types === []) {
+            return back()->withInput()->withErrors(['applies_to_types' => __('marketing_fees.scope.types_required')]);
+        }
 
         MarketingFeeCountrySetting::updateOrCreate(
             ['country_id' => $validated['country_id']],
             [
                 'fixed_amount' => $validated['fixed_amount'],
                 'fixed_percentage' => $validated['fixed_percentage'],
+                'applies_to_mode' => $mode,
+                'applies_to_types' => $types,
+                // Unscoped (the default) = every vertical; scoped = only the ticked ones (possibly none).
+                'applies_to_verticals' => $request->boolean('verticals_scoped') ? array_values($validated['applies_to_verticals'] ?? []) : null,
                 'updated_by_admin_id' => auth('admin')->id(),
             ]
         );
@@ -139,32 +158,50 @@ class MarketingFeeController extends Controller
             'category_id' => ['required', 'uuid', 'exists:categories,id'],
             'fulfillment_type' => ['nullable', Rule::enum(MarketingFeeType::class)],
             'all_types' => ['nullable', 'boolean'],
+            // M2-06: all / selected / all except over the three billing types.
+            'types_mode' => ['nullable', Rule::in(['all', 'selected', 'all_except'])],
+            'types' => ['nullable', 'array'],
+            'types.*' => [Rule::enum(MarketingFeeType::class)],
             'fixed_amount' => $this->amountRules(),
             'percentage' => $this->percentRules(),
         ]);
 
-        if (empty($validated['all_types']) && empty($validated['fulfillment_type'])) {
+        $mode = $validated['types_mode'] ?? (! empty($validated['all_types']) ? 'all' : null);
+        $picked = array_map(fn ($v) => MarketingFeeType::from($v), array_values(array_unique($validated['types'] ?? [])));
+        if ($mode === null && ! empty($validated['fulfillment_type'])) {
+            $mode = 'selected';
+            $picked = [MarketingFeeType::from($validated['fulfillment_type'])];
+        }
+
+        if ($mode === null || ($mode !== 'all' && $picked === [])) {
             return back()->withInput()->withErrors(['fulfillment_type' => __('marketing_fees.type_required')]);
         }
 
-        $types = ! empty($validated['all_types'])
-            ? MarketingFeeType::cases()
-            : [MarketingFeeType::from($validated['fulfillment_type'])];
+        // "All except X": a fee row for every other type and an excluded row for X, so a parent category's
+        // fee can never leak into the excluded type through the ancestor fallback.
+        $rows = match ($mode) {
+            'all' => array_map(fn ($t) => [$t, false], MarketingFeeType::cases()),
+            'selected' => array_map(fn ($t) => [$t, false], $picked),
+            'all_except' => array_map(fn ($t) => [$t, in_array($t, $picked, true)], MarketingFeeType::cases()),
+        };
 
-        foreach ($types as $type) {
-            MarketingFeeCategorySetting::updateOrCreate(
-                [
-                    'country_id' => $validated['country_id'],
-                    'category_id' => $validated['category_id'],
-                    'fulfillment_type' => $type->value,
-                ],
-                [
-                    'fixed_amount' => $validated['fixed_amount'],
-                    'percentage' => $validated['percentage'],
-                    'updated_by_admin_id' => auth('admin')->id(),
-                ]
-            );
-        }
+        DB::transaction(function () use ($rows, $validated) {
+            foreach ($rows as [$type, $excluded]) {
+                MarketingFeeCategorySetting::updateOrCreate(
+                    [
+                        'country_id' => $validated['country_id'],
+                        'category_id' => $validated['category_id'],
+                        'fulfillment_type' => $type->value,
+                    ],
+                    [
+                        'fixed_amount' => $excluded ? 0 : $validated['fixed_amount'],
+                        'percentage' => $excluded ? 0 : $validated['percentage'],
+                        'is_excluded' => $excluded,
+                        'updated_by_admin_id' => auth('admin')->id(),
+                    ]
+                );
+            }
+        });
 
         return redirect()->route('admin.marketing-fees.index', ['tab' => 'variable'])
             ->with('success', __('marketing_fees.variable_saved'));

@@ -51,9 +51,14 @@
                 'searchable' => false,
                 'className' => 'text-end',
                 'render' => 'function(data, type, row) {
-                            return row.batch_url
-                                ? Renderers.actions([{ type: "link", label: "' . __('admin.gift_cards_section.view') . '", url: row.batch_url }])(data, type, row)
-                                : "";
+                            var actions = [
+                                { type: "link", label: "' . __('admin.gift_cards_section.view_card') . '", url: row.show_url },
+                                { type: "link", label: "' . __('admin.gift_cards_section.download_barcode') . '", url: row.barcode_url + "?download=1" }
+                            ];
+                            if (row.batch_url) {
+                                actions.push({ type: "link", label: "' . __('admin.gift_cards_section.view') . '", url: row.batch_url });
+                            }
+                            return Renderers.actions(actions)(data, type, row);
                         }',
             ],
         ];

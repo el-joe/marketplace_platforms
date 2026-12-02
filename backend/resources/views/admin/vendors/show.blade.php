@@ -122,9 +122,9 @@
                             __('admin.vendors.commission_rate') => $vendor->commission_rate ? $vendor->commission_rate . '%' : __('admin.vendors.platform_default'),
                             __('admin.vendors.payout_schedule') => $vendor->payout_schedule ? __('admin.vendors.payout_schedule_' . $vendor->payout_schedule->value) : '—',
                             __('admin.vendors.country')         => localized($vendor->country) ?: '—',
-                            __('admin.vendors.approved_at')     => admin_tz($vendor->approved_at)?->format('d M Y') ?? '—',
+                            __('admin.vendors.approved_at')     => admin_tz($vendor->approved_at)?->translatedFormat('d M Y') ?? '—',
                             __('admin.vendors.approved_by')     => $vendor->approvedByAdmin?->name ?? '—',
-                            __('admin.vendors.joined')          => admin_tz($vendor->created_at)?->format('d M Y'),
+                            __('admin.vendors.joined')          => admin_tz($vendor->created_at)?->translatedFormat('d M Y'),
                         ] as $label => $value)
                             <div>
                                 <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">{{ $label }}</dt>
@@ -168,6 +168,12 @@
                                 <x-form.toggle name="easy_returns_enabled" label="{{ __('admin.vendors.easy_returns_enabled') }}" :checked="(bool) $vendor->easy_returns_enabled"/>
                                 <x-form.toggle name="secure_payments_enabled" label="{{ __('admin.vendors.secure_payments_enabled') }}" :checked="(bool) $vendor->secure_payments_enabled"/>
                                 <x-form.toggle name="external_api_enabled" label="External API Access" :checked="(bool) $vendor->external_api_enabled"/>
+                            </div>
+                            <div class="col-span-2">
+                                {{-- Hidden 0 so switching the toggle off is submitted too (unchecked boxes are not serialized). --}}
+                                <input type="hidden" name="can_edit_size_guides" value="0">
+                                <x-form.toggle name="can_edit_size_guides" label="{{ __('admin.vendors.can_edit_size_guides') }}"
+                                    :checked="(bool) $vendor->can_edit_size_guides" :help-text="__('admin.vendors.can_edit_size_guides_help')"/>
                             </div>
                             <x-form.input name="specialization_en" label="{{ __('admin.vendors.specialization_en') }}" :value="$vendor->specialization_en" />
                             <x-form.input name="specialization_ar" label="{{ __('admin.vendors.specialization_ar') }}" :value="$vendor->specialization_ar" dir="rtl" />
@@ -222,7 +228,7 @@
                                         <td class="py-3 pr-4">
                                             <x-badge :color="$docStatusColors[$doc->status->value] ?? 'gray'">{{ __('admin.vendor_applications.doc_status_' . $doc->status->value) }}</x-badge>
                                         </td>
-                                        <td class="py-3 pr-4 text-gray-600">{{ admin_tz($doc->expires_at)?->format('d M Y') ?? '—' }}</td>
+                                        <td class="py-3 pr-4 text-gray-600">{{ admin_tz($doc->expires_at)?->translatedFormat('d M Y') ?? '—' }}</td>
                                         <td class="py-3 pr-4 text-gray-600">{{ $doc->verifiedByAdmin?->name ?? '—' }}</td>
                                         <td class="py-3 text-end">
                                             <div class="flex items-center justify-end gap-2">
@@ -344,7 +350,7 @@
                             <tbody class="divide-y divide-gray-50">
                                 @forelse($vendor->strikes->sortByDesc('created_at') as $strike)
                                     <tr class="hover:bg-gray-50/50">
-                                        <td class="py-3 pr-4 text-gray-600 whitespace-nowrap">{{ admin_tz($strike->created_at)?->format('d M Y') }}</td>
+                                        <td class="py-3 pr-4 text-gray-600 whitespace-nowrap">{{ admin_tz($strike->created_at)?->translatedFormat('d M Y') }}</td>
                                         <td class="py-3 pr-4 text-gray-900 max-w-xs">
                                             <div class="font-medium">{{ $strike->reason->label() }}</div>
                                             @if($strike->description)
@@ -355,7 +361,7 @@
                                             <x-badge :color="$strikeColors[$strike->severity->value] ?? 'gray'">{{ __('admin.vendors.severity_' . $strike->severity->value) }}</x-badge>
                                         </td>
                                         <td class="py-3 pr-4 text-gray-600">{{ $strike->issuedByAdmin?->name ?? '—' }}</td>
-                                        <td class="py-3 pr-4 text-gray-600">{{ admin_tz($strike->expires_at)?->format('d M Y') ?? __('admin.vendors.never') }}</td>
+                                        <td class="py-3 pr-4 text-gray-600">{{ admin_tz($strike->expires_at)?->translatedFormat('d M Y') ?? __('admin.vendors.never') }}</td>
                                         <td class="py-3">
                                             @if($strike->is_active)
                                                 <x-badge color="danger">{{ __('admin.vendors.active_badge') }}</x-badge>
@@ -431,7 +437,7 @@
                                         <td class="py-3 pr-4">
                                             <x-badge color="gray">{{ ucwords(str_replace('_', ' ', $so->status->value)) }}</x-badge>
                                         </td>
-                                        <td class="py-3 text-xs text-gray-500 whitespace-nowrap">{{ admin_tz(\Carbon\Carbon::parse($so->created_at))->format('d M Y') }}</td>
+                                        <td class="py-3 text-xs text-gray-500 whitespace-nowrap">{{ admin_tz(\Carbon\Carbon::parse($so->created_at))->translatedFormat('d M Y') }}</td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="5" class="py-8 text-center text-sm text-gray-400">{{ __('admin.vendors.no_orders_yet') }}</td></tr>
@@ -471,12 +477,12 @@
                                     <tr class="hover:bg-gray-50/50">
                                         <td class="py-3 pr-4 font-mono text-xs">{{ $payout->payout_number }}</td>
                                         <td class="py-3 pr-4 text-xs text-gray-600 whitespace-nowrap">
-                                            {{ \Carbon\Carbon::parse($payout->period_start)->format('d M') }} – {{ \Carbon\Carbon::parse($payout->period_end)->format('d M Y') }}
+                                            {{ \Carbon\Carbon::parse($payout->period_start)->format('d M') }} – {{ \Carbon\Carbon::parse($payout->period_end)->translatedFormat('d M Y') }}
                                         </td>
                                         <td class="py-3 pr-4 tabular-nums">{{ number_format($payout->gross_sales, 2) }} {{ $payout->currency }}</td>
                                         <td class="py-3 pr-4 tabular-nums font-medium">{{ number_format($payout->net_amount, 2) }} {{ $payout->currency }}</td>
                                         <td class="py-3 pr-4"><x-badge :color="$pc">{{ __('admin.payouts.' . $payout->status->value) }}</x-badge></td>
-                                        <td class="py-3 text-xs text-gray-500">{{ $payout->processed_at ? admin_tz(\Carbon\Carbon::parse($payout->processed_at))->format('d M Y') : '—' }}</td>
+                                        <td class="py-3 text-xs text-gray-500">{{ $payout->processed_at ? admin_tz(\Carbon\Carbon::parse($payout->processed_at))->translatedFormat('d M Y') : '—' }}</td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="6" class="py-8 text-center text-sm text-gray-400">{{ __('admin.vendors.no_payouts_yet') }}</td></tr>
@@ -569,7 +575,7 @@
                                                 <x-badge color="gray">{{ __('admin.vendors.team_deactivated') }}</x-badge>
                                             @endif
                                         </td>
-                                        <td class="py-3 pr-4 text-xs text-gray-500 whitespace-nowrap">{{ admin_tz($member->last_login_at)?->format('d M Y H:i') ?? '—' }}</td>
+                                        <td class="py-3 pr-4 text-xs text-gray-500 whitespace-nowrap">{{ admin_tz($member->last_login_at)?->translatedFormat('d M Y H:i') ?? '—' }}</td>
                                         <td class="py-3 text-end">
                                             @if(!$member->trashed())
                                                 <div class="flex items-center justify-end gap-2">
@@ -639,7 +645,7 @@
                                         </td>
                                         <td class="py-3 pr-4 text-gray-600">{{ $lock?->is_locked ? $lock->locked_reason : '—' }}</td>
                                         <td class="py-3 pr-4 text-gray-600">{{ $lock?->is_locked ? ($lock->lockedByAdmin?->name ?? '—') : '—' }}</td>
-                                        <td class="py-3 pr-4 text-xs text-gray-500 whitespace-nowrap">{{ $lock?->is_locked ? admin_tz($lock->locked_at)?->format('d M Y H:i') : '—' }}</td>
+                                        <td class="py-3 pr-4 text-xs text-gray-500 whitespace-nowrap">{{ $lock?->is_locked ? admin_tz($lock->locked_at)?->translatedFormat('d M Y H:i') : '—' }}</td>
                                         <td class="py-3 text-end">
                                             @if(!$isBankAccounts)
                                                 @if($isLocked)
@@ -794,6 +800,10 @@
                     <dd><x-badge :color="$vendor->external_api_enabled ? 'success' : 'gray'">{{ $vendor->external_api_enabled ? 'Enabled' : 'Disabled' }}</x-badge></dd>
                 </div>
                 <div class="flex justify-between">
+                    <dt class="text-gray-500">{{ __('admin.vendors.can_edit_size_guides') }}</dt>
+                    <dd><x-badge :color="$vendor->can_edit_size_guides ? 'success' : 'gray'">{{ $vendor->can_edit_size_guides ? __('admin.yes') : __('admin.no') }}</x-badge></dd>
+                </div>
+                <div class="flex justify-between">
                     <dt class="text-gray-500">{{ __('admin.vendors.secure_payments_enabled') }}</dt>
                     <dd><x-badge :color="$vendor->secure_payments_enabled ? 'success' : 'gray'">{{ $vendor->secure_payments_enabled ? __('admin.vendors.active_badge') : '—' }}</x-badge></dd>
                 </div>
@@ -837,7 +847,7 @@
                     </div>
                     <div class="flex justify-between">
                         <dt class="text-gray-500">{{ __('admin.vendors.expires_on') }}</dt>
-                        <dd class="font-medium text-gray-900">{{ admin_tz($acquisitionCommission->valid_until)?->format('d M Y') }}</dd>
+                        <dd class="font-medium text-gray-900">{{ admin_tz($acquisitionCommission->valid_until)?->translatedFormat('d M Y') }}</dd>
                     </div>
                 </dl>
                 <div class="mt-4 pt-4 border-t border-gray-100 flex gap-2">

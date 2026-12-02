@@ -14,15 +14,15 @@
 
         @if(isset($expiredLink))
             <div class="p-3 rounded-lg text-sm bg-gray-50 text-gray-700">{{ __('marketer.invitations.whatsapp_link_expired') }}</div>
-            <a href="{{ route('marketer.login') }}" class="block text-center mt-5 text-yellow-600 text-sm hover:underline">{{ __('marketer.invitations.whatsapp_login') }}</a>
+            <a href="{{ route('marketer.login') }}" class="block text-center mt-5 text-primary-700 text-sm hover:underline">{{ __('marketer.invitations.whatsapp_login') }}</a>
         @elseif($outcome === 'accepted' || $outcome === 'rejected')
             <div class="p-3 rounded-lg text-sm {{ $outcome === 'accepted' ? 'bg-green-50 text-green-700' : 'bg-gray-50 text-gray-700' }}">
                 {{ __('marketer.invitations.whatsapp_'.$outcome) }}
             </div>
-            <a href="{{ route('marketer.dashboard') }}" class="block text-center mt-5 text-yellow-600 text-sm hover:underline">{{ __('marketer.invitations.whatsapp_login') }}</a>
+            <a href="{{ route('marketer.dashboard') }}" class="block text-center mt-5 text-primary-700 text-sm hover:underline">{{ __('marketer.invitations.whatsapp_login') }}</a>
         @elseif($outcome === 'error')
             <div class="p-3 rounded-lg text-sm bg-red-50 text-red-700">{{ $error ?? '' }}</div>
-            <a href="{{ route('marketer.dashboard') }}" class="block text-center mt-5 text-yellow-600 text-sm hover:underline">{{ __('marketer.invitations.whatsapp_login') }}</a>
+            <a href="{{ route('marketer.dashboard') }}" class="block text-center mt-5 text-primary-700 text-sm hover:underline">{{ __('marketer.invitations.whatsapp_login') }}</a>
         @elseif($outcome === 'unavailable' || ! $invitation->isPending() || $invitation->isTimedOut())
             <div class="p-3 rounded-lg text-sm bg-gray-50 text-gray-700">{{ __('marketer.invitations.whatsapp_unavailable') }}</div>
         @else

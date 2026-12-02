@@ -17,6 +17,19 @@ final checkoutPreviewProvider = FutureProvider.family<CheckoutPreview, PreviewKe
   return ref.watch(checkoutRepositoryProvider).prepare(addressId: k.addressId, gatewayId: k.gatewayId, receiverId: k.receiverId);
 });
 
+typedef PointsPreviewKey = ({PreviewKey base, num points});
+
+/// `POST /checkout/prepare` with `loyalty_points_to_use`: the server's exact
+/// points discount and the totals after it (same calculation as place-order).
+/// Errors carry the server's validation message.
+final checkoutPointsPreviewProvider = FutureProvider.family<CheckoutPreview, PointsPreviewKey>((ref, k) async {
+  await ref.watch(cartProvider.future);
+  final b = k.base;
+  return ref
+      .watch(checkoutRepositoryProvider)
+      .prepare(addressId: b.addressId, gatewayId: b.gatewayId, receiverId: b.receiverId, loyaltyPoints: k.points);
+});
+
 /// BNPL / card offers for a total (shown only when the API returns some, G8).
 final paymentOptionsProvider = FutureProvider.family<List<Map<String, dynamic>>, num>(
   (ref, total) => ref.watch(checkoutRepositoryProvider).paymentOptions(total),

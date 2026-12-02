@@ -33,9 +33,9 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b border-gray-100">
                         <tr class="text-xs text-gray-500 uppercase">
-                            <th class="text-right py-3 px-5 font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.product') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.variant') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.warehouse') }}</th>
+                            <th class="text-start py-3 px-5 font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.product') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.variant') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.warehouse') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.in_warehouse') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.reserved') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('marketer.static_text.marketer_inventory_out_of_stock.available') }}</th>
@@ -80,9 +80,9 @@
                                         {{ $statusLabel }}
                                     </span>
                                 </td>
-                                <td class="py-3 px-4 text-right">
+                                <td class="py-3 px-4 text-start">
                                     <a href="{{ route('marketer.listings.show', $row->listing_id) }}"
-                                       class="text-xs text-blue-600 hover:underline whitespace-nowrap">{{ __('marketer.static_text.marketer_inventory_out_of_stock.view_listing') }}</a>
+                                       class="text-xs text-primary-700 hover:underline whitespace-nowrap">{{ __('marketer.static_text.marketer_inventory_out_of_stock.view_listing') }}</a>
                                 </td>
                             </tr>
                         @endforeach

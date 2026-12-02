@@ -21,9 +21,7 @@ class SubscriptionController extends Controller
 {
     use HasDataTable;
 
-    public function __construct(private SubscriptionService $service)
-    {
-    }
+    public function __construct(private SubscriptionService $service) {}
 
     // ══════════════════════════════════════════════════════════════════════════
     //  PLANS — CRUD
@@ -95,11 +93,11 @@ class SubscriptionController extends Controller
 
     public function togglePlanActive(SubscriptionPlan $plan): JsonResponse
     {
-        $plan->update(['is_active' => !$plan->is_active]);
+        $plan->update(['is_active' => ! $plan->is_active]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Plan ' . ($plan->is_active ? 'activated' : 'deactivated') . '.',
+            'message' => 'Plan '.($plan->is_active ? 'activated' : 'deactivated').'.',
             'is_active' => $plan->is_active,
         ]);
     }
@@ -132,7 +130,7 @@ class SubscriptionController extends Controller
             'mrr' => VendorSubscription::with('plan')
                 ->where('status', VendorSubscriptionStatus::Active->value)
                 ->get()
-                ->sum(fn($s) => $s->plan?->price ?? 0),
+                ->sum(fn ($s) => $s->plan?->price ?? 0),
             'mrr_currency' => SubscriptionPlan::active()->value('currency') ?? '',
         ];
 
@@ -183,22 +181,22 @@ class SubscriptionController extends Controller
             $sc = $statusColors[$row->status->value] ?? 'secondary';
 
             $listingsLabel = is_null($row->max_listings)
-                ? $row->listings_used . ' / ∞'
-                : $row->listings_used . ' / ' . $row->max_listings;
+                ? $row->listings_used.' / ∞'
+                : $row->listings_used.' / '.$row->max_listings;
 
             $actions = '<div class="flex gap-1">'
-                . '<a href="' . route('admin.subscriptions.show', $row->id) . '" class="btn btn-xs btn-ghost">View</a>';
+                .'<a href="'.route('admin.subscriptions.show', $row->id).'" class="btn btn-xs btn-ghost">'.e(__('admin.view')).'</a>';
 
             if ($row->status === VendorSubscriptionStatus::Active) {
-                $actions .= '<button class="btn btn-xs btn-danger btn-cancel-sub" data-id="' . $row->id . '">Cancel</button>';
+                $actions .= '<button class="btn btn-xs btn-danger btn-cancel-sub" data-id="'.$row->id.'">Cancel</button>';
             }
 
             $actions .= '</div>';
 
             return [
-                '<a href="' . route('admin.subscriptions.show', $row->id) . '" class="font-medium hover:underline">' . e($row->store_name) . '</a>',
+                '<a href="'.route('admin.subscriptions.show', $row->id).'" class="font-medium hover:underline">'.e($row->store_name).'</a>',
                 e($row->plan_name_en),
-                '<span class="badge badge-' . $sc . '">' . $row->status->label() . '</span>',
+                '<span class="badge badge-'.$sc.'">'.$row->status->label().'</span>',
                 $row->current_period_start,
                 $row->current_period_end,
                 $listingsLabel,
@@ -314,15 +312,15 @@ class SubscriptionController extends Controller
 
             $actions = '';
             if ($row->status === VendorSubscriptionInvoiceStatus::Open) {
-                $actions = '<button class="btn btn-xs btn-success btn-mark-paid" data-id="' . $row->id . '">Mark Paid</button>';
+                $actions = '<button class="btn btn-xs btn-success btn-mark-paid" data-id="'.$row->id.'">Mark Paid</button>';
             }
 
             return [
-                '<span class="font-mono text-xs">' . e($row->invoice_number) . '</span>',
+                '<span class="font-mono text-xs">'.e($row->invoice_number).'</span>',
                 e($row->store_name),
                 e($row->plan_name_en),
-                number_format($row->amount, 2) . ' ' . $row->currency,
-                '<span class="badge badge-' . $sc . '">' . ucfirst($row->status->value) . '</span>',
+                number_format($row->amount, 2).' '.$row->currency,
+                '<span class="badge badge-'.$sc.'">'.ucfirst($row->status->value).'</span>',
                 $row->period_start,
                 $row->paid_at ?? '—',
                 $actions,

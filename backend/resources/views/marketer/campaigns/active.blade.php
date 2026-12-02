@@ -9,7 +9,7 @@
             <div class="text-5xl mb-3">🚀</div>
             <h3 class="font-bold text-gray-700">{{ __('marketer.campaigns.no_active') }}</h3>
             <p class="text-gray-400 text-sm mt-1">{{ __('marketer.campaigns.no_active_hint') }}</p>
-            <a href="{{ route('marketer.invitations.index') }}" class="inline-block mt-4 px-5 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm">{{ __('marketer.campaigns.view_invitations') }}</a>
+            <a href="{{ route('marketer.invitations.index') }}" class="inline-block mt-4 px-5 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">{{ __('marketer.campaigns.view_invitations') }}</a>
         </div>
     @else
         @foreach($invitations as $inv)
@@ -54,14 +54,14 @@
                 <div class="flex items-center gap-2">
                     <code class="text-xs bg-white px-2 py-1 rounded border text-gray-700 flex-1 truncate">{{ $inv->referral_link }}</code>
                     <button onclick="navigator.clipboard.writeText('{{ $inv->referral_link }}')"
-                            class="shrink-0 text-xs px-3 py-1 bg-yellow-400 text-gray-900 font-semibold rounded hover:bg-yellow-500">{{ __('marketer.campaigns.copy') }}</button>
+                            class="shrink-0 text-xs px-3 py-1 bg-primary-600 text-white font-semibold rounded hover:bg-primary-700">{{ __('marketer.campaigns.copy') }}</button>
                 </div>
                 <div class="text-xs text-gray-500 mt-1">{{ __('marketer.campaigns.code_label') }} <strong>{{ $inv->referral_code }}</strong></div>
             </div>
             @endif
 
             <div class="text-end">
-                <a href="{{ route('marketer.campaigns.show', $inv->id) }}" class="text-xs font-semibold text-yellow-700 hover:underline" data-testid="campaign-details-link">{{ __('marketer.campaigns.view_details') }}</a>
+                <a href="{{ route('marketer.campaigns.show', $inv->id) }}" class="text-xs font-semibold text-primary-700 hover:underline" data-testid="campaign-details-link">{{ __('marketer.campaigns.view_details') }}</a>
             </div>
 
             {{-- Samples summary --}}

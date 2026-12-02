@@ -63,7 +63,7 @@ class BookableUnitController extends Controller
             'unit' => $bookableUnit,
             'recentBookingDays' => $recentBookingDays,
             'calendarDays' => $calendarDays,
-            'calendarMonth' => $monthStart->format('F Y'),
+            'calendarMonth' => $monthStart->translatedFormat('F Y'),
             'firstWeekday' => (int) $monthStart->dayOfWeek,
         ]);
     }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/error_view.dart';
@@ -45,11 +47,12 @@ class _SupportTicketDetailScreenState extends ConsumerState<SupportTicketDetailS
   Future<void> _rate() async {
     int rating = 5;
     final controller = TextEditingController();
+    final l10n = context.l10n;
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Rate this support experience'),
+          title: Text(l10n.rateDialogTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -63,12 +66,12 @@ class _SupportTicketDetailScreenState extends ConsumerState<SupportTicketDetailS
                   ),
                 ),
               ),
-              TextField(controller: controller, decoration: const InputDecoration(labelText: 'Comment (optional)')),
+              TextField(controller: controller, decoration: InputDecoration(labelText: l10n.commentOptional)),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Submit')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.submit)),
           ],
         ),
       ),
@@ -85,12 +88,13 @@ class _SupportTicketDetailScreenState extends ConsumerState<SupportTicketDetailS
   @override
   Widget build(BuildContext context) {
     final ticketAsync = ref.watch(ticketDetailProvider(widget.ticketNumber));
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.ticketNumber)),
       body: ticketAsync.when(
         loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(message: e is ApiException ? e.message : 'Failed to load ticket.'),
+        error: (e, _) => ErrorView(message: e is ApiException ? e.message : l10n.ticketLoadFailed),
         data: (ticket) => Column(
           children: [
             Expanded(
@@ -108,17 +112,20 @@ class _SupportTicketDetailScreenState extends ConsumerState<SupportTicketDetailS
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text('Category: ${ticket.category ?? '-'} · Priority: ${ticket.priority ?? '-'}'),
+                        Text(l10n.ticketMeta(
+                          ticket.category == null ? '-' : ticketCategoryLabel(l10n, ticket.category!),
+                          ticket.priority == null ? '-' : ticketPriorityLabel(l10n, ticket.priority!),
+                        )),
                         if (ticket.status == 'resolved' && ticket.satisfactionRating == null) ...[
                           const SizedBox(height: 12),
-                          OutlinedButton(onPressed: _rate, child: const Text('Rate this ticket')),
+                          OutlinedButton(onPressed: _rate, child: Text(l10n.rateThisTicket)),
                         ],
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
                   ...ticket.messages.map((m) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsetsDirectional.only(bottom: 12),
                         child: DCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,7 +149,7 @@ class _SupportTicketDetailScreenState extends ConsumerState<SupportTicketDetailS
                     Expanded(
                       child: TextField(
                         controller: _messageController,
-                        decoration: const InputDecoration(hintText: 'Type a message...'),
+                        decoration: InputDecoration(hintText: l10n.typeMessage),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -151,6 +158,7 @@ class _SupportTicketDetailScreenState extends ConsumerState<SupportTicketDetailS
                           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.send),
                       onPressed: _sending ? null : _send,
+                      tooltip: l10n.send,
                     ),
                   ],
                 ),

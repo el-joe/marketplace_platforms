@@ -7,8 +7,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('common.partner_dashboard_title')) | {{ __('common.partner_brand_title') }}</title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=cairo:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#06807F">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
     window.trans = @json(__('js'));
@@ -33,33 +35,41 @@
     <style>[x-cloak]{display:none!important}</style>
 </head>
 
-<body class="bg-gray-100 antialiased" style="font-family: 'Cairo', sans-serif;">
+<body class="partner-shell antialiased">
 
     {{-- Payout hold warning banner --}}
     @if(auth()->guard('vendor')->user()?->vendor?->payout_hold_active)
-        <div class="w-full bg-red-600 text-white text-sm text-center py-2 px-4 font-semibold z-50">
+        <div class="pn-hold-banner">
             {{ __('common.partner_payout_hold_banner') }}
         </div>
     @endif
 
-    <div class="flex h-screen overflow-hidden">
+    {{-- Redesign 2026-12: white rail (264 / 72 collapsed, off-canvas < 768px) + sticky top bar; main column scrolls. --}}
+    <div class="pn-app">
 
-        {{-- Sidebar (240px) --}}
         @include('partner.partials.sidebar')
 
         {{-- Main content --}}
-        <div class="flex flex-col flex-1 overflow-hidden">
+        <div class="pn-main">
             @include('partner.partials.topbar')
 
-            <main class="flex-1 overflow-y-auto p-6">
-                @if(session('success'))
-                    <div class="mb-4 p-4 bg-green-100 text-green-800 rounded-lg">{{ session('success') }}</div>
-                @endif
-                @if(session('error'))
-                    <div class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg">{{ session('error') }}</div>
-                @endif
+            <main class="pn-content">
+                <div class="pn-content-inner">
+                    @if(session('success'))
+                        <div class="pn-flash pn-flash-success" role="status">
+                            <x-heroicon name="check-circle" class="w-5 h-5 shrink-0" />
+                            <span>{{ session('success') }}</span>
+                        </div>
+                    @endif
+                    @if(session('error'))
+                        <div class="pn-flash pn-flash-error" role="alert">
+                            <x-heroicon name="exclamation-triangle" class="w-5 h-5 shrink-0" />
+                            <span>{{ session('error') }}</span>
+                        </div>
+                    @endif
 
-                @yield('content')
+                    @yield('content')
+                </div>
             </main>
         </div>
 

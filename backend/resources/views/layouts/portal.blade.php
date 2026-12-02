@@ -12,10 +12,11 @@
         <meta name="description" content="{!! $metaDescription !!}">
     @endif
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
-    {{-- Cairo for Arabic --}}
-    <link href="https://fonts.bunny.net/css?family=cairo:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#06807F">
+    {{-- Redesign 2026-12: Cairo (Arabic) + Inter (English) from Google Fonts, applied by the [dir] rules in app.css --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     @stack('head')
     <script>
@@ -38,7 +39,7 @@
     @include('portal.partials.safari-fixes')
 </head>
 
-<body class="bg-black text-white antialiased" style="font-family: 'Cairo', 'Figtree', sans-serif;">
+<body class="portal-shell bg-black text-white antialiased">
 
     @unless(View::hasSection('hide_nav'))
         @hasSection('nav')
@@ -54,8 +55,8 @@
 
 
     {{-- Scroll-to-top --}}
-    <button id="scroll-top" class="fixed bottom-6 end-6 z-50 p-3 bg-[#0F807E] text-gray-950 rounded-full shadow-lg
-               opacity-0 pointer-events-none transition-opacity duration-300 hover:bg-[#0c6665]">
+    <button id="scroll-top" class="fixed bottom-6 end-6 z-50 p-3 bg-primary-600 text-white rounded-full shadow-lg
+               opacity-0 pointer-events-none transition-opacity duration-300 hover:bg-primary-700" aria-label="Scroll to top">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="m18 15-6-6-6 6" />

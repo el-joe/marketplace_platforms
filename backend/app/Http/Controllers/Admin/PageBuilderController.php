@@ -33,6 +33,8 @@ use App\Models\VendorListing;
 use App\Services\Ads\AdBookingService;
 use App\Services\Ads\AdSlotBlockGuard;
 use App\Services\Ads\PaidAdResolver;
+use App\Services\Media\ImageOptimizer;
+use App\Services\PageBuilder\QuickEntriesBlock;
 use App\Services\PageBuilderService;
 use App\Services\Shared\PageCacheService;
 use App\Support\Bilingual;
@@ -252,7 +254,7 @@ class PageBuilderController extends Controller
             'success' => true,
             'data' => [
                 'version' => $page->version,
-                'published_at' => admin_tz($page->published_at)?->format('M d, Y H:i'),
+                'published_at' => admin_tz($page->published_at)?->translatedFormat('M d, Y H:i'),
             ],
             'message' => 'Page published successfully.',
         ]);
@@ -281,7 +283,7 @@ class PageBuilderController extends Controller
                 'version' => $r->version,
                 'published_by' => $r->publishedByAdmin?->name,
                 'reason' => $r->publish_reason,
-                'created_at' => admin_tz($r->created_at)?->format('M d, Y H:i'),
+                'created_at' => admin_tz($r->created_at)?->translatedFormat('M d, Y H:i'),
             ]),
         ]);
     }
@@ -569,6 +571,11 @@ class PageBuilderController extends Controller
             'config' => 'required|array',
             'change_type' => 'nullable|string|in:created,config_updated,moved,visibility_changed,deleted',
         ]);
+
+        // M1-07: quick-entry tiles — known keys, at most 8, links relative or https only.
+        if ($block->block_type === QuickEntriesBlock::CODE) {
+            $request->validate(QuickEntriesBlock::rules());
+        }
 
         // Capture original source BEFORE saving (getOriginal works before save)
         $oldSource = is_array($block->config)
@@ -1125,7 +1132,7 @@ class PageBuilderController extends Controller
                 'id' => $fs->id,
                 'text' => localized($fs),
                 'name_ar' => $fs->name_ar,
-                'sale_starts_at' => optional(admin_tz($fs->sale_starts_at))->format('M d, Y'),
+                'sale_starts_at' => optional(admin_tz($fs->sale_starts_at))->translatedFormat('M d, Y'),
                 'status' => $fs->status?->value,
             ])->values(),
         ]);
@@ -1483,20 +1490,18 @@ class PageBuilderController extends Controller
         $uploaded = $request->file('image');
         $slot = $request->input('slot');
         $ext = $uploaded->getClientOriginalExtension() ?: $uploaded->guessExtension();
-        $path = $uploaded->storeAs(
-            'page-builder/slides',
-            Str::random(16).'_'.$slot.'.'.$ext,
-            'public'
-        );
+        $stored = app(ImageOptimizer::class)->storeUpload($uploaded, 'page-builder/slides', 'banner', 'public', Str::random(16).'_'.$slot);
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         $file = File::create([
             'key' => 'page-builder/slides/'.basename($path),
             'path' => $path,
             'storage_type' => 'public',
             'file_type' => 'slide_'.$slot,
-            'mime_type' => $uploaded->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $ext,
-            'size' => $uploaded->getSize(),
+            'size' => $stored->size,
         ]);
 
         return response()->json([
@@ -1516,20 +1521,18 @@ class PageBuilderController extends Controller
 
         $uploaded = $request->file('image');
         $ext = $uploaded->getClientOriginalExtension() ?: $uploaded->guessExtension();
-        $path = $uploaded->storeAs(
-            'page-builder/section-backgrounds',
-            Str::random(16).'.'.$ext,
-            'public'
-        );
+        $stored = app(ImageOptimizer::class)->storeUpload($uploaded, 'page-builder/section-backgrounds', 'banner', 'public', Str::random(16));
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         $file = File::create([
             'key' => 'page-builder/section-backgrounds/'.basename($path),
             'path' => $path,
             'storage_type' => 'public',
             'file_type' => 'section_background',
-            'mime_type' => $uploaded->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $ext,
-            'size' => $uploaded->getSize(),
+            'size' => $stored->size,
         ]);
 
         return response()->json([
@@ -1548,20 +1551,18 @@ class PageBuilderController extends Controller
 
         $uploaded = $request->file('image');
         $ext = $uploaded->getClientOriginalExtension() ?: $uploaded->guessExtension();
-        $path = $uploaded->storeAs(
-            'page-builder/promo-tiles',
-            Str::random(16).'.'.$ext,
-            'public'
-        );
+        $stored = app(ImageOptimizer::class)->storeUpload($uploaded, 'page-builder/promo-tiles', 'content', 'public', Str::random(16));
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         $file = File::create([
             'key' => 'page-builder/promo-tiles/'.basename($path),
             'path' => $path,
             'storage_type' => 'public',
             'file_type' => 'promo_tile',
-            'mime_type' => $uploaded->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $ext,
-            'size' => $uploaded->getSize(),
+            'size' => $stored->size,
         ]);
 
         return response()->json([
@@ -1581,20 +1582,18 @@ class PageBuilderController extends Controller
 
         $uploaded = $request->file('image');
         $ext = $uploaded->getClientOriginalExtension() ?: $uploaded->guessExtension();
-        $path = $uploaded->storeAs(
-            'page-builder/ad-images',
-            Str::random(16).'.'.$ext,
-            'public'
-        );
+        $stored = app(ImageOptimizer::class)->storeUpload($uploaded, 'page-builder/ad-images', 'content', 'public', Str::random(16));
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         $file = File::create([
             'key' => 'page-builder/ad-images/'.basename($path),
             'path' => $path,
             'storage_type' => 'public',
             'file_type' => 'ad_image',
-            'mime_type' => $uploaded->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $ext,
-            'size' => $uploaded->getSize(),
+            'size' => $stored->size,
         ]);
 
         return response()->json([

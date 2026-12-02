@@ -23,6 +23,14 @@
             <a href="#" class="btn btn-secondary btn-sm">
                 {{ __('admin.gift_cards_section.export_csv') }}
             </a>
+            @can('gift_cards.edit')
+                {{-- M2-25: delete → trash bin (refused while in use) --}}
+                <form method="POST" action="{{ route('admin.gift-cards.batches.destroy', $batch->id) }}" onsubmit="return confirm(@js(__('admin.trash.delete_confirm')))">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-ghost btn-sm text-red-600">{{ __('common.delete') }}</button>
+                </form>
+            @endcan
             @if($batch->inactive_count > 0 && auth('admin')->user()->can('gift_cards.edit'))
             <button type="button" id="activate-batch-btn" class="btn btn-primary btn-sm">
                 {{ __('admin.gift_cards_section.activate_batch') }}
@@ -46,6 +54,17 @@
         <div><span class="text-gray-400">{{ __('admin.gift_cards_section.expiry') }}:</span> {{ admin_tz($batch->expires_at)?->format('Y-m-d H:i') ?? '—' }}</div>
         <div><span class="text-gray-400">{{ __('admin.gift_cards_section.created_by') }}:</span> {{ $batch->createdByAdmin?->name ?? '—' }} ({{ admin_tz($batch->created_at)?->format('Y-m-d H:i') }})</div>
     </div>
+
+    @if($batch->display_image_url)
+        {{-- M2-19: promotional image shared by every card in the batch --}}
+        <div class="mb-6 bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-4">
+            <img src="{{ $batch->display_image_url }}" alt="{{ $batch->name }}" class="h-28 rounded-lg border border-gray-200 object-contain">
+            <div class="space-y-2">
+                <p class="text-sm font-medium text-gray-700">{{ __('admin.gift_cards_section.promo_image') }}</p>
+                <a href="{{ $batch->display_image_url }}" download class="btn btn-secondary btn-sm">{{ __('admin.gift_cards_section.download_image') }}</a>
+            </div>
+        </div>
+    @endif
 
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
         @foreach([

@@ -145,6 +145,7 @@ trait HandlesPanelProductRequests
     {
         $categories = Category::query()
             ->where('is_active', true)
+            ->vendorSelectable() // M1-11: Nawy-Options-only categories are not open to sellers
             ->with('parent:id,name_en,name_ar')
             ->get(['id', 'parent_id', 'name_en', 'name_ar']);
 

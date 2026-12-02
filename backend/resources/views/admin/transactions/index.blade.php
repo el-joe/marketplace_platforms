@@ -107,7 +107,7 @@ Object.assign(window.TRANSLATIONS, {
                 <select id="filter-gateway" class="form-input w-full text-sm">
                     <option value="">{{ __('admin.transactions.all_gateways') }}</option>
                     @foreach($gateways as $gw)
-                        <option value="{{ $gw }}">{{ $gw }}</option>
+                        <option value="{{ $gw }}">{{ \App\Models\PaymentTransaction::gatewayLabel($gw) }}</option>
                     @endforeach
                 </select>
             </div>

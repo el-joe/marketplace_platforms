@@ -100,7 +100,7 @@
         </div>
 
         <div class="mt-6 flex gap-3">
-            <button type="submit" class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold px-6 py-3 rounded-xl transition-colors text-sm">
+            <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm">
                 {{ __('partner.marketer_campaigns_my.save_changes') }}
             </button>
             <a href="{{ route('partner.marketer-campaigns.show', $marketerCampaign) }}"

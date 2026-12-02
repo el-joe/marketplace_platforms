@@ -15,11 +15,14 @@ import '../data/checkout_models.dart';
 /// `/checkout/payment/success/` or `/cancel/` return URL the WebView closes
 /// and the app shows the order (success) or the cancel message. Web: the page
 /// opens in a new tab and the customer confirms when done (the order screen
-/// then shows the real payment status).
+/// then shows the real payment status). A gift-card purchase
+/// ([PaymentKind.giftCard]) returns to the purchases list instead, with a
+/// success or failure message.
 class PaymentScreen extends StatefulWidget {
-  const PaymentScreen({super.key, required this.orderNumber, required this.url});
+  const PaymentScreen({super.key, required this.orderNumber, required this.url, this.kind = PaymentKind.order});
   final String orderNumber;
   final String url;
+  final PaymentKind kind;
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
@@ -55,13 +58,31 @@ class _PaymentScreenState extends State<PaymentScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (r == PaymentReturn.success) {
-        context.go(Routes.orderSuccess(widget.orderNumber));
+        _succeeded();
       } else {
-        NawyToast.show(context, context.l10n.checkoutPaymentCancelled, type: ToastType.error);
-        context.go(Routes.order(widget.orderNumber));
+        _cancelled();
       }
     });
     return true;
+  }
+
+  void _succeeded() {
+    if (widget.kind == PaymentKind.giftCard) {
+      NawyToast.show(context, context.l10n.gsPaid(widget.orderNumber), type: ToastType.success);
+      context.go(Routes.giftCardPurchases);
+    } else {
+      context.go(Routes.orderSuccess(widget.orderNumber));
+    }
+  }
+
+  void _cancelled() {
+    if (widget.kind == PaymentKind.giftCard) {
+      NawyToast.show(context, context.l10n.gsPaymentFailed, type: ToastType.error);
+      context.go(Routes.giftCardPurchases);
+    } else {
+      NawyToast.show(context, context.l10n.checkoutPaymentCancelled, type: ToastType.error);
+      context.go(Routes.order(widget.orderNumber));
+    }
   }
 
   @override
@@ -74,10 +95,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         backgroundColor: c.bgSurface,
         leading: TestId(
           id: 'pay.close',
-          child: CloseButton(onPressed: () {
-            NawyToast.show(context, l10n.checkoutPaymentCancelled, type: ToastType.error);
-            context.go(Routes.order(widget.orderNumber));
-          }),
+          child: CloseButton(onPressed: _cancelled),
         ),
         title: Text(l10n.checkoutPaymentTitle, style: NawyText.titleSm.copyWith(color: c.textPrimary)),
         bottom: _web == null || _progress >= 100
@@ -95,7 +113,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   id: 'pay.done',
                   label: l10n.checkoutPaymentDone,
                   expand: true,
-                  onPressed: () => context.go(Routes.orderSuccess(widget.orderNumber)),
+                  onPressed: _succeeded,
                 ),
                 const SizedBox(height: NawySpace.s12),
                 NawyButton(

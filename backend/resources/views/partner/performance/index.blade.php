@@ -15,6 +15,9 @@
 @section('content')
     <div class="space-y-6">
 
+        {{-- M2-35 D: AI sales insights (last 30 days, generated on demand) --}}
+        <x-ai.insights :url="route('partner.ai-assist.insights')" />
+
         {{-- Header + Period selector ──────────────────────────────────────────}}
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-xs text-gray-400" id="period-label"></p>
@@ -207,9 +210,9 @@
                         <thead class="bg-gray-50 border-b border-gray-100">
                             <tr>
                                 <th class="px-5 py-3 text-xs font-medium text-gray-400">#</th>
-                                <th class="px-4 py-3 text-xs font-medium text-gray-400 text-right">{{ __('partner.performance.product') }}</th>
-                                <th class="px-4 py-3 text-xs font-medium text-gray-400 text-right">{{ __('partner.performance.revenue') }}</th>
-                                <th class="px-4 py-3 text-xs font-medium text-gray-400 text-right">{{ __('partner.performance.units') }}</th>
+                                <th class="px-4 py-3 text-xs font-medium text-gray-400 text-start">{{ __('partner.performance.product') }}</th>
+                                <th class="px-4 py-3 text-xs font-medium text-gray-400 text-start">{{ __('partner.performance.revenue') }}</th>
+                                <th class="px-4 py-3 text-xs font-medium text-gray-400 text-start">{{ __('partner.performance.units') }}</th>
                             </tr>
                         </thead>
                         <tbody id="top-products-body" class="divide-y divide-gray-50">

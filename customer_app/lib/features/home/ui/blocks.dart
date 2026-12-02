@@ -16,15 +16,23 @@ import '../data/page_builder.dart';
 
 /// Renders a page-builder page (sections in order). Used by Home and Deals.
 class PageBuilderView extends StatelessWidget {
-  const PageBuilderView({super.key, required this.page});
+  const PageBuilderView({super.key, required this.page, this.after});
 
   final PageBuilder page;
+
+  /// Extra content after section `i` (`-1` = before every section), e.g. the
+  /// home placement banners.
+  final Widget? Function(int index)? after;
 
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final s in page.sections) PbSectionView(section: s),
+          ?after?.call(-1),
+          for (var i = 0; i < page.sections.length; i++) ...[
+            PbSectionView(section: page.sections[i]),
+            ?after?.call(i),
+          ],
         ],
       );
 }

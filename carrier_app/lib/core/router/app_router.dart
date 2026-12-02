@@ -16,6 +16,7 @@ import '../../features/reports/claim_detail_screen.dart';
 import '../../features/reports/reports_screen.dart';
 import '../../features/supervisors/supervisors_list_screen.dart';
 import '../../shared/widgets/bottom_nav_scaffold.dart';
+import '../i18n/locale_controller.dart';
 
 /// Used so the router's permission-redirect can surface a SnackBar without
 /// needing a BuildContext of its own.
@@ -49,7 +50,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           if (state.matchedLocation.startsWith(entry.key) && !permissions.contains(entry.value)) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               rootScaffoldMessengerKey.currentState?.showSnackBar(
-                const SnackBar(content: Text("You don't have permission to access that page.")),
+                SnackBar(content: Text(AppLanguage.strings.noPermission)),
               );
             });
             return '/dashboard';

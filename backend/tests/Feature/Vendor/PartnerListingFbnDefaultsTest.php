@@ -16,9 +16,10 @@ use Tests\Support\MarketplaceScenario;
 use Tests\TestCase;
 
 /**
- * Partner > Create listing: new listings are always FBN, the FBM customer payment method is
- * platform-managed (null) and "I cover remaining delivery costs" is off — whatever the request
- * sends. Editing a listing must not wipe the stored payment gateway / delivery-coverage values.
+ * Partner > Create listing: the vendor picks FBN / FBP (fbm) / FBM (cross_dock), limited to the models it
+ * has a matching warehouse for (client note M2-28; FBN when nothing is sent). The FBM customer payment
+ * method stays platform-managed (null) and "I cover remaining delivery costs" stays off — whatever the
+ * request sends. Editing a listing must not wipe the stored payment gateway / delivery-coverage values.
  */
 class PartnerListingFbnDefaultsTest extends TestCase
 {
@@ -89,12 +90,10 @@ class PartnerListingFbnDefaultsTest extends TestCase
         $this->assertFalse($listing->vendor_covers_delivery);
     }
 
-    public function test_store_ignores_tampered_fulfillment_model_payment_gateway_and_delivery_coverage(): void
+    public function test_store_ignores_tampered_payment_gateway_and_delivery_coverage(): void
     {
-        // A platform (FBN) warehouse with fulfillment_model=fbm would be rejected as incompatible if the
-        // submitted value were trusted, so a 200 here also proves the server forced 'fbn' before that check.
         $this->actingAs($this->owner, 'vendor')
-            ->postJson(route('partner.listings.store'), $this->tamperedPayload())
+            ->postJson(route('partner.listings.store'), $this->tamperedPayload(['fulfillment_model' => 'fbn']))
             ->assertOk()
             ->assertJsonPath('success', true);
 
@@ -105,11 +104,11 @@ class PartnerListingFbnDefaultsTest extends TestCase
         $this->assertSame(0, (int) $listing->getRawOriginal('vendor_covers_delivery'));
     }
 
-    public function test_store_ignores_cross_dock_and_garbage_values_for_the_managed_fields(): void
+    public function test_store_ignores_garbage_values_for_the_managed_fields(): void
     {
         $this->actingAs($this->owner, 'vendor')
             ->postJson(route('partner.listings.store'), $this->tamperedPayload([
-                'fulfillment_model' => 'cross_dock',
+                'fulfillment_model' => 'fbn',
                 'fbm_payment_gateway_id' => 'not-a-uuid',
                 'vendor_covers_delivery' => 'yes-please',
             ]))
@@ -121,28 +120,77 @@ class PartnerListingFbnDefaultsTest extends TestCase
         $this->assertFalse($listing->vendor_covers_delivery);
     }
 
-    public function test_store_validates_the_warehouse_against_fbn_even_when_fbm_is_submitted(): void
+    public function test_store_rejects_a_fulfillment_model_the_vendor_has_no_warehouse_for(): void
     {
-        $ownWarehouse = Warehouse::create([
-            'country_id' => $this->scenario->country->id,
-            'name' => 'Seller Shed',
-            'code' => 'SS-'.Str::upper(Str::random(6)),
-            'type' => 'seller_owned',
-            'owner_vendor_id' => $this->vendor->id,
-            'is_active' => true,
-        ]);
+        foreach (['fbm', 'cross_dock'] as $model) {
+            $this->actingAs($this->owner, 'vendor')
+                ->postJson(route('partner.listings.store'), $this->tamperedPayload(['fulfillment_model' => $model]))
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('fulfillment_model');
+        }
+
+        $this->assertSame(0, VendorListing::where('vendor_id', $this->vendor->id)->count());
+    }
+
+    public function test_store_creates_an_fbp_listing_in_the_vendors_own_warehouse(): void
+    {
+        $ownWarehouse = $this->ownWarehouse();
 
         $this->actingAs($this->owner, 'vendor')
             ->postJson(route('partner.listings.store'), $this->tamperedPayload(['warehouse_id' => $ownWarehouse->id]))
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $listing = $this->createdListing();
+        $this->assertSame(FulfillmentModel::Fbm, $listing->fulfillment_model);
+        $this->assertNull($listing->fbm_payment_gateway_id);
+        $this->assertFalse($listing->vendor_covers_delivery);
+    }
+
+    public function test_store_validates_the_warehouse_against_the_chosen_model(): void
+    {
+        $ownWarehouse = $this->ownWarehouse();
+
+        $this->actingAs($this->owner, 'vendor')
+            ->postJson(route('partner.listings.store'), $this->validPayload(['fulfillment_model' => 'fbn', 'warehouse_id' => $ownWarehouse->id]))
             ->assertStatus(422)
             ->assertJsonPath('success', false);
 
         $this->assertSame(0, VendorListing::where('vendor_id', $this->vendor->id)->count());
     }
 
-    public function test_create_page_has_fixed_fbn_and_no_payment_method_or_delivery_coverage_fields(): void
+    public function test_create_page_offers_only_the_models_the_vendor_has_a_warehouse_for(): void
     {
-        $ownWarehouse = Warehouse::create([
+        $html = $this->actingAs($this->owner, 'vendor')
+            ->get(route('partner.listings.create'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<select[^>]*name="fulfillment_model"/', $html);
+        $this->assertMatchesRegularExpression('/<option value="fbn"\s+selected/', $html);
+        $this->assertStringNotContainsString('<option value="fbm"', $html);
+        $this->assertStringNotContainsString('<option value="cross_dock"', $html);
+
+        $this->ownWarehouse();
+
+        $html = $this->actingAs($this->owner, 'vendor')
+            ->get(route('partner.listings.create'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('<option value="fbm"', $html);
+        $this->assertStringNotContainsString('<option value="cross_dock"', $html);
+        $this->assertStringNotContainsString('name="fbm_payment_gateway_id"', $html);
+        $this->assertStringNotContainsString('name="vendor_covers_delivery"', $html);
+        $this->assertStringNotContainsString('vendor-covers-delivery-field', $html);
+
+        // FBN is pre-selected, so the first render lists platform warehouses only.
+        $this->assertStringContainsString('value="'.$this->scenario->platformWarehouse->id.'"', $html);
+    }
+
+    private function ownWarehouse(): Warehouse
+    {
+        return Warehouse::create([
             'country_id' => $this->scenario->country->id,
             'name' => 'Seller Shed',
             'code' => 'SS-'.Str::upper(Str::random(6)),
@@ -150,21 +198,6 @@ class PartnerListingFbnDefaultsTest extends TestCase
             'owner_vendor_id' => $this->vendor->id,
             'is_active' => true,
         ]);
-
-        $html = $this->actingAs($this->owner, 'vendor')
-            ->get(route('partner.listings.create'))
-            ->assertOk()
-            ->getContent();
-
-        $this->assertMatchesRegularExpression('/<input type="hidden" name="fulfillment_model" value="fbn">/', $html);
-        $this->assertDoesNotMatchRegularExpression('/<select[^>]*name="fulfillment_model"/', $html);
-        $this->assertStringNotContainsString('name="fbm_payment_gateway_id"', $html);
-        $this->assertStringNotContainsString('name="vendor_covers_delivery"', $html);
-        $this->assertStringNotContainsString('vendor-covers-delivery-field', $html);
-
-        // Only FBN-compatible (platform) warehouses are offered, since store() rejects any other.
-        $this->assertStringContainsString('value="'.$this->scenario->platformWarehouse->id.'"', $html);
-        $this->assertStringNotContainsString('value="'.$ownWarehouse->id.'"', $html);
     }
 
     private function existingListing(array $attributes = []): VendorListing

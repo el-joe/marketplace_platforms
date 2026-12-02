@@ -46,10 +46,16 @@ const Price = ({
 }: Props) => {
   const t = useTranslations();
 
-  const discountPercent =
-    oldPrice && currentPrice
-      ? Math.round(((oldPrice - Number(currentPrice)) / oldPrice) * 100)
-      : 0;
+  // Only a was-price above the selling price is a discount: never strike through
+  // a price equal to (or below) the current one, e.g. "120" next to a struck "120".
+  const current = Number(currentPrice);
+  const strikePrice =
+    !!oldPrice && Number.isFinite(oldPrice) && current > 0 && oldPrice > current
+      ? oldPrice
+      : undefined;
+  const discountPercent = strikePrice
+    ? Math.round(((strikePrice - current) / strikePrice) * 100)
+    : 0;
 
   return (
     <div
@@ -67,9 +73,11 @@ const Price = ({
       </div>
       {variant === "default" && (
         <>
-          {!!oldPrice && (
-            <p className={`font-semibold line-through text-gray text-xs`}>
-              {oldPrice?.toLocaleString()}
+          {!!strikePrice && (
+            <p
+              className={`font-semibold line-through text-gray ${oldPriceSize[size]}`}
+            >
+              {strikePrice.toLocaleString()}
             </p>
           )}
           {!!discountPercent && (
@@ -83,11 +91,11 @@ const Price = ({
       )}
       {variant === "cart" && (
         <div className="flex flex-row-reverse gap-1">
-          {!!oldPrice && (
+          {!!strikePrice && (
             <p
               className={`font-semibold line-through text-gray ${oldPriceSize[size]}`}
             >
-              {oldPrice?.toLocaleString()}
+              {strikePrice.toLocaleString()}
             </p>
           )}
           {!!discountPercent && (

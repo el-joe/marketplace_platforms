@@ -7,6 +7,7 @@ import ImagesGrid from "../sections/images-grid";
 import { ImagesSlider } from "../sections/images-slider";
 import MegaDeals from "../sections/mega-deals";
 import { ProductsSlider } from "../sections/products-slied";
+import { QuickEntries } from "../sections/quick-entries";
 
 export const blocks = {
   hero_slider: HeroSlider,
@@ -21,4 +22,5 @@ export const blocks = {
   flash_sale: FlashSale,
   text_block: HtmlContent,
   category_pills: CategoryPills,
+  quick_entries: QuickEntries,
 };

@@ -114,4 +114,12 @@ return [
         'vendor_statement_title' => 'Marketer campaign costs in this statement',
         'vendor_campaign_totals_title' => 'Totals of all your campaigns',
     ],
+    'scope' => [
+        'applies_to' => 'Applies to',
+        'modes' => ['all' => 'All types', 'selected' => 'Selected types', 'all_except' => 'All except'],
+        'limit_verticals' => 'Limit classified / travel',
+        'except_hint' => 'The ticked types pay no variable fee for this category (and its sub-categories), even when a parent category has one.',
+        'excluded' => 'Excluded',
+        'types_required' => 'Pick at least one type for this option.',
+    ],
 ];

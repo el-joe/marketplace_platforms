@@ -12,6 +12,8 @@ import '../../cart/providers/cart_controller.dart';
 import '../data/checkout_models.dart';
 import '../data/checkout_repository.dart';
 import '../data/price_breakdown.dart';
+import '../../loyalty/providers/loyalty_providers.dart';
+import '../../loyalty/ui/nawy_card_screen.dart' show pointsStr;
 import '../providers/checkout_controller.dart';
 import '../providers/preview_providers.dart';
 import 'checkout_address_screen.dart';
@@ -40,7 +42,7 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
     super.dispose();
   }
 
-  Future<void> _place(CheckoutPreview p, PriceBreakdown b) async {
+  Future<void> _place(CheckoutPreview p, PriceBreakdown b, num points) async {
     final st = ref.read(checkoutProvider);
     final ctl = ref.read(checkoutProvider.notifier);
     final l10n = context.l10n;
@@ -54,13 +56,16 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
     ctl.setNotes(_notes.text);
     final key = ctl.attemptKey();
     try {
-      final wallet = st.useWallet ? (p.walletBalance < p.total ? p.walletBalance : p.total) : 0;
+      // `p` was priced with the points, so its total already subtracts them.
+      final due = p.total;
+      final wallet = st.useWallet ? (p.walletBalance < due ? p.walletBalance : due) : 0;
       final r = await ref.read(checkoutRepositoryProvider).placeOrder(
             addressId: addressId,
             gatewayId: gateway.id,
             idempotencyKey: key,
             receiverId: st.receiverId,
             walletAmount: wallet,
+            loyaltyPoints: points,
             deliveryInstruction: st.deliveryInstruction,
             notes: _notes.text,
           );
@@ -97,13 +102,23 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
       return CheckoutScaffold(step: 3, body: Center(child: Text(l10n.checkoutNoAddress)));
     }
     final key = (addressId: addressId, gatewayId: gateway.id, receiverId: st.receiverId);
-    final async = ref.watch(checkoutPreviewProvider(key));
+    final base = ref.watch(checkoutPreviewProvider(key));
+    // Points only count while they pass the redeem rules for this order; then
+    // the order is previewed with them (`prepare` + `loyalty_points_to_use`),
+    // so the totals and the discount are the server's.
+    final basePlan = base.value == null ? null : pointsRedemption(base.value!, ref.watch(loyaltySummaryProvider).value);
+    final num points =
+        st.loyaltyPoints > 0 && basePlan != null && basePlan.usable && basePlan.check(st.loyaltyPoints) == null ? st.loyaltyPoints : 0;
+    final async = points > 0 ? ref.watch(checkoutPointsPreviewProvider((base: key, points: points))) : base;
+    void retry() => points > 0 ? ref.invalidate(checkoutPointsPreviewProvider((base: key, points: points))) : ref.invalidate(checkoutPreviewProvider(key));
     final p = async.value;
     final address = ref.watch(addressesProvider).value?.where((a) => a.id == addressId).firstOrNull;
     final receiver = ref.watch(receiversProvider).value?.where((r) => r.id == st.receiverId).firstOrNull;
 
     PriceBreakdown? b;
+    num pointsOff = 0;
     if (p != null) {
+      pointsOff = points > 0 ? p.loyaltyDiscount : 0;
       final wallet = st.useWallet || gateway.isWallet ? p.walletBalance : 0;
       final fee = gateway.feeFor(p.total);
       b = PriceBreakdown.fromCheckout(p.summary,
@@ -112,7 +127,7 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
 
     Widget body;
     if (p == null && async.hasError) {
-      body = ErrorState(error: async.error!, onRetry: () => ref.invalidate(checkoutPreviewProvider(key)));
+      body = ErrorState(error: async.error!, onRetry: retry);
     } else if (p == null || b == null) {
       body = const Center(child: CircularProgressIndicator());
     } else {
@@ -134,7 +149,7 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
                     Text(_error!, style: NawyText.bodySm.copyWith(color: c.textPrimary)),
                   ]),
                 ),
-                TestId(id: 'checkout.retry', child: TextButton(onPressed: _placing ? null : () => _place(p, b!), child: Text(l10n.retry))),
+                TestId(id: 'checkout.retry', child: TextButton(onPressed: _placing ? null : () => _place(p, b!, points), child: Text(l10n.retry))),
               ]),
             ),
             const SizedBox(height: NawySpace.s12),
@@ -159,9 +174,12 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
             id: 'checkout.review.payment',
             icon: gatewayIcon(gateway),
             title: context.tr(gateway.name),
-            subtitle: st.useWallet && p.walletBalance > 0 && !gateway.isWallet
-                ? l10n.checkoutWalletApplied(moneyStr(context, p.walletBalance < p.total ? p.walletBalance : p.total, p.currency))
-                : gatewayHint(l10n, gateway),
+            subtitle: [
+              st.useWallet && p.walletBalance > 0 && !gateway.isWallet
+                  ? l10n.checkoutWalletApplied(moneyStr(context, p.walletBalance < p.total ? p.walletBalance : p.total, p.currency))
+                  : gatewayHint(l10n, gateway),
+              if (points > 0) l10n.checkoutPointsApplied(pointsStr(points), moneyStr(context, pointsOff, p.currency)),
+            ].join('\n'),
             onChange: () => context.pop(),
           ),
           const SizedBox(height: NawySpace.s12),
@@ -193,7 +211,7 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
         total: b?.total,
         currency: p?.currency,
         subline: (b?.savings ?? 0) > 0 ? l10n.checkoutYouSave(moneyStr(context, b!.savings, p!.currency)) : null,
-        onPressed: p == null || b == null || p.contractGate != null || _placing ? null : () => _place(p, b!),
+        onPressed: p == null || b == null || p.contractGate != null || _placing ? null : () => _place(p, b!, points),
       ),
     );
   }

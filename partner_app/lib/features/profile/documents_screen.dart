@@ -9,6 +9,7 @@ import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'profile_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class DocumentsScreen extends ConsumerWidget {
   const DocumentsScreen({super.key});
@@ -18,19 +19,19 @@ class DocumentsScreen extends ConsumerWidget {
     final documentsAsync = ref.watch(profileDocumentsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents')),
+      appBar: AppBar(title: Text(context.l10n.documents)),
       body: documentsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load documents.',
+          message: e is ApiException ? e.message : context.l10n.documentsLoadFailed,
           onRetry: () => ref.invalidate(profileDocumentsProvider),
         ),
         data: (documents) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(profileDocumentsProvider),
           child: documents.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No documents on file.', icon: Icons.badge_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noDocuments, icon: Icons.badge_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -56,7 +57,7 @@ class DocumentsScreen extends ConsumerWidget {
                           ],
                           if (d['expires_at'] != null) ...[
                             const SizedBox(height: 6),
-                            Text('Expires: ${d['expires_at']}', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                            Text(context.l10n.expiresOn('${d['expires_at']}'), style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                           ],
                         ],
                       ),

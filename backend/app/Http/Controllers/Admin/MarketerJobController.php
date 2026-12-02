@@ -7,8 +7,12 @@ use App\Models\Category;
 use App\Models\ClassifiedCategory;
 use App\Models\MarketerJob;
 use App\Models\MarketerJobCategory;
+use App\Models\MarketerJobScope;
+use App\Services\Marketer\MarketerScopeService;
 use App\Support\Bilingual;
+use App\Support\Scope\ScopeMatcher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MarketerJobController extends Controller
 {
@@ -59,10 +63,13 @@ class MarketerJobController extends Controller
 
         $marketerJob->load('categories');
 
+        $scopeService = app(MarketerScopeService::class);
+        $scopes = collect(MarketerJobScope::CATEGORY_TYPES)->mapWithKeys(fn (string $type) => [$type => $scopeService->jobScope($marketerJob, $type)]);
+
         $productCategories = Category::orderBy('name_en')->get();
         $classifiedCategories = ClassifiedCategory::orderBy('name_en')->get();
 
-        return view('admin.marketer-jobs.edit', compact('marketerJob', 'productCategories', 'classifiedCategories'));
+        return view('admin.marketer-jobs.edit', compact('marketerJob', 'productCategories', 'classifiedCategories', 'scopes'));
     }
 
     public function update(Request $request, MarketerJob $marketerJob)
@@ -111,61 +118,75 @@ class MarketerJobController extends Controller
     }
 
     /**
-     * Sync which category sources (product/classified/travel) this job supports, and
-     * optionally restrict each source to a whitelist of specific categories. An empty/
-     * absent category list for a given type means the job can use ALL categories of
-     * that source.
+     * M2-29: save the job's sections per category type (product / classified / travel) as
+     * all / selected / all except / none. The ids for selected and all except are stored as
+     * marketer_job_categories rows; the mode in marketer_job_scopes. Default (nothing picked) = all.
      */
     public function syncCategoryTypes(Request $request, MarketerJob $marketerJob)
     {
         abort_unless(auth('admin')->user()->can('marketers.manage'), 403);
 
         $validated = $request->validate([
-            'category_types' => ['nullable', 'array'],
-            'category_types.*' => ['in:product,classified,travel'],
+            'modes' => ['required', 'array'],
+            'modes.*' => ['in:'.implode(',', ScopeMatcher::modes())],
             'categories' => ['nullable', 'array'],
             'categories.product' => ['nullable', 'array'],
-            'categories.product.*' => ['string'],
+            'categories.product.*' => ['uuid', 'exists:categories,id'],
             'categories.classified' => ['nullable', 'array'],
-            'categories.classified.*' => ['string'],
+            'categories.classified.*' => ['uuid', 'exists:classified_categories,id'],
         ]);
 
-        $categoryTypes = $validated['category_types'] ?? [];
-        $categories = $validated['categories'] ?? [];
+        $errors = [];
+        foreach (['product', 'classified'] as $type) {
+            $mode = $validated['modes'][$type] ?? ScopeMatcher::ALL;
+            if (in_array($mode, [ScopeMatcher::SELECTED, ScopeMatcher::ALL_EXCEPT], true) && empty($validated['categories'][$type])) {
+                $errors['categories.'.$type] = __('admin.marketer_jobs.scope_ids_required');
+            }
+        }
+        if ($errors !== []) {
+            return back()->withErrors($errors)->withInput();
+        }
 
-        MarketerJobCategory::where('marketer_job_id', $marketerJob->id)
-            ->whereNotIn('category_type', $categoryTypes)
-            ->delete();
+        DB::transaction(function () use ($validated, $marketerJob) {
+            foreach (MarketerJobScope::CATEGORY_TYPES as $type) {
+                $mode = $validated['modes'][$type] ?? ScopeMatcher::ALL;
+                // Travel has no section picker: only all or none.
+                if ($type === 'travel' && ! in_array($mode, [ScopeMatcher::ALL, ScopeMatcher::NONE], true)) {
+                    $mode = ScopeMatcher::ALL;
+                }
+                $ids = in_array($mode, [ScopeMatcher::SELECTED, ScopeMatcher::ALL_EXCEPT], true)
+                    ? array_values(array_unique($validated['categories'][$type] ?? []))
+                    : [];
 
-        foreach ($categoryTypes as $categoryType) {
-            $categoryIds = $categories[$categoryType] ?? [];
+                MarketerJobScope::updateOrCreate(
+                    ['marketer_job_id' => $marketerJob->id, 'category_type' => $type],
+                    ['mode' => $mode],
+                );
 
-            MarketerJobCategory::where('marketer_job_id', $marketerJob->id)
-                ->where('category_type', $categoryType)
-                ->when(
-                    empty($categoryIds),
-                    fn ($q) => $q->whereNotNull('category_id'),
-                    fn ($q) => $q->where(fn ($q2) => $q2->whereNull('category_id')->orWhereNotIn('category_id', $categoryIds)),
-                )
-                ->delete();
+                MarketerJobCategory::where('marketer_job_id', $marketerJob->id)
+                    ->where('category_type', $type)
+                    ->when($ids !== [], fn ($q) => $q->where(fn ($q2) => $q2->whereNull('category_id')->orWhereNotIn('category_id', $ids)))
+                    ->delete();
 
-            if (empty($categoryIds)) {
-                MarketerJobCategory::firstOrCreate([
-                    'marketer_job_id' => $marketerJob->id,
-                    'category_type' => $categoryType,
-                    'category_id' => null,
-                ]);
-            } else {
-                foreach ($categoryIds as $categoryId) {
+                foreach ($ids as $categoryId) {
                     MarketerJobCategory::firstOrCreate([
                         'marketer_job_id' => $marketerJob->id,
-                        'category_type' => $categoryType,
+                        'category_type' => $type,
                         'category_id' => $categoryId,
                     ]);
                 }
-            }
-        }
 
-        return back()->with('success', 'تم تحديث الفئات المتاحة لهذه الوظيفة.');
+                // Keep the legacy "whole type" row so older readers (eligibleCategories) still see the type as enabled.
+                if ($mode === ScopeMatcher::ALL || $mode === ScopeMatcher::ALL_EXCEPT) {
+                    MarketerJobCategory::firstOrCreate([
+                        'marketer_job_id' => $marketerJob->id,
+                        'category_type' => $type,
+                        'category_id' => null,
+                    ]);
+                }
+            }
+        });
+
+        return back()->with('success', __('admin.marketer_jobs.scope_saved'));
     }
 }

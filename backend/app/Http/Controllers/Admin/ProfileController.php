@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -12,6 +13,7 @@ class ProfileController extends Controller
     public function edit()
     {
         $admin = auth('admin')->user();
+
         return view('admin.profile.edit', compact('admin'));
     }
 
@@ -21,7 +23,7 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:admins,email,' . $admin->id],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:admins,email,'.$admin->id],
             'phone' => ['nullable', 'string', 'max:20'],
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'avatar' => ['nullable', 'image', 'max:2048'],
@@ -31,7 +33,7 @@ class ProfileController extends Controller
         $admin->email = $validated['email'];
         $admin->phone = $validated['phone'] ?? null;
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $admin->password = Hash::make($validated['password']);
         }
 
@@ -39,7 +41,7 @@ class ProfileController extends Controller
 
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');
-            $path = $file->store('admins/avatars', 'public');
+            $path = app(ImageOptimizer::class)->storeUpload($file, 'admins/avatars', 'icon')->path;
 
             $admin->files()->updateOrCreate(
                 ['key' => 'avatar'],

@@ -21,7 +21,7 @@
             <p class="mt-1 text-sm text-gray-500">{{ __('partner.marketer_campaigns_my.subtitle') }}</p>
         </div>
         <a href="{{ $newCampaignUrl }}"
-           class="shrink-0 bg-yellow-400 hover:bg-yellow-300 text-gray-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
+           class="shrink-0 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
@@ -68,7 +68,7 @@
             <p class="mt-4 text-sm text-gray-500">{{ __('partner.marketer_campaigns_my.no_campaigns') }}</p>
             <p class="mt-2 text-xs text-gray-400">{{ __('partner.marketer_campaigns_my.new_campaign_hint') }}</p>
             <a href="{{ $isClassifiedVendor ? route('partner.classifieds.index') : route('partner.listings.index') }}"
-               class="mt-5 inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-gray-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+               class="mt-5 inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -80,13 +80,13 @@
             <table class="min-w-full divide-y divide-gray-200 text-sm">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.item') }}</th>
-                        <th class="px-4 py-3 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.country') }}</th>
-                        <th class="px-4 py-3 text-right font-semibold text-gray-600">{{ __('marketer_campaigns.cost.budget') }}</th>
-                        <th class="px-4 py-3 text-right font-semibold text-gray-600">{{ __('marketing_fees.campaign.list_grand_total') }}</th>
-                        <th class="px-4 py-3 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.status') }}</th>
-                        <th class="px-4 py-3 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.invited') }}</th>
-                        <th class="px-4 py-3 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.created_at') }}</th>
+                        <th class="px-4 py-3 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.item') }}</th>
+                        <th class="px-4 py-3 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.country') }}</th>
+                        <th class="px-4 py-3 text-start font-semibold text-gray-600">{{ __('marketer_campaigns.cost.budget') }}</th>
+                        <th class="px-4 py-3 text-start font-semibold text-gray-600">{{ __('marketing_fees.campaign.list_grand_total') }}</th>
+                        <th class="px-4 py-3 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.status') }}</th>
+                        <th class="px-4 py-3 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.invited') }}</th>
+                        <th class="px-4 py-3 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.table.created_at') }}</th>
                         <th class="px-4 py-3"></th>
                     </tr>
                 </thead>

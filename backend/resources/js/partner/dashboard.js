@@ -5,9 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!canvas || !window.DASHBOARD?.revenueChart) return;
 
     const data = window.DASHBOARD.revenueChart;
+    // Presentation only (redesign 2026-12): format labels in the page language.
+    const isRtl = document.documentElement.dir === 'rtl';
+    const numberLocale = isRtl ? 'ar-SA' : 'en-US';
+    const fontFamily = isRtl ? 'Cairo' : 'Inter';
     const labels = Object.keys(data).map(date => {
         const d = new Date(date);
-        return d.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' });
+        return d.toLocaleDateString(numberLocale, { month: 'short', day: 'numeric' });
     });
     const values = Object.values(data);
 
@@ -18,22 +22,23 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [{
                 label: 'الإيرادات',
                 data: values,
-                backgroundColor: 'rgba(250, 204, 21, 0.7)', // yellow-400
-                borderColor: 'rgba(234, 179, 8, 1)',         // yellow-500
-                borderWidth: 1.5,
+                backgroundColor: 'rgba(6, 128, 127, 0.85)', // brand teal (primary-600)
+                hoverBackgroundColor: 'rgba(17, 83, 95, 1)', // brand deep teal (primary-800)
+                borderWidth: 0,
+                maxBarThickness: 40,
                 borderRadius: 6,
                 borderSkipped: false,
             }],
         },
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    rtl: true,
+                    rtl: isRtl,
                     callbacks: {
-                        label: ctx => ` ${ctx.parsed.y.toLocaleString('ar-SA')}`,
+                        label: ctx => ` ${ctx.parsed.y.toLocaleString(numberLocale)}`,
                     },
                 },
             },
@@ -41,16 +46,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 x: {
                     grid: { display: false },
                     ticks: {
-                        font: { family: 'Cairo', size: 11 },
-                        color: '#9ca3af',
+                        font: { family: fontFamily, size: 11 },
+                        color: '#7e859b',
                     },
                 },
                 y: {
-                    grid: { color: '#f3f4f6' },
+                    grid: { color: '#f3f4f8' },
                     ticks: {
-                        font: { family: 'Cairo', size: 11 },
-                        color: '#9ca3af',
-                        callback: v => v.toLocaleString('ar-SA'),
+                        font: { family: fontFamily, size: 11 },
+                        color: '#7e859b',
+                        callback: v => v.toLocaleString(numberLocale),
                     },
                     beginAtZero: true,
                 },

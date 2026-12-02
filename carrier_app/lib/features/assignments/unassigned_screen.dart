@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/agent.dart';
 import '../../shared/models/assignment.dart';
@@ -17,17 +18,18 @@ class UnassignedScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unassignedAsync = ref.watch(unassignedProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Unassigned Shipments')),
+      appBar: AppBar(title: Text(l10n.unassignedShipments)),
       body: unassignedAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load unassigned shipments.',
+          message: e is ApiException ? e.message : l10n.unassignedLoadFailed,
           onRetry: () => ref.read(unassignedProvider.notifier).refresh(),
         ),
         data: (paginated) => paginated.items.isEmpty
-            ? const EmptyView(message: 'No unassigned shipments.', icon: Icons.assignment_turned_in_outlined)
+            ? EmptyView(message: l10n.noUnassignedShipments, icon: Icons.assignment_turned_in_outlined)
             : RefreshIndicator(
                 onRefresh: () => ref.read(unassignedProvider.notifier).refresh(),
                 child: ListView.separated(
@@ -47,14 +49,14 @@ class UnassignedScreen extends ConsumerWidget {
                                     style: const TextStyle(fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 4),
                                 if (shipment.trackingNumber != null)
-                                  Text('Tracking: ${shipment.trackingNumber}',
+                                  Text(l10n.trackingLabel(shipment.trackingNumber!),
                                       style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                               ],
                             ),
                           ),
                           ElevatedButton(
                             onPressed: () => _showAssignSheet(context, ref, shipment),
-                            child: const Text('Assign'),
+                            child: Text(l10n.assign),
                           ),
                         ],
                       ),
@@ -91,6 +93,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
 
   Future<void> _assign() async {
     if (_selectedAgentId == null) return;
+    final l10n = context.l10n;
     setState(() {
       _busy = true;
       _error = null;
@@ -101,7 +104,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'Failed to assign shipment.');
+      setState(() => _error = l10n.assignFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -110,12 +113,13 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
   @override
   Widget build(BuildContext context) {
     final agentsAsync = ref.watch(availableAgentsProvider);
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
+        padding: EdgeInsetsDirectional.only(
+          start: 16,
+          end: 16,
           top: 16,
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
@@ -123,20 +127,20 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Assign ${widget.shipment.orderNumber ?? widget.shipment.subOrderNumber ?? ''}',
+            Text(l10n.assignShipment(widget.shipment.orderNumber ?? widget.shipment.subOrderNumber ?? ''),
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 16),
             agentsAsync.when(
               loading: () => const LoadingView(),
               error: (e, _) =>
-                  Text(e is ApiException ? e.message : 'Failed to load agents.', style: const TextStyle(color: AppTheme.danger)),
+                  Text(e is ApiException ? e.message : l10n.agentsLoadFailed, style: const TextStyle(color: AppTheme.danger)),
               data: (agents) {
                 if (agents.isEmpty) {
-                  return const Text('No active agents available.', style: TextStyle(color: AppTheme.textSecondary));
+                  return Text(l10n.noActiveAgents, style: const TextStyle(color: AppTheme.textSecondary));
                 }
                 return DropdownButtonFormField<String>(
                   initialValue: _selectedAgentId,
-                  decoration: const InputDecoration(labelText: 'Agent'),
+                  decoration: InputDecoration(labelText: l10n.agent),
                   items: agents.map((Agent a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
                   onChanged: (v) => setState(() => _selectedAgentId = v),
                 );
@@ -151,7 +155,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
               onPressed: (_selectedAgentId == null || _busy) ? null : _assign,
               child: _busy
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Assign'),
+                  : Text(l10n.assign),
             ),
           ],
         ),

@@ -39,10 +39,12 @@ use App\Notifications\Vendor\CampaignRejectedNotification;
 use App\Notifications\Vendor\MarketerReplacedNotification as VendorMarketerReplacedNotification;
 use App\Services\Campaign\CampaignSampleService;
 use App\Services\Inventory\InventoryService;
+use App\Services\Marketer\AffiliatePoolService;
 use App\Services\Marketer\CampaignFeeService;
 use App\Services\Marketer\InfluencerFixedService;
 use App\Services\Marketer\MarketerCollaborationContractService;
 use App\Services\Marketer\MarketerCommissionCalculator;
+use App\Services\Marketer\MarketerScopeService;
 use App\Support\Marketer\CampaignBudgetRules;
 use App\Support\Marketer\CampaignOwner;
 use App\Support\Marketer\CampaignSource;
@@ -186,6 +188,14 @@ class MarketerCampaignService
                 ->where('global_status', 'active')
                 ->with('marketerJobs')
                 ->get();
+
+            // M2-29: every invited / requesting marketer must be allowed to promote this section by his job(s).
+            $scopeType = $subject ? $subject->vertical->value : 'product';
+            $scopeCategoryId = $subject ? $subject->categoryId : $category?->id;
+            $outOfScope = $marketerVendors->reject(fn (Marketer $m) => app(MarketerScopeService::class)->allows($m, $scopeType, $scopeCategoryId));
+            if ($outOfScope->isNotEmpty()) {
+                throw new \RuntimeException(__('marketer_jobs.errors.out_of_scope_named', ['names' => $outOfScope->pluck('name')->implode(', ')]));
+            }
 
             // Samples: one fixed admin sample + one per influencer (+ one affiliate
             // row when affiliates are targeted). The stock gate counts them all.
@@ -934,7 +944,7 @@ class MarketerCampaignService
             'acceptance_window_hours' => $timeoutHours,
             'expires_at' => now()->addHours($timeoutHours),
             'referral_code' => $referralCode,
-            'referral_link' => rtrim(config('app.frontend_url'), '/')."/r/{$referralCode}",
+            'referral_link' => MarketerCampaignInvitation::referralUrlFor($referralCode),
         ]);
 
         // The influencer's fixed amount, frozen at campaign creation, travels with his invitation.
@@ -983,6 +993,11 @@ class MarketerCampaignService
      */
     private function syncInvitationSamples(MarketerCampaign $campaign, MarketerCampaignInvitation $invitation, ?MarketerCampaignSample $inherit = null): void
     {
+        // M2-01: pool offers hand out samples on request only (AffiliatePoolService::claim()).
+        if ($campaign->listed_in_pool) {
+            return;
+        }
+
         $samples = app(CampaignSampleService::class);
         $category = $samples->categoryFor($campaign);
         $marketer = $invitation->marketer;
@@ -1039,6 +1054,13 @@ class MarketerCampaignService
             $marketer = $marketers->get($marketerId);
             if (! $marketer || $marketer->global_status !== 'active') {
                 $skipped[$marketerId] = 'inactive';
+
+                continue;
+            }
+
+            // M2-29: the marketer's job sections must cover the campaign's item.
+            if (! app(MarketerScopeService::class)->allowsCampaign($marketer, $campaign)) {
+                $skipped[$marketerId] = 'out_of_scope';
 
                 continue;
             }
@@ -1317,7 +1339,10 @@ class MarketerCampaignService
             ->having('accepted_count', '>=', $minAccepted)
             ->orderBy('recent_requests_count', 'asc')
             ->orderBy('accepted_count', 'asc')
-            ->first();
+            ->limit(50)
+            ->get()
+            // M2-29: the replacement's job sections must cover the campaign's item.
+            ->first(fn (Marketer $candidate) => app(MarketerScopeService::class)->allowsCampaign($candidate, $campaign));
 
         // A replacement influencer is reserved HIS OWN fixed amount (the predecessor's goes back to the budget first);
         // when it does not fit the remaining budget the slot is not refilled.
@@ -1437,8 +1462,13 @@ class MarketerCampaignService
         if (! $campaign->open_to_affiliates || ! in_array($campaign->status, ['active', 'auto_approved'], true)) {
             throw new \RuntimeException(__('marketer_campaigns.errors.not_open'));
         }
-        if ($this->actsAsInfluencer($marketer) || $marketer->country_id !== $campaign->country_id) {
+        // M2-01: influencers may claim a pool offer (paid the offer rate per sale) when the vendor allows it.
+        $influencerMayJoin = $campaign->listed_in_pool && $campaign->offer_influencers_allowed;
+        if (($this->actsAsInfluencer($marketer) && ! $influencerMayJoin) || $marketer->country_id !== $campaign->country_id) {
             throw new \RuntimeException(__('marketer_campaigns.errors.not_eligible'));
+        }
+        if (! app(MarketerScopeService::class)->allowsCampaign($marketer, $campaign)) {
+            throw new \RuntimeException(__('marketer_jobs.errors.out_of_scope'));
         }
 
         $existing = $campaign->invitations()->where('marketer_id', $marketer->id)->whereIn('status', ['pending', 'accepted'])->first();
@@ -1474,6 +1504,11 @@ class MarketerCampaignService
             'travel' => $this->checkTravelAvailability($campaign),
             default => $this->checkProductStock($campaign),
         };
+
+        // M2-01: claim codes follow the offer (inactive while it is paused or over).
+        if ($campaign->listed_in_pool) {
+            app(AffiliatePoolService::class)->syncCodes($campaign->fresh());
+        }
     }
 
     private function checkProductStock(MarketerCampaign $campaign): void
@@ -1487,7 +1522,10 @@ class MarketerCampaignService
         }
 
         $category = $listing->productVariant?->product?->category;
-        $minStock = (int) ($category?->min_stock_for_campaign ?? 10);
+        // M2-01: a pool offer keeps the admin min-stock guard (country setting / category minimum + reserved samples).
+        $minStock = $campaign->listed_in_pool && $listing instanceof VendorListing
+            ? app(AffiliatePoolService::class)->minStockFor($listing)
+            : (int) ($category?->min_stock_for_campaign ?? 10);
         $stock = app(InventoryService::class)->availableStock($listing);
 
         if ($stock <= 0) {
@@ -1562,9 +1600,9 @@ class MarketerCampaignService
     /**
      * Search active marketers by name/email (used by vendor panel to search available marketers).
      */
-    public function searchMarketers(string $query, ?string $type = null): Collection
+    public function searchMarketers(string $query, ?string $type = null, ?string $categoryType = null, ?string $categoryId = null): Collection
     {
-        return Marketer::query()
+        $marketers = Marketer::query()
             ->where('global_status', 'active')
             ->when($type, fn ($q) => $q->whereHas('marketerJobs', fn ($j) => $j->where('key', $type)))
             ->where(function ($q) use ($query) {
@@ -1574,5 +1612,13 @@ class MarketerCampaignService
             ->with('marketerJobs')
             ->limit(20)
             ->get(['id', 'name', 'email']);
+
+        // M2-29: with a section given, only marketers whose job sections cover it are offered.
+        if ($categoryType !== null) {
+            $scope = app(MarketerScopeService::class);
+            $marketers = $marketers->filter(fn (Marketer $m) => $scope->allows($m, $categoryType, $categoryId))->values();
+        }
+
+        return $marketers;
     }
 }

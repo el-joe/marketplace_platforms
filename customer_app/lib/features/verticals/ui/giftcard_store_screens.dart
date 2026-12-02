@@ -181,10 +181,16 @@ Future<void> showBuyGiftCardSheet(BuildContext context, WidgetRef ref, GiftCardB
     child: _BuyForm(b: b),
   );
   if (result == null || !context.mounted) return;
-  NawyToast.show(context, context.l10n.gsBought(result.orderNumber), type: ToastType.success);
   ref.invalidate(giftCardBatchesProvider);
   ref.invalidate(giftCardPurchasesProvider);
   ref.invalidate(walletProvider);
+  if (result.needsPayment) {
+    // Card gateways: pay on the gateway page; the payment screen returns to
+    // the purchases list with the outcome.
+    context.push(Routes.checkoutPayFor(result.orderNumber, result.redirectUrl!, kind: PaymentKind.giftCard));
+    return;
+  }
+  NawyToast.show(context, context.l10n.gsBought(result.orderNumber), type: ToastType.success);
   context.push(Routes.giftCardPurchases);
 }
 
@@ -211,10 +217,6 @@ class _BuyFormState extends ConsumerState<_BuyForm> {
     final l10n = context.l10n;
     final g = gateways.where((x) => x.id == _gateway).firstOrNull;
     if (g == null) return;
-    if (g.isRedirect) {
-      setState(() => _error = l10n.gsRedirectSoon);
-      return;
-    }
     if (_gift && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim())) {
       setState(() => _emailError = l10n.gsEmailInvalid);
       return;

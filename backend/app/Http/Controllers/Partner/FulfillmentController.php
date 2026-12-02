@@ -13,7 +13,9 @@ use App\Models\Warehouse;
 use App\Models\WarehouseInventory;
 use App\Notifications\Admin\InboundTrackingAddedNotification;
 use App\Services\ActivityLoggerService;
+use App\Services\Fbn\InboundProcessingFeeService;
 use App\Services\WarehouseVendorLimitService;
+use App\Support\Money;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,7 +67,27 @@ class FulfillmentController extends Controller
 
         $warehouses = Warehouse::where('is_active', true)
             ->where('type', WarehouseType::PlatformFbn->value)
-            ->get(['id', 'name', 'code']);
+            ->get(['id', 'name', 'code', 'country_id']);
+
+        // M1-04: the inbound processing fee rule (and next free window) of each FBN warehouse's country, shown in the
+        // request form before the vendor submits.
+        $feeService = app(InboundProcessingFeeService::class);
+        $inboundFeeNotices = $warehouses->mapWithKeys(function (Warehouse $wh) use ($feeService) {
+            $setting = $feeService->settingFor($wh);
+            $rule = $feeService->describe($setting);
+            if ($rule === null) {
+                return [$wh->id => null];
+            }
+            $window = $feeService->nextFreeWindow($setting);
+
+            return [$wh->id => [
+                'rule' => $rule,
+                'next_window' => $window ? __($window['active'] ? 'partner.fbn_inbound_fee.window_now' : 'partner.fbn_inbound_fee.window_next', [
+                    'from' => $window['from']->locale(app()->getLocale())->translatedFormat('j M'),
+                    'to' => $window['to']->locale(app()->getLocale())->translatedFormat('j M'),
+                ]) : null,
+            ]];
+        })->filter();
 
         $fbpInventoryData = $fbpListings->flatMap(fn ($l) => $l->warehouseInventories->map(fn ($inv) => [
             'product' => $l->productVariant?->product?->name_ar ?? $l->productVariant?->product?->name_en,
@@ -86,7 +108,8 @@ class FulfillmentController extends Controller
             'marketplaceListings',
             'fbmListings',
             'warehouses',
-            'fbpInventoryData'
+            'fbpInventoryData',
+            'inboundFeeNotices'
         ));
     }
 
@@ -96,15 +119,17 @@ class FulfillmentController extends Controller
     {
         $vendor = $this->vendor();
         $requests = FbnInboundRequest::where('vendor_id', $vendor->id)
-            ->with(['warehouse', 'vendorListing.productVariant.product'])
+            ->with(['warehouse', 'vendorListing.productVariant.product', 'processingFee'])
             ->orderByDesc('created_at')
             ->limit(50)
             ->get()
             ->map(function ($r) {
+                $fee = $r->processingFee;
+
                 return [
                     'id' => $r->id,
                     'request_number' => $r->request_number,
-                    'product' => $r->vendorListing?->productVariant?->product?->name_en ?? '—',
+                    'product' => $r->vendorListing?->productVariant?->displayName() ?: ($r->vendorListing?->productVariant?->product?->name_en ?? '—'),
                     'warehouse' => $r->warehouse?->name ?? '—',
                     'qty_requested' => $r->quantity_requested,
                     'qty_received' => $r->quantity_received,
@@ -114,6 +139,14 @@ class FulfillmentController extends Controller
                     'expected_arrival' => $r->expected_arrival?->format('d M Y'),
                     'tracking_number' => $r->tracking_number,
                     'can_cancel' => $r->canBeCancelled(),
+                    // M1-04: processing fee charged at receipt ("Free" inside the monthly free window).
+                    'fee_amount' => $fee ? (float) $fee->amount : null,
+                    'fee_currency' => $fee?->currency,
+                    'fee_waived' => (bool) $fee?->waived,
+                    'fee_status' => $fee?->status,
+                    'fee_label' => $fee
+                        ? ($fee->waived ? __('partner.fbn_inbound_fee.free_label') : Money::format($fee->amount).' '.$fee->currency.($fee->reversed_at ? ' · '.__('partner.fbn_inbound_fee.reversed_label') : ''))
+                        : null,
                     'created_at' => vendor_tz($r->created_at)?->format('d M Y'),
                 ];
             });
@@ -331,6 +364,7 @@ class FulfillmentController extends Controller
             'excel' => $this->exportExcel('storage-fees', $headers, $rows),
             'csv' => $this->exportCsv('storage-fees', $headers, $rows),
             'word' => $this->exportWord('storage-fees', 'Storage Fees', $rows),
+            'pdf' => $this->exportPdf('storage-fees', 'Storage Fees', $rows, $headers ?? []),
             default => abort(400, __('common.invalid_export_format')),
         };
     }

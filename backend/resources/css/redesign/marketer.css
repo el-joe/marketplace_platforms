@@ -1,0 +1,182 @@
+/* Redesign 2026-12 — marketer panel presentation layer. Visual only: never hide/remove elements or rename selectors JS depends on. */
+@reference "tailwindcss";
+
+/*
+ * Marketer shell: white rail + violet identity accent (#6D28D9 = violet-700).
+ * Primary actions stay brand teal (.btn-primary / bg-primary-600).
+ * The dormant #marketer-sidebar / #marketer-content rules in app.css are intentionally
+ * not reused (their RTL margin rule assumes a 240px rail on every width); this shell uses
+ * #mk-sidebar / #mk-content instead.
+ */
+@layer components {
+    .mk-rail {
+        @apply fixed top-0 bottom-0 z-40 flex flex-col bg-white border-e border-gray-200;
+        inset-inline-start: 0;
+        width: 264px;
+    }
+
+    .mk-brand {
+        @apply flex items-center gap-3 px-4 h-16 shrink-0 border-b border-gray-100;
+    }
+
+    .mk-panel-chip {
+        @apply inline-block mt-0.5 px-2 py-px rounded-full text-[11px] font-semibold;
+        background: #f5f3ff;
+        color: #6d28d9;
+    }
+
+    .mk-identity {
+        @apply flex items-center gap-3 mx-3 mt-3 px-3 py-2.5 rounded-xl bg-gray-50;
+    }
+
+    .mk-avatar {
+        @apply w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-sm font-bold text-white;
+        background: #6d28d9;
+    }
+
+    .mk-nav {
+        @apply flex-1 overflow-y-auto px-3 pt-1 pb-4;
+        scrollbar-width: thin;
+    }
+
+    .mk-nav-group + .mk-nav-group {
+        @apply mt-1;
+    }
+
+    .mk-nav-label {
+        @apply px-3 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400;
+    }
+
+    .mk-nav-link {
+        @apply relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 transition-colors duration-150;
+    }
+
+    .mk-nav-link:hover {
+        @apply bg-gray-100 text-gray-900;
+    }
+
+    .mk-nav-icon {
+        @apply w-5 h-5 shrink-0 text-gray-400;
+    }
+
+    .mk-nav-link:hover .mk-nav-icon {
+        @apply text-gray-600;
+    }
+
+    .mk-nav-link.is-active {
+        background: #f5f3ff;
+        color: #5b21b6;
+        @apply font-semibold;
+    }
+
+    .mk-nav-link.is-active .mk-nav-icon {
+        color: #6d28d9;
+    }
+
+    .mk-nav-link.is-active::before {
+        content: '';
+        @apply absolute top-1.5 bottom-1.5 w-[3px] rounded-full;
+        inset-inline-start: -0.75rem;
+        background: #6d28d9;
+    }
+
+    /* No `display` here: JS toggles .hidden / .flex on #chat-unread-badge. */
+    .mk-badge {
+        @apply ms-auto min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold items-center justify-center tabular-nums;
+    }
+
+    .mk-rail-footer {
+        @apply shrink-0 px-3 py-3 border-t border-gray-100;
+    }
+
+    .mk-icon-btn {
+        @apply inline-flex items-center justify-center w-10 h-10 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500;
+    }
+
+    .mk-content {
+        @apply min-h-screen flex flex-col min-w-0;
+        margin-inline-start: 264px;
+    }
+
+    .mk-topbar {
+        @apply sticky top-0 z-30 h-16 shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 bg-white/95 border-b border-gray-200;
+        backdrop-filter: saturate(1.2) blur(6px);
+    }
+
+    .mk-main {
+        @apply flex-1 min-w-0 p-4 sm:p-6;
+    }
+
+    .mk-backdrop {
+        @apply fixed inset-0 z-[35] bg-gray-900/40;
+        display: none;
+    }
+
+    /* Charts / wide content must never push the page sideways */
+    .mk-main canvas {
+        max-width: 100%;
+    }
+
+    @media (max-width: 1023.98px) {
+        .mk-rail {
+            transform: translateX(-100%);
+            transition: transform 0.22s ease;
+            box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+            width: min(300px, 86vw);
+        }
+
+        html[dir='rtl'] .mk-rail {
+            transform: translateX(100%);
+        }
+
+        .mk-rail.open,
+        html[dir='rtl'] .mk-rail.open {
+            transform: translateX(0);
+        }
+
+        .mk-rail.open ~ .mk-backdrop {
+            display: block;
+        }
+
+        .mk-content {
+            margin-inline-start: 0;
+        }
+
+        body.mk-drawer-open {
+            overflow: hidden;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mk-rail {
+            transition: none;
+        }
+    }
+}
+
+/* KPI tiles (dashboard) */
+@layer components {
+    .mk-kpi {
+        @apply relative block bg-white rounded-xl border border-gray-200 p-4 sm:p-5 transition-colors duration-150;
+    }
+
+    a.mk-kpi:hover {
+        @apply border-violet-300 bg-violet-50/30;
+    }
+
+    a.mk-kpi:focus-visible {
+        @apply outline-none ring-2 ring-primary-500;
+    }
+
+    .mk-kpi-icon {
+        @apply inline-flex items-center justify-center w-9 h-9 rounded-lg mb-3;
+    }
+
+    .mk-kpi-label {
+        @apply text-xs font-medium text-gray-500 mb-1;
+    }
+
+    .mk-kpi-value {
+        @apply text-2xl sm:text-3xl font-bold tabular-nums leading-tight;
+    }
+}

@@ -1,0 +1,367 @@
+{
+ "jobs": [
+  {
+   "name": "empty-states/no-orders",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "an empty open cardboard parcel box with flaps open, nothing inside, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-products",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "an empty wooden-free rounded teal display shelf with nothing on it, a single blank yellow price tag hanging from the shelf edge, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-results",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a big round magnifying glass hovering over an empty shallow rounded tray, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-notifications",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a cute sleeping notification bell with closed eyes, small floating Z-shaped puffy clouds replaced by little soft spheres, resting on a small cushion, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/finance-empty",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "an open empty teal leather wallet with a single gold coin next to it, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-deliveries",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a parked cute delivery scooter with a cardboard box on its rear rack, side view, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-bookings",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a small rounded teal travel suitcase with a blank yellow plane ticket shaped card tucked in front, plain card without any writing, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-campaigns",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a teal megaphone with small yellow sparkle stars around its mouth, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-customers",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "two abstract rounded person tokens like board game pawns, one teal and one yellow, faceless, standing side by side, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/error-generic",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "an unplugged power cable and plug lying apart from a rounded socket, small gap between them, faceless, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/no-access",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a rounded teal shield with a golden padlock on its front, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/upload",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a puffy white cloud with a bold teal upward arrow coming out of it, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "empty-states/success",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a round teal badge with a white check mark, colorful confetti pieces floating around it, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), centered single object scene, generous empty margin around the subject"
+  },
+  {
+   "name": "signin/admin",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "an abstract control tower made of stacked rounded blocks and toggle switches and dials, small floating rounded tiles, no screens, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "signin/vendor",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a small market shop stall with a teal striped awning, cardboard parcels stacked in front, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "signin/marketer",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a teal megaphone with a floating coral heart and yellow sparkle stars and small share-like connected dots, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "signin/delivery",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a cute delivery scooter riding on a winding road route with teal map location pins along it, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "signin/carrier",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a fleet of three small rounded delivery vans in a row next to a clipboard with checkbox ticks and no writing, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "signin/travel",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a teal travel suitcase, a small white airplane flying above, a palm tree, a few soft clouds, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "signin/pos",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a rounded handheld card payment terminal and a teal shopping bag next to it, blank screen, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "signin/portal",
+   "w": 768,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a small storefront with a teal and white striped awning and a big yellow rising arrow going up beside it, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), tall portrait composition, objects stacked vertically in the center, generous empty margin"
+  },
+  {
+   "name": "templates/campaign-sale",
+   "w": 1536,
+   "h": 512,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "wrapped gift boxes with ribbons and blank hanging price tags, scattered, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), wide banner composition, all objects grouped in the right two thirds of the image, the left third is completely empty plain background"
+  },
+  {
+   "name": "templates/campaign-sale-mobile",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "wrapped gift boxes with ribbons and blank hanging price tags, scattered, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), square composition, all objects in the bottom half of the image, the top half is completely empty plain background"
+  },
+  {
+   "name": "templates/new-arrivals",
+   "w": 1536,
+   "h": 512,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "fresh new product boxes with green leaves and small sprouts around them, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), wide banner composition, all objects grouped in the right two thirds of the image, the left third is completely empty plain background"
+  },
+  {
+   "name": "templates/new-arrivals-mobile",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "fresh new product boxes with green leaves and small sprouts around them, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), square composition, all objects in the bottom half of the image, the top half is completely empty plain background"
+  },
+  {
+   "name": "templates/ramadan-eid",
+   "w": 1536,
+   "h": 512,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "elegant crescent moon, glowing traditional arabic lanterns, a bowl of dates, warm golden light, tasteful and festive, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), wide banner composition, all objects grouped in the right two thirds of the image, the left third is completely empty plain background"
+  },
+  {
+   "name": "templates/ramadan-eid-mobile",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "elegant crescent moon, glowing traditional arabic lanterns, a bowl of dates, warm golden light, tasteful and festive, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), square composition, all objects in the bottom half of the image, the top half is completely empty plain background"
+  },
+  {
+   "name": "templates/back-to-school",
+   "w": 1536,
+   "h": 512,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a teal school backpack with pencils, crayons, a ruler-free notebook stack, and a round clock-free pencil cup, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), wide banner composition, all objects grouped in the right two thirds of the image, the left third is completely empty plain background"
+  },
+  {
+   "name": "templates/back-to-school-mobile",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a teal school backpack with pencils, crayons, a ruler-free notebook stack, and a round clock-free pencil cup, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), square composition, all objects in the bottom half of the image, the top half is completely empty plain background"
+  },
+  {
+   "name": "templates/category-landing",
+   "w": 1536,
+   "h": 512,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "abstract floating rounded shelves and pedestals with simple geometric product shapes like cylinders, spheres, and cubes, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), wide banner composition, all objects grouped in the right two thirds of the image, the left third is completely empty plain background"
+  },
+  {
+   "name": "templates/category-landing-mobile",
+   "w": 1024,
+   "h": 1024,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "abstract floating rounded shelves and pedestals with simple geometric product shapes like cylinders, spheres, and cubes, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), square composition, all objects in the bottom half of the image, the top half is completely empty plain background"
+  },
+  {
+   "name": "storefront/celebrity-stores",
+   "w": 1536,
+   "h": 512,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "an elegant round spotlight stage podium lit by a soft spotlight beam, stylish shopping bags on the stage, deep purple (#460173) velvet accents with gold, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), wide banner composition, all objects grouped in the right two thirds of the image, the left third is completely empty plain background"
+  },
+  {
+   "name": "storefront/classifieds",
+   "w": 1536,
+   "h": 512,
+   "seeds": [
+    101,
+    202,
+    303
+   ],
+   "prompt": "a small house model, a small toy car, a set of keys, and teal map pin tags, soft matte clay 3D illustration, rounded friendly toy-like shapes, gentle soft studio lighting, subtle soft contact shadow, limited color palette of teal (#06807F) and deep teal (#11535F) with warm yellow (#F8B200) accents and small coral orange (#F36302) details, white and pale grey neutrals, high quality 3D render, minimalist, clean, no text, no letters, plain solid very light grey background (#F7F8FA), wide banner composition, all objects grouped in the right two thirds of the image, the left third is completely empty plain background"
+  }
+ ]
+}

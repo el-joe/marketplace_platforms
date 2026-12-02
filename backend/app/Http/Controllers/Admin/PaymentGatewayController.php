@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\SettingsService;
+use App\Http\Controllers\Admin\Concerns\ManagesServiceSettingsGroup;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\CountryPaymentGateway;
 use App\Models\PaymentGateway;
 use App\Models\PaymentTransaction;
+use App\Services\Media\ImageOptimizer;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,13 +19,15 @@ use Illuminate\Validation\Rule;
 
 class PaymentGatewayController extends Controller
 {
+    use ManagesServiceSettingsGroup;
+
     // ── Index ─────────────────────────────────────────────────────────────
 
     public function index()
     {
         $countries = Country::where('is_active', true)
             ->with([
-                'countryPaymentGateways' => fn($q) => $q
+                'countryPaymentGateways' => fn ($q) => $q
                     ->with('gateway')
                     ->orderBy('sort_order'),
             ])
@@ -31,7 +36,18 @@ class PaymentGatewayController extends Controller
 
         $gateways = PaymentGateway::orderBy('sort_order')->get();
 
-        return view('admin.payment-gateways.index', compact('countries', 'gateways'));
+        $providerSettings = $this->serviceSettingsGroup('payment_gateways');
+
+        return view('admin.payment-gateways.index', compact('countries', 'gateways', 'providerSettings'));
+    }
+
+    // ── Provider credentials (PayTabs, Tabby, Noon Payments, Stripe) ──────
+    // Stored as `integrations` settings rows (App\Support\ServiceSettings) and applied over
+    // config('services.*') at boot; edited here instead of Settings → Integrations.
+
+    public function saveProviderCredentials(Request $request, SettingsService $settingsService): JsonResponse
+    {
+        return $this->saveServiceSettingsGroup($request, $settingsService, 'payment_gateways');
     }
 
     // ── Store (add gateway to a country) ──────────────────────────────────
@@ -39,31 +55,37 @@ class PaymentGatewayController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'country_id'      => ['required', 'uuid', 'exists:countries,id'],
-            'gateway_id'      => ['required', 'uuid', 'exists:payment_gateways,id',
-                                  Rule::unique('country_payment_gateways')->where('country_id', $request->country_id)],
+            'country_id' => ['required', 'uuid', 'exists:countries,id'],
+            'gateway_id' => ['required', 'uuid', 'exists:payment_gateways,id',
+                Rule::unique('country_payment_gateways')->where('country_id', $request->country_id)],
             'display_name_en' => ['required', 'string', 'max:100'],
             'display_name_ar' => ['nullable', 'string', 'max:100'],
-            'is_active'       => ['boolean'],
-            'environment'     => ['nullable', 'in:sandbox,production'],
-            'fee_pct'         => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'fee_fixed'       => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'min_order'       => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'max_order'       => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'gte:min_order'],
-            'sort_order'      => ['nullable', 'integer', 'min:0'],
-            'credentials'     => ['nullable', 'array'],
-            'credentials.*'   => ['nullable', 'string'],
-            'webhook_secret'  => ['nullable', 'string'],
+            'is_active' => ['boolean'],
+            'environment' => ['nullable', 'in:sandbox,production'],
+            'fee_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'fee_fixed' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'min_order' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'max_order' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'gte:min_order'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'cod_min_wallet_balance' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999999'],
+            'cod_non_receipt_fee' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999999'],
+            'credentials' => ['nullable', 'array'],
+            'credentials.*' => ['nullable', 'string'],
+            'webhook_secret' => ['nullable', 'string'],
         ]);
+
+        if (PaymentGateway::whereKey($data['gateway_id'])->value('code') !== 'cod') {
+            $data = $this->withoutCodSettings($data);
+        }
 
         $cpg = CountryPaymentGateway::create(
             array_diff_key($data, ['credentials' => 1, 'webhook_secret' => 1])
         );
 
-        if (!empty(array_filter($data['credentials'] ?? []))) {
+        if (! empty(array_filter($data['credentials'] ?? []))) {
             $cpg->setCredentials(array_filter($data['credentials']));
         }
-        if (!empty($data['webhook_secret'])) {
+        if (! empty($data['webhook_secret'])) {
             $cpg->setWebhookSecret($data['webhook_secret']);
         }
 
@@ -72,7 +94,7 @@ class PaymentGatewayController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Gateway added to country.',
-            'data'    => $cpg->fresh()->load('gateway')->append(['is_configured']),
+            'data' => $cpg->fresh()->load('gateway')->append(['is_configured']),
         ], 201);
     }
 
@@ -83,26 +105,32 @@ class PaymentGatewayController extends Controller
         $data = $request->validate([
             'display_name_en' => ['sometimes', 'required', 'string', 'max:100'],
             'display_name_ar' => ['nullable', 'string', 'max:100'],
-            'is_active'       => ['sometimes', 'boolean'],
-            'environment'     => ['nullable', 'in:sandbox,production'],
-            'fee_pct'         => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'fee_fixed'       => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'min_order'       => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'max_order'       => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'sort_order'      => ['nullable', 'integer', 'min:0'],
-            'credentials'     => ['nullable', 'array'],
-            'credentials.*'   => ['nullable', 'string'],
-            'webhook_secret'  => ['nullable', 'string'],
+            'is_active' => ['sometimes', 'boolean'],
+            'environment' => ['nullable', 'in:sandbox,production'],
+            'fee_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'fee_fixed' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'min_order' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'max_order' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'cod_min_wallet_balance' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999999'],
+            'cod_non_receipt_fee' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999999'],
+            'credentials' => ['nullable', 'array'],
+            'credentials.*' => ['nullable', 'string'],
+            'webhook_secret' => ['nullable', 'string'],
         ]);
+
+        if ($countryGateway->gateway?->code !== 'cod') {
+            $data = $this->withoutCodSettings($data);
+        }
 
         $countryGateway->update(
             array_diff_key($data, ['credentials' => 1, 'webhook_secret' => 1])
         );
 
-        if (!empty(array_filter($data['credentials'] ?? []))) {
+        if (! empty(array_filter($data['credentials'] ?? []))) {
             $countryGateway->setCredentials(array_filter($data['credentials']));
         }
-        if (!empty($data['webhook_secret'])) {
+        if (! empty($data['webhook_secret'])) {
             $countryGateway->setWebhookSecret($data['webhook_secret']);
         }
 
@@ -111,19 +139,30 @@ class PaymentGatewayController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Gateway updated.',
-            'data'    => $countryGateway->fresh()->load('gateway')->append(['is_configured']),
+            'data' => $countryGateway->fresh()->load('gateway')->append(['is_configured']),
         ]);
+    }
+
+    /**
+     * The wallet-guarantee settings (client note M1-3) only mean something on the COD gateway.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withoutCodSettings(array $data): array
+    {
+        return array_diff_key($data, ['cod_min_wallet_balance' => 1, 'cod_non_receipt_fee' => 1]);
     }
 
     // ── Toggle active ─────────────────────────────────────────────────────
 
     public function toggleActive(CountryPaymentGateway $countryGateway): JsonResponse
     {
-        $countryGateway->update(['is_active' => !$countryGateway->is_active]);
+        $countryGateway->update(['is_active' => ! $countryGateway->is_active]);
         Cache::forget("payment_gateways:{$countryGateway->country_id}");
 
         return response()->json([
-            'success'   => true,
+            'success' => true,
             'is_active' => $countryGateway->is_active,
         ]);
     }
@@ -152,8 +191,8 @@ class PaymentGatewayController extends Controller
     public function updateSortOrder(Request $request): JsonResponse
     {
         $items = $request->validate([
-            'items'              => ['required', 'array'],
-            'items.*.id'         => ['required', 'exists:country_payment_gateways,id'],
+            'items' => ['required', 'array'],
+            'items.*.id' => ['required', 'exists:country_payment_gateways,id'],
             'items.*.sort_order' => ['required', 'integer', 'min:0'],
         ])['items'];
 
@@ -193,14 +232,14 @@ class PaymentGatewayController extends Controller
             Storage::disk('public')->delete($gateway->image);
         }
 
-        $path = $request->file('image')->store('payment-gateways', 'public');
+        $path = app(ImageOptimizer::class)->storeUpload($request->file('image'), 'payment-gateways', 'icon')->path;
 
         $gateway->update(['image' => $path]);
 
         return response()->json([
-            'success'   => true,
+            'success' => true,
             'image_url' => Storage::disk('public')->url($path),
-            'message'   => 'Gateway image updated.',
+            'message' => 'Gateway image updated.',
         ]);
     }
 

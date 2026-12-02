@@ -33,6 +33,9 @@ class MarketerCampaign extends Model
         'open_to_affiliates', 'influencer_fixed_reserved',
         'ends_at', 'influencer_fixed_snapshot', 'campaign_fee_status', 'campaign_fee_paid_at', 'campaign_fee_paid_via',
         'influencers_settled_at', 'owner_paused_at',
+        // M2-01 offers market (open affiliate pool)
+        'listed_in_pool', 'offer_commission_rate', 'offer_buyer_discount_type', 'offer_buyer_discount_value',
+        'offer_influencers_allowed', 'pool_published_at',
     ];
 
     /** The only commission_type written by v3: every marketer is paid according to his own type. */
@@ -65,6 +68,11 @@ class MarketerCampaign extends Model
         'campaign_fee_paid_at' => 'datetime',
         'influencers_settled_at' => 'datetime',
         'owner_paused_at' => 'datetime',
+        'listed_in_pool' => 'boolean',
+        'offer_commission_rate' => 'decimal:2',
+        'offer_buyer_discount_value' => 'decimal:2',
+        'offer_influencers_allowed' => 'boolean',
+        'pool_published_at' => 'datetime',
     ];
 
     public const OWNER_TRAVEL_AGENCY = 'travel_agency';
@@ -151,6 +159,17 @@ class MarketerCampaign extends Model
     public function payoutItems(): HasMany
     {
         return $this->hasMany(PayoutItem::class, 'campaign_id');
+    }
+
+    public function materials(): HasMany
+    {
+        return $this->hasMany(MarketerCampaignMaterial::class)->orderBy('sort_order');
+    }
+
+    /** M2-01: a pool offer pays every claimer this rate (percentage of the sale basis) instead of his profile rule. */
+    public function hasOfferRate(): bool
+    {
+        return $this->listed_in_pool && $this->offer_commission_rate !== null && (float) $this->offer_commission_rate > 0;
     }
 
     public function samples(): HasMany

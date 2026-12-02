@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LiveStream;
 use App\Models\LiveStreamComment;
 use App\Services\LiveStream\RecordedStreamScheduler;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,8 +50,7 @@ class LiveStreamController extends Controller
         ]);
 
         if ($request->hasFile('thumbnail')) {
-            $data['thumbnail_path'] = $request->file('thumbnail')
-                ->store('live-streams/thumbnails', 'public');
+            $data['thumbnail_path'] = app(ImageOptimizer::class)->storeUpload($request->file('thumbnail'), 'live-streams/thumbnails', 'content')->path;
         }
 
         unset($data['thumbnail'], $data['media'], $data['duration_seconds']);
@@ -115,8 +115,7 @@ class LiveStreamController extends Controller
             if ($liveStream->thumbnail_path) {
                 Storage::disk('public')->delete($liveStream->thumbnail_path);
             }
-            $data['thumbnail_path'] = $request->file('thumbnail')
-                ->store('live-streams/thumbnails', 'public');
+            $data['thumbnail_path'] = app(ImageOptimizer::class)->storeUpload($request->file('thumbnail'), 'live-streams/thumbnails', 'content')->path;
         }
 
         unset($data['thumbnail'], $data['media'], $data['duration_seconds']);

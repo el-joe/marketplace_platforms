@@ -1,8 +1,7 @@
 "use client";
-import Image from "next/image";
 import { ICategoryNavTree } from "./types";
 import { useQueryState } from "nuqs";
-import { getImageURL } from "@/src/helpers/get-image-url";
+import CategoryImage from "@/src/components/shared/category-image";
 import useLocale from "@/src/hooks/use-locale";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -54,13 +53,14 @@ export default function MainContent({ categories }: Props) {
         {/* show selected category */}
         {/* category image */}
         {!!selectedCategory?.image_url && (
-          <Image
-            src={getImageURL(selectedCategory.image_url)}
-            alt={selectedCategory.name?.[locale]}
-            width={1280}
-            height={460}
-            className="aspect-16/4 object-cover rounded mx-auto"
-          />
+          <div className="w-full">
+            <CategoryImage
+              src={selectedCategory.image_url}
+              name={selectedCategory.name?.[locale] ?? ""}
+              sizes="96px"
+              className="size-24 bg-white"
+            />
+          </div>
         )}
         {/* no child categories */}
         {selectedCategory &&
@@ -105,12 +105,11 @@ const CategoryItem = ({ category }: { category: ICategoryNavTree }) => {
       href={`/${category?.slug}?nawy_listing=true`}
       className="w-[calc((100%-16px)/3)] flex flex-col items-center gap-2"
     >
-      <Image
-        src={getImageURL(category?.image_url)}
-        alt={category?.name?.[locale]}
-        width={360}
-        height={200}
-        className="w-full aspect-18/14 object-cover rounded"
+      <CategoryImage
+        src={category?.image_url}
+        name={category?.name?.[locale] ?? ""}
+        sizes="(min-width: 768px) 25vw, 33vw"
+        className="w-full bg-white"
       />
       <p className="text-[9px] sm:text-sm md:text-base font-medium text-center">
         {category?.name?.[locale]}

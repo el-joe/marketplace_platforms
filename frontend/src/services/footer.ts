@@ -62,11 +62,28 @@ export const getFooterData = async () => {
     );
     return res.data;
   } catch {
-    const res = await fetchGlobalInstance<{ data: FooterData }>(
-      "/footer",
-      undefined,
-      true,
-    );
-    return res.data;
+    try {
+      const res = await fetchGlobalInstance<{ data: FooterData }>(
+        "/footer",
+        undefined,
+        true,
+      );
+      return res.data;
+    } catch {
+      // The footer is rendered by the layout of every page: if the footer API
+      // fails (e.g. 429 "Too Many Attempts" right after a burst of cart calls),
+      // render an empty footer instead of replacing the whole page (cart,
+      // product, ...) with the error screen.
+      return EMPTY_FOOTER;
+    }
   }
+};
+
+const EMPTY_FOOTER: FooterData = {
+  categories: [],
+  social_links: [],
+  bottom_nav_links: [],
+  app_store_links: [],
+  payment_methods: [],
+  static_pages: [],
 };

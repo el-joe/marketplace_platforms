@@ -16,6 +16,7 @@ use App\Models\File;
 use App\Models\Page;
 use App\Models\Slug;
 use App\Models\TravelCategory;
+use App\Services\Catalog\CategoryMergeService;
 use App\Services\CategoryCountryAvailabilityService;
 use App\Services\PageBuilderService;
 use App\Support\Bilingual;
@@ -102,16 +103,26 @@ class CategoryService
      *     use attributes at all).
      * Cached per (country, locale) under the shared 'categories' tag.
      */
-    public function getNavTree(Country $country): array
+    public function getNavTree(Country $country, ?string $scope = null, ?string $sort = null): array
     {
         $locale = app()->getLocale();
         $version = Cache::get(self::CACHE_VERSION_KEY, 1);
+        [$scope, $sort] = $this->normalizeScopeAndSort($scope, $sort);
+
+        // M1-11: a scoped request (General / Global / Nawy Options) is product categories only.
+        if ($scope !== null) {
+            return SafeCache::tags(['categories'])->remember(
+                "category_nav_v{$version}_{$country->id}_{$locale}_{$scope}_".($sort ?? 'default'),
+                600,
+                fn () => $this->buildProductTree($country, withAttributes: false, brandsLimit: 5, scope: $scope, sort: $sort)
+            );
+        }
 
         return SafeCache::tags(['categories'])->remember(
-            "category_nav_v{$version}_{$country->id}_{$locale}",
+            "category_nav_v{$version}_{$country->id}_{$locale}".($sort ? "_{$sort}" : ''),
             600,
-            function () use ($country) {
-                $productNodes = $this->buildProductTree($country, withAttributes: false, brandsLimit: 5);
+            function () use ($country, $sort) {
+                $productNodes = $this->buildProductTree($country, withAttributes: false, brandsLimit: 5, sort: $sort);
 
                 $classifiedNodes = $this->classifiedNavNodes($country);
 
@@ -138,16 +149,31 @@ class CategoryService
      * queries. Deliberately a *separate* cache entry from the nav tree so
      * the cheap header call never pays for attributes.
      */
-    public function getBrowseTree(Country $country): array
+    public function getBrowseTree(Country $country, ?string $scope = null, ?string $sort = null): array
     {
         $locale = app()->getLocale();
         $version = Cache::get(self::CACHE_VERSION_KEY, 1);
+        [$scope, $sort] = $this->normalizeScopeAndSort($scope, $sort);
 
         return SafeCache::tags(['categories'])->remember(
-            "category_browse_v{$version}_{$country->id}_{$locale}",
+            "category_browse_v{$version}_{$country->id}_{$locale}".($scope ? "_{$scope}" : '').($sort ? "_{$sort}" : ''),
             600,
-            fn () => $this->buildProductTree($country, withAttributes: true, brandsLimit: null)
+            fn () => $this->buildProductTree($country, withAttributes: true, brandsLimit: null, scope: $scope, sort: $sort)
         );
+    }
+
+    /**
+     * M1-11 query values: scope all|general|global|nawy_options (all = null) and
+     * sort default|name|newest|oldest (default = null, the admin's manual order).
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    private function normalizeScopeAndSort(?string $scope, ?string $sort): array
+    {
+        return [
+            array_key_exists((string) $scope, Category::SCOPE_COLUMNS) ? $scope : null,
+            in_array($sort, ['name', 'newest', 'oldest'], true) ? $sort : null,
+        ];
     }
 
     /**
@@ -160,7 +186,7 @@ class CategoryService
      *
      * @return array<int, array<string, mixed>>
      */
-    private function buildProductTree(Country $country, bool $withAttributes, ?int $brandsLimit): array
+    private function buildProductTree(Country $country, bool $withAttributes, ?int $brandsLimit, ?string $scope = null, ?string $sort = null): array
     {
         // Query 1: every active/visible category available in this country.
         // A missing country_categories row means "available everywhere" by
@@ -222,6 +248,29 @@ class CategoryService
             }
         }
 
+        // M1-11: products placed in a category in addition to their primary one count there too.
+        $placedCounts = DB::table('product_category_placements as pcp')
+            ->join('product_country_buybox as b', function ($join) use ($country) {
+                $join->on('b.product_id', '=', 'pcp.product_id')->where('b.country_id', $country->id);
+            })
+            ->whereIn('pcp.category_id', $ids)
+            ->whereColumn('b.category_id', '!=', 'pcp.category_id')
+            ->select('pcp.category_id', DB::raw('COUNT(DISTINCT pcp.product_id) as product_count'))
+            ->groupBy('pcp.category_id')
+            ->pluck('product_count', 'category_id');
+        foreach ($placedCounts as $categoryId => $count) {
+            $ownCounts[$categoryId]['product_count'] = ($ownCounts[$categoryId]['product_count'] ?? 0) + (int) $count;
+        }
+
+        // M1-11 sort: A–Z by the request locale's name, newest or oldest first; default = manual order.
+        $nameColumn = app()->getLocale() === 'ar' ? 'name_ar' : 'name_en';
+        $categories = match ($sort) {
+            'name' => $categories->sortBy(fn (Category $category) => mb_strtolower((string) ($category->{$nameColumn} ?: $category->name_en)), SORT_NATURAL)->values(),
+            'newest' => $categories->sortByDesc('created_at')->values(),
+            'oldest' => $categories->sortBy('created_at')->values(),
+            default => $categories,
+        };
+
         $byParent = $categories->groupBy('parent_id');
 
         $attributesByCategory = $withAttributes ? $this->loadAttributesForCategories($ids) : [];
@@ -253,10 +302,29 @@ class CategoryService
             $rollUp($root);
         }
 
+        // M1-11 scope: keep a node flagged for the scope, or one with a flagged descendant
+        // (so the path to it stays); a flagged node keeps only its in-scope children.
+        $scopeColumn = $scope ? Category::SCOPE_COLUMNS[$scope] : null;
+        $inScope = [];
+        $markScope = function (Category $category) use (&$markScope, $byParent, $scopeColumn, &$inScope): bool {
+            $keep = (bool) $category->{$scopeColumn};
+            foreach ($byParent->get($category->id, collect()) as $child) {
+                $keep = $markScope($child) || $keep;
+            }
+
+            return $inScope[$category->id] = $keep;
+        };
+        if ($scopeColumn) {
+            foreach ($byParent->get(null, collect()) as $root) {
+                $markScope($root);
+            }
+        }
+
         $build = function (?string $parentId) use (
-            &$build, $byParent, $imagesById, $rolledUp, $brandsById, $brandsLimit, $attributesByCategory, $withAttributes
+            &$build, $byParent, $imagesById, $rolledUp, $brandsById, $brandsLimit, $attributesByCategory, $withAttributes, $scopeColumn, $inScope
         ) {
             return $byParent->get($parentId, collect())
+                ->filter(fn (Category $category) => ! $scopeColumn || ($inScope[$category->id] ?? false))
                 ->map(function (Category $category) use (&$build, $imagesById, $rolledUp, $brandsById, $brandsLimit, $attributesByCategory, $withAttributes) {
                     $agg = $rolledUp[$category->id] ?? ['product_count' => 0, 'brands' => []];
 
@@ -283,6 +351,8 @@ class CategoryService
                                 'slug' => $brandsById[$id]->slug,
                                 'logo_url' => $brandsById[$id]->logo_url,
                             ])->values()->all(),
+                        'scopes' => $category->storefrontScopes(),
+                        'created_at' => $category->created_at?->toIso8601String(),
                         'children' => $build($category->id),
                     ];
 
@@ -421,6 +491,13 @@ class CategoryService
 
         if ($slug) {
             $model = $slug->sluggable;
+
+            // X-04: a category merged into another (soft-deleted, merged_into_id set) keeps its
+            // old slug; it resolves to the live target, and the storefront redirects to its slug.
+            if (! $model && $slug->sluggable_type === Category::class) {
+                $merged = Category::withTrashed()->find($slug->sluggable_id);
+                $model = $merged?->merged_into_id ? app(CategoryMergeService::class)->resolveMerged($merged) : null;
+            }
 
             return match (true) {
                 $model instanceof Category => ['type' => 'category', 'model' => $model],

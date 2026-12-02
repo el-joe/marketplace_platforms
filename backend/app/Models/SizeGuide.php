@@ -128,8 +128,9 @@ class SizeGuide extends Model
         return [
             'title_en' => 'Abaya size guide',
             'title_ar' => 'دليل مقاسات العبايات',
-            'intro_en' => 'Abaya sizes refer to the total length in inches, measured from the top of the shoulder to the hem. Pick the size that matches your height, or enter your own measurements when ordering.',
-            'intro_ar' => 'مقاس العباية هو الطول الكامل بالإنش من أعلى الكتف حتى نهاية العباية. اختاري المقاس المناسب لطولك، أو أدخلي مقاساتك الخاصة عند الطلب.',
+            // The size number is the Gulf length convention (inches); the table itself is in cm.
+            'intro_en' => 'The size number (50–62) is the Gulf abaya size; every measurement in this table is in centimetres (cm), from the top of the shoulder to the hem. Pick the size that matches your height, or enter your own measurements on the product page.',
+            'intro_ar' => 'رقم المقاس (50–62) هو مقاس العباية الخليجي، وجميع القياسات في هذا الجدول بالسنتيمتر (سم) من أعلى الكتف حتى نهاية العباية. اختاري المقاس المناسب لطولك، أو أدخلي مقاساتك الخاصة في صفحة المنتج.',
             'how_to_measure_en' => "Length: from the highest point of the shoulder straight down to where you want the hem, while wearing your usual shoes.\nBust: around the fullest part of the chest, keeping the tape level.\nSleeve: from the shoulder seam down to the wrist with the arm relaxed.",
             'how_to_measure_ar' => "الطول: من أعلى نقطة في الكتف مباشرة حتى المكان المطلوب لنهاية العباية مع ارتداء الحذاء المعتاد.\nالصدر: حول أعرض جزء من الصدر مع إبقاء الشريط مستويًا.\nالكم: من خط الكتف حتى الرسغ مع إرخاء الذراع.",
             'unit' => 'cm',

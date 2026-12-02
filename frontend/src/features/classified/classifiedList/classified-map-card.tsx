@@ -33,7 +33,7 @@ export default function ClassifiedMapCard({
       onMouseLeave={() => onHover(null)}
       className={cn(
         "flex gap-3 rounded-xl border bg-white p-2.5 transition-shadow hover:shadow-md",
-        active ? "border-blue-600 ring-2 ring-blue-600/30" : "border-gray-200",
+        active ? "border-brand-600 ring-2 ring-brand-600/30" : "border-gray-200",
         className,
       )}
     >

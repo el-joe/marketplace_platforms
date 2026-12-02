@@ -184,14 +184,15 @@ class BrandShippingSeeder extends Seeder
 
         // ── Shipping Rates ──────────────────────────────────────────────────
         // For each destination zone × each method, create a rate
-        // Prices in base currency cents (SAR/AED/EGP/KWD)
+        // Prices are DECIMAL amounts in the zone's currency (money columns are DECIMAL(19,4) since
+        // 2026_10_13_200001 — not cents). shipping:fix-seeded-cents-rates repairs rows seeded in cents before.
         $rateMatrix = [
             // [method_code, base_fee, rate_per_kg, free_threshold]
-            ['standard', 1500, 500, 20000],  // 15 SAR, +5/kg, free above 200
-            ['express', 2500, 1000, 50000],  // 25 SAR, +10/kg, free above 500
-            ['same_day', 3500, 1500, null],   // 35 SAR, +15/kg, never free
-            ['scheduled', 1000, 300, 15000],  // 10 SAR, +3/kg, free above 150
-            ['pickup', 500, 0, null],   // 5 SAR flat
+            ['standard', 15, 5, 200],
+            ['express', 25, 10, 500],
+            ['same_day', 35, 15, null],
+            ['scheduled', 10, 3, 150],
+            ['pickup', 5, 0, null],
         ];
 
         $aramexId = $carrierIds['aramex'] ?? null;
@@ -218,7 +219,7 @@ class BrandShippingSeeder extends Seeder
                             'min_weight_grams' => 0,
                             'volumetric_divisor' => 5000,
                             'free_shipping_threshold' => $freeThreshold,
-                            'cod_extra_fee' => 200,
+                            'cod_extra_fee' => 2,
                             'is_active' => true,
                             'created_at' => now(),
                             'updated_at' => now(),

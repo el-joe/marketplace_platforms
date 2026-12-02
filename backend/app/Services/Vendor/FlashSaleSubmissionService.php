@@ -2,13 +2,15 @@
 
 namespace App\Services\Vendor;
 
-use App\Support\Money;
 use App\Enums\FlashSaleSubmissionStatus;
 use App\Models\FlashSale;
 use App\Models\FlashSaleSubmission;
 use App\Models\Vendor;
 use App\Models\VendorListing;
-use Illuminate\Support\Carbon;
+use App\Services\Promotions\CampaignDiscountFloor;
+use App\Services\Promotions\CampaignEnrolmentService;
+use App\Services\Promotions\CampaignScopeService;
+use App\Support\Money;
 
 class FlashSaleSubmissionService
 {
@@ -20,7 +22,7 @@ class FlashSaleSubmissionService
             ->where('vendor_id', $vendor->id)
             ->firstOrFail();
 
-        $flashPrice    = Money::number($data['flash_price']);
+        $flashPrice = Money::number($data['flash_price']);
         $originalPrice = Money::number($listing->price);
 
         if ($flashPrice >= $originalPrice) {
@@ -29,23 +31,28 @@ class FlashSaleSubmissionService
 
         $discountPct = round(($originalPrice - $flashPrice) / $originalPrice * 100, 2);
 
-        if ($discountPct < (float) $sale->min_discount_pct) {
-            abort(422, "Discount of {$discountPct}% does not meet the minimum required {$sale->min_discount_pct}%.");
+        // M2-16 / M2-13: scope, one campaign at a time, per-category minimum (% or amount).
+        if (! app(CampaignScopeService::class)->listingInScope($sale, $listing)) {
+            abort(422, __('promotions.partner.out_of_scope'));
         }
+        if (app(CampaignEnrolmentService::class)->busyElsewhere($sale, $listing)) {
+            abort(422, __('promotions.partner.busy_elsewhere'));
+        }
+        app(CampaignDiscountFloor::class)->assertMeets($sale, $listing, (float) $flashPrice);
 
         return FlashSaleSubmission::create([
-            'flash_sale_id'          => $sale->id,
-            'vendor_id'              => $vendor->id,
-            'vendor_listing_id'      => $listing->id,
-            'status'                 => 'submitted',
-            'flash_price'            => $flashPrice,
-            'original_price'         => $originalPrice,
+            'flash_sale_id' => $sale->id,
+            'vendor_id' => $vendor->id,
+            'vendor_listing_id' => $listing->id,
+            'status' => 'submitted',
+            'flash_price' => $flashPrice,
+            'original_price' => $originalPrice,
             'calculated_discount_pct' => $discountPct,
-            'flash_price_currency'   => $listing->currency ?? $data['currency'] ?? 'USD',
-            'max_quantity_total'     => (int) $data['quantity_committed'],
+            'flash_price_currency' => $listing->currency ?? $data['currency'] ?? 'USD',
+            'max_quantity_total' => (int) $data['quantity_committed'],
             'max_quantity_per_customer' => (int) ($data['max_quantity_per_customer'] ?? 1),
-            'vendor_notes'           => $data['vendor_notes'] ?? null,
-            'submitted_at'           => now(),
+            'vendor_notes' => $data['vendor_notes'] ?? null,
+            'submitted_at' => now(),
         ]);
     }
 
@@ -57,7 +64,7 @@ class FlashSaleSubmissionService
         $updates = [];
 
         if (isset($data['flash_price'])) {
-            $flashPrice    = Money::number($data['flash_price']);
+            $flashPrice = Money::number($data['flash_price']);
             $originalPrice = Money::number($submission->original_price);
 
             if ($flashPrice >= $originalPrice) {
@@ -66,11 +73,13 @@ class FlashSaleSubmissionService
 
             $discountPct = round(($originalPrice - $flashPrice) / $originalPrice * 100, 2);
 
-            if ($discountPct < (float) $sale->min_discount_pct) {
-                abort(422, "Discount of {$discountPct}% does not meet the minimum required {$sale->min_discount_pct}%.");
+            // M2-13: per-category minimum (% or amount), else the campaign-wide minimum.
+            $listing = $submission->vendorListing;
+            if ($listing !== null) {
+                app(CampaignDiscountFloor::class)->assertMeets($sale, $listing, (float) $flashPrice);
             }
 
-            $updates['flash_price']             = $flashPrice;
+            $updates['flash_price'] = $flashPrice;
             $updates['calculated_discount_pct'] = $discountPct;
         }
 

@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-black text-gray-900">{{ __('travel.support.title') }}</h1>
         <a href="{{ route('travel-agency.support.create') }}"
-           class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors">
+           class="px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700 transition-colors">
             {{ __('travel.support.new_ticket') }}
         </a>
     </div>
@@ -35,7 +35,7 @@
             @foreach($statuses as $val => $label)
             <a href="{{ route('travel-agency.support.index', array_filter(['status' => $val])) }}"
                class="px-3 py-1.5 rounded-full text-sm font-medium border transition-colors
-                      {{ $currentStatus === $val ? 'bg-blue-500 text-white border-blue-500' : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400' }}">
+                      {{ $currentStatus === $val ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-600 border-gray-300 hover:border-primary-400' }}">
                 {{ $label }}
             </a>
             @endforeach
@@ -46,9 +46,9 @@
                 <input type="hidden" name="status" value="{{ $currentStatus }}">
             @endif
             <input type="date" name="date_from" value="{{ request('date_from') }}"
-                   class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:ring-2 focus:ring-blue-300 outline-none">
+                   class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:ring-2 focus:ring-primary-200 outline-none">
             <input type="date" name="date_to" value="{{ request('date_to') }}"
-                   class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:ring-2 focus:ring-blue-300 outline-none">
+                   class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:ring-2 focus:ring-primary-200 outline-none">
             <button type="submit" class="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">
                 {{ __('travel.support.filter') }}
             </button>
@@ -87,7 +87,7 @@
                     <td class="px-4 py-3 text-gray-500 text-xs">{{ $ticket->created_at->format('d M Y') }}</td>
                     <td class="px-4 py-3 text-end">
                         <a href="{{ route('travel-agency.support.show', $ticket->ticket_number) }}"
-                           class="text-xs text-blue-600 hover:underline">{{ __('travel.support.reply') }}</a>
+                           class="text-xs text-primary-700 hover:underline">{{ __('travel.support.reply') }}</a>
                     </td>
                 </tr>
                 @empty

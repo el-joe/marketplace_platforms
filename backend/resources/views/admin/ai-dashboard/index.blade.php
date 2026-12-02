@@ -5,7 +5,15 @@
 @section('content')
 <div class="p-6 space-y-6">
 
-    <h1 class="text-xl font-bold text-gray-900">{{ __('admin.ai_dashboard_section.features_title') }}</h1>
+    <h1 class="text-xl font-bold text-gray-900">{{ __('ai.dashboard.title') }}</h1>
+
+    @if(session('error'))
+        <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ session('error') }}</p>
+    @endif
+
+    @include('admin.ai-dashboard._platform')
+
+    <h2 class="pt-2 text-lg font-bold text-gray-900">{{ __('admin.ai_dashboard_section.features_title') }}</h2>
 
     {{-- Queue stats --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -62,7 +70,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    @foreach(['image_enhancement' => __('admin.ai_dashboard_section.image_enhancement'), 'virtual_tryon' => __('admin.ai_dashboard_section.virtual_tryon'), 'video_generation' => __('admin.ai_dashboard_section.video_generation')] as $key => $label)
+                    @foreach(['image_enhancement' => __('admin.ai_dashboard_section.image_enhancement'), 'virtual_tryon' => __('admin.ai_dashboard_section.virtual_tryon'), 'video_generation' => __('admin.ai_dashboard_section.video_generation'), 'ai_writing' => __('ai.dashboard.writing_credits')] as $key => $label)
                     <tr>
                         <td class="py-2">{{ $label }}</td>
                         <td class="py-2 font-semibold">{{ $creditSummary[$key]->total_remaining ?? 0 }}</td>
@@ -82,6 +90,7 @@
             <select name="owner_type" required class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
                 <option value="vendor">{{ __('admin.ai_dashboard_section.vendor') }}</option>
                 <option value="marketer">{{ __('admin.ai_dashboard_section.marketer') }}</option>
+                <option value="travel_agency">{{ __('ai.dashboard.owner_travel_agency') }}</option>
             </select>
             <input name="owner_id" placeholder="{{ __('admin.ai_dashboard_section.owner_uuid') }}" required
                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm w-72">
@@ -89,6 +98,7 @@
                 <option value="image_enhancement">{{ __('admin.ai_dashboard_section.image_enhancement') }}</option>
                 <option value="virtual_tryon">{{ __('admin.ai_dashboard_section.virtual_tryon') }}</option>
                 <option value="video_generation">{{ __('admin.ai_dashboard_section.video_generation') }}</option>
+                <option value="ai_writing">{{ __('ai.dashboard.writing_credits') }}</option>
             </select>
             <input name="amount" type="number" min="1" value="10" required
                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm w-28">

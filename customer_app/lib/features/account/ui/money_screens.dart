@@ -129,7 +129,14 @@ class _BalanceCard extends ConsumerWidget {
                   label: l10n.walletWithdraw,
                   bg: c.brandAccent,
                   fg: c.textOnAccent,
-                  onTap: () => NawyToast.show(context, l10n.walletWithdrawSoon),
+                  onTap: () {
+                    if (w == null) return;
+                    if (w.frozen) {
+                      NawyToast.show(context, l10n.walletFrozen, type: ToastType.error);
+                    } else {
+                      showWithdrawSheet(context, w);
+                    }
+                  },
                 ),
                 _Pill(
                   id: 'wallet.redeem',
@@ -249,6 +256,131 @@ class TxList extends StatelessWidget {
 // ───────────────────────── Gift card redeem sheet ─────────────────────────
 
 /// Redeem a gift card (16-char code + 4-digit PIN) into the wallet.
+/// Wallet › Withdraw: amount + bank name + IBAN → `POST /wallet/withdrawal`.
+Future<void> showWithdrawSheet(BuildContext context, Wallet wallet) =>
+    NawyBottomSheet.show<void>(context, title: context.l10n.walletWithdrawTitle, id: 'wallet.withdraw.sheet', child: WithdrawForm(wallet: wallet));
+
+class WithdrawForm extends ConsumerStatefulWidget {
+  const WithdrawForm({super.key, required this.wallet});
+  final Wallet wallet;
+
+  @override
+  ConsumerState<WithdrawForm> createState() => _WithdrawFormState();
+}
+
+class _WithdrawFormState extends ConsumerState<WithdrawForm> {
+  final _amount = TextEditingController();
+  final _bank = TextEditingController();
+  final _iban = TextEditingController();
+  String? _amountErr;
+  String? _bankErr;
+  String? _ibanErr;
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _bank.dispose();
+    _iban.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l10n = context.l10n;
+    final amount = num.tryParse(_amount.text.trim());
+    setState(() {
+      _error = null;
+      _amountErr = amount == null || amount <= 0
+          ? l10n.walletWithdrawAmountInvalid
+          : amount > widget.wallet.balance
+              ? l10n.walletWithdrawAboveBalance
+              : null;
+      _bankErr = _bank.text.trim().isEmpty ? l10n.fieldRequired : null;
+      _ibanErr = _iban.text.trim().isEmpty ? l10n.fieldRequired : null;
+    });
+    if (_amountErr != null || _bankErr != null || _ibanErr != null) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(accountRepositoryProvider).requestWithdrawal(amount: amount!, bankName: _bank.text, iban: _iban.text);
+      ref.invalidate(walletProvider);
+      ref.invalidate(walletDetailProvider);
+      ref.invalidate(walletTxProvider);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      NawyToast.show(context, l10n.walletWithdrawSent, type: ToastType.success);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        if (e is ApiException && e.errors.isNotEmpty) {
+          _amountErr = e.fieldError('amount');
+          _bankErr = e.fieldError('bank_name');
+          _ibanErr = e.fieldError('bank_iban');
+          if (_amountErr == null && _bankErr == null && _ibanErr == null) _error = apiErrorText(l10n, e);
+        } else {
+          _error = apiErrorText(l10n, e);
+        }
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final w = widget.wallet;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.walletWithdrawAvailable(moneyStr(context, w.balance, w.currency)), style: NawyText.bodyMd.copyWith(color: c.textSecondary)),
+          const SizedBox(height: NawySpace.s12),
+          NawyTextField(
+            id: 'wallet.withdraw.amount',
+            label: l10n.walletWithdrawAmount,
+            controller: _amount,
+            errorText: _amountErr,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
+            prefixText: '${Money.label(w.currency, context.lang)} ',
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: NawySpace.s12),
+          NawyTextField(
+            id: 'wallet.withdraw.bank',
+            label: l10n.walletWithdrawBank,
+            controller: _bank,
+            errorText: _bankErr,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: NawySpace.s12),
+          NawyTextField(
+            id: 'wallet.withdraw.iban',
+            label: l10n.walletWithdrawIban,
+            hint: l10n.walletWithdrawIbanHint,
+            controller: _iban,
+            errorText: _ibanErr,
+            inputFormatters: [LengthLimitingTextInputFormatter(50)],
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: NawySpace.s8),
+          Text(l10n.walletWithdrawNote, style: NawyText.bodySm.copyWith(color: c.textTertiary)),
+          if (_error != null) ...[
+            const SizedBox(height: NawySpace.s8),
+            TestId(id: 'wallet.withdraw.error', child: Text(_error!, style: NawyText.bodySm.copyWith(color: c.statusError))),
+          ],
+          const SizedBox(height: NawySpace.s16),
+          NawyButton(id: 'wallet.withdraw.submit', label: l10n.walletWithdrawSubmit, expand: true, loading: _busy, onPressed: _busy ? null : _submit),
+        ],
+      ),
+    );
+  }
+}
+
 Future<void> showRedeemGiftCardSheet(BuildContext context, WidgetRef ref) =>
     NawyBottomSheet.show<void>(context, title: context.l10n.walletRedeemGiftCard, id: 'giftcard.redeem.sheet', child: const RedeemForm(inSheet: true));
 

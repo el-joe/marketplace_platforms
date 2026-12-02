@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ class CountryPaymentGateway extends Model
         'display_name_en', 'display_name_ar',
         'is_active', 'environment',
         'fee_pct', 'fee_fixed', 'min_order', 'max_order',
+        'cod_min_wallet_balance', 'cod_non_receipt_fee',
         'sort_order',
         'last_verified_at', 'last_verification_status', 'last_verification_message',
     ];
@@ -31,13 +33,15 @@ class CountryPaymentGateway extends Model
     ];
 
     protected $casts = [
-        'is_active'           => 'boolean',
-        'fee_pct'             => 'decimal:2',
-        'fee_fixed'           => \App\Casts\DecimalMoney::class,
-        'min_order'           => \App\Casts\DecimalMoney::class,
-        'max_order'           => \App\Casts\DecimalMoney::class,
-        'sort_order'          => 'integer',
-        'last_verified_at'    => 'datetime',
+        'is_active' => 'boolean',
+        'fee_pct' => 'decimal:2',
+        'fee_fixed' => DecimalMoney::class,
+        'min_order' => DecimalMoney::class,
+        'max_order' => DecimalMoney::class,
+        'cod_min_wallet_balance' => DecimalMoney::class,
+        'cod_non_receipt_fee' => DecimalMoney::class,
+        'sort_order' => 'integer',
+        'last_verified_at' => 'datetime',
     ];
 
     // ── Relationships ─────────────────────────────────────────────────────
@@ -67,13 +71,14 @@ class CountryPaymentGateway extends Model
 
     public function getCredentials(): array
     {
-        if (!$this->credentials_encrypted) {
+        if (! $this->credentials_encrypted) {
             return [];
         }
         try {
             return json_decode(Crypt::decryptString($this->credentials_encrypted), true) ?? [];
         } catch (\Exception $e) {
             report($e);
+
             return [];
         }
     }
@@ -86,13 +91,14 @@ class CountryPaymentGateway extends Model
 
     public function getWebhookSecret(): ?string
     {
-        if (!$this->webhook_secret_encrypted) {
+        if (! $this->webhook_secret_encrypted) {
             return null;
         }
         try {
             return Crypt::decryptString($this->webhook_secret_encrypted);
         } catch (\Exception $e) {
             report($e);
+
             return null;
         }
     }
@@ -111,6 +117,7 @@ class CountryPaymentGateway extends Model
                 return false;
             }
         }
+
         return true;
     }
 
@@ -138,6 +145,6 @@ class CountryPaymentGateway extends Model
 
     public function scopeByGatewayCode($query, string $code)
     {
-        return $query->whereHas('gateway', fn($q) => $q->where('code', $code));
+        return $query->whereHas('gateway', fn ($q) => $q->where('code', $code));
     }
 }

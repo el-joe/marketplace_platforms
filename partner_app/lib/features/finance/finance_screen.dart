@@ -11,6 +11,7 @@ import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../auth/auth_provider.dart';
 import 'finance_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 /// Finance tab landing screen — summary at a glance, with quick links to
 /// payouts, ledger, commission rates, sales report and bank accounts (each
@@ -22,16 +23,17 @@ class FinanceScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(financeSummaryProvider);
     final currency = ref.watch(authProvider).admin?.vendor.currencyCode;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Finance'),
+        title: Text(l10n.navFinance),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: summaryAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load finance summary.',
+          message: e is ApiException ? e.message : l10n.financeSummaryLoadFailed,
           onRetry: () => ref.invalidate(financeSummaryProvider),
         ),
         data: (s) => RefreshIndicator(
@@ -43,18 +45,18 @@ class FinanceScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Pending payout', style: TextStyle(color: AppTheme.textSecondary)),
+                    Text(l10n.pendingPayout, style: const TextStyle(color: AppTheme.textSecondary)),
                     const SizedBox(height: 6),
                     Text(MoneyFormatter.format(s['pending_payout'] as num?, currency),
                         style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.success)),
                     if (s['payout_on_hold'] == true) ...[
                       const SizedBox(height: 6),
-                      const Text('Payout on hold', style: TextStyle(color: AppTheme.error)),
+                      Text(l10n.payoutOnHold, style: const TextStyle(color: AppTheme.error)),
                     ],
                     const SizedBox(height: 10),
-                    Text('Next payout: ${s['next_payout_date'] ?? '-'} (${s['payout_schedule'] ?? '-'})',
+                    Text(l10n.nextPayout('${s['next_payout_date'] ?? '-'}', '${s['payout_schedule'] ?? '-'}'),
                         style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-                    Text('Last payout: ${s['last_payout_date'] ?? '-'}',
+                    Text(l10n.lastPayout('${s['last_payout_date'] ?? '-'}'),
                         style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                   ],
                 ),
@@ -64,28 +66,28 @@ class FinanceScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _StatTile(
-                      label: 'Total GMV',
+                      label: l10n.totalGmv,
                       value: MoneyFormatter.format(s['total_gmv'] as num?, currency),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatTile(
-                      label: 'Commission paid',
+                      label: l10n.commissionPaid,
                       value: MoneyFormatter.format(s['total_commission_paid'] as num?, currency),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
-              Text('Details', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.details, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
-              _MenuTile(icon: Icons.payments_outlined, label: 'Payouts', onTap: () => context.push('/finance/payouts')),
-              _MenuTile(icon: Icons.receipt_outlined, label: 'Transactions', onTap: () => context.push('/finance/transactions')),
-              _MenuTile(icon: Icons.list_alt_outlined, label: 'Ledger', onTap: () => context.push('/finance/ledger')),
-              _MenuTile(icon: Icons.percent_outlined, label: 'Commission rates', onTap: () => context.push('/finance/commission-rates')),
-              _MenuTile(icon: Icons.summarize_outlined, label: 'Sales report', onTap: () => context.push('/finance/sales-report')),
-              _MenuTile(icon: Icons.account_balance_outlined, label: 'Bank accounts', onTap: () => context.push('/finance/bank-accounts')),
+              _MenuTile(icon: Icons.payments_outlined, label: l10n.payouts, onTap: () => context.push('/finance/payouts')),
+              _MenuTile(icon: Icons.receipt_outlined, label: l10n.transactions, onTap: () => context.push('/finance/transactions')),
+              _MenuTile(icon: Icons.list_alt_outlined, label: l10n.ledger, onTap: () => context.push('/finance/ledger')),
+              _MenuTile(icon: Icons.percent_outlined, label: l10n.commissionRates, onTap: () => context.push('/finance/commission-rates')),
+              _MenuTile(icon: Icons.summarize_outlined, label: l10n.salesReport, onTap: () => context.push('/finance/sales-report')),
+              _MenuTile(icon: Icons.account_balance_outlined, label: l10n.bankAccounts, onTap: () => context.push('/finance/bank-accounts')),
             ],
           ),
         ),

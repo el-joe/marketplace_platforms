@@ -183,7 +183,7 @@
                             {{ __('partner.bank_accounts.holder_name_label') }} <span class="text-red-500">*</span>
                         </label>
                         <input type="text" name="account_holder_name" required
-                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                placeholder="{{ __('partner.bank_accounts.holder_placeholder') }}">
                     </div>
                     <div>
@@ -191,13 +191,13 @@
                             {{ __('partner.bank_accounts.bank_name_label') }} <span class="text-red-500">*</span>
                         </label>
                         <input type="text" name="bank_name" required
-                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                placeholder="{{ __('partner.bank_accounts.bank_name_placeholder') }}">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.bank_accounts.branch_label') }}</label>
                         <input type="text" name="branch"
-                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                placeholder="{{ __('partner.bank_accounts.branch_placeholder') }}">
                     </div>
                     <div class="sm:col-span-2">
@@ -205,13 +205,13 @@
                             IBAN <span class="text-red-500">*</span>
                         </label>
                         <input type="text" name="iban" required maxlength="34" dir="ltr"
-                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                placeholder="{{ __('partner.bank_accounts.iban_placeholder') }}">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.bank_accounts.swift_label') }}</label>
                         <input type="text" name="swift_code" maxlength="11" dir="ltr"
-                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                               class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                placeholder="RJHISARI">
                     </div>
                     <div>
@@ -219,7 +219,7 @@
                             {{ __('partner.bank_accounts.currency') }} <span class="text-red-500">*</span>
                         </label>
                         <select name="currency" required
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <option value="">{{ __('partner.bank_accounts.currency_select') }}</option>
                             @foreach(\App\Models\Currency::where('is_active', true)->orderBy('code')->get() as $cur)
                                 <option value="{{ $cur->code }}">{{ $cur->code }}{{ $cur->name ? ' — ' . $cur->name : '' }}</option>
@@ -231,7 +231,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.profile.change_request_reason') }}</label>
                     <textarea name="note" rows="2"
-                              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"></textarea>
+                              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"></textarea>
                 </div>
 
                 <div id="account-form-error" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-3"></div>

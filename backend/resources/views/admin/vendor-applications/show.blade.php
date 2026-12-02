@@ -164,7 +164,7 @@
                                             @endif
                                         </td>
                                         <td class="py-2 pr-3 text-gray-500 text-xs">
-                                            {{ $doc->expires_at ? admin_tz($doc->expires_at)?->format('d M Y') : '—' }}
+                                            {{ $doc->expires_at ? admin_tz($doc->expires_at)?->translatedFormat('d M Y') : '—' }}
                                             @if($doc->isExpired())
                                                 <span class="text-red-500 ml-1">{{ __('admin.vendor_applications.expired_suffix') }}</span>
                                             @endif
@@ -173,7 +173,7 @@
                                             @if($doc->verifiedByAdmin)
                                                 {{ $doc->verifiedByAdmin->name }}
                                                 @if($doc->verified_at)
-                                                    <br><span class="text-gray-400">{{ admin_tz($doc->verified_at)?->format('d M Y') }}</span>
+                                                    <br><span class="text-gray-400">{{ admin_tz($doc->verified_at)?->translatedFormat('d M Y') }}</span>
                                                 @endif
                                             @else
                                                 —

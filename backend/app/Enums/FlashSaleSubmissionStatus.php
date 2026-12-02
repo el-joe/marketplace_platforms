@@ -13,6 +13,8 @@ enum FlashSaleSubmissionStatus: string
     case UnderReview = 'under_review';
     case Approved = 'approved';
     case Live = 'live';
+    /** Legacy alias of Live written by the old TransitionFlashSaleStatusJob; still read as selling. */
+    case Active = 'active';
     case SoldOut = 'sold_out';
     case Rejected = 'rejected';
     case Withdrawn = 'withdrawn';

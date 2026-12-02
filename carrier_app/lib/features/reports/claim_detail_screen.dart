@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/money_formatter.dart';
@@ -20,13 +22,14 @@ class ClaimDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final claimAsync = ref.watch(claimDetailProvider(claimId));
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Claim Details')),
+      appBar: AppBar(title: Text(l10n.claimDetails)),
       body: claimAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load claim.',
+          message: e is ApiException ? e.message : l10n.claimLoadFailed,
           onRetry: () => ref.invalidate(claimDetailProvider(claimId)),
         ),
         data: (payload) {
@@ -50,10 +53,10 @@ class ClaimDetailScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    if (claim.claimType != null) Text('Type: ${claim.claimType}'),
-                    if (claim.deliveryAgent != null) Text('Agent: ${claim.deliveryAgent!.name}'),
-                    if (claim.shipment?.trackingNumber != null) Text('Tracking: ${claim.shipment!.trackingNumber}'),
-                    Text('Created: ${DateFormatter.dateTime(claim.createdAt)}'),
+                    if (claim.claimType != null) Text(l10n.claimTypeLabel(claimTypeLabel(l10n, claim.claimType!))),
+                    if (claim.deliveryAgent != null) Text(l10n.agentLabel(claim.deliveryAgent!.name ?? '-')),
+                    if (claim.shipment?.trackingNumber != null) Text(l10n.trackingLabel(claim.shipment!.trackingNumber!)),
+                    Text(l10n.createdLabel(DateFormatter.dateTime(claim.createdAt))),
                   ],
                 ),
               ),
@@ -62,10 +65,10 @@ class ClaimDetailScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Amounts', style: TextStyle(fontWeight: FontWeight.w600)),
+                    Text(l10n.amounts, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
-                    Text('Claimed: ${MoneyFormatter.format(claim.claimedAmount ?? 0, currency)}'),
-                    Text('Compensated: ${MoneyFormatter.format(claim.compensatedAmount ?? 0, currency)}'),
+                    Text(l10n.claimedLabel(MoneyFormatter.format(claim.claimedAmount ?? 0, currency))),
+                    Text(l10n.compensatedLabel(MoneyFormatter.format(claim.compensatedAmount ?? 0, currency))),
                   ],
                 ),
               ),
@@ -75,7 +78,7 @@ class ClaimDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Description', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(l10n.description, style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       Text(claim.description!, style: const TextStyle(color: AppTheme.textSecondary)),
                     ],
@@ -88,12 +91,12 @@ class ClaimDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Resolution', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(l10n.resolution, style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       Text(claim.resolutionNotes!, style: const TextStyle(color: AppTheme.textSecondary)),
                       if (claim.resolvedAt != null) ...[
                         const SizedBox(height: 4),
-                        Text('Resolved: ${DateFormatter.dateTime(claim.resolvedAt)}',
+                        Text(l10n.resolvedLabel(DateFormatter.dateTime(claim.resolvedAt)),
                             style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                       ],
                     ],

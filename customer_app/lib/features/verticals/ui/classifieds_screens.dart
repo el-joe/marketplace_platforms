@@ -14,6 +14,7 @@ import '../../auth/providers/auth_controller.dart';
 import '../../home/ui/home_header.dart';
 import '../data/vertical_models.dart';
 import '../data/verticals_repository.dart';
+import 'classifieds_map_view.dart';
 import 'vertical_auth.dart';
 import 'vertical_widgets.dart';
 
@@ -249,6 +250,7 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
   Object? _error;
   bool _loading = false;
   final _scroll = ScrollController();
+  final _search = TextEditingController();
 
   @override
   void initState() {
@@ -262,7 +264,14 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _search.dispose();
     super.dispose();
+  }
+
+  /// Search inside this section (`/search?source_type=classified`).
+  void _runSearch(String text, String? sectionId) {
+    final t = text.trim();
+    _setQuery(t.isEmpty ? _query.copyWith(clearSearch: true) : _query.copyWith(q: t, sectionId: sectionId));
   }
 
   Future<void> _load({bool more = false}) async {
@@ -337,7 +346,15 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
     if (!ok) {
       _setQuery(_query.copyWith(clearPrice: true));
     } else {
-      _setQuery(AdQuery(section: _query.section, purpose: _query.purpose, cityId: _query.cityId, minPrice: num.tryParse(min.text), maxPrice: num.tryParse(max.text)));
+      _setQuery(AdQuery(
+        section: _query.section,
+        purpose: _query.purpose,
+        cityId: _query.cityId,
+        minPrice: num.tryParse(min.text),
+        maxPrice: num.tryParse(max.text),
+        q: _query.q,
+        sectionId: _query.sectionId,
+      ));
     }
   }
 
@@ -364,7 +381,20 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
           child: Column(children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: NawySearchBar(id: 'classifieds.list.title', hint: title, onTap: () {}, onBack: () => verticalBack(context)),
+              child: NawySearchBar(
+                id: 'classifieds.list.title',
+                // The search endpoint matches one section id exactly, so a
+                // section with sub-sections searches all classifieds.
+                hint: current == null || current.children.isNotEmpty ? l10n.clsSearchHint : l10n.clsSearchIn(title),
+                controller: _search,
+                showClear: _search.text.isNotEmpty,
+                onChanged: (v) {
+                  setState(() {});
+                  if (v.isEmpty && _query.isSearch) _runSearch('', null);
+                },
+                onSubmitted: (v) => _runSearch(v, current == null || current.children.isNotEmpty ? null : current.id),
+                onBack: () => verticalBack(context),
+              ),
             ),
             const SizedBox(height: 4),
             ChipStrip(children: [
@@ -382,7 +412,9 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
                 selected: _query.purpose == 'sale',
                 onTap: () => _setQuery(_query.purpose == 'sale' ? _query.copyWith(clearPurpose: true) : _query.copyWith(purpose: 'sale')),
               ),
-              NawyChip(id: 'classifieds.filter.city', label: cityName, type: NawyChipType.dropdown, selected: _query.cityId != null, onTap: _pickCity),
+              // The search endpoint has no city filter.
+              if (!_query.isSearch)
+                NawyChip(id: 'classifieds.filter.city', label: cityName, type: NawyChipType.dropdown, selected: _query.cityId != null, onTap: _pickCity),
               NawyChip(id: 'classifieds.filter.price', label: l10n.clsPrice, type: NawyChipType.dropdown, selected: _query.minPrice != null || _query.maxPrice != null, onTap: _pickPrice),
               NawyChip(id: 'classifieds.filter.map', label: l10n.clsMap, onTap: () => context.push(Routes.classifiedsMapFor(current?.slug))),
               for (final child in current?.children ?? const <ClassifiedSection>[])
@@ -397,12 +429,14 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
 
   Widget _list(BuildContext context) {
     final l10n = context.l10n;
+    // The search endpoint ignores rent/sale; filter those results here.
+    final items = _query.isSearch && _query.purpose != null ? _items.where((a) => a.purpose == _query.purpose).toList() : _items;
     if (_items.isEmpty && _loading) {
       return ListView(padding: const EdgeInsets.all(16), children: const [Skeleton(type: SkeletonType.banner), SizedBox(height: 12), Skeleton(type: SkeletonType.banner)]);
     }
     if (_items.isEmpty && _error != null) return ErrorState(error: _error!, onRetry: _load);
-    if (_items.isEmpty) {
-      final filtered = _query.purpose != null || _query.cityId != null || _query.minPrice != null || _query.maxPrice != null;
+    if (items.isEmpty && !(_last?.hasMore ?? false)) {
+      final filtered = _query.purpose != null || _query.cityId != null || _query.minPrice != null || _query.maxPrice != null || _query.isSearch;
       return ListView(children: [
         const SizedBox(height: 32),
         EmptyState(
@@ -411,7 +445,12 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
           body: l10n.clsNoAdsBody,
           ctaLabel: filtered ? l10n.clsClearFilters : null,
           ctaId: 'classifieds.empty.clear',
-          onCta: filtered ? () => _setQuery(AdQuery(section: _query.section)) : null,
+          onCta: filtered
+              ? () {
+                  _search.clear();
+                  _setQuery(AdQuery(section: _query.section));
+                }
+              : null,
         ),
       ]);
     }
@@ -420,11 +459,11 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
       child: ListView.separated(
         controller: _scroll,
         padding: const EdgeInsets.all(16),
-        itemCount: _items.length + (_last?.hasMore ?? false ? 1 : 0),
+        itemCount: items.length + (_last?.hasMore ?? false ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
-          if (i >= _items.length) return const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()));
-          final ad = _items[i];
+          if (i >= items.length) return const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()));
+          final ad = items[i];
           return AdCard(ad: ad, imageHeight: 170, onTap: () => context.push(Routes.classified(ad.number)));
         },
       ),
@@ -432,7 +471,7 @@ class _ClassifiedListScreenState extends ConsumerState<ClassifiedListScreen> {
   }
 }
 
-// ───────────────────────── Map (no key → coming soon + list) ─────────────────────────
+// ───────────────────────── Map (Google map when a key is set, else list) ─────────────────────────
 
 class ClassifiedsMapScreen extends ConsumerWidget {
   const ClassifiedsMapScreen({super.key, this.section});
@@ -443,54 +482,87 @@ class ClassifiedsMapScreen extends ConsumerWidget {
     final c = context.colors;
     final l10n = context.l10n;
     final pins = ref.watch(adPinsProvider(section));
+    // A failed settings call just means no map: the list still works.
+    final key = ClassifiedsMapView.supported ? ref.watch(mapsKeyProvider).value : null;
     return Scaffold(
       backgroundColor: c.bgCanvas,
       appBar: verticalAppBar(context, l10n.clsMap, backId: 'classifieds.map.back'),
       body: AsyncValueView<List<ClassifiedPin>>(
         value: pins,
         onRetry: () => ref.invalidate(adPinsProvider(section)),
-        builder: (list) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TestId(
-              id: 'classifieds.map.soon',
-              child: Container(
-                height: 180,
-                decoration: BoxDecoration(color: c.brandPrimarySubtle, borderRadius: BorderRadius.circular(NawyRadius.xl)),
-                padding: const EdgeInsets.all(16),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(LucideIcons.map, size: 40, color: c.iconBrand),
-                  const SizedBox(height: 8),
-                  Text(l10n.clsMapSoonTitle, style: NawyText.titleSm.copyWith(color: c.textPrimary), textAlign: TextAlign.center),
-                  const SizedBox(height: 4),
-                  Text(l10n.clsMapSoonBody(list.length), style: NawyText.bodySm.copyWith(color: c.textSecondary), textAlign: TextAlign.center),
-                ]),
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (final p in list)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+        builder: (list) {
+          final tiles = [for (final p in list) _PinTile(pin: p)];
+          if (key != null && list.isNotEmpty) {
+            return Column(children: [
+              Expanded(
+                flex: 3,
                 child: TestId(
-                  id: 'classifieds.pin.${p.number}',
-                  child: Material(
-                    color: c.bgSurface,
-                    borderRadius: BorderRadius.circular(NawyRadius.lg),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      onTap: () => context.push(Routes.classified(p.number)),
-                      leading: ClipRRect(borderRadius: BorderRadius.circular(8), child: NawyNetworkImage(url: p.thumbnail, width: 56, height: 56, fit: BoxFit.cover)),
-                      title: Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: NawyText.bodyMdStrong),
-                      subtitle: Row(children: [
-                        VPrice(p.price, p.currency, style: NawyText.bodySmStrong),
-                        Text('  ${p.lat.toStringAsFixed(3)}, ${p.lng.toStringAsFixed(3)}', style: NawyText.caption.copyWith(color: c.textTertiary)),
-                      ]),
-                      trailing: Icon(LucideIcons.mapPin, color: c.iconBrand),
-                    ),
+                  id: 'classifieds.map.view',
+                  child: ClassifiedsMapView(
+                    apiKey: key,
+                    pins: list,
+                    language: context.lang,
+                    onOpen: (n) => context.push(Routes.classified(n)),
                   ),
                 ),
               ),
-          ],
+              Expanded(flex: 2, child: ListView(padding: const EdgeInsets.all(16), children: tiles)),
+            ]);
+          }
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              TestId(
+                id: 'classifieds.map.soon',
+                child: Container(
+                  height: 180,
+                  decoration: BoxDecoration(color: c.brandPrimarySubtle, borderRadius: BorderRadius.circular(NawyRadius.xl)),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Icon(LucideIcons.map, size: 40, color: c.iconBrand),
+                    const SizedBox(height: 8),
+                    Text(l10n.clsMapSoonTitle, style: NawyText.titleSm.copyWith(color: c.textPrimary), textAlign: TextAlign.center),
+                    const SizedBox(height: 4),
+                    Text(l10n.clsMapSoonBody(list.length), style: NawyText.bodySm.copyWith(color: c.textSecondary), textAlign: TextAlign.center),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...tiles,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PinTile extends StatelessWidget {
+  const _PinTile({required this.pin});
+  final ClassifiedPin pin;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final p = pin;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TestId(
+        id: 'classifieds.pin.${p.number}',
+        child: Material(
+          color: c.bgSurface,
+          borderRadius: BorderRadius.circular(NawyRadius.lg),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            onTap: () => context.push(Routes.classified(p.number)),
+            leading: ClipRRect(borderRadius: BorderRadius.circular(8), child: NawyNetworkImage(url: p.thumbnail, width: 56, height: 56, fit: BoxFit.cover)),
+            title: Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: NawyText.bodyMdStrong),
+            subtitle: Row(children: [
+              VPrice(p.price, p.currency, style: NawyText.bodySmStrong),
+              Text('  ${p.lat.toStringAsFixed(3)}, ${p.lng.toStringAsFixed(3)}', style: NawyText.caption.copyWith(color: c.textTertiary)),
+            ]),
+            trailing: Icon(LucideIcons.mapPin, color: c.iconBrand),
+          ),
         ),
       ),
     );

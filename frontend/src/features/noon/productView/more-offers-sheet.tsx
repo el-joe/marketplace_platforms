@@ -52,7 +52,7 @@ const MoreOffersSheet = ({
               />
               <div>
                 <p className="text-xs">
-                  {productData.product.brand.name[locale]}
+                  {productData.product.brand?.name[locale]}
                 </p>
                 <p className="text-black ">
                   {productData.product.name[locale]}

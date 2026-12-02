@@ -16,6 +16,6 @@
     <form method="POST" action="{{ route('marketer.conversations.store') }}">@csrf
         <input type="hidden" name="inquiry_id" value="{{ $inquiry->id }}">
         <button class="px-4 py-2 bg-teal-600 text-white rounded-lg text-xs">{{ __('marketer.start_conversation') }}</button></form>
-    <a href="{{ route('marketer.classified-inquiries.index') }}" class="text-blue-600 text-xs">{{ __('marketer.back') }}</a>
+    <a href="{{ route('marketer.classified-inquiries.index') }}" class="text-primary-700 text-xs">{{ __('marketer.back') }}</a>
 </div>
 @endsection

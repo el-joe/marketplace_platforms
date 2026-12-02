@@ -19,12 +19,27 @@ class AccountRepository {
   Future<Profile> updateProfile(ProfileInput input) => _api.put('/profile', body: input.toJson(), parse: (d) => Profile.fromJson(asMap(d) ?? const {}));
   Future<void> deleteAccount() => _api.delete<void>('/profile', parse: (_) {});
 
+  /// Multipart `avatar` (jpg/png/webp/heic ≤5 MB); stored as AVIF server-side.
+  Future<Profile> uploadAvatar(UploadFile file) => _api.post(
+    '/profile/avatar',
+    body: FormData.fromMap({'avatar': MultipartFile.fromBytes(file.bytes, filename: file.name)}),
+    parse: (d) => Profile.fromJson(asMap(d) ?? const {}),
+  );
+
   // Addresses (list/create/update come from CheckoutRepository; these are account-only)
   Future<void> setDefaultAddress(int id) => _api.put<void>('/addresses/$id/set-default', parse: (_) {});
 
   // Wallet & payments
   Future<Wallet> wallet() => _api.get('/wallet', parse: (d) => Wallet.fromJson(asMap(d) ?? const {}));
   Future<Paginated<WalletTx>> walletTransactions({int page = 1}) => _api.getPage('/wallet/transactions', page: page, item: WalletTx.fromJson);
+
+  /// `POST /wallet/withdrawal` → 201: a bank-transfer request the admin team
+  /// reviews (the minimum amount and balance checks are the API's).
+  Future<void> requestWithdrawal({required num amount, required String bankName, required String iban}) => _api.post(
+        '/wallet/withdrawal',
+        body: {'amount': amount, 'bank_name': bankName.trim(), 'bank_iban': iban.replaceAll(' ', '').toUpperCase()},
+        parse: (_) {},
+      );
   Future<Paginated<PaymentRecord>> paymentHistory({int page = 1}) => _api.getPage('/payment-history', page: page, item: PaymentRecord.fromJson);
 
   // Gift cards

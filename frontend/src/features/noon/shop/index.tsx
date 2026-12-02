@@ -3,6 +3,7 @@ import Pagination from "@/src/components/shared/pagination";
 import ShopToolbar from "@/src/features/noon/shop/search-header/search-toolbar";
 import { Product } from "@/types/globals";
 import { DynamicLayout } from "@/src/components/shared/page-builder";
+import { toRenderableSections } from "@/src/components/shared/page-builder/helpers/to-renderable-sections";
 import { PageBuilder } from "@/src/components/shared/page-builder/types";
 import { PlacementBanner } from "@/src/components/shared/placement-banner";
 import { PlacementBanner as PlacementBannerType } from "@/src/types/placement-banner";
@@ -38,7 +39,7 @@ export default async function Shop({
   const t = await getTranslations("shop");
   return (
     <>
-      {pageBuilderData?.sections.map((e) => (
+      {toRenderableSections(pageBuilderData).map((e) => (
         <DynamicLayout key={e.id} section={e} />
       ))}
 

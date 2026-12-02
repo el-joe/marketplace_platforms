@@ -35,4 +35,17 @@ class VendorContractAcceptanceController extends Controller
 
         return view('admin.vendors.contracts.index', compact('vendor', 'contracts', 'enrollments', 'marketerContracts'));
     }
+
+    /**
+     * The exact text of one signed contract version (frozen at signing), opened on demand
+     * from the vendor's signature history instead of being shown inline.
+     */
+    public function show(Vendor $vendor, VendorContract $contract): View
+    {
+        abort_unless($contract->vendor_id === $vendor->id, 404);
+
+        $contract->load(['contractTemplate', 'signedByVendorAdmin:id,name']);
+
+        return view('admin.vendors.contracts.show', compact('vendor', 'contract'));
+    }
 }

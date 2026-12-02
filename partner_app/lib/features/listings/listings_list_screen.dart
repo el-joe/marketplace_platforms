@@ -13,6 +13,7 @@ import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'listings_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class ListingsListScreen extends ConsumerWidget {
   const ListingsListScreen({super.key});
@@ -24,7 +25,7 @@ class ListingsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Listings'),
+        title: Text(context.l10n.listings),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: Column(
@@ -33,7 +34,7 @@ class ListingsListScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(12),
             child: TextField(
               style: const TextStyle(color: AppTheme.textPrimary),
-              decoration: const InputDecoration(hintText: 'Search listings', prefixIcon: Icon(Icons.search), isDense: true),
+              decoration: InputDecoration(hintText: context.l10n.searchListings, prefixIcon: const Icon(Icons.search), isDense: true),
               onSubmitted: (v) =>
                   ref.read(listingsFilterProvider.notifier).state = ListingsFilter(status: filter.status, search: v),
             ),
@@ -42,15 +43,15 @@ class ListingsListScreen extends ConsumerWidget {
             child: listingsAsync.when(
               loading: () => const LoadingView(),
               error: (e, _) => ErrorView(
-                message: e is ApiException ? e.message : 'Failed to load listings.',
+                message: e is ApiException ? e.message : context.l10n.listingsLoadFailed,
                 onRetry: () => ref.read(listingsProvider.notifier).refresh(),
               ),
               data: (paginated) => RefreshIndicator(
                 onRefresh: () => ref.read(listingsProvider.notifier).refresh(),
                 child: paginated.items.isEmpty
-                    ? ListView(children: const [
-                        SizedBox(height: 120),
-                        EmptyState(message: 'No listings found.', icon: Icons.inventory_2_outlined),
+                    ? ListView(children: [
+                        const SizedBox(height: 120),
+                        EmptyState(message: context.l10n.noListingsFound, icon: Icons.inventory_2_outlined),
                       ])
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -84,14 +85,14 @@ class ListingsListScreen extends ConsumerWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('${l['product_name_en'] ?? l['vendor_sku'] ?? 'Listing'}',
+                                      Text(context.field(l, 'product_name') ?? '${l['vendor_sku'] ?? context.l10n.listing}',
                                           maxLines: 1, overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontWeight: FontWeight.w600)),
                                       const SizedBox(height: 4),
                                       Text(MoneyFormatter.format(l['price'] as num?, l['currency'] as String?),
                                           style: const TextStyle(color: AppTheme.success)),
                                       const SizedBox(height: 2),
-                                      Text('${l['total_sold'] ?? 0} sold', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                                      Text(context.l10n.soldCount(l['total_sold'] ?? 0), style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                     ],
                                   ),
                                 ),

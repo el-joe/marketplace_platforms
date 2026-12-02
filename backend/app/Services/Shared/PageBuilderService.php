@@ -2,6 +2,7 @@
 
 namespace App\Services\Shared;
 
+use App\Services\PageBuilder\QuickEntriesBlock;
 use App\Enums\VendorGlobalStatus;
 use App\Enums\VendorListingStatus;
 use App\Models\AdminListing;
@@ -18,6 +19,7 @@ use App\Models\Product;
 use App\Models\ProductCountrySetting;
 use App\Models\VendorListing;
 use App\Services\Ads\PaidAdInjector;
+use App\Services\BannerService;
 use App\Services\Customer\CategoryService;
 use App\Services\Customer\ListingQueryService;
 use App\Services\Customer\PromoBadgeResolver;
@@ -388,27 +390,33 @@ class PageBuilderService
             $banner = $this->bannersById[$b->config['banner_id']] ?? null;
 
             if ($banner) {
-                $desktopImageEn = $banner->files->firstWhere('file_type', 'banner_desktop_en');
-                $desktopImageAr = $banner->files->firstWhere('file_type', 'banner_desktop_ar');
-                $mobileImageEn = $banner->files->firstWhere('file_type', 'banner_mobile_en');
-                $mobileImageAr = $banner->files->firstWhere('file_type', 'banner_mobile_ar');
+                // Same resolution as placement banners: locale x device fallbacks plus the
+                // banner's device targeting ("all" → both, "mobile" → mobile only, ...). A banner
+                // with only a mobile (or only a desktop) upload still shows on every device it
+                // targets; a device it does not target gets null so the storefront hides it there.
+                $urls = app(BannerService::class)->resolvedImageUrls($banner);
 
-                if ($desktopImageEn || $desktopImageAr) {
+                if (array_filter($urls)) {
                     $data['banner'] = [
                         'image_url' => [
-                            'en' => $desktopImageEn?->full_path,
-                            'ar' => $desktopImageAr?->full_path ?? $desktopImageEn?->full_path,
+                            'en' => $urls['desktop_image_url'],
+                            'ar' => $urls['desktop_image_url_ar'],
                         ],
                         'mobile_image_url' => [
-                            'en' => $mobileImageEn?->full_path,
-                            'ar' => $mobileImageAr?->full_path ?? $mobileImageEn?->full_path,
+                            'en' => $urls['mobile_image_url'],
+                            'ar' => $urls['mobile_image_url_ar'],
                         ],
+                        'device_target' => $banner->device_target?->value,
                         'link_url' => $banner->cta_url,
                         'link_type' => $banner->link_type?->value,
                         'link_reference_id' => $banner->link_reference_id,
+                        'title' => ['ar' => $banner->title_ar, 'en' => $banner->title_en],
+                        'subtitle' => ['ar' => $banner->subtitle_ar, 'en' => $banner->subtitle_en],
+                        'cta_label' => ['ar' => $banner->cta_label_ar, 'en' => $banner->cta_label_en],
+                        // Alt text falls back to the admin's internal banner name.
                         'alt_text' => [
-                            'ar' => $banner->title_ar,
-                            'en' => $banner->title_en,
+                            'ar' => $banner->title_ar ?: $banner->title_en ?: $banner->name,
+                            'en' => $banner->title_en ?: $banner->title_ar ?: $banner->name,
                         ],
                         'aspect_ratio' => $b->config['aspect_ratio'] ?? '4:1',
                         'mobile_aspect_ratio' => $b->config['mobile_aspect_ratio'] ?? '2:1',
@@ -650,6 +658,10 @@ class PageBuilderService
             $data['size_preset'] = $cfg['size_preset'] ?? 'medium';
             $data['aspect_ratio'] = $cfg['aspect_ratio'] ?? '';
             $data['items'] = $items;
+        }
+
+        if ($b->block_type === QuickEntriesBlock::CODE) {
+            $data = array_merge($data, app(QuickEntriesBlock::class)->resolve($b->config ?? [], $country));
         }
 
         if ($b->block_type === 'promo_tiles') {

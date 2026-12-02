@@ -126,7 +126,7 @@ export default function ClassifiedHeaderDetails({
   };
 
   return (
-    <div className="w-full bg-white pt-4 pb-2 border-b border-gray-100">
+    <div className="w-full bg-white pt-4">
       {listing.exclusiveContract && (
         <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-700">
           <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
@@ -150,20 +150,18 @@ export default function ClassifiedHeaderDetails({
       <div className="flex flex-wrap items-center justify-between gap-3 mb-2.5">
         {/* Left: Price and notification link */}
         <div className="flex items-baseline flex-wrap gap-2.5 sm:gap-3">
-          <div className="text-2xl sm:text-3xl font-extrabold text-red-600 tracking-tight">
+          <div className="text-2xl sm:text-3xl font-extrabold text-brand-800 tracking-tight tabular-nums">
             {listing.price.toLocaleString()} {listing.currency}
           </div>
           <button
             onClick={() => setIsNotified(!isNotified)}
-            className="text-xs sm:text-sm text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1 font-medium transition-colors"
+            className="text-xs sm:text-sm text-brand-600 hover:text-brand-700 hover:underline flex items-center gap-1 font-medium transition-colors"
           >
             <Bell
-              className={`w-3.5 h-3.5 ${isNotified ? "fill-blue-600" : ""}`}
+              className={`w-3.5 h-3.5 ${isNotified ? "fill-brand-600" : ""}`}
             />
             <span>
-              {isNotified
-                ? "Alert set for price drops"
-                : "Notify me if price drops"}
+              {isNotified ? t("priceDropAlertSet") : t("notifyPriceDrop")}
             </span>
           </button>
         </div>
@@ -172,7 +170,9 @@ export default function ClassifiedHeaderDetails({
         <div className="flex items-center gap-3">
           <Button
             onClick={toggleFavorite}
-            className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-700 hover:text-red-500 transition-colors py-1 px-2 rounded-lg hover:bg-gray-50"
+            aria-label={t("favorite")}
+            aria-pressed={isFavorite}
+            className="flex size-9 items-center justify-center rounded-full border border-border-color bg-white p-0 text-gray-700 transition-colors hover:bg-red-50 hover:text-red-500"
           >
             <Heart
               className={`w-4 h-4 transition-colors ${
@@ -183,14 +183,14 @@ export default function ClassifiedHeaderDetails({
 
           <Button
             onClick={handleShare}
-            className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-700 hover:text-blue-600 transition-colors py-1 px-2 rounded-lg hover:bg-gray-50"
+            className="flex h-9 items-center gap-1.5 rounded-full border border-border-color bg-white px-3 text-xs sm:text-sm font-semibold text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700"
           >
             {copied ? (
               <Check className="w-4 h-4 text-emerald-600" />
             ) : (
               <Share2 className="w-4 h-4 text-gray-600" />
             )}
-            <span>{copied ? "Link Copied!" : "Share"}</span>
+            <span>{copied ? t("linkCopied") : t("share")}</span>
           </Button>
         </div>
       </div>
@@ -211,8 +211,8 @@ export default function ClassifiedHeaderDetails({
           <Star className="w-3 h-3 fill-white text-white" />
           <span>{listing.rating.toFixed(1)}</span>
         </div>
-        <button className="text-xs sm:text-sm text-gray-700 hover:text-blue-600 font-medium flex items-center hover:underline">
-          <span>{listing.reviewsCount} Reviews</span>
+        <button className="text-xs sm:text-sm text-gray-700 hover:text-brand-600 font-medium flex items-center hover:underline">
+          <span>{t("reviewsCount", { count: listing.reviewsCount })}</span>
           <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
         </button>
       </div>
@@ -222,7 +222,7 @@ export default function ClassifiedHeaderDetails({
         {listing.quickSpecs.map((spec, i) => (
           <div
             key={i}
-            className="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded border border-gray-100"
+            className="flex items-center gap-1.5 rounded-lg bg-gray-2 px-2.5 py-1.5"
           >
             {getSpecIcon(spec.type)}
             <span className="font-medium text-gray-800">{spec.label}</span>

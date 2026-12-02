@@ -5,10 +5,10 @@ namespace App\Services;
 use App\Jobs\CreateProductCountrySettingsJob;
 use App\Jobs\ReviewProductJob;
 use App\Models\Product;
-use App\Models\ProductCountrySetting;
 use App\Models\ProductImage;
 use App\Models\ProductImageHash;
 use App\Models\ProductVariant;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -28,12 +28,12 @@ class ProductService
         ]));
 
         // Create one default variant when product has no variant matrix
-        if (!($data['has_variants'] ?? false)) {
+        if (! ($data['has_variants'] ?? false)) {
             $variantData = $data['variants'][0] ?? [];
             ProductVariant::create([
                 'id' => (string) Str::uuid(),
                 'product_id' => $product->id,
-                'sku' => $variantData['sku'] ?: 'SKU-' . strtoupper(Str::random(8)),
+                'sku' => $variantData['sku'] ?: 'SKU-'.strtoupper(Str::random(8)),
                 'barcode' => $variantData['barcode'] ?? null,
                 'weight_grams' => isset($variantData['weight_grams']) ? (int) $variantData['weight_grams'] : null,
                 'length_cm' => isset($variantData['length_cm']) ? (float) $variantData['length_cm'] : null,
@@ -60,6 +60,7 @@ class ProductService
         }
 
         $product->update($data);
+
         return $product->fresh();
     }
 
@@ -123,7 +124,7 @@ class ProductService
     public function checkGtinDuplicate(string $gtin, ?string $exceptId = null): ?Product
     {
         return Product::where('gtin', $gtin)
-            ->when($exceptId, fn($q) => $q->where('id', '!=', $exceptId))
+            ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))
             ->whereNull('deleted_at')
             ->first();
     }
@@ -132,7 +133,8 @@ class ProductService
 
     public function uploadImage(Product $product, UploadedFile $file): ProductImage
     {
-        $path = $file->store("products/{$product->id}/images", 'public');
+        $stored = app(ImageOptimizer::class)->storeUpload($file, "products/{$product->id}/images", 'product');
+        $path = $stored->path;
         $md5 = md5_file($file->getRealPath());
 
         // Perceptual hash (simple average hash if GD available)
@@ -145,14 +147,14 @@ class ProductService
         }
 
         $position = ProductImage::where('product_id', $product->id)->max('position') + 1;
-        $isPrimary = !ProductImage::where('product_id', $product->id)->where('is_primary', true)->exists();
+        $isPrimary = ! ProductImage::where('product_id', $product->id)->where('is_primary', true)->exists();
 
         $image = ProductImage::create([
             'product_id' => $product->id,
             'path' => $path,
             'disk' => 'public',
-            'mime_type' => $file->getMimeType(),
-            'size_bytes' => $file->getSize(),
+            'mime_type' => $stored->mimeType,
+            'size_bytes' => $stored->size,
             'position' => $position,
             'is_primary' => $isPrimary,
         ]);
@@ -190,8 +192,9 @@ class ProductService
         $base = $slug;
         $i = 1;
         while (DB::table('products')->where('slug', $slug)->exists()) {
-            $slug = $base . '-' . $i++;
+            $slug = $base.'-'.$i++;
         }
+
         return $slug;
     }
 
@@ -207,18 +210,20 @@ class ProductService
             }
             $result = $tmp;
         }
+
         return $result;
     }
 
     private function computePerceptualHash(string $path): ?string
     {
-        if (!function_exists('imagecreatefromjpeg') || !function_exists('imagescale')) {
+        if (! function_exists('imagecreatefromjpeg') || ! function_exists('imagescale')) {
             return null;
         }
         try {
             $img = @imagecreatefromstring(file_get_contents($path));
-            if (!$img)
+            if (! $img) {
                 return null;
+            }
             $small = imagescale($img, 8, 8, IMG_BICUBIC);
             imagedestroy($img);
             $gray = [];
@@ -240,6 +245,7 @@ class ProductService
             foreach ($gray as $lum) {
                 $hash .= $lum >= $avg ? '1' : '0';
             }
+
             return base_convert($hash, 2, 16);
         } catch (\Throwable) {
             return null;

@@ -71,13 +71,13 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b border-gray-100">
                         <tr class="text-xs text-gray-500 uppercase">
-                            <th class="text-right py-3 px-5 font-medium">{{ __('partner.payouts.payout_number') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('partner.payouts.period') }}</th>
+                            <th class="text-start py-3 px-5 font-medium">{{ __('partner.payouts.payout_number') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('partner.payouts.period') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.gross_sales') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.commission') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.net_amount') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('common.status') }}</th>
-                            <th class="py-3 px-4 text-right font-medium">{{ __('common.date') }}</th>
+                            <th class="py-3 px-4 text-start font-medium">{{ __('common.date') }}</th>
                             <th class="py-3 px-4"></th>
                         </tr>
                     </thead>

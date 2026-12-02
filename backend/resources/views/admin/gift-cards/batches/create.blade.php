@@ -3,7 +3,7 @@
 @section('title', __('admin.gift_cards_section.new_batch'))
 
 @section('content')
-    <form method="POST" action="{{ route('admin.gift-cards.batches.store') }}" novalidate
+    <form method="POST" enctype="multipart/form-data" action="{{ route('admin.gift-cards.batches.store') }}" novalidate
           x-data="{
               amount: {{ old('amount', 0) }},
               quantity: {{ old('quantity', 1) }},
@@ -43,6 +43,14 @@
                 <div>
                     <label for="description" class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.gift_cards_section.description') }}</label>
                     <textarea id="description" name="description" rows="3" class="form-textarea">{{ old('description') }}</textarea>
+                </div>
+
+                {{-- M2-19: promotional image (shared by every card in the batch) --}}
+                <div>
+                    <label for="image" class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.gift_cards_section.promo_image') }}</label>
+                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="form-input">
+                    <p class="text-xs text-gray-500 mt-1">{{ __('admin.gift_cards_section.promo_image_hint') }}</p>
+                    @error('image') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">

@@ -46,6 +46,17 @@ export default defineConfig({
       dependencies: ['vendor-setup'],
     },
 
+    // ── Customer storefront (no login) ─────────────────────────────────────
+    // Next.js app; STOREFRONT_URL defaults to a local `next dev` on :3000.
+    {
+      name: 'storefront',
+      testMatch: /storefront\/.*\.spec\.ts/,
+      use: {
+        ...devices['Pixel 7'],
+        baseURL: process.env.STOREFRONT_URL ?? 'http://localhost:3000',
+      },
+    },
+
     // ── Marketer panel ─────────────────────────────────────────────────────
     {
       name: 'marketer-setup',

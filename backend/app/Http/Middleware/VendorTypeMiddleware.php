@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\VendorType;
+use App\Support\ApiLocale;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,7 @@ class VendorTypeMiddleware
 
         if (! $vendorAdmin) {
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+                return response()->json(['success' => false, 'message' => ApiLocale::trans('api.unauthenticated')], 401);
             }
 
             return redirect()->route('partner.login');

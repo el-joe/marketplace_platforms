@@ -5,8 +5,8 @@ namespace App\Traits;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory as WordIOFactory;
+use PhpOffice\PhpWord\PhpWord;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 trait HasExport
@@ -14,22 +14,22 @@ trait HasExport
     /**
      * Stream an Excel (.xlsx) export built from $headers + $rows.
      *
-     * @param  string      $filename  Without extension.
-     * @param  array       $headers   Column headings, in order.
-     * @param  Collection  $rows      Each entry: array or object with toArray(), same key order as $headers.
+     * @param  string  $filename  Without extension.
+     * @param  array  $headers  Column headings, in order.
+     * @param  Collection  $rows  Each entry: array or object with toArray(), same key order as $headers.
      */
     protected function exportExcel(string $filename, array $headers, Collection $rows): StreamedResponse
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $sheet->fromArray($headers, null, 'A1');
-        $sheet->getStyle('A1:' . $sheet->getHighestColumn() . '1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
 
         $rowNumber = 2;
         foreach ($rows as $row) {
             $values = $this->normalizeRow($row);
-            $sheet->fromArray($values, null, 'A' . $rowNumber);
+            $sheet->fromArray($values, null, 'A'.$rowNumber);
             $rowNumber++;
         }
 
@@ -43,7 +43,7 @@ trait HasExport
             $writer->save('php://output');
         }, 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '.xlsx"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'.xlsx"',
             'Cache-Control' => 'max-age=0',
         ]);
     }
@@ -64,7 +64,7 @@ trait HasExport
             fclose($handle);
         }, 200, [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '.csv"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'.csv"',
             'Cache-Control' => 'max-age=0',
         ]);
     }
@@ -75,7 +75,7 @@ trait HasExport
      */
     protected function exportWord(string $filename, string $title, Collection $rows): StreamedResponse
     {
-        $phpWord = new PhpWord();
+        $phpWord = new PhpWord;
         $section = $phpWord->addSection();
         $section->addTitle($title, 1);
 
@@ -84,7 +84,7 @@ trait HasExport
         $first = $this->normalizeRow($rows->first() ?? []);
         $headers = array_keys($first);
 
-        if (!empty($headers)) {
+        if (! empty($headers)) {
             $table->addRow();
             foreach ($headers as $header) {
                 $table->addCell(2000)->addText((string) $header, ['bold' => true]);
@@ -105,7 +105,42 @@ trait HasExport
             $writer->save('php://output');
         }, 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '.docx"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'.docx"',
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    /**
+     * Print-friendly HTML export used as the "PDF" format.
+     *
+     * No PDF library is installed, so this renders a self-contained HTML table
+     * that opens the browser print dialog (window.print()) on load; the user
+     * picks "Save as PDF" there. Same arguments as exportWord(), plus the
+     * optional column headings (falls back to the first row's string keys).
+     *
+     * @param  array<int, string>  $headers
+     */
+    protected function exportPdf(string $filename, string $title, Collection $rows, array $headers = []): StreamedResponse
+    {
+        $normalized = $rows->map(fn ($row) => $this->normalizeRow($row))->values();
+        $first = $normalized->first() ?? [];
+
+        if ($headers === [] && ! array_is_list($first)) {
+            $headers = array_keys($first);
+        }
+
+        $html = view('shared.export-print', [
+            'title' => $title,
+            'filename' => $filename,
+            'headers' => $headers,
+            'rows' => $normalized,
+        ])->render();
+
+        return new StreamedResponse(function () use ($html) {
+            echo $html;
+        }, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Disposition' => 'inline; filename="'.$filename.'.html"',
             'Cache-Control' => 'max-age=0',
         ]);
     }
@@ -124,7 +159,7 @@ trait HasExport
         }
 
         return array_map(
-            fn($v) => is_scalar($v) || $v === null ? $v : (string) $v,
+            fn ($v) => is_scalar($v) || $v === null ? $v : (string) $v,
             $values
         );
     }

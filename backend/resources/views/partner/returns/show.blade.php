@@ -7,7 +7,7 @@
 <script>
     window.RETURN_CONFIG = {
         csrf: '{{ csrf_token() }}',
-        messagesUrl: '/api/vendor/v1/returns/{{ $return->return_number }}/messages',
+        messagesUrl: '{{ route('partner.returns.messages.store', $return->return_number) }}',
         status: '{{ $return->status->value }}',
     };
 </script>

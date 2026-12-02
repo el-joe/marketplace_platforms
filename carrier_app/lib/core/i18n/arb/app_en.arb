@@ -1,0 +1,372 @@
+{
+  "@@locale": "en",
+  "appTitle": "Carrier Portal",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "required": "Required",
+  "minChars8": "Min 8 characters",
+  "unassigned": "Unassigned",
+  "all": "All",
+  "somethingWentWrong": "Something went wrong.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorTimeout": "Connection timed out.",
+  "errorNetwork": "No internet connection.",
+  "noPermission": "You don't have permission to access that page.",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "logout": "Log out",
+  "justNow": "Just now",
+  "minutesAgo": "{count}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navHome": "Home",
+  "navAgents": "Agents",
+  "navOrders": "Orders",
+  "navReports": "Reports",
+  "navAlerts": "Alerts",
+  "loginSubtitle": "Sign in to manage your delivery operations",
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign in",
+  "invalidCredentials": "Invalid credentials.",
+  "loginFailed": "Login failed. Please try again.",
+  "dashboardTitle": "Dashboard",
+  "dashboardLoadFailed": "Failed to load dashboard.",
+  "statTotal": "Total",
+  "statOnShift": "On Shift",
+  "statAvailable": "Available",
+  "todaysAssignments": "Today's Assignments",
+  "statCompleted": "Completed",
+  "statInTransit": "In Transit",
+  "statFailed": "Failed",
+  "statDelivered": "Delivered",
+  "quickActions": "Quick Actions",
+  "recentAssignments": "Recent Assignments",
+  "noRecentAssignments": "No recent assignments.",
+  "unassignedShipments": "Unassigned Shipments",
+  "manageAgents": "Manage Agents",
+  "supervisors": "Supervisors",
+  "agentDetails": "Agent Details",
+  "agentLoadFailed": "Failed to load agent.",
+  "editAgentTooltip": "Edit",
+  "deliveriesCount": "{count, plural, =1{1 delivery} other{{count} deliveries}}",
+  "@deliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zone": "Zone",
+  "changeZone": "Change Zone",
+  "emergencyContact": "Emergency Contact",
+  "resetPassword": "Reset Password",
+  "activateAgent": "Activate Agent",
+  "suspendAgent": "Suspend Agent",
+  "newPasswordMin8": "New password (min 8 characters)",
+  "passwordResetDone": "Password reset.",
+  "reset": "Reset",
+  "zonesLoadFailed": "Failed to load zones.",
+  "atCapacity": "At capacity",
+  "editAgent": "Edit Agent",
+  "newAgent": "New Agent",
+  "agentSaveFailed": "Failed to save agent.",
+  "name": "Name",
+  "phone": "Phone",
+  "newPasswordOptional": "New password (optional)",
+  "vehicleType": "Vehicle type",
+  "vehiclePlateOptional": "Vehicle plate (optional)",
+  "zoneOptional": "Zone (optional)",
+  "nationalIdOptional": "National ID (optional)",
+  "emergencyNameOptional": "Emergency contact name (optional)",
+  "emergencyPhoneOptional": "Emergency contact phone (optional)",
+  "saveChanges": "Save Changes",
+  "createAgent": "Create Agent",
+  "addAgent": "Add agent",
+  "searchAgentsHint": "Search by name or email",
+  "agentsLoadFailed": "Failed to load agents.",
+  "noAgentsFound": "No agents found.",
+  "zoneLabel": "Zone: {name}",
+  "@zoneLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleMotorcycle": "Motorcycle",
+  "vehicleCar": "Car",
+  "vehicleVan": "Van",
+  "vehicleBicycle": "Bicycle",
+  "assignmentDetails": "Assignment Details",
+  "assignmentLoadFailed": "Failed to load assignment.",
+  "trackingLabel": "Tracking: {number}",
+  "@trackingLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "agent": "Agent",
+  "timeline": "Timeline",
+  "timelineAssigned": "Assigned",
+  "timelineAccepted": "Accepted",
+  "timelinePickedUp": "Picked up",
+  "timelineDelivered": "Delivered",
+  "trackingEvents": "Tracking Events",
+  "codCollected": "COD collected: {amount}",
+  "@codCollected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryOtp": "Delivery OTP: {otp}",
+  "@deliveryOtp": {
+    "placeholders": {
+      "otp": {
+        "type": "String"
+      }
+    }
+  },
+  "reassignAgent": "Reassign Agent",
+  "noOtherAgents": "No other active agents available.",
+  "newAgentLabel": "New agent",
+  "assignmentReassigned": "Assignment reassigned.",
+  "reassignFailed": "Failed to reassign.",
+  "reassign": "Reassign",
+  "ordersLoadFailed": "Failed to load orders.",
+  "noAssignmentsFound": "No assignments found.",
+  "unassignedLoadFailed": "Failed to load unassigned shipments.",
+  "noUnassignedShipments": "No unassigned shipments.",
+  "assign": "Assign",
+  "assignShipment": "Assign {number}",
+  "@assignShipment": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "assignFailed": "Failed to assign shipment.",
+  "noActiveAgents": "No active agents available.",
+  "notificationsTitle": "Notifications",
+  "markAllRead": "Mark all read",
+  "notificationsLoadFailed": "Failed to load notifications.",
+  "noNotifications": "No notifications yet.",
+  "notificationFallback": "Notification",
+  "tabOrders": "Orders",
+  "tabEarnings": "Earnings",
+  "tabPayouts": "Payouts",
+  "tabCodSettlements": "COD Settlements",
+  "tabPerformance": "Performance",
+  "tabClaims": "Claims",
+  "claimDetails": "Claim Details",
+  "claimLoadFailed": "Failed to load claim.",
+  "claimTypeLabel": "Type: {type}",
+  "@claimTypeLabel": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "agentLabel": "Agent: {name}",
+  "@agentLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createdLabel": "Created: {date}",
+  "@createdLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "amounts": "Amounts",
+  "claimedLabel": "Claimed: {amount}",
+  "@claimedLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "compensatedLabel": "Compensated: {amount}",
+  "@compensatedLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "description": "Description",
+  "resolution": "Resolution",
+  "resolvedLabel": "Resolved: {date}",
+  "@resolvedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "claimsLoadFailed": "Failed to load claims.",
+  "noClaimsFound": "No claims found.",
+  "codReportLoadFailed": "Failed to load COD settlements report.",
+  "pendingCash": "Pending Cash",
+  "settledMonth": "Settled (Month)",
+  "disputed": "Disputed",
+  "discrepancies": "Discrepancies",
+  "noCodSettlements": "No COD settlements found.",
+  "colAgent": "Agent",
+  "colPeriod": "Period",
+  "colCollected": "Collected",
+  "colNetToRemit": "Net to Remit",
+  "colStatus": "Status",
+  "earningsLoadFailed": "Failed to load earnings report.",
+  "totalGross": "Total Gross",
+  "statPending": "Pending",
+  "statPaid": "Paid",
+  "byAgent": "By Agent",
+  "noEarnings": "No earnings recorded.",
+  "colBaseFee": "Base Fee",
+  "colCodHandling": "COD Handling",
+  "colBonus": "Bonus",
+  "colTip": "Tip",
+  "colDeductions": "Deductions",
+  "colTotal": "Total",
+  "ordersReportLoadFailed": "Failed to load orders report.",
+  "codUnremitted": "COD Unremitted",
+  "shippingRevenue": "Shipping Revenue",
+  "noOrdersFound": "No orders found.",
+  "colOrder": "Order",
+  "colPayment": "Payment",
+  "colShippingCost": "Shipping Cost",
+  "payoutsLoadFailed": "Failed to load payouts report.",
+  "totalNetPaid": "Total Net Paid",
+  "pendingCount": "Pending Count",
+  "noPayouts": "No payouts found.",
+  "colPayoutNumber": "Payout #",
+  "colDeliveries": "Deliveries",
+  "colNetAmount": "Net Amount",
+  "performanceLoadFailed": "Failed to load performance report.",
+  "trendLoadFailed": "Failed to load trend.",
+  "ratingTrend": "Rating Trend",
+  "noTrendData": "No rating trend data yet.",
+  "agentRatings": "Agent Ratings",
+  "noAgentRatings": "No agent ratings yet.",
+  "colAvgRating": "Avg Rating",
+  "colTotalRatings": "Total Ratings",
+  "colOnTime": "On-time",
+  "onTimePct": "On-time %",
+  "totalClaims": "Total Claims",
+  "claimsApprovedPct": "Claims Approved %",
+  "percentValue": "{value}%",
+  "@percentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "periodWeek": "Week",
+  "periodMonth": "Month",
+  "periodQuarter": "Quarter",
+  "periodYear": "Year",
+  "supervisorsLoadFailed": "Failed to load supervisors.",
+  "noSupervisors": "No supervisors found.",
+  "addSupervisor": "Invite supervisor",
+  "youTag": "(you)",
+  "inactiveTag": "(inactive)",
+  "cannotDeleteSelf": "You cannot delete your own account.",
+  "deleteSupervisor": "Delete Supervisor",
+  "deleteSupervisorConfirm": "Are you sure you want to delete {name}?",
+  "@deleteSupervisorConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supervisorDeleteFailed": "Failed to delete supervisor.",
+  "selectPermission": "Select at least one permission.",
+  "supervisorSaveFailed": "Failed to save supervisor.",
+  "editSupervisor": "Edit Supervisor",
+  "inviteSupervisor": "Invite Supervisor",
+  "phoneOptional": "Phone (optional)",
+  "permissions": "Permissions",
+  "active": "Active",
+  "permManageAgents": "Manage agents",
+  "permViewOrders": "View orders",
+  "permAssignOrders": "Assign orders",
+  "permViewReports": "View reports",
+  "statusAssigned": "Assigned",
+  "statusAccepted": "Accepted",
+  "statusPickedUp": "Picked Up",
+  "statusDelivered": "Delivered",
+  "statusFailed": "Failed",
+  "statusCancelled": "Cancelled",
+  "statusActive": "Active",
+  "statusOnShift": "On Shift",
+  "statusInactive": "Inactive",
+  "statusSuspended": "Suspended",
+  "statusSubmitted": "Submitted",
+  "statusUnderReview": "Under Review",
+  "statusApproved": "Approved",
+  "statusCompensated": "Compensated",
+  "statusRejected": "Rejected",
+  "statusPending": "Pending",
+  "statusPaid": "Paid",
+  "statusSettled": "Settled",
+  "statusDisputed": "Disputed",
+  "statusInTransit": "In Transit",
+  "statusOutForDelivery": "Out for Delivery",
+  "statusShipped": "Shipped",
+  "statusReturned": "Returned",
+  "statusCompleted": "Completed",
+  "statusScheduled": "Scheduled",
+  "statusNoShow": "No Show",
+  "statusProcessing": "Processing",
+  "statusCreated": "Created",
+  "statusReadyToShip": "Ready to Ship",
+  "statusAwaitingPickup": "Awaiting Pickup",
+  "claimTypeLost": "Lost",
+  "claimTypeDamaged": "Damaged",
+  "claimTypeDelayed": "Delayed",
+  "claimTypeWrongItem": "Wrong item",
+  "claimTypeOther": "Other",
+  "paymentCod": "Cash on delivery",
+  "paymentCard": "Card",
+  "paymentWallet": "Wallet",
+  "paymentCash": "Cash",
+  "paymentBankTransfer": "Bank transfer"
+}

@@ -13,6 +13,9 @@ import ClassifiedLocationMap from "./classified-location-map";
 import { ClassifiedDetail } from "./types";
 import { useContactActions } from "./helpers/use-contact-actions";
 
+const PANEL =
+  "rounded-xl border border-border-color bg-white p-4 sm:p-6 empty:hidden *:first:mt-0 *:first:border-t-0 *:first:pt-0";
+
 interface ClassifiedViewProps {
   initialData: ClassifiedDetail;
 }
@@ -22,47 +25,48 @@ export default function ClassifiedView({ initialData }: ClassifiedViewProps) {
   const { openChat } = useContactActions();
 
   return (
-    <main className="min-h-screen bg-gray-50/50 pb-16">
+    <main className="min-h-screen bg-gray-5 pb-16">
       <div className="max-w-[1240px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
-        {/* Main 2-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
-          {/* Main Left Content Area (8 cols on lg) */}
-          <div className="lg:col-span-8 bg-white border border-gray-200/80 rounded-2xl p-4 sm:p-6 shadow-xs">
-            {/* 1. Media Gallery */}
-            <ClassifiedGallery
-              images={listing.images}
-              promotedBadge={listing.promotedBadge}
-            />
-
-            {/* 2. Header & Pricing Details */}
-            <ClassifiedHeaderDetails listing={listing} />
-
-            {/* 3. Specifications Table */}
-            <ClassifiedSpecsTable
-              column1={listing.specs.column1}
-              column2={listing.specs.column2}
-            />
-
-            {/* 4. Description */}
-            <ClassifiedDescription description={listing.description} />
-
-            {/* 5. Location Map */}
-            {listing.latitude && listing.longitude && (
-              <ClassifiedLocationMap
-                latitude={listing.latitude}
-                longitude={listing.longitude}
+        {/* Main 2-column grid: content panels + sticky seller/contact column */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+          <div className="lg:col-span-8 flex flex-col gap-4">
+            {/* 1-2. Media gallery + title, price and key facts */}
+            <section className={PANEL}>
+              <ClassifiedGallery
+                images={listing.images}
+                promotedBadge={listing.promotedBadge}
               />
-            )}
+              <ClassifiedHeaderDetails listing={listing} />
+            </section>
 
-            {/* 7. Features Checklist */}
-            <ClassifiedFeatures features={listing.features} />
+            {/* 3-4. Specifications + description */}
+            <section className={PANEL}>
+              <ClassifiedSpecsTable
+                column1={listing.specs.column1}
+                column2={listing.specs.column2}
+              />
+              <ClassifiedDescription description={listing.description} />
+            </section>
 
-            {/* 8. Ask the Lister */}
-            <ClassifiedInquiry sellerName={listing.seller.name} slug={listing.slug} />
+            {/* 5. Location map + 7. features checklist */}
+            <section className={PANEL}>
+              {listing.latitude && listing.longitude && (
+                <ClassifiedLocationMap
+                  latitude={listing.latitude}
+                  longitude={listing.longitude}
+                />
+              )}
+              <ClassifiedFeatures features={listing.features} />
+            </section>
+
+            {/* 8. Ask the lister */}
+            <section className={PANEL}>
+              <ClassifiedInquiry sellerName={listing.seller.name} slug={listing.slug} />
+            </section>
           </div>
 
-          {/* Sticky Right Sidebar (4 cols on lg) */}
-          <div className="lg:col-span-4 lg:sticky lg:top-20">
+          {/* Sticky seller / contact column (4 cols on lg) */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28">
             <ClassifiedSidebar
               seller={listing.seller}
               onOpenChat={openChat}
@@ -70,7 +74,7 @@ export default function ClassifiedView({ initialData }: ClassifiedViewProps) {
           </div>
         </div>
 
-        {/* Bottom Full-Width Section: Recommended Listings */}
+        {/* Bottom full-width section: recommended listings */}
         <ClassifiedRecommended items={listing.recommended} />
       </div>
     </main>

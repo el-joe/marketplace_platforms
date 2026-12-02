@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -16,6 +17,7 @@ use Spatie\Permission\Traits\HasRoles;
 class Admin extends Authenticatable
 {
     use HasFactory, HasRoles, HasUuids, Notifiable, SendsPasswordResetLink;
+    use SoftDeletes; // M2-25: deletes go to the admin trash bin
 
     protected string $guard_name = 'admin';
 
@@ -96,6 +98,7 @@ class Admin extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         $file = $this->files()->where('key', 'avatar')->first();
-        return $file ? $file->full_path : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=FFFFFF&background=0284c7';
+
+        return $file ? $file->full_path : 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&color=FFFFFF&background=0284c7';
     }
 }

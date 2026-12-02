@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Country;
 use App\Models\WarrantyPlan;
 use App\Models\WarrantyPurchase;
+use App\Services\Media\ImageOptimizer;
 use App\Support\Bilingual;
 use App\Traits\HasDataTable;
 use Illuminate\Http\JsonResponse;
@@ -251,7 +252,7 @@ class WarrantyPlanController extends Controller
                 Storage::disk('public')->delete($existing->image_path);
             }
 
-            $data['image_path'] = $request->file('image')->store('warranty-plans', 'public');
+            $data['image_path'] = app(ImageOptimizer::class)->storeUpload($request->file('image'), 'warranty-plans', 'content')->path;
         }
 
         return $data;

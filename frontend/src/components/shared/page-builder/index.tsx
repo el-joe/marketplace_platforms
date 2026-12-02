@@ -96,7 +96,9 @@ export async function DynamicLayout({ section }: { section: PageBuilderSection }
               <div
                 key={b.id}
                 className={cn(
-                  "w-full",
+                  // empty: a block that renders nothing (no products, no slides)
+                  // must not leave its vertical padding behind.
+                  "w-full empty:hidden",
                   section.position === 1 &&
                     (hasHeaderBg
                       ? "pb-3 lg:pb-0 pt-3 lg:pt-0"

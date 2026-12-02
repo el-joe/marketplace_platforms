@@ -22,9 +22,9 @@
             <form method="POST" action="{{ route('marketer.auth.forgot.send') }}" class="space-y-4">
                 @csrf
                 <input type="email" name="email" value="{{ old('email') }}" required placeholder="{{ __('marketer.auth.email_placeholder') }}"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 @error('email') border-red-500 @enderror">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 @error('email') border-red-500 @enderror">
                 @error('email') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
-                <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-2.5 rounded-lg text-sm transition">
+                <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-lg text-sm transition">
                     {{ __('marketer.auth.send_reset_link') }}
                 </button>
             </form>

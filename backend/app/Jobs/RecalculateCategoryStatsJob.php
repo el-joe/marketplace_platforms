@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Support\CategoryPlacementFilter;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -15,6 +16,7 @@ class RecalculateCategoryStatsJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
+
     public int $timeout = 300;
 
     public function handle(): void
@@ -38,14 +40,17 @@ class RecalculateCategoryStatsJob implements ShouldQueue
 
         // Build a map: category_id => total (subtree) product count
         foreach ($categories as $category) {
-            // Sum products for all categories whose lft/rgt falls within this node's subtree
-            $subtreeCount = DB::table('products as p')
-                ->join('categories as c', 'c.id', '=', 'p.category_id')
-                ->whereNull('p.deleted_at')
-                ->whereNull('c.deleted_at')
-                ->where('c.lft', '>=', $category->lft)
-                ->where('c.rgt', '<=', $category->rgt)
-                ->count();
+            // Products whose primary category, or an extra placement (M1-11), lies in this
+            // node's subtree (lft/rgt range), each product counted once.
+            $subtreeIds = $categories
+                ->filter(fn ($node) => $node->lft >= $category->lft && $node->rgt <= $category->rgt)
+                ->pluck('id')
+                ->all();
+
+            $subtreeCount = CategoryPlacementFilter::whereInCategories(
+                DB::table('products as p')->whereNull('p.deleted_at'),
+                $subtreeIds,
+            )->count();
 
             DB::table('categories')
                 ->where('id', $category->id)

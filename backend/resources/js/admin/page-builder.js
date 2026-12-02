@@ -9,6 +9,7 @@
 import $ from 'jquery';
 import Sortable from 'sortablejs';
 import MediaField from '../components/media-field';
+import './page-builder-ui';
 
 const csrfToken = () => $('meta[name="csrf-token"]').attr('content');
 
@@ -93,6 +94,12 @@ const ROUTES = {
 };
 
 /* ─── Helpers ───────────────────────────────────────────────────────────── */
+// Redesign 2026-12: presentation-only notifications for page-builder-ui.js (no logic depends on them).
+function emitUi(name, detail = {}) {
+    document.dispatchEvent(new CustomEvent(`pb:${name}`, { detail }));
+}
+const uiText = (key, fallback) => (window.PB_UI && window.PB_UI[key]) || fallback;
+
 const Toast = window.Toast || { success: alert, error: alert, info: console.log, warning: console.warn };
 
 function setSaveStatus(text, kind = '') {
@@ -125,7 +132,7 @@ function renderBlockCard(block) {
     if (block.device_target && block.device_target !== 'all') badges.push(`<span class="text-xs font-medium px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">${escapeHtml(block.device_target)}</span>`);
 
     return `
-        <div class="block-card group" data-block-id="${block.id}" data-block-type="${escapeHtml(block.block_type || '')}">
+        <div class="block-card group" data-block-id="${block.id}" data-block-type="${escapeHtml(block.block_type || '')}" data-device-target="${escapeHtml(block.device_target || 'all')}" data-visible="${block.is_visible === false ? '0' : '1'}">
             <div class="drag-handle" title="${window.TRANSLATIONS?.dragToReorder || 'Drag to reorder'}">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -152,7 +159,9 @@ function renderBlockCard(block) {
 }
 
 function heroiconSvg(name) {
-    // Minimal inline SVG (we don't have the full heroicon paths in JS — use a generic cube).
+    // Registry icons are rendered once server-side into <template id="pb-icon-sprites">; fall back to a generic cube.
+    const sprite = document.getElementById('pb-icon-sprites')?.content?.querySelector(`[data-pb-icon="${CSS.escape(String(name || ''))}"] svg`);
+    if (sprite) return sprite.outerHTML.replace('<svg', `<svg data-icon="${escapeHtml(name)}"`);
     const generic = '<path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>';
     return `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" data-icon="${name}">${generic}</svg>`;
 }
@@ -179,9 +188,11 @@ function loadPage(pageId) {
         $('#ungrouped-title').addClass('hidden');
         $('#canvas-empty').removeClass('hidden');
         $('#home-page-banner').addClass('hidden').empty();
+        emitUi('page-cleared');
         return;
     }
 
+    emitUi('page-loading', { pageId });
     setSaveStatus(window.TRANSLATIONS?.loading || t('admin.page_builder.loading'), 'saving');
     return ajax({
         url: ROUTES.load,
@@ -194,7 +205,9 @@ function loadPage(pageId) {
         $('#toolbar-actions-row').toggleClass('hidden', !state.currentPageId);
         $('#preview-btn').attr('href', `/preview/page/${res.page.id}`);
         setSaveStatus('');
+        emitUi('page-loaded', res);
     }).fail(() => {
+        emitUi('page-load-failed', { pageId });
         setSaveStatus(window.TRANSLATIONS?.loadFailed || 'Load failed', 'error');
         Toast.error(window.TRANSLATIONS?.couldNotLoadPage || 'Could not load page.');
     });
@@ -233,13 +246,13 @@ function renderSectionWrapper(section, blocks) {
         const colsHtml = widths.map((w, i) => `
             <div class="section-column" style="${widthToStyle(w)}">
                 <div class="section-column-blocks is-empty text-xs text-gray-400" data-section-id="${section.id}" data-col-index="${i}" style="min-height: 40px;">
-                    ${i === 0 ? 'No blocks in this section yet — drag one here or add from the left.' : ''}
+                    ${i === 0 ? escapeHtml(uiText('emptySection', 'No blocks in this section yet — drag one here or add from the left.')) : ''}
                 </div>
             </div>
         `).join('');
         bodyHtml = `<div class="section-body"><div class="section-columns-row">${colsHtml}</div></div>`;
     } else if (!blocks.length) {
-        bodyHtml = `<div class="section-body is-empty text-xs text-gray-400 section-blocks" data-section-id="${section.id}">No blocks in this section yet — drag one here or add from the left.</div>`;
+        bodyHtml = `<div class="section-body is-empty text-xs text-gray-400 section-blocks" data-section-id="${section.id}">${escapeHtml(uiText('emptySection', 'No blocks in this section yet — drag one here or add from the left.'))}</div>`;
     } else if (isColumns && widths.length) {
         const columns = widths.length;
         const byCol = [];
@@ -269,12 +282,12 @@ function renderSectionWrapper(section, blocks) {
                     </svg>
                 </div>
                 <span class="section-name">${escapeHtml(section.name || 'Untitled section')}</span>
-                ${isColumns ? '<span class="section-badge">columns</span>' : ''}
+                ${isColumns ? `<span class="section-badge">${escapeHtml(uiText('columns', 'columns'))}</span>` : ''}
                 ${!section.is_visible ? `<span class="section-badge" style="background:#f3f4f6;color:#6b7280;">${window.TRANSLATIONS?.hidden || 'Hidden'}</span>` : ''}
                 <div class="section-actions">
                     <button type="button" data-action="edit-section" data-section-id="${section.id}"
                         class="inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded"
-                        title="${window.TRANSLATIONS?.sectionSettings || 'Section settings'}">
+                        title="${window.TRANSLATIONS?.sectionSettings || uiText('sectionSettings', 'Section settings')}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.766.79.93.409.164.878.14 1.24-.12l.737-.527a1.125 1.125 0 0 1 1.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.26.362-.283.831-.12 1.24.164.406.505.72.93.79l.894.15c.542.09.94.56.94 1.109v1.094c0 .55-.398 1.02-.94 1.11l-.894.149c-.425.07-.766.384-.93.79-.164.409-.14.878.12 1.24l.526.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 0 1-1.449.12l-.738-.527c-.362-.26-.83-.283-1.24-.12-.405.164-.719.506-.789.93l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.766-.79-.93-.409-.164-.878-.14-1.24.12l-.737.527a1.125 1.125 0 0 1-1.45-.12l-.773-.774a1.125 1.125 0 0 1-.12-1.45l.527-.737c.26-.362.283-.831.12-1.24-.165-.406-.506-.72-.93-.79l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.766-.384.93-.79.163-.409.14-.878-.12-1.24l-.527-.738a1.125 1.125 0 0 1 .12-1.45l.774-.773a1.125 1.125 0 0 1 1.449-.12l.738.527c.362.26.83.283 1.24.12.405-.164.72-.506.789-.93l.15-.894Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
                         <span>${window.TRANSLATIONS?.settings || 'Settings'}</span>
                     </button>
@@ -715,6 +728,7 @@ function closeConfigPanel() {
     $('#config-empty').removeClass('hidden');
     $('#config-form-body').empty();
     resetAnalyticsTab();
+    emitUi('config-closed');
 }
 
 $('#close-config-btn').on('click', closeConfigPanel);
@@ -738,6 +752,7 @@ function openConfigPanel(blockId) {
         const cfg = configRes[0] || {};
         $('#config-title').text(($card.find('.text-sm.font-medium').text() || window.TRANSLATIONS?.blockSettings || 'Block settings').trim());
         $('#config-form-body').html(html);
+        emitUi('config-form-inserted', { blockId });
 
         // Initialize Alpine on the injected HTML so x-data / x-show / x-model work
         if (window.Alpine) {
@@ -768,7 +783,7 @@ function openConfigPanel(blockId) {
             if ($('#config-form-body [data-ad-images-panel]').length) loadAdImagesPanel(blockId);
         });
     }).fail(() => {
-        $('#config-form-body').html('<div class="text-sm text-rose-600 text-center py-8">Failed to load config form.</div>');
+        $('#config-form-body').html(`<div class="pb-config-error" role="alert">${escapeHtml(uiText('configLoadFailed', 'Failed to load config form.'))}</div>`);
     });
 }
 
@@ -985,6 +1000,13 @@ $(document).on('input change', '#config-form-body form[data-config-form] :input'
     clearTimeout(state.autoSaveTimer);
     $('#config-save-status').text(window.TRANSLATIONS?.saving || 'Saving…').removeClass('text-emerald-600 text-rose-600').addClass('text-blue-600');
     state.autoSaveTimer = setTimeout(saveConfig, 700);
+});
+
+// Ctrl/Cmd+S and Esc in page-builder-ui.js flush the pending debounced auto-save through the same saveConfig().
+document.addEventListener('pb:flush-save', () => {
+    if (!state.selectedBlockId) return;
+    clearTimeout(state.autoSaveTimer);
+    saveConfig();
 });
 
 function saveConfig() {

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { CreditCard, Receipt, ShieldCheck } from "lucide-react";
 import Price from "@/src/components/shared/Price";
 import { IPlaceOrderResponse } from "../types/place-order.type";
+import { toAmount } from "@/src/helpers/to-amount";
 
 interface Props {
   order: IPlaceOrderResponse;
@@ -18,7 +19,10 @@ export default function OrderSummaryCard({ order }: Props) {
   const itemCount = allItems.reduce((acc, it) => acc + (it.quantity || 1), 0);
 
   const rawSubtotal = allItems.reduce(
-    (acc, it) => acc + (it.line_total || it.unit_price * it.quantity || 0),
+    (acc, it) =>
+      acc +
+      (toAmount(it.line_total) ||
+        toAmount(it.unit_price) * toAmount(it.quantity)),
     0,
   );
 
@@ -26,13 +30,13 @@ export default function OrderSummaryCard({ order }: Props) {
 
   const totalDeliveryFee = (order.sub_orders || []).reduce((acc, so) => {
     if (so.is_free_delivery) return acc;
-    return acc + (so.delivery_fee || 0);
+    return acc + toAmount(so.delivery_fee);
   }, 0);
 
-  const rawTotal = order.total || rawSubtotal + totalDeliveryFee;
+  const rawTotal = toAmount(order.total) || rawSubtotal + totalDeliveryFee;
   const grandTotal = rawTotal ?? 0;
 
-  const warrantyTotal = order.warranty_total ?? 0;
+  const warrantyTotal = toAmount(order.warranty_total);
 
   return (
     <div className="bg-white rounded-2xl p-6 border border-border shadow-xs flex flex-col gap-5">

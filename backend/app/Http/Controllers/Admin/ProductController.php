@@ -27,6 +27,7 @@ use App\Models\VendorListing;
 use App\Models\VendorProductCertification;
 use App\Services\ActivityLoggerService;
 use App\Services\Catalog\ProductRequestService;
+use App\Services\Media\ImageOptimizer;
 use App\Services\ProductService;
 use App\Services\Shared\PromoBadgeSyncService;
 use App\Services\VariantSlugService;
@@ -169,13 +170,14 @@ class ProductController extends Controller
             $row->category_name,
             $row->brand_name,
             $row->status?->value === 'active' ? 'Yes' : 'No',
-            optional(admin_tz($row->created_at))->format('d M Y H:i'),
+            optional(admin_tz($row->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('products', $headers, $rows),
             'csv' => $this->exportCsv('products', $headers, $rows),
             'word' => $this->exportWord('products', 'Products', $rows),
+            'pdf' => $this->exportPdf('products', 'Products', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -287,6 +289,7 @@ class ProductController extends Controller
                 'is_age_restricted' => $request->boolean('is_age_restricted'),
                 'min_age' => $request->min_age ?: null,
                 'is_hazardous' => $request->boolean('is_hazardous'),
+                'is_cod_only' => $request->boolean('is_cod_only'),
                 'has_custom_attributes' => $request->boolean('has_custom_attributes'),
                 'seo_title_en' => $request->seo_title ?: null,
                 'seo_description_en' => $request->seo_description ?: null,
@@ -518,6 +521,7 @@ class ProductController extends Controller
                 'is_age_restricted' => $request->boolean('is_age_restricted'),
                 'min_age' => $request->min_age ?: null,
                 'is_hazardous' => $request->boolean('is_hazardous'),
+                'is_cod_only' => $request->boolean('is_cod_only'),
                 'has_custom_attributes' => $request->boolean('has_custom_attributes'),
                 'seo_title_en' => $request->seo_title ?: null,
                 'seo_description_en' => $request->seo_description ?: null,
@@ -1018,9 +1022,12 @@ class ProductController extends Controller
         $ids = [];
 
         foreach ($images as $file) {
-            $path = $variant
-                ? $file->store("products/variants/{$variant->id}", 'public')
-                : $file->store('products/images', 'public');
+            $stored = app(ImageOptimizer::class)->storeUpload(
+                $file,
+                $variant ? "products/variants/{$variant->id}" : 'products/images',
+                'product'
+            );
+            $path = $stored->path;
 
             $imageId = (string) Str::uuid();
 
@@ -1030,8 +1037,8 @@ class ProductController extends Controller
                 'product_variant_id' => $variant?->id,
                 'path' => $path,
                 'disk' => 'public',
-                'mime_type' => $file->getMimeType(),
-                'size_bytes' => $file->getSize(),
+                'mime_type' => $stored->mimeType,
+                'size_bytes' => $stored->size,
                 'position' => 0,
                 'is_primary' => false,
                 'created_at' => now(),

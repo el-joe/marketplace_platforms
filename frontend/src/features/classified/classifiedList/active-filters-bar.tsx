@@ -23,7 +23,7 @@ export default function ActiveFiltersBar({ selectedCtg }: props) {
       <Link
         href="/classified"
         type="button"
-        className="text-xs text-blue-600 hover:underline font-medium cursor-pointer"
+        className="text-xs text-brand-600 hover:underline font-medium cursor-pointer"
       >
         {t("reset")}
       </Link>

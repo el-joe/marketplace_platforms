@@ -160,7 +160,7 @@ class CustomerController extends Controller
                 CustomerActivityMetrics::formatSpend($spend[$customer->id] ?? []),
                 number_format($this->pointsFor($customer, $metrics), 2),
                 $walletBalance,
-                admin_tz($customer->created_at)?->format('d M Y'),
+                admin_tz($customer->created_at)?->translatedFormat('d M Y'),
             ];
         });
 
@@ -168,6 +168,7 @@ class CustomerController extends Controller
             'excel' => $this->exportExcel('customers', $headers, $rows),
             'csv' => $this->exportCsv('customers', $headers, $rows),
             'word' => $this->exportWord('customers', __('admin.customers_section.title'), $rows),
+            'pdf' => $this->exportPdf('customers', __('admin.customers_section.title'), $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -226,7 +227,7 @@ class CustomerController extends Controller
                 'total_orders' => (int) $row->activity_orders_count,
                 'total_spent' => e(CustomerActivityMetrics::formatSpend($spend[$row->id] ?? [])),
                 'loyalty_points' => number_format($this->pointsFor($row, $metrics), 2),
-                'created_at' => admin_tz($row->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($row->created_at)?->translatedFormat('d M Y'),
                 'actions' => $this->buildRowActions($row, $canEdit, $canSuspend),
                 'DT_RowData' => [
                     'id' => $row->id,
@@ -506,7 +507,7 @@ class CustomerController extends Controller
     public function adjustLoyaltyPoints(Request $request, Customer $customer): JsonResponse
     {
         $admin = auth('admin')->user();
-        abort_unless($admin->hasPermissionTo('customers.edit'), 403);
+        abort_unless($admin->hasPermissionTo('customers.edit') || $admin->hasPermissionTo('loyalty.adjust'), 403);
 
         $request->validate([
             'adjustment' => 'required|integer|not_in:0',
@@ -515,11 +516,14 @@ class CustomerController extends Controller
 
         $adjustment = (int) $request->input('adjustment');
 
-        if ($adjustment > 0) {
-            $customer->increment('loyalty_points', $adjustment);
-        } else {
-            $customer->decrement('loyalty_points', abs($adjustment));
-        }
+        // M1-02: through the points ledger (history + FIFO lots), in the customer's country program.
+        $countryId = app(\App\Services\Loyalty\LoyaltyProgramResolver::class)->countryIdForCustomer($customer);
+        abort_unless($countryId, 422, __('loyalty.errors.no_program'));
+        app(\App\Services\Loyalty\LoyaltyLedgerService::class)->adjust($customer, $countryId, $adjustment, [
+            'note' => $request->input('reason'),
+            'created_by_type' => 'admin',
+            'created_by_id' => $admin->id,
+        ]);
 
         $customer->refresh();
 
@@ -585,7 +589,7 @@ class CustomerController extends Controller
                 'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-'.$color.'-100 text-'.$color.'-700">'
                     .ucwords(str_replace('_', ' ', $row->status)).'</span>',
                 'items' => '—',
-                'placed_at' => $row->placed_at ? admin_tz(Carbon::parse($row->placed_at))->format('d M Y') : '—',
+                'placed_at' => $row->placed_at ? admin_tz(Carbon::parse($row->placed_at))->translatedFormat('d M Y') : '—',
             ];
         });
     }
@@ -624,7 +628,7 @@ class CustomerController extends Controller
             $color = $typeColors[$row->type] ?? 'gray';
 
             return [
-                'created_at' => admin_tz($row->created_at)?->format('d M Y, H:i'),
+                'created_at' => admin_tz($row->created_at)?->translatedFormat('d M Y, H:i'),
                 'type' => '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-'.$color.'-100 text-'.$color.'-700">'
                     .e(ucwords(str_replace('_', ' ', $row->type))).'</span>',
                 'direction' => $row->direction === 'credit'
@@ -670,7 +674,7 @@ class CustomerController extends Controller
                 e($row->email),
                 number_format($row->total_orders),
                 number_format((float) $row->loyalty_points, 2),
-                admin_tz($row->created_at)?->format('d M Y'),
+                admin_tz($row->created_at)?->translatedFormat('d M Y'),
             ];
         });
     }
@@ -755,6 +759,11 @@ class CustomerController extends Controller
             'message' => __('admin.customers_section.wallet_adjusted'),
             'new_balance' => $transaction->balance_after,
             'currency_code' => $currency,
+            'wallet_stats' => [
+                'total_credited' => Money::format(WalletTransaction::forCustomer($customer->id)->credits()->sum('amount')),
+                'total_debited' => Money::format(WalletTransaction::forCustomer($customer->id)->debits()->sum('amount')),
+                'transaction_count' => number_format(WalletTransaction::forCustomer($customer->id)->count()),
+            ],
         ]);
     }
 

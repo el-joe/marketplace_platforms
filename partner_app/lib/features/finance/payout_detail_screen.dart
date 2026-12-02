@@ -9,6 +9,7 @@ import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'finance_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class PayoutDetailScreen extends ConsumerWidget {
   final int id;
@@ -18,13 +19,14 @@ class PayoutDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final payoutAsync = ref.watch(payoutDetailProvider(id));
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Payout')),
+      appBar: AppBar(title: Text(l10n.payout)),
       body: payoutAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load payout.',
+          message: e is ApiException ? e.message : l10n.payoutLoadFailed,
           onRetry: () => ref.invalidate(payoutDetailProvider(id)),
         ),
         data: (p) {
@@ -50,36 +52,36 @@ class PayoutDetailScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text('${p['period_start'] ?? '-'} → ${p['period_end'] ?? '-'}',
+                      Text('${p['period_start'] ?? '-'} ${context.arrow} ${p['period_end'] ?? '-'}',
                           style: const TextStyle(color: AppTheme.textSecondary)),
                       if (p['gateway_reference'] != null)
-                        Text('Ref: ${p['gateway_reference']}', style: const TextStyle(color: AppTheme.textSecondary)),
+                        Text(l10n.referenceValue('${p['gateway_reference']}'), style: const TextStyle(color: AppTheme.textSecondary)),
                       if (p['failed_reason'] != null)
-                        Text('Failed: ${p['failed_reason']}', style: const TextStyle(color: AppTheme.error)),
+                        Text(l10n.failedReason('${p['failed_reason']}'), style: const TextStyle(color: AppTheme.error)),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Deductions', style: Theme.of(context).textTheme.titleMedium),
+                Text(l10n.deductions, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 PCard(
                   child: Column(
                     children: [
-                      _row('Commission', MoneyFormatter.format(deductions['commission'] as num?, currency)),
-                      _row('Refunds', MoneyFormatter.format(deductions['refunds_deducted'] as num?, currency)),
-                      _row('Chargebacks', MoneyFormatter.format(deductions['chargebacks_deducted'] as num?, currency)),
-                      _row('Storage fees', MoneyFormatter.format(deductions['storage_fees'] as num?, currency)),
-                      _row('Ad fees', MoneyFormatter.format(deductions['ad_fees'] as num?, currency)),
-                      _row('Other adjustments', MoneyFormatter.format(deductions['other_adjustments'] as num?, currency)),
+                      _row(l10n.commission, MoneyFormatter.format(deductions['commission'] as num?, currency)),
+                      _row(l10n.refunds, MoneyFormatter.format(deductions['refunds_deducted'] as num?, currency)),
+                      _row(l10n.chargebacks, MoneyFormatter.format(deductions['chargebacks_deducted'] as num?, currency)),
+                      _row(l10n.storageFees, MoneyFormatter.format(deductions['storage_fees'] as num?, currency)),
+                      _row(l10n.adFees, MoneyFormatter.format(deductions['ad_fees'] as num?, currency)),
+                      _row(l10n.otherAdjustments, MoneyFormatter.format(deductions['other_adjustments'] as num?, currency)),
                       const Divider(),
-                      _row('Gross sales', MoneyFormatter.format(p['gross_sales'] as num?, currency)),
-                      _row('Net amount', MoneyFormatter.format(p['net_amount'] as num?, currency), bold: true),
+                      _row(l10n.grossSales, MoneyFormatter.format(p['gross_sales'] as num?, currency)),
+                      _row(l10n.netAmount, MoneyFormatter.format(p['net_amount'] as num?, currency), bold: true),
                     ],
                   ),
                 ),
                 if (bankAccount != null) ...[
                   const SizedBox(height: 16),
-                  Text('Bank account', style: Theme.of(context).textTheme.titleMedium),
+                  Text(l10n.bankAccount, style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   PCard(
                     child: Text('${bankAccount['bank_name'] ?? '-'} · ${bankAccount['iban'] ?? '-'}'),
@@ -87,7 +89,7 @@ class PayoutDetailScreen extends ConsumerWidget {
                 ],
                 if (items.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  Text('Sub-orders', style: Theme.of(context).textTheme.titleMedium),
+                  Text(l10n.subOrders, style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   ...items.map((item) => Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -95,7 +97,7 @@ class PayoutDetailScreen extends ConsumerWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Sub-order #${item['sub_order_id'] ?? '-'}'),
+                              Text(l10n.subOrderNumber('${item['sub_order_id'] ?? '-'}')),
                               Text(MoneyFormatter.format(item['net'] as num?, currency)),
                             ],
                           ),

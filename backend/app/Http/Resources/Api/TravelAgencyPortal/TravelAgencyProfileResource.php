@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\TravelAgencyPortal;
 
+use App\Support\ApiLocale;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,7 +20,9 @@ class TravelAgencyProfileResource extends JsonResource
             'status' => $this->status?->value,
             'country' => $this->whenLoaded('country', fn () => [
                 'id' => $this->country->id,
-                'name' => $this->country->name_en,
+                'name' => ApiLocale::pick($this->country->name_en, $this->country->name_ar),
+                'name_en' => $this->country->name_en,
+                'name_ar' => $this->country->name_ar,
             ]),
             'approved_at' => $this->approved_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),

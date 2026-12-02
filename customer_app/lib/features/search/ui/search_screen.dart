@@ -10,6 +10,8 @@ import '../../../core/router/app_links.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../ai/ui/assistant_screen.dart';
+import '../../ai/ui/image_search.dart';
 import '../data/search_repository.dart';
 
 /// Search (Figma 05 `14:1604` idle, 05b `14:1751` typing).
@@ -100,16 +102,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(NawySpace.gutter, NawySpace.s8, NawySpace.gutter, NawySpace.s8),
-              child: NawySearchBar(
-                id: 'search.input',
-                controller: _controller,
-                focusNode: _focus,
-                hint: l10n.searchLooking,
-                showClear: true,
-                onChanged: _onChanged,
-                onSubmitted: _submit,
-                onBack: () => context.pop(),
-              ),
+              child: Row(children: [
+                Expanded(
+                  child: NawySearchBar(
+                    id: 'search.input',
+                    controller: _controller,
+                    focusNode: _focus,
+                    hint: l10n.searchLooking,
+                    showClear: true,
+                    onChanged: _onChanged,
+                    onSubmitted: _submit,
+                    onBack: () => context.pop(),
+                  ),
+                ),
+                // WP3 Nawy AI entry points (each hides itself while its feature is off).
+                const ImageSearchButton(),
+                const AssistantButton(),
+              ]),
             ),
             Expanded(child: _term.isEmpty ? _idle(context) : _typing(context)),
           ],

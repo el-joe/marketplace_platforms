@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Admin;
 use App\Models\ClassifiedCategory;
 use App\Models\ClassifiedInquiry;
+use App\Services\ProductLink\ClassifiedShareLinkService;
 use App\Services\Customer\ClassifiedSectionService;
 use App\Models\ClassifiedListing;
 use App\Models\ClassifiedListingAttachment;
@@ -90,25 +91,12 @@ class ClassifiedListingService
         ]);
     }
 
+    /**
+     * M2-22: the barcode opens the tracked storefront link (ClassifiedShareLinkService), not the backend host.
+     */
     public function generateBarcode(ClassifiedListing $listing): string
     {
-        $url = url('/classifieds/' . $listing->listing_number);
-
-        $result = Builder::create()
-            ->writer(new PngWriter())
-            ->data($url)
-            ->encoding(new Encoding('UTF-8'))
-            ->errorCorrectionLevel(ErrorCorrectionLevel::High)
-            ->size(300)
-            ->margin(10)
-            ->build();
-
-        $filename = 'classified-qr/' . $listing->listing_number . '.png';
-        Storage::put($filename, $result->getString());
-
-        $listing->update(['barcode_path' => $filename]);
-
-        return $filename;
+        return app(ClassifiedShareLinkService::class)->generateBarcode($listing);
     }
 
     public function approve(ClassifiedListing $listing, Admin $admin): ClassifiedListing

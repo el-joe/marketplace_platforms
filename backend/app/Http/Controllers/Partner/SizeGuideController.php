@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Partner;
 
 use App\Http\Controllers\Controller;
 use App\Models\SizeGuide;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,15 @@ class SizeGuideController extends Controller
         return Auth::guard('vendor')->user()->vendor_id;
     }
 
+    /**
+     * Admin-controlled (vendors.can_edit_size_guides): when false the vendor may
+     * only use the standard abaya size chart; its unit, columns and rows are locked.
+     */
+    private function canEditSizes(): bool
+    {
+        return (bool) (Auth::guard('vendor')->user()->vendor?->can_edit_size_guides ?? true);
+    }
+
     private function ownedOrFail(SizeGuide $sizeGuide): SizeGuide
     {
         abort_unless($sizeGuide->vendor_id === $this->vendorId(), 404);
@@ -39,12 +49,16 @@ class SizeGuideController extends Controller
             ->latest()
             ->get();
 
-        return view('partner.size-guides.index', compact('guides'));
+        return view('partner.size-guides.index', [
+            'guides' => $guides,
+            'sizesLocked' => ! $this->canEditSizes(),
+        ]);
     }
 
     public function create(Request $request): View
     {
-        $template = $request->boolean('template') ? SizeGuide::abayaTemplate() : null;
+        $sizesLocked = ! $this->canEditSizes();
+        $template = ($request->boolean('template') || $sizesLocked) ? SizeGuide::abayaTemplate() : null;
 
         return view('partner.size-guides.form', [
             'guide' => null,
@@ -52,6 +66,7 @@ class SizeGuideController extends Controller
                 ? ['name' => $template['title_en'], ...$template]
                 : ['unit' => 'cm', 'columns' => [], 'rows' => []],
             'template' => SizeGuide::abayaTemplate(),
+            'sizesLocked' => $sizesLocked,
         ]);
     }
 
@@ -63,7 +78,7 @@ class SizeGuideController extends Controller
             $guide = SizeGuide::create([
                 ...$data['attributes'],
                 'vendor_id' => $this->vendorId(),
-                'image_path' => $request->file('image')?->store('size-guides', 'public'),
+                'image_path' => ($request->hasFile('image') ? app(ImageOptimizer::class)->storeUpload($request->file('image'), 'size-guides', 'content')->path : null),
             ]);
             $guide->syncRows($data['rows']);
 
@@ -84,6 +99,7 @@ class SizeGuideController extends Controller
                 'rows' => $guide->rows->map(fn ($row) => ['size_label' => $row->size_label, 'values' => $row->values ?? []])->all(),
             ],
             'template' => SizeGuide::abayaTemplate(),
+            'sizesLocked' => ! $this->canEditSizes(),
         ]);
     }
 
@@ -98,7 +114,7 @@ class SizeGuideController extends Controller
                 if ($guide->image_path) {
                     Storage::disk('public')->delete($guide->image_path);
                 }
-                $attributes['image_path'] = $request->file('image')?->store('size-guides', 'public');
+                $attributes['image_path'] = ($request->hasFile('image') ? app(ImageOptimizer::class)->storeUpload($request->file('image'), 'size-guides', 'content')->path : null);
             }
             $guide->update($attributes);
             $guide->syncRows($data['rows']);
@@ -127,6 +143,15 @@ class SizeGuideController extends Controller
      */
     private function validated(Request $request): array
     {
+        if (! $this->canEditSizes()) {
+            $template = SizeGuide::abayaTemplate();
+            $request->merge([
+                'unit' => $template['unit'],
+                'columns' => json_encode($template['columns']),
+                'rows' => json_encode($template['rows']),
+            ]);
+        }
+
         $request->merge([
             'columns' => json_decode((string) $request->input('columns', '[]'), true) ?? [],
             'rows' => json_decode((string) $request->input('rows', '[]'), true) ?? [],

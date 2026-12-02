@@ -20,6 +20,7 @@ class GuestRedirect
         'travel' => 'travel-agency.login',
         'carrier' => 'carrier.login',
         'marketer' => 'marketer.login',
+        'pos' => 'pos.login',
     ];
 
     /**

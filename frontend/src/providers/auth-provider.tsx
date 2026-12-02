@@ -50,7 +50,13 @@ const initialState: IAuthContext = {
 
 const authContext = createContext<IAuthContext>(initialState);
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+export const AuthProvider = ({
+  children,
+  initialIsLogged = false,
+}: {
+  children: React.ReactNode;
+  initialIsLogged?: boolean;
+}) => {
   const {
     profile,
     isLogged,
@@ -70,7 +76,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     updateCustomerError,
     updateCustomerIsPending,
     updateCustomerIsError,
-  } = useAuth();
+  } = useAuth(initialIsLogged);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

@@ -12,8 +12,8 @@ import { Skeleton } from "@/src/components/ui/skeleton";
 import { ICategoryNavTree } from "./types";
 import { Type } from "./types/category-nav-tree.type";
 import { getCategoriesTreeService } from "./api/get";
-import enMessages from "../../../../locale/en.json";
-import arMessages from "../../../../locale/ar.json";
+import CategoryImage from "@/src/components/shared/category-image";
+import { buildNavTree, NAV_TREE_LABELS } from "./helpers/build-nav-tree";
 
 // ─── href helpers (unchanged) ─────────────────────────────────────────────────
 
@@ -52,69 +52,6 @@ function subCategoryHref(
   }
 }
 
-// ─── Tree builder ─────────────────────────────────────────────────────────────
-
-/**
- * Takes the flat API array (product + classified + travel nodes at root level)
- * and returns a new array where:
- *  - Product nodes pass through unchanged
- *  - All ClassiFied nodes are nested under a single synthetic "Open Souq" parent
- *  - All Travel nodes are nested under a single synthetic "Travel" parent
- *
- * The two virtual parents are appended at the end so product categories come first.
- */
-function buildNavTree(
-  nodes: ICategoryNavTree[],
-  labels: {
-    openSouq: { ar: string; en: string };
-    travel: { ar: string; en: string };
-    marketers: { ar: string; en: string };
-  },
-): ICategoryNavTree[] {
-  const productNodes = nodes.filter((n) => n.type === Type.Product);
-  // Only the sections the admin placed in the navigation (sections without placement data keep showing).
-  const classifiedNodes = nodes.filter(
-    (n) =>
-      n.type === Type.ClassiFied && (n.placements ?? ["nav"]).includes("nav"),
-  );
-  const travelNodes = nodes.filter((n) => n.type === Type.Travel);
-
-  const result: ICategoryNavTree[] = [...productNodes];
-
-  if (classifiedNodes.length > 0) {
-    result.push({
-      id: "virtual-open-souq",
-      type: Type.ClassiFied,
-      name: labels.openSouq,
-      slug: "open-sooq",
-      parent_id: null,
-      children: classifiedNodes,
-    });
-  }
-
-  if (travelNodes.length > 0) {
-    result.push({
-      id: "virtual-travel",
-      type: Type.Travel,
-      name: labels.travel,
-      slug: "travel",
-      parent_id: null,
-      children: travelNodes,
-    });
-  }
-
-  result.push({
-    id: "virtual-marketers",
-    type: Type.Product,
-    name: labels.marketers,
-    slug: "marketers?gender=female",
-    parent_id: null,
-    children: [],
-  });
-
-  return result;
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const CategoriesNav = () => {
@@ -129,23 +66,7 @@ const CategoriesNav = () => {
   });
 
   const navTree = useMemo(
-    () =>
-      data
-        ? buildNavTree(data, {
-            openSouq: {
-              en: enMessages.header.categoriesNav.openSouq,
-              ar: arMessages.header.categoriesNav.openSouq,
-            },
-            travel: {
-              en: enMessages.header.categoriesNav.travel,
-              ar: arMessages.header.categoriesNav.travel,
-            },
-            marketers: {
-              en: enMessages.header.categoriesNav.marketers,
-              ar: arMessages.header.categoriesNav.marketers,
-            },
-          })
-        : [],
+    () => (data ? buildNavTree(data, NAV_TREE_LABELS) : []),
     [data],
   );
 
@@ -157,6 +78,18 @@ const CategoriesNav = () => {
           clearTimeout(timeoutRef.current);
         }
         setHoveredCategory(null);
+      }}
+      // Keyboard path: focus opens a category's panel (see onFocus below),
+      // Escape or tabbing out of the strip + panel closes it.
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && hoveredCategory) {
+          setHoveredCategory(null);
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setHoveredCategory(null);
+        }
       }}
     >
       {/* categories slide */}
@@ -177,9 +110,21 @@ const CategoriesNav = () => {
           <SwiperSlide key={category.id ?? i} className="w-fit! h-fit!">
             <Link
               href={categoryHref(category)}
-              className={`py-1 block border-b border-transparent hover:border-black font-semibold ${
-                hoveredCategory?.id === category.id ? "border-b-black" : ""
+              aria-haspopup={category.children.length ? "true" : undefined}
+              aria-expanded={
+                category.children.length
+                  ? hoveredCategory?.id === category.id
+                  : undefined
+              }
+              className={`py-1 block border-b-2 border-transparent hover:border-brand-600 hover:text-brand-700 font-semibold transition-colors ${
+                hoveredCategory?.id === category.id
+                  ? "border-b-brand-600 text-brand-700"
+                  : ""
               }`}
+              onFocus={() => {
+                if (timeoutRef.current) clearTimeout(timeoutRef.current);
+                setHoveredCategory(category);
+              }}
               onMouseEnter={() => {
                 if (!hoveredCategory) {
                   timeoutRef.current = setTimeout(() => {
@@ -199,12 +144,12 @@ const CategoriesNav = () => {
 
       {/* category details dropdown */}
       <div
-        className={`fixed top-26 inset-x-0 left-0 z-30 bg-[#0000005b] h-screen ${
+        className={`fixed top-26 inset-x-0 z-30 bg-black/35 h-screen ${
           hoveredCategory && hoveredCategory.children.length ? "" : "hidden"
         }`}
       >
         <div
-          className="h-[calc(100vh-200px)]s max-h-121s overflow-auto bg-white p-5 z-30"
+          className="max-h-[calc(100vh-200px)] overflow-auto bg-white p-6 z-30 shadow-e2 border-t border-border-color"
           onMouseLeave={() => {
             setHoveredCategory(null);
           }}
@@ -226,9 +171,9 @@ const CategoriesNav = () => {
                       <h4
                         className={`${
                           subCategory.children.length
-                            ? "font-semibold"
-                            : "hover:text-blue"
-                        } mb-3`}
+                            ? "font-bold text-primary hover:text-main"
+                            : "hover:text-main"
+                        } mb-3 transition-colors`}
                       >
                         {subCategory.name[locale]}
                       </h4>
@@ -236,7 +181,7 @@ const CategoriesNav = () => {
                     {/* second level of subcategories */}
                     <ul className="text-sm flex flex-col gap-2">
                       {subCategory.children.map((e) => (
-                        <li key={e.id} className="hover:text-blue">
+                        <li key={e.id} className="text-light hover:text-main transition-colors">
                           <Link
                             href={subCategoryHref(e, subCategory)}
                             className="line-clamp-1"
@@ -259,14 +204,21 @@ const CategoriesNav = () => {
                       <li key={brand.id} className="flex flex-col items-center">
                         <Link
                           href={`/brand/${brand.slug}`}
-                          className="w-24 h-16 relative border border-border-color"
+                          className="w-24 h-16 relative rounded-lg border border-border-color bg-white transition-colors hover:border-brand-300"
                         >
-                          <Image
-                            src={brand.logo_url ?? ""}
-                            alt="brand logo"
-                            fill
-                            sizes="100%"
-                          />
+                          {brand.logo_url ? (
+                            <Image
+                              src={brand.logo_url}
+                              alt={brand.name[locale]}
+                              fill
+                              sizes="96px"
+                              className="object-contain"
+                            />
+                          ) : (
+                            <span className="flex size-full items-center justify-center text-xs font-semibold text-gray-500">
+                              {brand.name[locale]}
+                            </span>
+                          )}
                         </Link>
                         <p className="text-light font-semibold text-sm">
                           {brand.name[locale]}
@@ -282,14 +234,13 @@ const CategoriesNav = () => {
             {hoveredCategory?.image_url && (
               <Link
                 href={categoryHref(hoveredCategory)}
-                className="relative w-102 h-121.75 rounded-xl overflow-hidden"
+                className="shrink-0 self-start"
               >
-                <Image
-                  src={hoveredCategory?.image_url ?? ""}
-                  alt=""
-                  width={408}
-                  height={548}
-                  className="aspect-159/190 rounded-xl"
+                <CategoryImage
+                  src={hoveredCategory.image_url}
+                  name={hoveredCategory.name?.[locale] ?? ""}
+                  sizes="320px"
+                  className="w-80 rounded-xl bg-white"
                 />
               </Link>
             )}
@@ -304,20 +255,23 @@ export default CategoriesNav;
 
 const SwiperButtons = () => {
   const swiper = useSwiper();
+  const t = useTranslations("header.categoriesNav");
 
   return (
     <div className="swiper-nav-btns">
       <Button
-        className={`${swiper.isBeginning ? "hidden" : ""} absolute -left-1 top-0 bg-white z-10 h-full items-center p-0!`}
+        aria-label={t("prev")}
+        className={`${swiper.isBeginning ? "hidden" : ""} absolute -start-1 top-0 bg-white z-10 h-full items-center p-0!`}
         onClick={() => swiper.slidePrev()}
       >
-        <ChevronLeftIcon />
+        <ChevronLeftIcon className="rtl:rotate-180" />
       </Button>
       <Button
-        className={`${swiper.isEnd ? "hidden" : ""} absolute -right-1 top-0 bg-white z-10 h-full items-center p-0!`}
+        aria-label={t("next")}
+        className={`${swiper.isEnd ? "hidden" : ""} absolute -end-1 top-0 bg-white z-10 h-full items-center p-0!`}
         onClick={() => swiper.slideNext()}
       >
-        <ChevronRightIcon />
+        <ChevronRightIcon className="rtl:rotate-180" />
       </Button>
     </div>
   );

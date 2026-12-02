@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DeliveryInstruction;
 use App\Enums\OrderPaymentStatus;
 use App\Enums\OrderStatus;
+use App\Services\OrderStateMachine;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,8 @@ class Order extends Model
             'shipping' => 'decimal:4',
             'tax' => 'decimal:4',
             'cod_fee' => 'decimal:4',
+            'cod_non_receipt_fee_amount' => 'decimal:4',
+            'cod_non_receipt_fee_charged_at' => 'datetime',
             'warranty_total' => 'decimal:4',
             'total' => 'decimal:4',
             'wallet_amount_used' => 'decimal:4',
@@ -53,6 +56,8 @@ class Order extends Model
         'shipping',
         'tax',
         'cod_fee',
+        'cod_non_receipt_fee_amount',
+        'cod_non_receipt_fee_charged_at',
         'warranty_total',
         'total',
         'wallet_amount_used',
@@ -149,7 +154,7 @@ class Order extends Model
      */
     public function syncStatusFromSubOrders(?string $changedByAdminId = null): void
     {
-        $newStatus = app(\App\Services\OrderStateMachine::class)->rollupOrderStatus($this);
+        $newStatus = app(OrderStateMachine::class)->rollupOrderStatus($this);
 
         $currentStatus = $this->status instanceof \BackedEnum
             ? $this->status->value

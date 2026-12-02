@@ -258,6 +258,8 @@
 
             {{-- Text Content card ───────────────────────────────────────────── --}}
             <x-card title="{{ __('admin.banners.text_content') }}" subtitle="{{ __('admin.banners.all_fields_optional') }}">
+                {{-- M2-09 wave 3: AI writing + Arabic ↔ English translation (title / subtitle / button text) --}}
+                <x-ai.assist panel="admin" subject="banner" :fields="['title', 'subtitle', 'cta_label']" :context-fields="[]" class="mb-4" />
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <x-form-input name="title_en"    label="{{ __('admin.banners.title_en') }}"    :value="$val('title_en')" dir="ltr" />
                     <x-form-input name="title_ar"    label="{{ __('admin.banners.title_ar') }}"     :value="$val('title_ar')" dir="rtl" />
@@ -449,7 +451,7 @@
                         </div>
                         <div class="flex justify-between">
                             <dt class="text-gray-500">{{ __('admin.banners.created') }}</dt>
-                            <dd class="text-gray-700">{{ admin_tz($banner->created_at)?->format('d M Y') }}</dd>
+                            <dd class="text-gray-700">{{ admin_tz($banner->created_at)?->translatedFormat('d M Y') }}</dd>
                         </div>
                     </dl>
                 </x-card>

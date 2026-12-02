@@ -35,6 +35,8 @@ export interface Block {
   show_view_all?: boolean;
   tiles?: ColumnTile[];
   rows_count?: number;
+  /** quick_entries block (M1-07): visible entry tiles with resolved storefront paths. */
+  entries?: QuickEntry[];
   // card_style?: "normal" | "special";
 }
 
@@ -103,8 +105,15 @@ export interface Slide {
 }
 
 export interface Banner {
+  /** Desktop image per locale; null on a device the banner does not target. */
   image_url: Name;
+  /** Mobile image per locale (falls back to the desktop upload); null when not targeted. */
   mobile_image_url: Name;
+  device_target?: "all" | "desktop" | "mobile" | "app" | null;
+  /** Admin-entered banner title / subtitle / CTA label. */
+  title?: Name;
+  subtitle?: Name;
+  cta_label?: Name;
   link_url: string;
   link_type: string;
   link_reference_id: null | string;
@@ -134,6 +143,14 @@ export interface ColumnTile {
   is_paid?: boolean;
   is_external?: boolean;
   ad?: PaidAdMeta | null;
+}
+
+export interface QuickEntry {
+  key: "celebrity_stores" | "global_categories" | "classifieds" | "custom" | string;
+  title: Name;
+  /** Storefront path ("/marketers") or an https URL. */
+  href: string;
+  image_url: { ar: string | null; en: string | null };
 }
 
 export interface BlockItem {

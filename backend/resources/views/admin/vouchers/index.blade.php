@@ -41,6 +41,22 @@
                 'render' => 'function(data, type, row){ var limit = row.usage_limit_total ? row.usage_limit_total : "∞"; return data + " / " + limit; }',
             ],
             [
+                'title' => __('admin.vouchers_section.promo_image'),
+                'data' => 'image_url',
+                'name' => 'image_url',
+                'orderable' => false,
+                'searchable' => false,
+                'render' => 'function(data){ return data ? "<a href=\"" + data + "\" target=\"_blank\" download><img src=\"" + data + "\" class=\"h-10 w-16 rounded object-cover border border-gray-200\" alt=\"\"></a>" : "<span class=\"text-gray-300\">—</span>"; }',
+            ],
+            [
+                'title' => __('admin.vouchers_section.barcode'),
+                'data' => 'barcode_url',
+                'name' => 'barcode_url',
+                'orderable' => false,
+                'searchable' => false,
+                'render' => 'function(data){ return "<a href=\"" + data + "?download=1\" title=\"' . __('admin.vouchers_section.download_barcode') . '\"><img src=\"" + data + "\" loading=\"lazy\" class=\"h-10 w-10\" alt=\"\"></a>"; }',
+            ],
+            [
                 'title' => __('admin.vouchers_section.status'),
                 'data' => 'is_active',
                 'name' => 'is_active',
@@ -207,6 +223,12 @@
                                 </div>
                             </div>
 
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('admin.vouchers_section.promo_image') }}</label>
+                                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="input w-full" />
+                                <p class="text-xs text-gray-400 mt-1">{{ __('admin.vouchers_section.promo_image_hint') }}</p>
+                            </div>
+
                             <div id="bulk-generate-result" class="hidden rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800"></div>
 
                         </div>
@@ -313,7 +335,9 @@
             $.ajax({
                 url: '{{ route('admin.vouchers.bulk_generate') }}',
                 method: 'POST',
-                data: Object.fromEntries(formData.entries()),
+                data: formData,
+                processData: false,
+                contentType: false,
                 headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
             })
                 .done(function (res) {

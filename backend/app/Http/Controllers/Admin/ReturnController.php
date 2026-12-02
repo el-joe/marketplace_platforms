@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ReturnRequestStatus;
 use App\Http\Controllers\Controller;
 use App\Models\CarrierClaim;
+use App\Models\OrderItem;
 use App\Models\ReturnRequest;
 use App\Models\Shipment;
 use App\Models\Vendor;
@@ -13,6 +14,7 @@ use App\Notifications\Customer\ReturnRejectedNotification;
 use App\Notifications\Customer\ReturnStatusChangedNotification;
 use App\Notifications\Vendor\ReturnApprovedForVendorNotification;
 use App\Notifications\Vendor\ReturnInspectedNotification;
+use App\Services\Media\ListingImageResolver;
 use App\Services\OrderInterventionService;
 use App\Services\ReturnRequestService;
 use App\Traits\HasDataTable;
@@ -72,7 +74,8 @@ class ReturnController extends Controller
         $admin = auth('admin')->user();
         abort_unless($admin->hasPermissionTo('returns.view'), 403);
 
-        $query = $this->buildReturnsQuery($request);
+        $query = $this->buildReturnsQuery($request)
+            ->with('items.orderItem:id,product_variant_id,product_snapshot,sku');
 
         $columns = [
             0 => ['searchable_columns' => ['return_requests.return_number'], 'orderable_column' => 'return_requests.return_number'],
@@ -104,12 +107,45 @@ class ReturnController extends Controller
                 'customer' => '<span class="text-sm text-gray-700">'.e($r->customer_name ?? '—').'</span>',
                 'vendor' => '<span class="text-sm text-gray-700">'.e($r->vendor_store_name ?? '—').'</span>',
                 'reason' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">'.e($reasonLabel).'</span>',
-                'items_count' => '<span class="text-sm text-gray-700">'.(int) $r->items_count.'</span>',
+                'items_count' => $this->returnItemsThumbnailCell($r),
                 'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$statusBadge.'">'.e($statusLabel).'</span>',
-                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($r->created_at))->format('M d, Y H:i').'</span>',
+                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($r->created_at))->translatedFormat('M d, Y H:i').'</span>',
                 'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-secondary">'.e(__('common.view')).'</a>',
             ];
         });
+    }
+
+    /**
+     * First returned product's image next to the items count (list view).
+     */
+    private function returnItemsThumbnailCell(ReturnRequest $r): string
+    {
+        $firstItem = $r->items->first();
+        $url = $this->returnedProductImage($firstItem?->orderItem);
+        $title = e($firstItem?->orderItem?->product_snapshot['title'] ?? '');
+
+        $thumb = $url
+            ? '<img src="'.e($url).'" alt="'.$title.'" title="'.$title.'" class="w-9 h-9 rounded object-cover border border-gray-200">'
+            : '<span class="w-9 h-9 rounded bg-gray-100 inline-block"></span>';
+
+        return '<div class="flex items-center gap-2">'.$thumb.'<span class="text-sm text-gray-700">'.(int) $r->items_count.'</span></div>';
+    }
+
+    /**
+     * Image of the returned product: the variant's current primary image, falling
+     * back to the image captured in the order item snapshot.
+     */
+    private function returnedProductImage(?OrderItem $orderItem): ?string
+    {
+        if (! $orderItem) {
+            return null;
+        }
+
+        $url = $orderItem->product_variant_id
+            ? app(ListingImageResolver::class)->primary($orderItem->product_variant_id)
+            : null;
+
+        return $url ?: ($orderItem->product_snapshot['thumbnail_url'] ?? $orderItem->product_snapshot['image_url'] ?? null);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -154,13 +190,14 @@ class ReturnController extends Controller
             $r->order_number,
             $r->reason?->value,
             $r->status?->value,
-            optional(admin_tz($r->created_at))->format('d M Y H:i'),
+            optional(admin_tz($r->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('returns', $headers, $rows),
             'csv' => $this->exportCsv('returns', $headers, $rows),
             'word' => $this->exportWord('returns', 'Returns', $rows),
+            'pdf' => $this->exportPdf('returns', 'Returns', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -186,7 +223,10 @@ class ReturnController extends Controller
             'refund',
         ]);
 
-        return view('admin.returns.show', compact('returnRequest', 'admin'));
+        $itemImages = $returnRequest->items
+            ->mapWithKeys(fn ($item) => [$item->id => $this->returnedProductImage($item->orderItem)]);
+
+        return view('admin.returns.show', compact('returnRequest', 'admin', 'itemImages'));
     }
 
     // ─────────────────────────────────────────────────────────────────────────

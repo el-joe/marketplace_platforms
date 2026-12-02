@@ -17,6 +17,7 @@ use App\Http\Middleware\MarketerApiActive;
 use App\Http\Middleware\MarketerApiAuth;
 use App\Http\Middleware\MarketerAuth;
 use App\Http\Middleware\OptionalCustomerAuth;
+use App\Http\Middleware\PosAuth;
 use App\Http\Middleware\ResolveAppContext;
 use App\Http\Middleware\ScopeAdminToAssignedVendor;
 use App\Http\Middleware\SetApiLocale;
@@ -35,6 +36,7 @@ use App\Http\Middleware\VendorOnboarded;
 use App\Http\Middleware\VendorPermissionMiddleware;
 use App\Http\Middleware\VendorTokenAuth;
 use App\Http\Middleware\VendorTypeMiddleware;
+use App\Support\ApiLocale;
 use App\Support\GuestRedirect;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\QueryException;
@@ -59,32 +61,29 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->prefix('api/customer')
                 ->group(base_path('routes/api_customer.php'));
 
-            Route::middleware('api')
-                ->prefix('api/vendor')
-                ->group(base_path('routes/api_vendor.php'));
-
             // Public storefront routes (no auth) — deliberately outside /marketer/ prefix
             Route::middleware(['api', SetApiLocale::class])
                 ->prefix('api/public')
                 ->group(base_path('routes/api_public.php'));
 
-            // Delivery Agent mobile API
-            Route::middleware('api')
+            // Delivery Agent mobile API. SetApiLocale: opt-in `X-Locale: ar|en`.
+            Route::middleware(['api', SetApiLocale::class])
                 ->prefix('api/delivery')
                 ->group(base_path('routes/api_delivery.php'));
 
-            // Carrier (shipping company supervisor) API
-            Route::middleware('api')
+            // Carrier (shipping company supervisor) API. SetApiLocale: opt-in `X-Locale: ar|en`.
+            Route::middleware(['api', SetApiLocale::class])
                 ->prefix('api/carrier')
                 ->group(base_path('routes/api_carrier.php'));
 
-            // Travel Agency API — authenticated travel agency actions
-            Route::middleware('api')
+            // Travel Agency API — authenticated travel agency actions. SetApiLocale: opt-in `X-Locale: ar|en`.
+            Route::middleware(['api', SetApiLocale::class])
                 ->prefix('api/travel-agency')
                 ->group(base_path('routes/api_travel_agency.php'));
 
-            // Partner app mobile API (vendor_api JWT guard, read-only)
-            Route::middleware('api')
+            // Partner / seller API — the only vendor-facing API (former /api/vendor merged in; the seller
+            // routes apply UseVendorJwtGuard themselves). SetApiLocale: opt-in `X-Locale: ar|en`.
+            Route::middleware(['api', SetApiLocale::class])
                 ->prefix('api/partner')
                 ->group(base_path('routes/api_partner.php'));
 
@@ -151,6 +150,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.marketer' => MarketerAuth::class,
             'marketer.api.auth' => MarketerApiAuth::class,
             'marketer.api.active' => MarketerApiActive::class,
+            'auth.pos' => PosAuth::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -167,6 +167,17 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return response()->json(['message' => $e->getMessage()], 401);
+        });
+
+        // Mobile apps that send `X-Locale` get the framework's JSON 401 in their language (same shape/status).
+        // Without the header the framework's own English {"message":"Unauthenticated."} is left untouched.
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if (! ApiLocale::requested() || $e->getMessage() !== 'Unauthenticated.'
+                || ! (GuestRedirect::isApiRequest($request) || $request->expectsJson())) {
+                return null;
+            }
+
+            return response()->json(['message' => ApiLocale::trans('api.unauthenticated')], 401);
         });
 
         // Tampered / expired WhatsApp accept-reject links: friendly page instead of a bare 403.

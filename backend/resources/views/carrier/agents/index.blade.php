@@ -6,12 +6,12 @@
 
 <div class="mb-6 flex items-center justify-between">
     <div>
-        <h1 class="text-2xl font-black text-gray-900">{{ __('carrier.agents.title') }}</h1>
+        <h1 class="text-2xl font-bold text-gray-900">{{ __('carrier.agents.title') }}</h1>
         <p class="text-sm text-gray-500 mt-0.5">{{ __('carrier.agents.subtitle') }}</p>
     </div>
     @if(auth('shipping_supervisor')->user()->hasPermission('manage_agents'))
     <a href="{{ route('carrier.agents.create') }}"
-       class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
+       class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
         + {{ __('carrier.agents.add_agent') }}
     </a>
     @endif
@@ -25,26 +25,26 @@
         <table class="w-full text-sm">
             <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
                 <tr>
-                    <th class="px-6 py-3 text-left font-semibold">{{ __('carrier.agents.name') }}</th>
-                    <th class="px-6 py-3 text-left font-semibold">{{ __('carrier.common.phone') }}</th>
-                    <th class="px-6 py-3 text-left font-semibold">{{ __('carrier.agents.vehicle_type') }}</th>
-                    <th class="px-6 py-3 text-left font-semibold">{{ __('carrier.agents.zone') }}</th>
-                    <th class="px-6 py-3 text-left font-semibold">{{ __('carrier.assignments.status') }}</th>
-                    <th class="px-6 py-3 text-left font-semibold">{{ __('carrier.agents.avg_rating') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('carrier.common.actions') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.agents.name') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.common.phone') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.agents.vehicle_type') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.agents.zone') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.status') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.agents.avg_rating') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.common.actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 @foreach($agents as $agent)
                 <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-3">
+                    <td class="px-4 py-2.5">
                         <div class="font-medium text-gray-900">{{ $agent->name }}</div>
                         <div class="text-xs text-gray-400">{{ $agent->email }}</div>
                     </td>
-                    <td class="px-6 py-3 text-gray-600">{{ $agent->phone }}</td>
-                    <td class="px-6 py-3 text-gray-600">{{ $agent->vehicle_type->label() }}</td>
-                    <td class="px-6 py-3 text-gray-600">{{ $agent->zone?->name ?? '—' }}</td>
-                    <td class="px-6 py-3">
+                    <td class="px-4 py-2.5 text-gray-600">{{ $agent->phone }}</td>
+                    <td class="px-4 py-2.5 text-gray-600">{{ $agent->vehicle_type->label() }}</td>
+                    <td class="px-4 py-2.5 text-gray-600">{{ $agent->zone?->name ?? '—' }}</td>
+                    <td class="px-4 py-2.5">
                         @php
                             $sc = ['active'=>'emerald','suspended'=>'red','inactive'=>'gray','on_shift'=>'blue'][$agent->status->value] ?? 'gray';
                             $sl = [
@@ -54,10 +54,10 @@
                                 'on_shift'  => __('carrier.agents.on_shift'),
                             ][$agent->status->value] ?? $agent->status->value;
                         @endphp
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-{{ $sc }}-100 text-{{ $sc }}-700">{{ $sl }}</span>
+                        @include('carrier.partials._badge', ['tone' => $sc, 'label' => $sl, 'class' => ''])
                     </td>
-                    <td class="px-6 py-3 text-gray-600">{{ number_format($agent->rating_avg, 1) }} ⭐</td>
-                    <td class="px-4 py-3 min-w-[200px]">
+                    <td class="px-4 py-2.5 text-gray-600">{{ number_format($agent->rating_avg, 1) }} ⭐</td>
+                    <td class="px-4 py-2.5 min-w-[200px]">
                         <div class="flex flex-wrap gap-1.5 items-center">
 
                             {{-- View --}}
@@ -76,7 +76,7 @@
                             {{-- Edit --}}
                             <button type="button"
                                     class="btn-edit-agent inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold
-                                           bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap"
+                                           bg-primary-50 text-primary-700 hover:bg-primary-100 transition whitespace-nowrap"
                                     data-id="{{ $agent->id }}"
                                     data-name="{{ $agent->name }}"
                                     data-phone="{{ $agent->phone }}"
@@ -166,21 +166,21 @@
                         {{ __('carrier.common.full_name') }} <span class="text-red-500">*</span>
                     </label>
                     <input type="text" name="name" id="edit-name" required
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">
                         {{ __('carrier.common.phone') }} <span class="text-red-500">*</span>
                     </label>
                     <input type="text" name="phone" id="edit-phone" required
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">
                         {{ __('carrier.agents.vehicle_type') }} <span class="text-red-500">*</span>
                     </label>
                     <select name="vehicle_type" id="edit-vehicle-type" required
-                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                         @foreach(['motorcycle','car','van','bicycle'] as $vt)
                             <option value="{{ $vt }}">{{ __('carrier.vehicle_types.' . $vt) }}</option>
                         @endforeach
@@ -191,14 +191,14 @@
                         {{ __('carrier.agents.create.national_id') }}
                     </label>
                     <input type="text" name="national_id" id="edit-national-id"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">
                         {{ __('carrier.agents.vehicle_plate') }}
                     </label>
                     <input type="text" name="vehicle_plate" id="edit-vehicle-plate"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 </div>
             </div>
 
@@ -212,14 +212,14 @@
                             {{ __('carrier.agents.emergency_name') }}
                         </label>
                         <input type="text" name="emergency_contact_name" id="edit-emergency-name"
-                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">
                             {{ __('carrier.agents.emergency_phone') }}
                         </label>
                         <input type="text" name="emergency_contact_phone" id="edit-emergency-phone"
-                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                     </div>
                 </div>
             </div>
@@ -235,14 +235,14 @@
                         </label>
                         <input type="password" name="password" id="edit-password" minlength="8"
                                placeholder="{{ __('carrier.agents.password_blank_hint') }}"
-                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">
                             {{ __('carrier.agents.confirm_password') }}
                         </label>
                         <input type="password" name="password_confirmation" id="edit-password-confirm" minlength="8"
-                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500">
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                     </div>
                 </div>
                 <p class="text-xs text-gray-400 mt-1.5">{{ __('carrier.agents.password_blank_hint') }}</p>
@@ -257,7 +257,7 @@
                 {{ __('carrier.common.cancel') }}
             </button>
             <button type="button" id="edit-agent-submit"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition">
+                    class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition">
                 {{ __('carrier.common.save_changes') }}
             </button>
         </div>
@@ -289,7 +289,7 @@
                 </label>
                 <input type="password" name="password" id="reset-password-field"
                        required minlength="8"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
             </div>
 
             <div>
@@ -298,7 +298,7 @@
                 </label>
                 <input type="password" name="password_confirmation" id="reset-password-confirm"
                        required minlength="8"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
             </div>
 
             <div id="reset-password-error"
@@ -316,7 +316,7 @@
                 {{ __('carrier.common.cancel') }}
             </button>
             <button type="button" id="reset-password-submit"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition">
+                    class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition">
                 {{ __('carrier.agents.reset_password_btn') }}
             </button>
         </div>

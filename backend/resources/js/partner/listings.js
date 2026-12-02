@@ -48,7 +48,7 @@ function initListingsDataTable() {
         language: {
             emptyTable:  '<div class="py-16 text-center"><div class="text-4xl mb-3">📦</div><p class="text-gray-500 font-medium">لا توجد قوائم</p><p class="text-gray-400 text-xs mt-1">لم يتم إنشاء أي قوائم منتجات بعد</p></div>',
             zeroRecords: '<div class="py-16 text-center"><div class="text-4xl mb-3">🔍</div><p class="text-gray-500 font-medium">لا توجد نتائج مطابقة</p></div>',
-            processing:  '<div class="flex justify-center py-12"><div class="w-7 h-7 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div></div>',
+            processing:  '<div class="flex justify-center py-12"><div class="w-7 h-7 border-2 border-primary-600 border-t-transparent rounded-full animate-spin"></div></div>',
         },
         columns: [
             {
@@ -198,7 +198,8 @@ function initPriceModal() {
         submitBtn.disabled = true;
 
         const url = window.location.origin + '/listings/' + listingId + '/update-price';
-        const { ok, data } = await postJson(url, { price });
+        const fbnBelowMinAccepted = document.getElementById('price-fbn-accept-index')?.checked ? 1 : 0; // M2-07
+        const { ok, data } = await postJson(url, { price, fbn_below_min_accepted: fbnBelowMinAccepted });
         if (ok) {
             hideModal('price-modal');
             toast(data.message ?? 'تم تحديث السعر.');
@@ -767,7 +768,9 @@ function initDetailPage() {
         const submitBtn = e.target.querySelector('[type=submit]');
         submitBtn.disabled = true;
 
-        const { ok, data } = await postJson(cfg.updatePriceUrl, { price });
+        // M2-07: the vendor's acceptance to pay delivery when the price is below the FBN minimum.
+        const fbnBelowMinAccepted = document.getElementById('price-fbn-accept')?.checked ? 1 : 0;
+        const { ok, data } = await postJson(cfg.updatePriceUrl, { price, fbn_below_min_accepted: fbnBelowMinAccepted });
         if (ok) {
             hideModal('update-price-modal');
             toast(data.message ?? 'تم تحديث السعر.');

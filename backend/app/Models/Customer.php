@@ -31,6 +31,8 @@ class Customer extends Authenticatable implements JWTSubject
         'marketing_email_enabled',
         'marketing_sms_enabled',
         'marketing_whatsapp_enabled',
+        'push_notifications_enabled',
+        'avatar_path',
         'date_of_birth',
         'gender',
         'nationality',
@@ -42,6 +44,11 @@ class Customer extends Authenticatable implements JWTSubject
         'referral_code',
         'referred_by',
         'loyalty_points',
+        'loyalty_points_pending',
+        'loyalty_qualifying_points',
+        'loyalty_tier_id',
+        'loyalty_member_since',
+        'loyalty_member_number',
     ];
 
     protected $hidden = ['password'];
@@ -55,6 +62,9 @@ class Customer extends Authenticatable implements JWTSubject
             'date_of_birth' => 'date',
             'is_tourist' => 'boolean',
             'loyalty_points' => 'decimal:2',
+            'loyalty_points_pending' => 'decimal:2',
+            'loyalty_qualifying_points' => 'decimal:2',
+            'loyalty_member_since' => 'datetime',
             'total_spent' => 'decimal:2',
             'password' => 'hashed',
             'status' => CustomerStatus::class,
@@ -62,6 +72,7 @@ class Customer extends Authenticatable implements JWTSubject
             'marketing_email_enabled' => 'boolean',
             'marketing_sms_enabled' => 'boolean',
             'marketing_whatsapp_enabled' => 'boolean',
+            'push_notifications_enabled' => 'boolean',
         ];
     }
 
@@ -128,6 +139,22 @@ class Customer extends Authenticatable implements JWTSubject
         return Country::where('is_active', true)
             ->where('is_launched', true)
             ->value('currency_code');
+    }
+
+    /** M1-02: current loyalty tier (recalculated from 12-month qualifying points; spending never lowers it). */
+    public function loyaltyTier(): BelongsTo
+    {
+        return $this->belongsTo(LoyaltyTier::class);
+    }
+
+    public function loyaltyTransactions(): HasMany
+    {
+        return $this->hasMany(LoyaltyTransaction::class);
+    }
+
+    public function storeSales(): HasMany
+    {
+        return $this->hasMany(StoreSale::class);
     }
 
     public function receivers(): HasMany

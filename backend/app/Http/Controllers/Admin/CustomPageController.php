@@ -9,6 +9,7 @@ use App\Models\File;
 use App\Models\Slug;
 use App\Services\Admin\MediaLibraryService;
 use App\Services\CustomPageService;
+use App\Services\Media\ImageOptimizer;
 use App\Support\Bilingual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -297,20 +298,18 @@ class CustomPageController extends Controller
 
         $uploadedFile = $request->file('image');
         $ext = $uploadedFile->getClientOriginalExtension() ?: $uploadedFile->guessExtension();
-        $path = $uploadedFile->storeAs(
-            'custom-pages/'.$customPageModel->id,
-            'image_'.Str::random(8).'.'.$ext,
-            'public'
-        );
+        $stored = app(ImageOptimizer::class)->storeUpload($uploadedFile, 'custom-pages/'.$customPageModel->id, 'content', 'public', 'image_'.Str::random(8));
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         $file = File::create([
             'key' => 'custom-pages/'.$customPageModel->id.'/image',
             'path' => $path,
             'storage_type' => 'public',
             'file_type' => 'custom_page_image',
-            'mime_type' => $uploadedFile->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $ext,
-            'size' => $uploadedFile->getSize(),
+            'size' => $stored->size,
             'model_type' => CustomPage::class,
             'model_id' => $customPageModel->id,
             'is_primary' => 1,

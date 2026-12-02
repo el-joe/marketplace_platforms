@@ -6,10 +6,10 @@ import type { registerFormValues } from "./schema";
 
 type Props = {
   legend: string;
-  options: { value: "male" | "female" | ""; label: string }[];
+  options: { value: "male" | "female"; label: string }[];
 };
 
-/** Native radios in a fieldset: keyboard + screen-reader friendly. "" = not specified. */
+/** Native radios in a fieldset: keyboard + screen-reader friendly. Gender stays optional (unset = undefined). */
 export default function GenderRadioGroup({ legend, options }: Props) {
   const { control } = useFormContext<registerFormValues>();
 
@@ -25,7 +25,7 @@ export default function GenderRadioGroup({ legend, options }: Props) {
               const checked = (field.value ?? "") === option.value;
               return (
                 <label
-                  key={option.value || "unspecified"}
+                  key={option.value}
                   className={cn(
                     "h-10 px-4 rounded-lg border flex items-center gap-2 text-sm cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-blue-3",
                     checked
@@ -38,9 +38,7 @@ export default function GenderRadioGroup({ legend, options }: Props) {
                     name={field.name}
                     value={option.value}
                     checked={checked}
-                    onChange={() =>
-                      field.onChange(option.value === "" ? undefined : option.value)
-                    }
+                    onChange={() => field.onChange(option.value)}
                     onBlur={field.onBlur}
                     className="accent-blue-3"
                   />

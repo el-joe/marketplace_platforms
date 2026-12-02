@@ -82,11 +82,11 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
 
   return (
     <div className="mb-4">
-      <div className="w-full bg-white border border-gray-200 rounded-lg shadow-2xs">
-        <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-200 rtl:divide-x-reverse">
+      <div className="w-full overflow-hidden rounded-xl border border-border-color bg-white shadow-e1">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-border-color">
           {/* City */}
-          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-gray-50/70 transition-colors">
-            <div className="flex items-center justify-between text-xs font-semibold text-gray-700 mb-0.5">
+          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-brand-50/50 transition-colors">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase text-gray-500 mb-0.5">
               <span>{t("city")}</span>
               <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
             </div>
@@ -95,7 +95,7 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
               onChange={(e) =>
                 applyLocation(e.target.value ? { city_id: e.target.value } : {})
               }
-              className="w-full bg-transparent text-xs text-gray-500 outline-hidden cursor-pointer appearance-none"
+              className="w-full bg-transparent text-sm font-medium text-gray-900 outline-hidden cursor-pointer appearance-none"
             >
               <option value="">{t("allCities")}</option>
               {cities.map((c) => (
@@ -107,8 +107,8 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
           </div>
 
           {/* Near me: current location + radius */}
-          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center hover:bg-gray-50/70 transition-colors">
-            <div className="flex items-center justify-between text-xs font-semibold text-gray-700 mb-0.5">
+          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center hover:bg-brand-50/50 transition-colors">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase text-gray-500 mb-0.5">
               <span className="flex items-center gap-1">
                 <LocateFixedIcon className="w-3 h-3 text-gray-500" />
                 {t("nearMe")}
@@ -134,7 +134,7 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
                     radius_km: e.target.value,
                   })
                 }
-                className="w-full bg-transparent text-xs text-blue-600 font-semibold outline-hidden cursor-pointer appearance-none"
+                className="w-full bg-transparent text-xs text-brand-600 font-semibold outline-hidden cursor-pointer appearance-none"
               >
                 {RADIUS_OPTIONS.map((km) => (
                   <option key={km} value={km}>
@@ -155,15 +155,15 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
           </div>
 
           {/* Price / السعر */}
-          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-gray-50/70 transition-colors">
-            <div className="flex items-center justify-between text-xs font-semibold text-gray-700 mb-0.5">
+          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-brand-50/50 transition-colors">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase text-gray-500 mb-0.5">
               <span>{t("price")}</span>
               <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
             </div>
             <select
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full bg-transparent text-xs text-gray-500 outline-hidden cursor-pointer appearance-none"
+              className="w-full bg-transparent text-sm font-medium text-gray-900 outline-hidden cursor-pointer appearance-none"
             >
               <option value="" disabled hidden>
                 {t("selectPrice")}
@@ -177,8 +177,8 @@ export default function TopFilterBar({ cities }: TopFilterBarProps) {
           </div>
 
           {/* Filters / فلترة */}
-          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-gray-50/70 transition-colors">
-            <div className="flex items-center justify-between text-xs font-semibold text-gray-700 mb-0.5">
+          <div className="relative p-2.5 sm:p-3 flex flex-col justify-center cursor-pointer hover:bg-brand-50/50 transition-colors">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase text-gray-500 mb-0.5">
               <span className="flex items-center gap-1">
                 <SlidersHorizontal className="w-3 h-3 text-gray-500" />
                 {t("filters")}

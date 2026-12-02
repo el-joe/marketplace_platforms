@@ -41,7 +41,7 @@
             </div>
             <div>
                 <dt class="text-gray-500">{{ __('admin.vendors.expires_on') }}</dt>
-                <dd class="font-medium text-gray-900">{{ admin_tz($commission->valid_until)?->format('d M Y') }}</dd>
+                <dd class="font-medium text-gray-900">{{ admin_tz($commission->valid_until)?->translatedFormat('d M Y') }}</dd>
             </div>
         </dl>
 
@@ -59,7 +59,7 @@
                 <tbody>
                     @forelse($monthlyEarnings as $row)
                         <tr class="border-b border-gray-50">
-                            <td class="py-2 pr-4">{{ \Illuminate\Support\Carbon::parse($row->month)->format('M Y') }}</td>
+                            <td class="py-2 pr-4">{{ \Illuminate\Support\Carbon::parse($row->month)->translatedFormat('M Y') }}</td>
                             <td class="py-2 pr-4">{{ $row->sales_count }}</td>
                             <td class="py-2 pr-4">{{ \App\Support\Money::format($row->commission_earned) }} {{ $commission->currency }}</td>
                             <td class="py-2 pr-4"><x-badge color="gray">{{ ucfirst($row->status) }}</x-badge></td>

@@ -68,6 +68,15 @@ Route::name('travel-agency.')
             Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
             // Packages
+            // AI writing + Arabic ↔ English translation in package forms (M2-09 wave 3; agency monthly AI credits)
+            Route::prefix('ai-assist')->name('ai-assist.')->middleware(['throttle:60,60', 'travel_agency.can:packages.create'])->controller(\App\Http\Controllers\Ai\AiAssistController::class)->group(function () {
+                Route::get('/status', 'status')->name('status');
+                Route::post('/write', 'write')->name('write');
+                Route::post('/translate', 'translate')->name('translate');
+                Route::post('/improve', 'improve')->name('improve');
+                Route::post('/suggestions/{suggestion}/resolve', 'resolve')->whereUuid('suggestion')->name('resolve');
+            });
+
             Route::prefix('packages')->name('packages.')->group(function () {
                 Route::get('/', [PackageController::class, 'index'])->name('index')->middleware('travel_agency.can:packages.view');
                 Route::get('/export', [PackageController::class, 'export'])->name('export')->middleware('travel_agency.can:packages.view');

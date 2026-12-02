@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ApiLocale;
 use App\Support\GuestRedirect;
 use Closure;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ class MarketerAuth
     {
         if (! auth()->guard('marketer')->check()) {
             if ($request->expectsJson() || GuestRedirect::isApiRequest($request)) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+                return response()->json(['success' => false, 'message' => ApiLocale::trans('api.unauthenticated')], 401);
             }
 
             return redirect()->route('marketer.login');
@@ -45,7 +46,7 @@ class MarketerAuth
         if ($marketer->needsOnboarding()
             && ! $request->routeIs('marketer.onboarding.*', 'marketer.logout')) {
             if ($request->expectsJson() || GuestRedirect::isApiRequest($request)) {
-                return response()->json(['success' => false, 'message' => 'Onboarding required.'], 403);
+                return response()->json(['success' => false, 'message' => ApiLocale::trans('api.onboarding_required')], 403);
             }
 
             return redirect()->route('marketer.onboarding.index');

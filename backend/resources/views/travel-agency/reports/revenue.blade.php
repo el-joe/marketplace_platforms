@@ -34,7 +34,7 @@
             <input type="hidden" id="date_from" name="date_from" value="{{ $from->toDateString() }}">
             <input type="hidden" id="date_to" name="date_to" value="{{ $to->toDateString() }}">
         </div>
-        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500">
+        <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
             {{ __('travel.reports.filter') }}
         </button>
     </form>

@@ -51,7 +51,7 @@
                 <option value="cancelled" @selected(request('status') === 'cancelled')>{{ __('travel.bookings.status_cancelled') }}</option>
             </select>
         </div>
-        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500">
+        <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
             {{ __('travel.reports.filter') }}
         </button>
     </form>
@@ -61,15 +61,15 @@
             <table class="min-w-full divide-y divide-gray-100 text-sm">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500">{{ __('travel.finance.column_booking_ref') }}</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500">{{ __('travel.finance.column_package') }}</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500">{{ __('travel.finance.column_customer') }}</th>
-                        <th class="px-4 py-2 text-right font-medium text-gray-500">{{ __('travel.finance.column_travelers') }}</th>
-                        <th class="px-4 py-2 text-right font-medium text-gray-500">{{ __('travel.finance.column_price') }}</th>
-                        <th class="px-4 py-2 text-right font-medium text-gray-500">{{ __('travel.finance.column_commission') }}</th>
-                        <th class="px-4 py-2 text-right font-medium text-gray-500">{{ __('travel.finance.column_net') }}</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500">{{ __('travel.finance.column_date') }}</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500">{{ __('travel.finance.column_status') }}</th>
+                        <th class="px-4 py-2 text-start font-medium text-gray-500">{{ __('travel.finance.column_booking_ref') }}</th>
+                        <th class="px-4 py-2 text-start font-medium text-gray-500">{{ __('travel.finance.column_package') }}</th>
+                        <th class="px-4 py-2 text-start font-medium text-gray-500">{{ __('travel.finance.column_customer') }}</th>
+                        <th class="px-4 py-2 text-end font-medium text-gray-500">{{ __('travel.finance.column_travelers') }}</th>
+                        <th class="px-4 py-2 text-end font-medium text-gray-500">{{ __('travel.finance.column_price') }}</th>
+                        <th class="px-4 py-2 text-end font-medium text-gray-500">{{ __('travel.finance.column_commission') }}</th>
+                        <th class="px-4 py-2 text-end font-medium text-gray-500">{{ __('travel.finance.column_net') }}</th>
+                        <th class="px-4 py-2 text-start font-medium text-gray-500">{{ __('travel.finance.column_date') }}</th>
+                        <th class="px-4 py-2 text-start font-medium text-gray-500">{{ __('travel.finance.column_status') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
@@ -78,10 +78,10 @@
                             <td class="px-4 py-2 text-gray-900 font-mono text-xs">{{ $row->booking_ref }}</td>
                             <td class="px-4 py-2 text-gray-900">{{ $row->package_name }}</td>
                             <td class="px-4 py-2 text-gray-500">{{ $row->customer_name }}</td>
-                            <td class="px-4 py-2 text-right text-gray-900">{{ $row->travelers }}</td>
-                            <td class="px-4 py-2 text-right text-gray-900">{{ \App\Support\Money::format($row->price) }} {{ $row->currency }}</td>
-                            <td class="px-4 py-2 text-right text-amber-600">{{ \App\Support\Money::format($row->commission) }}</td>
-                            <td class="px-4 py-2 text-right text-emerald-600">{{ \App\Support\Money::format($row->net_revenue) }}</td>
+                            <td class="px-4 py-2 text-end text-gray-900">{{ $row->travelers }}</td>
+                            <td class="px-4 py-2 text-end text-gray-900">{{ \App\Support\Money::format($row->price) }} {{ $row->currency }}</td>
+                            <td class="px-4 py-2 text-end text-amber-600">{{ \App\Support\Money::format($row->commission) }}</td>
+                            <td class="px-4 py-2 text-end text-emerald-600">{{ \App\Support\Money::format($row->net_revenue) }}</td>
                             <td class="px-4 py-2 text-gray-500">{{ $row->date->format('d M Y') }}</td>
                             <td class="px-4 py-2 text-gray-500">{{ ucfirst(str_replace('_', ' ', $row->status->value)) }}</td>
                         </tr>

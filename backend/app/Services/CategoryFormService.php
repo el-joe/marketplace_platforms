@@ -10,6 +10,7 @@ use App\Models\CategoryShippingMethod;
 use App\Models\CountryCategory;
 use App\Models\File;
 use App\Models\Slug;
+use App\Services\Media\ImageOptimizer;
 use App\Services\Vendor\ContractAssignmentService;
 use App\Support\Money;
 use Illuminate\Http\UploadedFile;
@@ -125,21 +126,29 @@ class CategoryFormService
         $this->deleteImage($category);
 
         $extension = $uploadedFile->getClientOriginalExtension() ?: $uploadedFile->guessExtension();
-        $path = $uploadedFile->storeAs('categories/'.$category->id, 'image_'.Str::random(8).'.'.$extension, 'public');
+        $stored = app(ImageOptimizer::class)->storeUpload($uploadedFile, 'categories/'.$category->id, 'category', 'public', 'image_'.Str::random(8));
+        $path = $stored->path;
+        $extension = $stored->extension;
 
-        return File::create([
+        $file = File::create([
             'key' => 'categories/'.$category->id.'/image',
             'path' => $path,
             'storage_type' => 'public',
             'file_type' => 'category_image',
-            'mime_type' => $uploadedFile->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $extension,
-            'size' => $uploadedFile->getSize(),
+            'size' => $stored->size,
             'model_type' => Category::class,
             'model_id' => $category->id,
             'is_primary' => 1,
             'position' => 0,
         ]);
+
+        // The image lives in `files`, so the category row is untouched; touching it fires the
+        // model's saved hook, which busts the cached storefront category trees.
+        $category->touch();
+
+        return $file;
     }
 
     public function deleteImage(Category $category): bool
@@ -152,6 +161,7 @@ class CategoryFormService
 
         Storage::disk($existing->storage_type ?: 'public')->delete($existing->path);
         $existing->delete();
+        $category->touch();
 
         return true;
     }
@@ -194,6 +204,9 @@ class CategoryFormService
             'is_visible' => $flag('is_visible', true),
             'is_featured' => $flag('is_featured', false),
             'has_filters' => $flag('has_filters', false),
+            // M2-10 virtual try-on: enabled per category, with the try-on type (glasses, watch, apparel, abaya, shoes).
+            'supports_virtual_tryon' => $flag('supports_virtual_tryon', false),
+            'tryon_type' => array_key_exists('tryon_type', $input) ? (($input['tryon_type'] ?? null) ?: null) : $current?->tryon_type,
             'contract_template_id' => ($input['contract_template_id'] ?? null) ?: null,
             'seo_title_en' => ($input['seo_title_en'] ?? null) ?: null,
             'seo_title_ar' => ($input['seo_title_ar'] ?? null) ?: null,
@@ -203,6 +216,10 @@ class CategoryFormService
             'affiliate_sample_qty' => $int('affiliate_sample_qty'),
             'platform_sample_qty' => $int('platform_sample_qty'),
             'min_stock_for_campaign' => $int('min_stock_for_campaign'),
+            // M1-11 scopes; a new sub-category defaults to its parent's (see createCore()).
+            'in_general' => $flag('in_general', true),
+            'in_global' => $flag('in_global', false),
+            'in_nawy_options' => $flag('in_nawy_options', false),
         ];
     }
 
@@ -220,6 +237,13 @@ class CategoryFormService
         }
 
         $parent = ! empty($input['parent_id']) ? Category::findOrFail($input['parent_id']) : null;
+
+        // M1-11: without an explicit choice, a sub-category appears where its parent does.
+        foreach (Category::SCOPE_COLUMNS as $column) {
+            if ($parent && ! array_key_exists($column, $input)) {
+                $input[$column] = $parent->{$column};
+            }
+        }
 
         $category = new Category([
             'id' => (string) Str::uuid(),
@@ -274,6 +298,12 @@ class CategoryFormService
         }
 
         $category->fill($data)->save();
+
+        // M1-11: "Also apply to all sub-categories" copies the scope flags down the subtree.
+        if (filter_var($input['scopes_apply_to_children'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            Category::whereIn('id', $category->descendants()->pluck('id'))
+                ->update(array_merge($category->only(array_values(Category::SCOPE_COLUMNS)), ['updated_at' => now()]));
+        }
 
         $newRate = (float) $category->commission_rate;
         if (abs($oldRate - $newRate) > 0.001) {

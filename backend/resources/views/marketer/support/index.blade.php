@@ -14,7 +14,7 @@
 @endphp
 <div class="space-y-5">
     <div class="flex justify-end">
-        <a href="{{ route('marketer.support.create') }}" class="px-4 py-2 bg-yellow-500 text-gray-900 text-sm font-semibold rounded-lg">
+        <a href="{{ route('marketer.support.create') }}" class="px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700">
             {{ __('marketer.support.new_ticket_button') }}
         </a>
     </div>
@@ -41,7 +41,7 @@
                         </td>
                         <td class="px-4 py-3 text-center text-xs text-gray-400">{{ $ticket->created_at->format('d/m/Y') }}</td>
                         <td class="px-4 py-3 text-end">
-                            <a href="{{ route('marketer.support.show', $ticket->ticket_number) }}" class="text-xs font-medium text-yellow-600 hover:underline">{{ __('marketer.support.view_button') }}</a>
+                            <a href="{{ route('marketer.support.show', $ticket->ticket_number) }}" class="text-xs font-medium text-primary-700 hover:underline">{{ __('marketer.support.view_button') }}</a>
                         </td>
                     </tr>
                 @empty

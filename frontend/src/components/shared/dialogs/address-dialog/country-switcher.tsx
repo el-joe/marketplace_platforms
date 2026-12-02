@@ -7,6 +7,8 @@ import Dropdown from "@/src/components/shared/Dropdown";
 import { Button } from "@/src/components/ui/button";
 import { getCountriesService } from "@/src/services/countries";
 import useHandleLocale from "@/src/hooks/use-handle-locale";
+import useLocale from "@/src/hooks/use-locale";
+import { countryDisplayName } from "@/src/helpers/country-display-name";
 
 /**
  * Country selector shown in the "Deliver to" dialog. Shared by the desktop
@@ -17,6 +19,7 @@ export default function CountrySwitcher() {
   const t = useTranslations("header.locationDialog");
   const country = getCookie("country")?.toString() ?? "";
   const { handleChangeCountry } = useHandleLocale();
+  const locale = useLocale();
   const { data: countriesData } = useQuery({
     queryKey: ["countries"],
     queryFn: getCountriesService,
@@ -44,7 +47,7 @@ export default function CountrySwitcher() {
         </Button>
       }
       items={countriesData?.data.map((c) => ({
-        itemLabel: c.name,
+        itemLabel: countryDisplayName(c, locale) ?? c.name,
         value: c.site_code,
         itemIcon: (
           <span className="text-lg leading-none" aria-hidden>

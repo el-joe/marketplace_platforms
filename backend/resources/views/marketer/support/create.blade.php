@@ -49,7 +49,7 @@
 
         <div class="mt-6 flex justify-end gap-3">
             <a href="{{ route('marketer.support.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">{{ __('marketer.support.cancel_button') }}</a>
-            <button type="submit" id="btn-create-ticket" class="rounded-lg bg-yellow-500 px-5 py-2 text-sm font-semibold text-gray-900">{{ __('marketer.support.create_ticket_button') }}</button>
+            <button type="submit" id="btn-create-ticket" class="rounded-lg bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700">{{ __('marketer.support.create_ticket_button') }}</button>
         </div>
     </form>
 </div>

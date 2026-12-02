@@ -34,7 +34,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-8 text-center space-y-3">
             <p class="text-sm text-gray-500">{{ __('travel.bookings.no_active_packages') }}</p>
             <a href="{{ route('travel-agency.packages.create') }}"
-               class="inline-block px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition-colors">
+               class="inline-block px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-lg transition-colors">
                 {{ __('travel.packages.create_package') }}
             </a>
         </div>
@@ -55,7 +55,7 @@
                 </label>
                 <select name="travel_package_id" id="packageSelect" required
                         @change="loadUnits($event.target.value)"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 focus:border-blue-400 outline-none @error('travel_package_id') border-red-400 @enderror">
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none @error('travel_package_id') border-red-400 @enderror">
                     <option value="">{{ __('travel.bookings.select_package_placeholder') }}</option>
                     @foreach($packages as $pkg)
                         <option value="{{ $pkg->id }}"
@@ -94,7 +94,7 @@
 
             <div>
                 <select @change="selectUnit($event.target.value)" name="unit_id"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none">
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none">
                     <option value="">— {{ __('travel.bookings.no_unit') }} —</option>
                     <template x-for="u in units" :key="u.id">
                         <option :value="u.id" x-text="u.name"></option>
@@ -107,12 +107,12 @@
                     <div>
                         <label class="block text-xs text-gray-500 mb-1">{{ __('travel.bookings.date_from') }}</label>
                         <input type="date" x-model="dateFrom" @change="buildDays()"
-                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none" />
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none" />
                     </div>
                     <div>
                         <label class="block text-xs text-gray-500 mb-1">{{ __('travel.bookings.date_to') }}</label>
                         <input type="date" x-model="dateTo" @change="buildDays()"
-                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none" />
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none" />
                     </div>
                 </div>
 
@@ -123,7 +123,7 @@
                         <div x-show="selectedUnit && selectedUnit.time_slots.length > 0">
                             <select x-model="days[i].time_slot_id"
                                     @change="days[i].includes_overnight = false; days[i].price = slotPrice(days[i].time_slot_id)"
-                                    class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-300 outline-none">
+                                    class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-primary-200 outline-none">
                                 <option value="">{{ __('travel.bookings.full_day') }}</option>
                                 <template x-for="slot in selectedUnit.time_slots" :key="slot.id">
                                     <option :value="slot.id"
@@ -135,7 +135,7 @@
                         <div x-show="!days[i].time_slot_id">
                             <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
                                 <input type="checkbox" x-model="days[i].includes_overnight"
-                                       class="rounded text-blue-600" />
+                                       class="rounded text-primary-700" />
                                 {{ __('travel.bookings.includes_overnight') }}
                             </label>
                         </div>
@@ -185,7 +185,7 @@
                     <input type="text" id="customerSearchInput"
                            placeholder="{{ __('travel.bookings.write_to_search') }}"
                            autocomplete="off"
-                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 focus:border-blue-400 outline-none">
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
                     <div id="customerSearchResults"
                          class="absolute z-10 w-full bg-white border border-gray-200 rounded-lg shadow-lg mt-1 hidden max-h-52 overflow-y-auto"></div>
                 </div>
@@ -201,19 +201,19 @@
                 <div>
                     <label class="block text-sm text-gray-600 mb-1">{{ __('travel.bookings.full_name') }} <span class="text-red-500">*</span></label>
                     <input type="text" name="new_name" value="{{ old('new_name') }}"
-                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none @error('new_name') border-red-400 @enderror">
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none @error('new_name') border-red-400 @enderror">
                     @error('new_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-sm text-gray-600 mb-1">{{ __('travel.bookings.phone') }} <span class="text-red-500">*</span></label>
                     <input type="text" name="new_phone" value="{{ old('new_phone') }}"
-                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none @error('new_phone') border-red-400 @enderror">
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none @error('new_phone') border-red-400 @enderror">
                     @error('new_phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-sm text-gray-600 mb-1">{{ __('travel.bookings.email') }} <span class="text-red-500">*</span></label>
                     <input type="email" name="new_email" value="{{ old('new_email') }}"
-                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none @error('new_email') border-red-400 @enderror">
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none @error('new_email') border-red-400 @enderror">
                     @error('new_email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
                 <p class="text-xs text-gray-400">{{ __('travel.bookings.password_reset_message') }}</p>
@@ -234,7 +234,7 @@
                 <input type="number" name="travelers_count" id="travelersCountInput"
                        value="{{ old('travelers_count', 1) }}"
                        min="1"
-                       class="w-32 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none @error('travelers_count') border-red-400 @enderror">
+                       class="w-32 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none @error('travelers_count') border-red-400 @enderror">
                 @error('travelers_count') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
@@ -246,7 +246,7 @@
 
         <div class="flex gap-3">
             <button type="submit" name="action" value="create_booking"
-                    class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition-colors">
+                    class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-lg transition-colors">
                 {{ __('travel.bookings.create_booking') }}
             </button>
             <a href="{{ $package ? route('travel-agency.packages.show', $package) : route('travel-agency.bookings.index') }}"
@@ -360,10 +360,10 @@
                     resultsBox.innerHTML = `<p class="px-3 py-2 text-xs text-gray-400">${noResultsLabel}</p>`;
                 } else {
                     resultsBox.innerHTML = data.map(c => `
-                        <div class="px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm"
+                        <div class="px-3 py-2 hover:bg-primary-50 cursor-pointer text-sm"
                              data-id="${c.id}" data-label="${c.name} — ${c.email || c.phone || ''}">
                             <span class="font-medium text-gray-800">${c.name}</span>
-                            <span class="text-gray-400 text-xs ml-2">${c.email || ''} ${c.phone ? '| '+c.phone : ''}</span>
+                            <span class="text-gray-400 text-xs ms-2">${c.email || ''} ${c.phone ? '| '+c.phone : ''}</span>
                         </div>
                     `).join('');
                 }

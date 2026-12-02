@@ -3,149 +3,369 @@
 @section('title', __('admin.page_builder.title'))
 @section('page-title', __('admin.page_builder.title'))
 
+@php
+    /*
+     * Redesign 2026-12 (page-builder stream) — presentation only.
+     * Every id / class / data-* / form name used by resources/js/admin/page-builder.js is kept
+     * (see docs/design-refactor/audit/E-page-builder.md §8). New hooks are prefixed `pb-` / `data-pb-`.
+     * UI-only strings live here (EN/AR) until the lead moves them into lang/*.
+     */
+    $isAr = app()->getLocale() === 'ar';
+    $ui = $isAr ? [
+        'library' => 'مكتبة الكتل',
+        'library_hint' => 'انقر لإضافة كتلة أو اسحبها إلى اللوحة',
+        'search' => 'ابحث عن كتلة…',
+        'no_match' => 'لا توجد كتل مطابقة لبحثك.',
+        'no_blocks' => 'لا توجد أنواع كتل مفعّلة لحسابك.',
+        'section_card' => 'قسم (حاوية)',
+        'section_card_desc' => 'جمّع الكتل في قسم بخلفية أو أعمدة.',
+        'web' => 'الويب',
+        'app' => 'التطبيق',
+        'not_rendered' => 'غير معروض في المتجر بعد',
+        'web_only' => 'يظهر على الويب فقط',
+        'app_only' => 'يظهر في التطبيق فقط',
+        'slider_preview' => 'معاينة الشرائح المنشورة',
+        'canvas' => 'اللوحة',
+        'properties' => 'الخصائص',
+        'device' => 'عرض المعاينة',
+        'desktop' => 'سطح المكتب',
+        'tablet' => 'جهاز لوحي',
+        'mobile' => 'جوال',
+        'shortcuts' => 'اختصارات لوحة المفاتيح',
+        'sc_save' => 'حفظ التعديلات المعلّقة الآن',
+        'sc_search' => 'البحث في المكتبة',
+        'sc_esc' => 'إغلاق اللوحة / النافذة',
+        'sc_nav' => 'الكتلة السابقة / التالية',
+        'loading' => 'جارٍ تحميل الصفحة…',
+        'load_error' => 'تعذّر تحميل هذه الصفحة.',
+        'load_error_hint' => 'تحقق من الاتصال ثم أعد المحاولة. لم يتم تغيير أي شيء.',
+        'retry' => 'إعادة المحاولة',
+        'empty_title' => 'لم يتم اختيار صفحة',
+        'empty_page_title' => 'هذه الصفحة فارغة',
+        'inspector_empty_title' => 'لا توجد كتلة محددة',
+        'page_label' => 'الصفحة',
+    ] : [
+        'library' => 'Block library',
+        'library_hint' => 'Click to add, or drag onto the canvas',
+        'search' => 'Search blocks…',
+        'no_match' => 'No blocks match your search.',
+        'no_blocks' => 'No block types are enabled for your account.',
+        'section_card' => 'Section (container)',
+        'section_card_desc' => 'Group blocks under a section with a background or columns.',
+        'web' => 'Web',
+        'app' => 'App',
+        'not_rendered' => 'Not on storefront yet',
+        'web_only' => 'Shown on web only',
+        'app_only' => 'Shown in the app only',
+        'slider_preview' => 'Live slider preview',
+        'canvas' => 'Canvas',
+        'properties' => 'Properties',
+        'device' => 'Preview width',
+        'desktop' => 'Desktop',
+        'tablet' => 'Tablet',
+        'mobile' => 'Mobile',
+        'shortcuts' => 'Keyboard shortcuts',
+        'sc_save' => 'Save pending changes now',
+        'sc_search' => 'Search the library',
+        'sc_esc' => 'Close panel / dialog',
+        'sc_nav' => 'Previous / next block',
+        'loading' => 'Loading page…',
+        'load_error' => 'This page could not be loaded.',
+        'load_error_hint' => 'Check your connection and try again. Nothing was changed.',
+        'retry' => 'Try again',
+        'empty_title' => 'No page selected',
+        'empty_page_title' => 'This page is empty',
+        'inspector_empty_title' => 'No block selected',
+        'page_label' => 'Page',
+    ];
+
+    // Display categories for the library (UI-only mapping of block_types.code; registry groups are untouched).
+    $categoryDefs = [
+        'layout' => ['icon' => 'view-columns', 'en' => 'Layout', 'ar' => 'التخطيط', 'codes' => ['divider']],
+        'hero' => ['icon' => 'photo', 'en' => 'Hero & banners', 'ar' => 'الواجهة والبنرات', 'codes' => ['hero_slider', 'full_banner', 'ad_images_2col', 'ad_images_3col', 'ad_images_4col', 'image_slider']],
+        'products' => ['icon' => 'shopping-cart', 'en' => 'Products', 'ar' => 'المنتجات', 'codes' => ['product_row', 'mega_deals', 'sponsored_grid']],
+        'discovery' => ['icon' => 'tag', 'en' => 'Categories & brands', 'ar' => 'الفئات والعلامات التجارية', 'codes' => ['category_pills', 'quick_entries', 'brand_strip']],
+        'offers' => ['icon' => 'bolt', 'en' => 'Promotions & offers', 'ar' => 'العروض والترويج', 'codes' => ['flash_sale', 'deal_of_day', 'countdown_deal', 'countdown_timer', 'promo_tiles']],
+        'content' => ['icon' => 'document-text', 'en' => 'Content & media', 'ar' => 'المحتوى والوسائط', 'codes' => ['text_block', 'video_banner']],
+        'marketing' => ['icon' => 'megaphone', 'en' => 'Marketing', 'ar' => 'التسويق', 'codes' => ['newsletter_signup', 'search_trends', 'app_download_banner']],
+        'advanced' => ['icon' => 'cog-6-tooth', 'en' => 'Advanced', 'ar' => 'متقدم', 'codes' => []],
+    ];
+    // Which storefront clients render each type today (Next.js blocks-catalog.ts / Flutter page_builder.dart, audit E §2).
+    $renderSupport = [
+        'web' => ['hero_slider', 'full_banner', 'image_slider', 'mega_deals', 'product_row', 'ad_images_2col', 'ad_images_3col', 'ad_images_4col', 'promo_tiles', 'flash_sale', 'text_block', 'category_pills', 'quick_entries'],
+        'app' => ['hero_slider', 'full_banner', 'image_slider', 'mega_deals', 'product_row', 'ad_images_2col', 'ad_images_3col', 'ad_images_4col', 'promo_tiles', 'flash_sale', 'deal_of_day', 'brand_strip', 'category_pills', 'search_trends', 'sponsored_grid'],
+    ];
+
+    $codeToCategory = [];
+    foreach ($categoryDefs as $key => $def) {
+        foreach ($def['codes'] as $c) {
+            $codeToCategory[$c] = $key;
+        }
+    }
+    $libraryCategories = array_fill_keys(array_keys($categoryDefs), []);
+    foreach ($blockTypes as $group => $items) {
+        foreach ($items as $type) {
+            $needsPerm = $type->requires_permission;
+            $allowed = ! $needsPerm || (auth('admin')->user()?->hasPermissionTo($needsPerm));
+            if ($allowed) {
+                $libraryCategories[$codeToCategory[$type->code] ?? 'advanced'][] = $type;
+            }
+        }
+    }
+    $libraryCount = array_sum(array_map('count', $libraryCategories));
+
+    // Redesign UI strings (presentation only; read by resources/js/admin/page-builder-ui.js).
+    $pbUi = $isAr ? [
+        'status' => ['draft' => 'مسودة', 'published' => 'منشورة', 'scheduled' => 'مجدولة', 'archived' => 'مؤرشفة'],
+        'saveIdle' => 'كل التغييرات محفوظة',
+        'saveLiveHint' => 'هذه الصفحة منشورة: تُحفظ تعديلات الكتل وتظهر للعملاء فوراً.',
+        'saveDraftHint' => 'تُحفظ التعديلات تلقائياً.',
+        'savePending' => 'تغييرات غير محفوظة…',
+        'saving' => 'جارٍ الحفظ…',
+        'saved' => 'تم الحفظ',
+        'saveFailed' => 'فشل الحفظ',
+        'nothingToSave' => 'لا توجد تغييرات معلّقة — كل شيء محفوظ.',
+        'groups' => ['content' => 'المحتوى', 'media' => 'الوسائط', 'layout' => 'التخطيط والعرض', 'visibility' => 'الظهور والجدولة', 'advanced' => 'متقدم'],
+        'emptySection' => 'لا توجد كتل في هذا القسم بعد — اسحب كتلة إلى هنا أو أضفها من المكتبة.',
+        'columns' => 'أعمدة',
+        'sectionSettings' => 'إعدادات القسم',
+        'configLoadFailed' => 'تعذّر تحميل إعدادات الكتلة.',
+        'emptyTitle' => $ui['empty_title'],
+        'emptyPageTitle' => $ui['empty_page_title'],
+        'devices' => ['desktop' => $ui['desktop'], 'tablet' => $ui['tablet'], 'mobile' => $ui['mobile']],
+        'deviceHidden' => 'مخفية على هذا الجهاز',
+    ] : [
+        'status' => ['draft' => 'Draft', 'published' => 'Published', 'scheduled' => 'Scheduled', 'archived' => 'Archived'],
+        'saveIdle' => 'All changes saved',
+        'saveLiveHint' => 'This page is published: block edits are saved and go live for customers immediately.',
+        'saveDraftHint' => 'Changes are saved automatically.',
+        'savePending' => 'Unsaved changes…',
+        'saving' => 'Saving…',
+        'saved' => 'Saved',
+        'saveFailed' => 'Save failed',
+        'nothingToSave' => 'No pending changes — everything is saved.',
+        'groups' => ['content' => 'Content', 'media' => 'Media', 'layout' => 'Layout & display', 'visibility' => 'Visibility & schedule', 'advanced' => 'Advanced'],
+        'emptySection' => 'No blocks in this section yet — drag one here or add from the library.',
+        'columns' => 'columns',
+        'sectionSettings' => 'Section settings',
+        'configLoadFailed' => 'Failed to load config form.',
+        'emptyTitle' => $ui['empty_title'],
+        'emptyPageTitle' => $ui['empty_page_title'],
+        'devices' => ['desktop' => $ui['desktop'], 'tablet' => $ui['tablet'], 'mobile' => $ui['mobile']],
+        'deviceHidden' => 'Hidden on this device',
+    ];
+@endphp
+
 @push('styles')
     <style>
-        /* The page-builder takes over the main canvas — kill default padding */
+        /* The page-builder takes over the main canvas — kill default padding (layout wrapper is #content). */
         #page-content { padding: 0 !important; }
-
-        .pb-shell {
-            display: grid;
-            grid-template-columns: 240px 1fr 340px;
-            height: calc(100vh - 60px);
-            overflow: hidden;
-            background: #f3f4f6;
-        }
-        .pb-panel { background: #ffffff; overflow-y: auto; }
-        .pb-canvas { background: #f8fafc; overflow-y: auto; }
-
-        .pb-group-title {
-            text-transform: uppercase; letter-spacing: 0.05em;
-            font-size: 11px; font-weight: 600; color: #6b7280;
-            padding: 12px 16px 6px;
-        }
-        .palette-btn {
-            display: flex; align-items: center; gap: 10px;
-            width: 100%; padding: 10px 16px;
-            font-size: 13px; color: #374151; text-align: left;
-            border: none; background: transparent; cursor: pointer;
-        }
-        .palette-btn:hover { background: #f3f4f6; color: #111827; }
-        .palette-btn svg { width: 18px; height: 18px; flex: 0 0 18px; color: #6b7280; }
-
-        .palette-info-btn {
-            flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
-            width: 18px; height: 18px; border-radius: 999px; border: none;
-            background: transparent; color: #9ca3af; cursor: pointer; padding: 0;
-        }
-        .palette-info-btn:hover { color: #6366f1; background: #eef2ff; }
-        .palette-info-btn svg { width: 14px; height: 14px; }
-
-        .palette-info-popover {
-            position: fixed; z-index: 9999; width: 280px;
-            background: #111827; color: #f3f4f6; font-size: 12px; line-height: 1.5;
-            border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-            display: none;
-        }
-        .palette-info-popover.is-open { display: block; }
-        .palette-info-popover::before {
-            content: ''; position: absolute; left: -5px; top: 10px;
-            width: 10px; height: 10px; background: #111827; transform: rotate(45deg);
-        }
-
-        .block-canvas { padding: 20px; min-height: 100%; }
-        .block-card {
-            position: relative;
-            background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px;
-            padding: 14px 16px; margin-bottom: 10px;
-            display: flex; align-items: center; gap: 12px;
-            cursor: pointer;
-            transition: box-shadow 120ms ease, border-color 120ms ease;
-        }
-        .block-card:hover { box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-color: #d1d5db; }
-        .block-card.is-selected { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.2); }
-        .block-card .drag-handle { color: #9ca3af; cursor: grab; padding: 4px; }
-        .block-card .drag-handle:hover { color: #6b7280; }
-        .block-card .block-icon { color: #6366f1; }
-        .block-card .block-actions { opacity: 0; transition: opacity 120ms ease; }
-        .block-card:hover .block-actions { opacity: 1; }
-        .block-card.sortable-ghost { opacity: 0.4; background: #eef2ff; }
-
-        #save-indicator { font-size: 12px; color: #6b7280; min-width: 80px; }
-        #save-indicator.saving { color: #2563eb; }
-        #save-indicator.saved { color: #059669; }
-        #save-indicator.error { color: #dc2626; }
-
-        /* Sections */
-        .section-wrapper {
-            background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px;
-            margin-bottom: 16px; overflow: hidden;
-        }
-        .section-wrapper.sortable-ghost { opacity: 0.4; background: #eef2ff; }
-        .section-header {
-            display: flex; align-items: center; gap: 10px;
-            padding: 10px 14px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
-        }
-        .section-header .drag-handle { color: #9ca3af; cursor: grab; padding: 4px; }
-        .section-header .drag-handle:hover { color: #6b7280; }
-        .section-name { font-size: 13px; font-weight: 600; color: #374151; flex: 1; }
-        .section-badge { font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 4px; background: #eef2ff; color: #4338ca; }
-        .section-actions { display: flex; align-items: center; gap: 2px; }
-        .section-actions button { padding: 4px; color: #9ca3af; border-radius: 6px; }
-        .section-actions button:hover { color: #374151; background: #f3f4f6; }
-        .section-body { padding: 12px 14px; min-height: 40px; }
-        .section-body.is-empty { display: flex; align-items: center; justify-content: center; }
-        .section-columns-row { display: flex; gap: 12px; align-items: flex-start; }
-        .section-columns-row .section-column { min-width: 0; }
-        .section-columns-row .section-column .block-card { margin-bottom: 0; }
-        .ungrouped-blocks-title {
-            font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
-            color: #9ca3af; margin: 20px 0 8px;
-        }
+        #content:has(> .pb-editor) { padding: 0 !important; }
     </style>
 @endpush
 
 @section('content')
 
-<div class="pb-shell">
+<div class="pb-editor" id="pb-editor" data-pb-mobile-pane="canvas">
 
-    {{-- LEFT: Block palette --}}
-    <aside class="pb-panel border-r border-gray-200">
-        <div class="px-4 py-3 border-b border-gray-200">
-            <h2 class="text-sm font-semibold text-gray-900">{{ __('admin.page_builder.blocks') }}</h2>
-            <p class="text-xs text-gray-500 mt-0.5">{{ __('admin.page_builder.click_to_add') }}</p>
+    {{-- ── Top toolbar ─────────────────────────────────────────────────────── --}}
+    <header class="pb-topbar" aria-label="{{ __('admin.page_builder.title') }}">
+
+        {{-- Page picker + page-level actions --}}
+        <div class="pb-topbar-group pb-page-picker">
+            <span class="pb-page-picker-icon" aria-hidden="true"><x-heroicon name="document-text" class="w-4 h-4" /></span>
+            <label for="page-select" class="sr-only">{{ __('admin.page_builder.page') }}</label>
+            <select id="page-select" class="pb-page-select">
+                <option value="">{{ __('admin.page_builder.select_page_placeholder') }}</option>
+                @foreach($pages as $p)
+                    <option value="{{ $p->id }}">
+                        {{ $p->name }} ({{ $p->page_type }} · {{ optional($countries->firstWhere('id', $p->country_id))->site_code ?? '—' }})
+                    </option>
+                @endforeach
+            </select>
+
+            <button type="button" id="edit-page-btn"
+                title="{{ __('admin.page_builder.edit_page_modal.edit_page') }}"
+                aria-label="{{ __('admin.page_builder.edit_page_modal.edit_page') }}"
+                class="hidden pb-icon-btn">
+                <x-heroicon name="pencil-square" class="w-4 h-4" />
+            </button>
+            <button type="button" id="copy-page-btn"
+                title="{{ __('admin.page_builder.copy_to_country.button') }}"
+                aria-label="{{ __('admin.page_builder.copy_to_country.button') }}"
+                class="hidden pb-icon-btn">
+                <x-heroicon name="document-duplicate" class="w-4 h-4" />
+            </button>
+            <button type="button" id="delete-page-btn"
+                title="{{ __('admin.page_builder.edit_page_modal.delete_page') }}"
+                aria-label="{{ __('admin.page_builder.edit_page_modal.delete_page') }}"
+                class="hidden pb-icon-btn pb-icon-btn--danger">
+                <x-heroicon name="trash" class="w-4 h-4" />
+            </button>
         </div>
 
-        @foreach($blockTypes as $group => $items)
-            <div class="pb-group-title">{{ __('admin.page_builder.block_groups.'.$group) === 'admin.page_builder.block_groups.'.$group ? ucfirst(str_replace('_', ' & ', $group)) : __('admin.page_builder.block_groups.'.$group) }}</div>
-            <div class="pb-group">
-                @foreach($items as $type)
-                    @php
-                        $needsPerm = $type->requires_permission;
-                        $allowed = ! $needsPerm || (auth('admin')->user()?->hasPermissionTo($needsPerm));
-                    @endphp
-                    @if($allowed)
-                        <div class="relative flex items-center">
+        {{-- Page status + context + save state --}}
+        <div class="pb-topbar-group pb-page-meta" aria-live="polite">
+            <span id="pb-status-pill" class="pb-status-pill hidden" data-status=""></span>
+            <span id="page-context-badge" class="pb-context-badge"></span>
+            <span id="pb-save-state" class="pb-save-state hidden" data-state="idle">
+                <span class="pb-save-dot" aria-hidden="true"></span>
+                <span data-pb-save-text></span>
+            </span>
+            <span id="save-indicator" class="pb-save-indicator"></span>
+        </div>
+
+        <div class="pb-topbar-spacer"></div>
+
+        {{-- Device-width toggle (outline only — purely visual) --}}
+        <div class="pb-topbar-group pb-device-toggle" role="group" aria-label="{{ $ui['device'] }}">
+            <button type="button" class="pb-device-btn" data-pb-device="desktop" aria-pressed="true" title="{{ $ui['desktop'] }}">
+                <x-heroicon name="computer-desktop" class="w-4 h-4" /><span class="sr-only">{{ $ui['desktop'] }}</span>
+            </button>
+            <button type="button" class="pb-device-btn" data-pb-device="tablet" aria-pressed="false" title="{{ $ui['tablet'] }}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5h3m-6.75 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-15a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 4.5v15a2.25 2.25 0 0 0 2.25 2.25Z"/></svg><span class="sr-only">{{ $ui['tablet'] }}</span>
+            </button>
+            <button type="button" class="pb-device-btn" data-pb-device="mobile" aria-pressed="false" title="{{ $ui['mobile'] }}">
+                <x-heroicon name="device-phone-mobile" class="w-4 h-4" /><span class="sr-only">{{ $ui['mobile'] }}</span>
+            </button>
+        </div>
+
+        {{-- Create --}}
+        <div class="pb-topbar-group">
+            <button type="button" id="add-section-btn" class="pb-btn pb-btn--ghost">
+                <x-heroicon name="plus" class="w-4 h-4" />
+                <span>{{ __('admin.static_text.admin_page_builder_index.add_section') }}</span>
+            </button>
+            <button type="button" id="create-page-btn" class="pb-btn pb-btn--ghost pb-btn--brand">
+                <x-heroicon name="plus" class="w-4 h-4" />
+                <span>{{ __('admin.page_builder.new_page') }}</span>
+            </button>
+        </div>
+
+        {{-- Publishing actions (hidden until a page is loaded) --}}
+        <div id="toolbar-actions-row" class="hidden flex items-center gap-1.5 pb-topbar-group">
+            <button type="button" id="version-history-btn" class="pb-btn pb-btn--ghost">
+                <x-heroicon name="clock" class="w-4 h-4" />
+                <span>{{ __('admin.page_builder.version_history') }}</span>
+            </button>
+            <a href="#" id="preview-btn" target="_blank" class="pb-btn pb-btn--ghost">
+                <x-heroicon name="eye" class="w-4 h-4" />
+                <span>{{ __('admin.page_builder.preview') }}</span>
+            </a>
+            <button type="button" id="clear-page-cache-btn" class="pb-btn pb-btn--outline">
+                <x-heroicon name="arrow-path" class="w-4 h-4" />
+                <span>{{ __('admin.static_text.admin_page_builder_index.clear_cache') }}</span>
+            </button>
+            <button type="button" id="publish-btn" class="pb-btn pb-btn--primary">
+                <x-heroicon name="check-circle" class="w-4 h-4" />
+                <span>{{ __('admin.page_builder.publish') }}</span>
+            </button>
+        </div>
+
+        {{-- Keyboard shortcuts help --}}
+        <details class="pb-shortcuts">
+            <summary class="pb-icon-btn" title="{{ $ui['shortcuts'] }}">
+                <x-heroicon name="information-circle" class="w-4 h-4" /><span class="sr-only">{{ $ui['shortcuts'] }}</span>
+            </summary>
+            <div class="pb-shortcuts-pop" role="note">
+                <p class="pb-shortcuts-title">{{ $ui['shortcuts'] }}</p>
+                <dl>
+                    <div><dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd></dt><dd>{{ $ui['sc_save'] }}</dd></div>
+                    <div><dt><kbd>/</kbd></dt><dd>{{ $ui['sc_search'] }}</dd></div>
+                    <div><dt><kbd>Esc</kbd></dt><dd>{{ $ui['sc_esc'] }}</dd></div>
+                    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>{{ $ui['sc_nav'] }}</dd></div>
+                </dl>
+            </div>
+        </details>
+    </header>
+
+    {{-- Pane switcher (below lg, one pane at a time) --}}
+    <nav class="pb-mobile-tabs" aria-label="{{ __('admin.page_builder.title') }}">
+        <button type="button" data-pb-pane-tab="library" aria-pressed="false">{{ $ui['library'] }}</button>
+        <button type="button" data-pb-pane-tab="canvas" aria-pressed="true">{{ $ui['canvas'] }}</button>
+        <button type="button" data-pb-pane-tab="properties" aria-pressed="false">{{ $ui['properties'] }}</button>
+    </nav>
+
+<div class="pb-shell" data-pb-device="desktop">
+
+    {{-- LEFT: Block library --}}
+    <aside class="pb-panel pb-library" data-pb-pane="library" aria-label="{{ $ui['library'] }}">
+        <div class="pb-library-head">
+            <h2 class="pb-pane-title">{{ $ui['library'] }}</h2>
+            <p class="pb-pane-sub">{{ $ui['library_hint'] }}</p>
+            <div class="pb-search">
+                <x-heroicon name="magnifying-glass" class="w-4 h-4 pb-search-icon" />
+                <input type="search" id="pb-library-search" class="pb-search-input" autocomplete="off"
+                       placeholder="{{ $ui['search'] }}" aria-label="{{ $ui['search'] }}" aria-keyshortcuts="/">
+                <kbd class="pb-search-kbd" aria-hidden="true">/</kbd>
+            </div>
+        </div>
+
+        {{-- Section container (wired to the existing #add-section-btn; not a palette source) --}}
+        <div class="pb-lib-cat" data-pb-lib-cat="layout-section">
+            <div class="pb-lib-section-card-wrap" data-pb-lib-item data-pb-search="{{ mb_strtolower($ui['section_card'].' '.$ui['section_card_desc'].' section layout columns') }}">
+                <button type="button" class="pb-lib-section-card" data-pb-add-section>
+                    <span class="pb-thumb" aria-hidden="true">
+                        <svg class="pb-thumb-svg" viewBox="0 0 56 40" aria-hidden="true"><rect class="pb-t-bg" x="0.5" y="0.5" width="55" height="39" rx="6"/><rect class="pb-t-line" x="5" y="6" width="46" height="28" rx="3" fill="none" stroke-dasharray="3 2"/><rect class="pb-t-fill" x="9" y="11" width="17" height="18" rx="2"/><rect class="pb-t-fill" x="30" y="11" width="17" height="18" rx="2"/></svg>
+                    </span>
+                    <span class="pb-lib-text">
+                        <span class="pb-lib-label">{{ $ui['section_card'] }}</span>
+                        <span class="pb-lib-desc">{{ $ui['section_card_desc'] }}</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        @foreach($libraryCategories as $catKey => $types)
+            @continue(empty($types))
+            <div class="pb-lib-cat" data-pb-lib-cat="{{ $catKey }}">
+                <div class="pb-group-title">
+                    <x-heroicon :name="$categoryDefs[$catKey]['icon']" class="w-3.5 h-3.5" />
+                    <span>{{ $categoryDefs[$catKey][$isAr ? 'ar' : 'en'] }}</span>
+                    <span class="pb-group-count" data-pb-cat-count>{{ count($types) }}</span>
+                </div>
+                <div class="pb-group">
+                    @foreach($types as $type)
+                        @php
+                            $label = localized($type, 'label');
+                            $description = $isAr
+                                ? ($type->description_ar ?: $type->description_en)
+                                : ($type->description_en ?: $type->description_ar);
+                            $shortDesc = $type->code === 'category_pills'
+                                ? __('admin.page_builder.category_pills_palette_hint')
+                                : $description;
+                            $onWeb = in_array($type->code, $renderSupport['web'], true);
+                            $onApp = in_array($type->code, $renderSupport['app'], true);
+                        @endphp
+                        <div class="relative flex items-center pb-lib-item" data-pb-lib-item
+                             data-pb-search="{{ mb_strtolower($label.' '.$type->label_en.' '.$type->label_ar.' '.$type->code.' '.$description) }}">
                             <button type="button"
                                     class="palette-btn"
                                     data-block-type="{{ $type->code }}"
                                     data-max-per-page="{{ $type->max_per_page ?? '' }}"
-                                    title="{{ localized($type, 'label') }}">
-                                <x-heroicon :name="$type->icon ?? 'cube'" class="w-5 h-5" />
-                                @if($type->code === 'category_pills')
-                                    {{-- Featured categories only show through this block: say so in the palette itself --}}
-                                    <span class="flex-1 min-w-0">
-                                        <span class="block">{{ localized($type, 'label') }}</span>
-                                        <span class="block text-[11px] font-normal leading-snug text-gray-400 whitespace-normal">{{ __('admin.page_builder.category_pills_palette_hint') }}</span>
+                                    title="{{ $label }}">
+                                <span class="pb-thumb" aria-hidden="true">
+                                    @include('admin.page-builder.partials.block-thumb', ['code' => $type->code])
+                                </span>
+                                <span class="pb-lib-text">
+                                    <span class="pb-lib-label">{{ $label }}</span>
+                                    @if($shortDesc)
+                                        <span class="pb-lib-desc">{{ $shortDesc }}</span>
+                                    @endif
+                                    <span class="pb-lib-chips">
+                                        @if(! $onWeb && ! $onApp)
+                                            <span class="pb-chip pb-chip--warn">{{ $ui['not_rendered'] }}</span>
+                                        @elseif($onWeb && ! $onApp)
+                                            <span class="pb-chip">{{ $ui['web_only'] }}</span>
+                                        @elseif(! $onWeb && $onApp)
+                                            <span class="pb-chip">{{ $ui['app_only'] }}</span>
+                                        @endif
+                                        @if($type->max_per_page)
+                                            <span class="pb-chip pb-chip--muted" dir="ltr">≤ {{ $type->max_per_page }}</span>
+                                        @endif
                                     </span>
-                                @else
-                                    <span class="flex-1">{{ localized($type, 'label') }}</span>
-                                @endif
+                                </span>
                             </button>
-                            @php
-                                $description = app()->getLocale() === 'ar'
-                                    ? ($type->description_ar ?: $type->description_en)
-                                    : ($type->description_en ?: $type->description_ar);
-                            @endphp
                             @if($description)
                                 <button type="button"
                                         class="palette-info-btn"
@@ -155,177 +375,112 @@
                                         <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
                                     </svg>
                                 </button>
-                                <div class="palette-info-popover" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-info-popover>{{ $description }}</div>
+                                <div class="palette-info-popover" dir="{{ $isAr ? 'rtl' : 'ltr' }}" data-info-popover>{{ $description }}</div>
                             @endif
                         </div>
-                    @endif
-                @endforeach
+                    @endforeach
+                </div>
             </div>
         @endforeach
 
+        <div id="pb-library-empty" class="pb-lib-empty {{ $libraryCount ? 'hidden' : '' }}" role="status">
+            <x-heroicon name="magnifying-glass" class="w-6 h-6" />
+            <p>{{ $libraryCount ? $ui['no_match'] : $ui['no_blocks'] }}</p>
+        </div>
+
         @if($sliderPreviewBlocks->isNotEmpty())
-            <div class="pb-group-title">{{ __('admin.page_builder.slider_preview') ?? 'Slider Preview' }}</div>
-            <div class="px-3 py-2 space-y-3">
-                <p class="text-xs text-gray-500">{{ __('admin.static_text.admin_page_builder_index.live_slides_with_resolved_images_verify') }}</p>
-                @foreach($sliderPreviewBlocks as $block)
-                    <div class="border border-gray-200 rounded-lg p-2">
-                        <div class="text-xs font-medium text-gray-700 mb-1">
-                            {{ $block->page->name ?? 'Untitled page' }}
+            <details class="pb-lib-extra">
+                <summary class="pb-group-title">
+                    <x-heroicon name="photo" class="w-3.5 h-3.5" />
+                    <span>{{ __('admin.page_builder.slider_preview') ?? $ui['slider_preview'] }}</span>
+                    <span class="pb-group-count">{{ $sliderPreviewBlocks->count() }}</span>
+                </summary>
+                <div class="px-3 py-2 space-y-3">
+                    <p class="text-xs text-gray-500">{{ __('admin.static_text.admin_page_builder_index.live_slides_with_resolved_images_verify') }}</p>
+                    @foreach($sliderPreviewBlocks as $block)
+                        <div class="border border-gray-200 rounded-lg p-2">
+                            <div class="text-xs font-medium text-gray-700 mb-1">
+                                {{ $block->page->name ?? 'Untitled page' }}
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                @forelse($block->slides as $slide)
+                                    <div class="relative">
+                                        @if($slide->desktopFile)
+                                            <img src="{{ $slide->desktopFile->url }}" alt="" loading="lazy" class="w-16 h-10 object-cover rounded border border-gray-200">
+                                        @else
+                                            <div class="w-16 h-10 rounded border border-dashed border-gray-300 flex items-center justify-center text-[10px] text-gray-400">{{ __('admin.page_builder.cf.no_image') }}</div>
+                                        @endif
+                                    </div>
+                                @empty
+                                    <span class="text-xs text-gray-400">{{ __('admin.page_builder.cf.no_slides') }}</span>
+                                @endforelse
+                            </div>
                         </div>
-                        <div class="flex flex-wrap gap-2">
-                            @forelse($block->slides as $slide)
-                                <div class="relative">
-                                    @if($slide->desktopFile)
-                                        <img src="{{ $slide->desktopFile->url }}" alt="" class="w-16 h-10 object-cover rounded border border-gray-200">
-                                    @else
-                                        <div class="w-16 h-10 rounded border border-dashed border-gray-300 flex items-center justify-center text-[10px] text-gray-400">{{ __('admin.page_builder.cf.no_image') }}</div>
-                                    @endif
-                                </div>
-                            @empty
-                                <span class="text-xs text-gray-400">{{ __('admin.page_builder.cf.no_slides') }}</span>
-                            @endforelse
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+                    @endforeach
+                </div>
+            </details>
         @endif
     </aside>
 
     {{-- CENTER: Canvas --}}
-    <main class="pb-canvas flex flex-col">
+    <main class="pb-canvas flex flex-col" data-pb-pane="canvas" aria-label="{{ $ui['canvas'] }}">
 
-        {{-- ── Page Builder Toolbar ─────────────────────────────────────────────── --}}
-        <div class="border-b border-gray-200 bg-white">
-
-            {{-- Row 1: Page selection + page-level actions --}}
-            <div class="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100">
-
-                {{-- Page label + selector --}}
-                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide flex-shrink-0">
-                    {{ __('admin.page_builder.page') }}
-                </label>
-                <select id="page-select"
-                    class="flex-1 max-w-xs rounded-lg border border-gray-300 text-sm py-1.5 px-3 focus:ring-2 focus:ring-primary-300 focus:border-primary-500">
-                    <option value="">{{ __('admin.page_builder.select_page_placeholder') }}</option>
-                    @foreach($pages as $p)
-                        <option value="{{ $p->id }}">
-                            {{ $p->name }} ({{ $p->page_type }} · {{ optional($countries->firstWhere('id', $p->country_id))->site_code ?? '—' }})
-                        </option>
-                    @endforeach
-                </select>
-
-                {{-- Edit / Delete selected page (hidden until a page is selected) --}}
-                <button type="button" id="edit-page-btn"
-                    title="{{ __('admin.page_builder.edit_page_modal.edit_page') }}"
-                    class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
-                    <x-heroicon name="pencil-square" class="w-4 h-4" />
-                </button>
-                <button type="button" id="copy-page-btn"
-                    title="{{ __('admin.page_builder.copy_to_country.button') }}"
-                    class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
-                    <x-heroicon name="document-duplicate" class="w-4 h-4" />
-                </button>
-                <button type="button" id="delete-page-btn"
-                    title="{{ __('admin.page_builder.edit_page_modal.delete_page') }}"
-                    class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-sm font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors">
-                    <x-heroicon name="trash" class="w-4 h-4" />
-                </button>
-
-                {{-- Divider --}}
-                <span class="text-gray-200 text-lg">|</span>
-
-                {{-- New page --}}
-                <button type="button" id="create-page-btn"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-lg transition-colors">
-                    <x-heroicon name="plus" class="w-4 h-4" />
-                    {{ __('admin.page_builder.new_page') }}
-                </button>
-
-                {{-- Add Section --}}
-                <button type="button" id="add-section-btn"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors">
-                    <x-heroicon name="plus" class="w-4 h-4" />
-                    {{ __('admin.static_text.admin_page_builder_index.add_section') }}
-                </button>
-
-                {{-- Auto-save indicator --}}
-                <span id="save-indicator" class="text-xs text-gray-400 ml-1"></span>
-
-                <div class="flex-1"></div>
-
-                {{-- Page context badge (type + country) --}}
-                <span id="page-context-badge" class="text-xs text-gray-400"></span>
-
-            </div>
-
-            {{-- Row 2: Publishing actions (hidden until a page is loaded) --}}
-            <div id="toolbar-actions-row"
-                 class="hidden flex items-center gap-2 px-4 py-2">
-
-                {{-- Version history --}}
-                <button type="button" id="version-history-btn"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-                    <x-heroicon name="clock" class="w-4 h-4 text-gray-400" />
-                    {{ __('admin.page_builder.version_history') }}
-                </button>
-
-                {{-- Preview --}}
-                <a href="#" id="preview-btn" target="_blank"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-                    <x-heroicon name="eye" class="w-4 h-4 text-gray-400" />
-                    {{ __('admin.page_builder.preview') }}
-                </a>
-
-                {{-- Clear Cache --}}
-                <button type="button" id="clear-page-cache-btn"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors">
-                    <x-heroicon name="arrow-path" class="w-4 h-4 text-gray-400" />
-                    {{ __('admin.static_text.admin_page_builder_index.clear_cache') }}
-                </button>
-
-                <div class="flex-1"></div>
-
-                {{-- Publish --}}
-                <button type="button" id="publish-btn"
-                    class="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-lg shadow-sm transition-colors">
-                    <x-heroicon name="check-circle" class="w-4 h-4" />
-                    {{ __('admin.page_builder.publish') }}
-                </button>
-
-            </div>
-
-        </div>
-
-        <div id="home-page-banner" class="hidden mx-4 mt-3 px-4 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800"></div>
+        <div id="home-page-banner" class="hidden pb-notice"></div>
 
         <div class="block-canvas flex-1">
-            <div id="canvas-empty" class="text-center text-gray-400 py-20">
-                <x-heroicon name="squares-2x2" class="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                <p class="text-sm">{!! str_replace(':new_page', '<span class="font-medium">' . __('admin.page_builder.new_page') . '</span>', __('admin.page_builder.canvas_empty_hint')) !!}</p>
+            <div class="pb-frame" data-pb-frame>
+                <div class="pb-frame-bar" aria-hidden="true">
+                    <span class="pb-frame-dots"><i></i><i></i><i></i></span>
+                    <span class="pb-frame-url" data-pb-frame-url dir="ltr"></span>
+                    <span class="pb-frame-device" data-pb-frame-device>{{ $ui['desktop'] }}</span>
+                </div>
+                <div class="pb-frame-body">
+                    <div id="pb-canvas-loading" class="pb-canvas-loading hidden" role="status" aria-live="polite">
+                        <span class="sr-only">{{ $ui['loading'] }}</span>
+                        <div class="pb-skel pb-skel--section"></div>
+                        <div class="pb-skel"></div>
+                        <div class="pb-skel"></div>
+                        <div class="pb-skel pb-skel--short"></div>
+                    </div>
+                    <div id="pb-canvas-error" class="pb-canvas-state hidden" role="alert">
+                        <span class="pb-state-icon pb-state-icon--error"><x-heroicon name="exclamation-triangle" class="w-6 h-6" /></span>
+                        <p class="pb-state-title">{{ $ui['load_error'] }}</p>
+                        <p class="pb-state-hint">{{ $ui['load_error_hint'] }}</p>
+                        <button type="button" class="pb-btn pb-btn--outline" data-pb-retry>
+                            <x-heroicon name="arrow-path" class="w-4 h-4" /><span>{{ $ui['retry'] }}</span>
+                        </button>
+                    </div>
+                    <div id="canvas-empty" class="pb-canvas-state">
+                        <span class="pb-state-icon"><x-heroicon name="squares-2x2" class="w-7 h-7" /></span>
+                        <div class="pb-state-title" data-pb-empty-title>{{ $ui['empty_title'] }}</div>
+                        <p class="pb-state-hint">{!! str_replace(':new_page', '<span class="font-medium">' . __('admin.page_builder.new_page') . '</span>', __('admin.page_builder.canvas_empty_hint')) !!}</p>
+                    </div>
+                    <div id="sections-container"></div>
+                    <div id="ungrouped-title" class="ungrouped-blocks-title hidden">{{ __('admin.page_builder.ungrouped_blocks') ?? 'Ungrouped blocks' }}</div>
+                    <div id="block-canvas" class="hidden"></div>
+                </div>
             </div>
-            <div id="sections-container"></div>
-            <div id="ungrouped-title" class="ungrouped-blocks-title hidden">{{ __('admin.page_builder.ungrouped_blocks') ?? 'Ungrouped blocks' }}</div>
-            <div id="block-canvas" class="hidden"></div>
         </div>
     </main>
 
-    {{-- RIGHT: Config panel --}}
-    <aside class="pb-panel border-l border-gray-200">
+    {{-- RIGHT: Properties panel --}}
+    <aside class="pb-panel pb-inspector" data-pb-pane="properties" aria-label="{{ $ui['properties'] }}">
         <div id="config-panel" class="hidden flex-col h-full">
-            <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-                <div>
-                    <h3 id="config-title" class="text-sm font-semibold text-gray-900">{{ __('admin.page_builder.block_settings') }}</h3>
+            <div class="pb-inspector-head">
+                <span class="pb-inspector-icon" data-pb-inspector-icon aria-hidden="true"></span>
+                <div class="min-w-0 flex-1">
+                    <h3 id="config-title" class="pb-pane-title truncate">{{ __('admin.page_builder.block_settings') }}</h3>
                     <p id="config-save-status" class="text-xs text-gray-500 mt-0.5"></p>
                 </div>
                 <button type="button" id="close-config-btn"
-                        class="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100"
-                        aria-label="{{ __('common.close') }}">
+                        class="pb-icon-btn"
+                        aria-label="{{ __('common.close') }}" aria-keyshortcuts="Escape">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
-            <div class="px-4 border-b border-gray-200 flex items-center gap-4">
+            <div class="pb-inspector-tabs" role="tablist">
                 <button type="button" data-config-tab="settings"
                         class="config-tab-btn py-2 text-xs font-medium border-b-2 border-primary-600 text-primary-700">
                     {{ __('admin.page_builder.settings') }}
@@ -338,14 +493,23 @@
             <div id="config-form-body" data-config-tab-panel="settings" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
             @include('admin.page-builder.partials.block-analytics-tab')
         </div>
-        <div id="config-empty" class="flex items-center justify-center h-full text-center text-gray-400 px-6">
+        <div id="config-empty" class="pb-inspector-empty">
             <div>
-                <x-heroicon name="adjustments-horizontal" class="w-10 h-10 mx-auto mb-2 text-gray-300" />
-                <p class="text-sm">{{ __('admin.page_builder.select_block_hint') }}</p>
+                <span class="pb-state-icon"><x-heroicon name="adjustments-horizontal" class="w-6 h-6" /></span>
+                <p class="pb-state-title">{{ $ui['inspector_empty_title'] }}</p>
+                <p class="pb-state-hint">{{ __('admin.page_builder.select_block_hint') }}</p>
             </div>
         </div>
     </aside>
 </div>
+</div>
+
+{{-- Registry icons rendered once, reused by the canvas cards (page-builder.js heroiconSvg) — decorative only --}}
+<template id="pb-icon-sprites">
+    @foreach($blockTypes->collapse()->pluck('icon')->filter()->unique() as $iconName)
+        <span data-pb-icon="{{ $iconName }}"><x-heroicon :name="$iconName" class="w-5 h-5" /></span>
+    @endforeach
+</template>
 
 @include('admin.page-builder.partials.create-page-modal')
 @include('admin.page-builder.partials.edit-page-modal')
@@ -428,7 +592,11 @@
             inCountry: @json(__('admin.page_builder.in_country')),
             homePageBannerPrefix: @json(__('admin.page_builder.home_page_banner_prefix')),
             homePageBannerSuffix: @json(__('admin.page_builder.home_page_banner_suffix')),
+            settings: @json(__('admin.page_builder.settings')),
         });
+
+        // Redesign UI strings (presentation only; read by resources/js/admin/page-builder-ui.js).
+        window.PB_UI = @json($pbUi);
     </script>
     <script>
         // Block palette "what does this do?" info popovers.

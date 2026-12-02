@@ -81,6 +81,7 @@ use App\Services\Customer\LoyaltyService;
 use App\Services\Customer\UnifiedCategoryService;
 use App\Services\Customer\UnifiedListingQueryService;
 use App\Services\Delivery\DeliveryFCMService;
+use App\Services\FlashSaleService;
 use App\Services\GiftCardService;
 use App\Services\Media\ListingImageResolver;
 use App\Services\Portal\JoinService;
@@ -89,12 +90,15 @@ use App\Services\Shared\PageBuilderService;
 use App\Services\Shipping\ShippingCarrierFactory;
 use App\Services\Vendor\VendorFCMService;
 use App\Services\WhatsAppService;
+use App\Support\ServiceSettings;
 use App\View\Components\Form\AsyncSelect;
 use App\View\Components\Form\FileUpload;
 use App\View\Components\Form\Input;
 use App\View\Components\Form\PriceInput;
 use App\View\Components\Form\RichEditor;
 use App\View\Components\Form\Select;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Channels\DatabaseChannel;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
@@ -103,6 +107,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -123,6 +128,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ListingIdentifierService::class);
         $this->app->singleton(UnifiedCategoryService::class);
         $this->app->singleton(CheckoutCalculationService::class);
+        // Scoped: holds a per-request cache of live flash-sale prices (reset per request and per queued job).
+        $this->app->scoped(FlashSaleService::class);
+        // Promotions engine (M2-03/12/15): per-request caches of campaign lines, quantity offers and listing locks.
+        $this->app->scoped(\App\Services\Promotions\CampaignLineResolver::class);
+        $this->app->scoped(\App\Services\Promotions\QuantityOfferService::class);
+        $this->app->scoped(\App\Services\Promotions\CampaignLockService::class);
         $this->app->singleton(VendorFCMService::class);
         $this->app->singleton(CarrierFCMService::class);
         $this->app->singleton(DeliveryFCMService::class);
@@ -146,6 +157,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->applyMailSettingsFromDatabase();
+        $this->applyServiceSettingsFromDatabase();
+        $this->configurePublicContentRateLimiter();
 
         // enhancement.md P-20 task 2 asks for
         // Model::preventLazyLoading(!app()->isProduction()) to catch N+1
@@ -212,13 +225,19 @@ class AppServiceProvider extends ServiceProvider
         AdminListing::observe(AdminListingObserver::class);
         WarrantyPurchase::observe(WarrantyPurchaseObserver::class);
         SubOrder::observe(SubOrderObserver::class);
+        \App\Models\Refund::observe(\App\Observers\RefundLoyaltyObserver::class); // M1-02 points reversal on refunds
         Coupon::observe(CouponObserver::class);
         Country::observe(CountryObserver::class);
         ProductImage::observe(ProductImageObserver::class);
         MarketerListing::observe(MarketerListingObserver::class);
         Product::observe(ProductObserver::class);
+        // M1-09: re-index product vectors (search by image / AI assistant) when names, category or images change.
+        Product::observe(\App\Observers\AiProductIndexObserver::class);
+        ProductImage::observe(\App\Observers\AiProductIndexObserver::class);
         Vendor::observe(VendorObserver::class);
         MarketerProfile::observe(MarketerProfileObserver::class);
+        \App\Models\OrderItem::observe(\App\Observers\FbnMinimumPriceOrderItemObserver::class); // M2-07 statement label
+        app(\App\Services\Trash\TrashRegistry::class)->registerListeners(); // M2-25 trash bin
 
         Event::listen(SubOrderPlaced::class, InvalidateVendorDashboardCache::class);
         Event::listen(SubOrderShipped::class, NotifyCustomerOnShipment::class);
@@ -368,5 +387,52 @@ class AppServiceProvider extends ServiceProvider
             'mail.from.address' => $val('mail_from_address'),
             'mail.from.name' => $val('mail_from_name'),
         ], fn ($v) => $v !== null));
+    }
+
+    /**
+     * Third-party service credentials/options are managed in Admin → Settings → Integrations (App\Support\ServiceSettings).
+     * Every filled setting overrides its config('services.*') value; empty settings leave the config fallback.
+     */
+    private function applyServiceSettingsFromDatabase(): void
+    {
+        $definitions = ServiceSettings::all();
+
+        try {
+            $rows = Setting::whereIn('key', array_keys($definitions))->get()->keyBy('key');
+        } catch (\Throwable) {
+            return; // settings table not migrated yet (fresh install / CI)
+        }
+
+        $overrides = [];
+        foreach ($definitions as $key => [$configPath]) {
+            $value = $rows->get($key)?->getRawValue();
+
+            if ($value !== null && $value !== '') {
+                $overrides[$configPath] = is_string($value) ? trim($value) : $value;
+            }
+        }
+
+        if ($overrides !== []) {
+            config($overrides);
+        }
+    }
+
+    /**
+     * Cached, read-only public content (footer, ad popup) is fetched by the storefront's own server for
+     * every server-rendered page, so a per-IP limit of 60/min would throttle the whole site once traffic
+     * grows (QA B-03: "Too Many Attempts" replaced the cart page). Requests from the storefront server IPs
+     * are not limited; everyone else gets a generous per-IP limit.
+     */
+    private function configurePublicContentRateLimiter(): void
+    {
+        RateLimiter::for('public-content', function (Request $request): Limit {
+            $serverIps = array_filter(array_map('trim', explode(',', (string) setting('storefront_server_ips', '127.0.0.1,::1'))));
+
+            if (in_array($request->ip(), $serverIps, true)) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute(600)->by($request->ip());
+        });
     }
 }

@@ -11,6 +11,7 @@ import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'inventory_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class TransfersListScreen extends ConsumerWidget {
   const TransfersListScreen({super.key});
@@ -20,19 +21,19 @@ class TransfersListScreen extends ConsumerWidget {
     final transfersAsync = ref.watch(transfersProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Inventory Transfers')),
+      appBar: AppBar(title: Text(context.l10n.inventoryTransfers)),
       body: transfersAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load transfers.',
+          message: e is ApiException ? e.message : context.l10n.transfersLoadFailed,
           onRetry: () => ref.invalidate(transfersProvider),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(transfersProvider),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No inventory transfers.', icon: Icons.swap_horiz),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noInventoryTransfers, icon: Icons.swap_horiz),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -56,7 +57,7 @@ class TransfersListScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text('${source['name'] ?? '-'} → ${dest['name'] ?? '-'}',
+                          Text('${source['name'] ?? '-'} ${context.arrow} ${dest['name'] ?? '-'}',
                               style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                           const SizedBox(height: 4),
                           Text(DateFormatter.relative(DateFormatter.parse(t['created_at'] as String?)),

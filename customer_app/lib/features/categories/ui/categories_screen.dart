@@ -12,8 +12,15 @@ import '../data/categories_repository.dart';
 /// Categories tab (Figma 04 `14:1175`, expanded `14:1380`): search entry, 3-column
 /// tile grid; tapping a tile with children expands its subcategories inline
 /// under its row, ending with "View all {name}" → listing.
+///
+/// M1-11: section tabs (All / Nawy Options / General / Global) and a sort menu,
+/// like the web `/category?scope=&sort=`; [initialScope] / [initialSort] come
+/// from deep links.
 class CategoriesScreen extends ConsumerStatefulWidget {
-  const CategoriesScreen({super.key});
+  const CategoriesScreen({super.key, this.initialScope, this.initialSort});
+
+  final String? initialScope;
+  final String? initialSort;
 
   @override
   ConsumerState<CategoriesScreen> createState() => _CategoriesScreenState();
@@ -21,12 +28,22 @@ class CategoriesScreen extends ConsumerStatefulWidget {
 
 class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   String? _expanded;
+  late CategoryScope _scope = CategoryScope.parse(widget.initialScope);
+  late CategorySort _sort = CategorySort.parse(widget.initialSort);
 
   static const _cols = 3;
 
+  @override
+  void didUpdateWidget(CategoriesScreen old) {
+    super.didUpdateWidget(old);
+    // A deep link (`/categories?scope=...`) re-targets the existing tab.
+    if (widget.initialScope != old.initialScope && widget.initialScope != null) _scope = CategoryScope.parse(widget.initialScope);
+    if (widget.initialSort != old.initialSort && widget.initialSort != null) _sort = CategorySort.parse(widget.initialSort);
+  }
+
   void _tap(Category cat) {
     if (cat.children.isEmpty) {
-      context.push(Routes.listing(category: cat.slug));
+      openCategory(context, cat);
       return;
     }
     setState(() => _expanded = _expanded == cat.id ? null : cat.id);
@@ -36,7 +53,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
-    final cats = ref.watch(categoriesProvider);
+    final key = (_scope, _sort);
+    final cats = ref.watch(scopedCategoriesProvider(key));
     return Scaffold(
       backgroundColor: c.bgSurface,
       body: SafeArea(
@@ -51,9 +69,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               child: cats.when(
                 skipLoadingOnRefresh: true,
                 loading: () => const _GridSkeleton(),
-                error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(categoriesProvider)),
+                error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(scopedCategoriesProvider(key))),
                 data: (list) {
-                  if (list.isEmpty) {
+                  if (list.isEmpty && _scope == CategoryScope.all) {
                     return EmptyState(illustration: Illustrations.emptySearch, title: l10n.noCategories);
                   }
                   final rows = <List<Category>>[];
@@ -63,8 +81,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   return RefreshIndicator(
                     color: c.brandPrimary,
                     onRefresh: () async {
-                      ref.invalidate(categoriesProvider);
-                      await ref.read(categoriesProvider.future).catchError((_) => const <Category>[]);
+                      ref.invalidate(scopedCategoriesProvider(key));
+                      await ref.read(scopedCategoriesProvider(key).future).catchError((_) => const <Category>[]);
                     },
                     child: ListView(
                       key: const PageStorageKey('categories.list'),
@@ -72,8 +90,24 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                       children: [
                         const _ServicesStrip(),
                         const SizedBox(height: NawySpace.s16),
-                        Text(l10n.tabCategories, style: NawyText.titleMd.copyWith(color: c.textPrimary)),
+                        Row(children: [
+                          Expanded(child: Text(l10n.tabCategories, style: NawyText.titleMd.copyWith(color: c.textPrimary))),
+                          _SortMenu(value: _sort, onChanged: (v) => setState(() => _sort = v)),
+                        ]),
+                        const SizedBox(height: NawySpace.s8),
+                        _ScopeTabs(
+                          value: _scope,
+                          onChanged: (v) => setState(() {
+                            _scope = v;
+                            _expanded = null;
+                          }),
+                        ),
                         const SizedBox(height: NawySpace.s12),
+                        if (list.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: NawySpace.s24),
+                            child: Text(l10n.discCategoriesEmpty, textAlign: TextAlign.center, style: NawyText.bodyMd.copyWith(color: c.textSecondary)),
+                          ),
                         for (final row in rows) ...[
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,6 +161,7 @@ class _ServicesStrip extends StatelessWidget {
       ('live', Illustrations.tileLive, l10n.serviceLive, Routes.live),
       ('giftcards', Illustrations.giftcardDefault, l10n.acctGiftCards, Routes.giftCardStore),
       ('deals', Illustrations.onboardDeals, l10n.tabDeals, Routes.deals),
+      ('nawy-options', Illustrations.tileShop, l10n.discNawyOptions, Routes.nawyOptions),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(l10n.categoriesServices, style: NawyText.titleMd.copyWith(color: c.textPrimary)),
@@ -271,7 +306,7 @@ class _Subcategories extends StatelessWidget {
               id: 'category.${category.slug}.${sub.slug}',
               title: context.tr(sub.name),
               image: sub.imageUrl,
-              onTap: () => context.push(Routes.listing(category: sub.slug)),
+              onTap: () => openCategory(context, sub, parent: category),
             ),
           row(
             id: 'category.${category.slug}.all',
@@ -280,6 +315,90 @@ class _Subcategories extends StatelessWidget {
             onTap: () => context.push(Routes.listing(category: category.slug)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Where a category tile leads (web `categoryHref`): classified sections and
+/// travel open their vertical, everything else the product listing.
+void openCategory(BuildContext context, Category cat, {Category? parent}) {
+  switch (cat.type ?? parent?.type) {
+    case 'classified':
+      context.push(Routes.classifiedSection(cat.slug));
+    case 'travel':
+      context.push(Routes.travel);
+    default:
+      context.push(Routes.listing(category: cat.slug));
+  }
+}
+
+/// M1-11 section tabs (All / Nawy Options / General / Global).
+class _ScopeTabs extends StatelessWidget {
+  const _ScopeTabs({required this.value, required this.onChanged});
+
+  final CategoryScope value;
+  final ValueChanged<CategoryScope> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String label(CategoryScope s) => switch (s) {
+          CategoryScope.all => l10n.discScopeAll,
+          CategoryScope.nawyOptions => l10n.discNawyOptions,
+          CategoryScope.general => l10n.discScopeGeneral,
+          CategoryScope.global => l10n.discScopeGlobal,
+        };
+    return Semantics(
+      label: l10n.discScopeTabsLabel,
+      container: true,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          for (final s in CategoryScope.values) ...[
+            if (s != CategoryScope.all) const SizedBox(width: NawySpace.s8),
+            NawyChip(id: 'categories.scope.${s.api}', label: label(s), selected: s == value, onTap: () => onChanged(s)),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Recommended / A–Z / Newest / Oldest.
+class _SortMenu extends StatelessWidget {
+  const _SortMenu({required this.value, required this.onChanged});
+
+  final CategorySort value;
+  final ValueChanged<CategorySort> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    String label(CategorySort s) => switch (s) {
+          CategorySort.byDefault => l10n.discSortDefault,
+          CategorySort.name => l10n.discSortName,
+          CategorySort.newest => l10n.discSortNewest,
+          CategorySort.oldest => l10n.discSortOldest,
+        };
+    return TestId(
+      id: 'categories.sort',
+      child: PopupMenuButton<CategorySort>(
+        tooltip: l10n.discSortLabel,
+        initialValue: value,
+        onSelected: onChanged,
+        itemBuilder: (_) => [
+          for (final s in CategorySort.values) CheckedPopupMenuItem(value: s, checked: s == value, child: Text(label(s))),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: NawySpace.s4),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(LucideIcons.arrowUpDown, size: NawySize.iconSm, color: c.iconBrand),
+            const SizedBox(width: NawySpace.s4),
+            Text(label(value), style: NawyText.labelMd.copyWith(color: c.textBrand)),
+          ]),
+        ),
       ),
     );
   }

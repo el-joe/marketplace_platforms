@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\MarketerCampaignInvitation;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\Marketer\AffiliatePoolService;
 use App\Services\Marketer\CampaignSaleRecorder;
 use App\Services\Marketer\ConversionSource;
 use Illuminate\Support\Carbon;
@@ -127,6 +128,13 @@ class LastClickAttributionService
             }
         }
 
+        // M2-01: an offers-market claim code used on the order credits its marketer for that offer's listing,
+        // ahead of any remembered click (the buyer typed that marketer's code).
+        $codeInvitation = app(AffiliatePoolService::class)->invitationForCoupon($order->coupon_id);
+        if ($codeInvitation && ! $this->resolver->isAttributable($codeInvitation, now())) {
+            $codeInvitation = null;
+        }
+
         // One order => one marketer per campaign: the first attributed item fixes who is credited.
         $creditedByCampaign = [];
 
@@ -137,6 +145,9 @@ class LastClickAttributionService
             }
 
             $invitation = $this->resolveInvitationForItem($item, $lastClickInvitation);
+            if (! $item->marketer_listing_id && $codeInvitation && (string) $item->vendor_listing_id === (string) $codeInvitation->campaign?->vendor_listing_id) {
+                $invitation = $codeInvitation;
+            }
 
             if (! $invitation) {
                 continue;

@@ -21,6 +21,7 @@ use App\Models\PackagingSupplyRequest;
 use App\Models\ProductRequest;
 use App\Models\ReturnRequest;
 use App\Models\SupportTicket;
+use App\Models\TrashEntry;
 use App\Models\TravelPackage;
 use App\Models\Vendor;
 use App\Models\VendorAcquisitionCommission;
@@ -48,7 +49,9 @@ class NavigationService
      */
     public function firstAccessibleAdminUrl(): ?string
     {
-        foreach ($this->adminNavigation() as $group) {
+        // Original menu order on purpose: the redesign regroups the sidebar, but the page a
+        // limited admin lands on after login must stay exactly what it was.
+        foreach ($this->filterByPermissions($this->buildAdminNavigationGroups()) as $group) {
             foreach ($group['items'] as $item) {
                 if (! empty($item['route']) && Route::has($item['route'])) {
                     try {
@@ -69,6 +72,18 @@ class NavigationService
      * @return array<int, array{group: string, icon: string, items: array<int, array<string, mixed>>}>
      */
     public function adminNavigation(): array
+    {
+        return $this->filterByPermissions($this->applyAdminInformationArchitecture($this->buildAdminNavigationGroups()));
+    }
+
+    /**
+     * The original admin menu definition (every item, label, route, permission and badge).
+     * Redesign 2026-12: this list is never edited for the IA — applyAdminInformationArchitecture()
+     * only re-buckets these exact item arrays into the new groups.
+     *
+     * @return array<int, array{group: string, icon: string, items: array<int, array<string, mixed>>}>
+     */
+    protected function buildAdminNavigationGroups(): array
     {
         $groups = [
             [
@@ -173,6 +188,13 @@ class NavigationService
                         'badge' => null,
                     ],
                     [
+                        'label' => __('promotions.admin.proposals_title'),
+                        'route' => 'admin.campaign-proposals.index',
+                        'icon' => 'megaphone',
+                        'permission' => 'campaign_proposals.view',
+                        'badge' => null,
+                    ],
+                    [
                         'label' => __('admin.nav.warehouses'),
                         'route' => 'admin.warehouses.index',
                         'icon' => 'building-office-2',
@@ -212,6 +234,20 @@ class NavigationService
                         'route' => 'admin.fbn.storage-fees.index',
                         'icon' => 'inbox-stack',
                         'permission' => 'fbn_storage_fees.view',
+                        'badge' => null,
+                    ],
+                    [
+                        'label' => __('admin.nav.fbn_inbound_fees'),
+                        'route' => 'admin.fbn.inbound-fees.index',
+                        'icon' => 'currency-dollar',
+                        'permission' => 'fbn_inbound_fees.view',
+                        'badge' => null,
+                    ],
+                    [
+                        'label' => __('admin.nav.fbn_minimum_prices'),
+                        'route' => 'admin.fbn.minimum-prices.index',
+                        'icon' => 'scale',
+                        'permission' => 'fbn_min_price.view',
                         'badge' => null,
                     ],
                     [
@@ -338,6 +374,14 @@ class NavigationService
                         'permission' => 'product_link_commission.view',
                         'badge' => null,
                     ],
+                    [
+                        // M2-20: Nawy promotion links / QR for vendor stores and products.
+                        'label' => __('platform_promo.nav'),
+                        'route' => 'admin.platform-promo-links.index',
+                        'icon' => 'megaphone',
+                        'permission' => 'platform_promo_links.view',
+                        'badge' => null,
+                    ],
                     ...($this->hasActiveAcquisitionCommissions() ? [
                         [
                             'label' => __('admin.nav.my_acquisition_commissions'),
@@ -358,6 +402,41 @@ class NavigationService
                         'route' => 'admin.roles.index',
                         'icon' => 'key',
                         'permission' => 'roles.view',
+                        'badge' => null,
+                    ],
+                ],
+            ],
+            [
+                // M1-02: in-store purchases + loyalty (labels in lang/*/loyalty.php)
+                'group' => __('loyalty.admin.nav.group'),
+                'icon' => 'building-storefront',
+                'items' => [
+                    [
+                        'label' => __('loyalty.admin.nav.stores'),
+                        'route' => 'admin.stores.index',
+                        'icon' => 'building-storefront',
+                        'permission' => 'stores.view',
+                        'badge' => null,
+                    ],
+                    [
+                        'label' => __('loyalty.admin.nav.staff'),
+                        'route' => 'admin.store-staff.index',
+                        'icon' => 'user-group',
+                        'permission' => 'store_staff.manage',
+                        'badge' => null,
+                    ],
+                    [
+                        'label' => __('loyalty.admin.nav.program'),
+                        'route' => 'admin.loyalty.index',
+                        'icon' => 'star',
+                        'permission' => 'loyalty.view',
+                        'badge' => null,
+                    ],
+                    [
+                        'label' => __('loyalty.admin.nav.reports'),
+                        'route' => 'admin.pos-reports.index',
+                        'icon' => 'chart-bar-square',
+                        'permission' => 'pos_reports.view',
                         'badge' => null,
                     ],
                 ],
@@ -402,6 +481,14 @@ class NavigationService
                         'badge' => null,
                     ],
                     [
+                        // M2-02: tiered rewards for marketers.
+                        'label' => __('marketer_challenges.nav'),
+                        'route' => 'admin.marketer-challenges.index',
+                        'icon' => 'star',
+                        'permission' => 'marketer_challenges.view',
+                        'badge' => null,
+                    ],
+                    [
                         'label' => __('ad_packages.ad_packages'),
                         'route' => 'admin.marketer-ad-packages.index',
                         'icon' => 'rectangle-stack',
@@ -436,6 +523,13 @@ class NavigationService
                         'badge' => $this->cachedBadge('active_cart_card_offers', fn () => $this->countActiveCartCardOffers()),
                     ],
                     [
+                        'label' => __('admin.nav.cart_upsell'),
+                        'route' => 'admin.cart-upsell.index',
+                        'icon' => 'bolt',
+                        'permission' => 'cart_upsell.view',
+                        'badge' => null,
+                    ],
+                    [
                         'label' => __('admin.nav.ad_campaigns'),
                         'route' => 'admin.ad-campaigns.index',
                         'icon' => 'megaphone',
@@ -443,7 +537,7 @@ class NavigationService
                         'badge' => null,
                     ],
                     [
-                        'label' => 'Nawi Ads',
+                        'label' => __('admin.nav.nawy_ads'),
                         'route' => 'admin.ad-slots.index',
                         'icon' => 'rectangle-stack',
                         'permission' => 'ad_slots.view',
@@ -949,6 +1043,13 @@ class NavigationService
                         'permission' => 'activity-log.view',
                         'badge' => null,
                     ],
+                    [
+                        'label' => __('admin.nav.trash'),
+                        'route' => 'admin.trash.index',
+                        'icon' => 'trash',
+                        'permission' => 'trash.view',
+                        'badge' => $this->cachedBadge('trash_open_entries', fn () => TrashEntry::open()->count()),
+                    ],
                 ],
             ],
             [
@@ -1012,7 +1113,7 @@ class NavigationService
             ],
         ];
 
-        return $this->filterByPermissions($groups);
+        return $groups;
     }
 
     /**
@@ -1061,6 +1162,202 @@ class NavigationService
         unset($group);
 
         return $groups;
+    }
+
+    /**
+     * Redesign 2026-12 information architecture (docs/design-refactor/02-information-architecture.md).
+     *
+     * Presentation only: moves the unchanged item arrays from buildAdminNavigationGroups() into
+     * role-oriented groups. Labels, routes, route params, permissions and badges are untouched; an
+     * item whose route is not mapped stays in a group under its original name, so nothing can
+     * disappear. A few pages that had no menu path get an entry guarded by the same permission
+     * as their route middleware (same users, one more way in).
+     *
+     * @param  array<int, array<string, mixed>>  $groups
+     * @return array<int, array<string, mixed>>
+     */
+    protected function applyAdminInformationArchitecture(array $groups): array
+    {
+        $layout = [
+            'overview' => ['label' => __('admin.nav.overview'), 'icon' => 'home', 'flat' => true, 'routes' => [
+                'admin.dashboard', 'admin.analytics.index', 'admin.ai.index',
+            ]],
+            'orders' => ['label' => __('admin.nav.ia_orders'), 'icon' => 'shopping-cart', 'routes' => [
+                'admin.orders.index', 'admin.returns.index', 'admin.disputes.index', 'admin.warranty-claims.index',
+                'admin.transactions.refunds.index', 'admin.packaging.requests',
+            ]],
+            'catalog' => ['label' => __('admin.nav.ia_catalog'), 'icon' => 'cube', 'routes' => [
+                'admin.products.index', 'admin.product-requests.index', 'admin.admin-listings.index', 'admin.categories.index',
+                'admin.brands.index', 'admin.attributes.index', 'admin.custom-pages.index', 'admin.bestsellers.index', 'admin.fbt.index',
+                'admin.warranty-plans.index',
+            ]],
+            'vendors' => ['label' => __('admin.nav.ia_vendors'), 'icon' => 'building-storefront', 'routes' => [
+                'admin.vendors.index', 'admin.vendor-applications.index', 'admin.vendor-listings.index', 'admin.vendor-change-requests.index',
+                'admin.vendor-product-certifications.index', 'admin.contracts.templates.index', 'admin.contracts.signatures.index',
+                'admin.acquisition-commissions.index', 'admin.my-acquisition-commissions.index',
+            ]],
+            'fulfillment' => ['label' => __('admin.nav.ia_fulfillment'), 'icon' => 'rectangle-stack', 'routes' => [
+                'admin.warehouses.index', 'admin.warehouses.transfers.index', 'admin.warehouses.shipping-surcharges.index',
+                'admin.fbn.inbound.index', 'admin.fbn.marketplace.index', 'admin.fbn.storage-fees.index', 'admin.fbn.inbound-fees.index',
+                'admin.fbn.minimum-prices.index', 'admin.packaging.catalog',
+            ]],
+            'delivery' => ['label' => __('admin.nav.ia_delivery'), 'icon' => 'truck', 'routes' => [
+                'admin.delivery.assignments.index', 'admin.delivery.agents.index', 'admin.delivery.zones.index', 'admin.shipping-companies.index',
+                'admin.carrier-claims.index', 'admin.carrier-scorecard.index', 'admin.shipping-zones.index', 'admin.shipping-methods.index',
+                'admin.shipping-settings.index', 'admin.shipping.weight-slabs.index', 'admin.international-shipping-rates.index',
+                'admin.shipping-subsidies.index', 'admin.shipping-subsidies.alerts.index',
+            ]],
+            'finance' => ['label' => __('admin.nav.ia_finance'), 'icon' => 'banknotes', 'routes' => [
+                'admin.payouts.index', 'admin.delivery.payouts.index', 'admin.transactions.index', 'admin.ledger.index',
+                'admin.reports.financial.index', 'admin.wallets.index', 'admin.wallets.withdrawals', 'admin.delivery.cod-settlements.index',
+                'admin.wallets.cod-settlements', 'admin.warranty-purchases.index', 'admin.product-link-commission.index', 'admin.subscriptions.index',
+                'admin.subscriptions.plans.index', 'admin.subscriptions.invoices.index',
+            ]],
+            'customers' => ['label' => __('admin.nav.ia_customers'), 'icon' => 'users', 'routes' => [
+                'admin.customers.index', 'admin.support-tickets.index', 'admin.reviews.index', 'admin.wishlist.index',
+                'admin.notification-management.index', 'admin.newsletter.index',
+            ]],
+            'marketing' => ['label' => __('admin.nav.ia_marketing'), 'icon' => 'megaphone', 'routes' => [
+                'admin.flash-sales.index', 'admin.campaign-proposals.index', 'admin.coupons.index', 'admin.coupon-participation-invitations.index',
+                'admin.vouchers.index', 'admin.gift-cards.index', 'admin.cart-card-offers.index', 'admin.cart-upsell.index',
+                'admin.banners.index', 'admin.banners.placements', 'admin.ad-campaigns.index', 'admin.ad-slots.index',
+                'admin.paid-ad-bookings.index', 'admin.marketing-fees.index', 'admin.platform-promo-links.index',
+            ]],
+            'marketers' => ['label' => __('admin.nav.ia_marketers'), 'icon' => 'user-group', 'routes' => [
+                'admin.marketers.index', 'admin.marketer-campaigns.index', 'admin.marketer-campaigns.financials',
+                'admin.marketer-challenges.index', 'admin.marketer-jobs.index', 'admin.marketer-ad-packages.index',
+                'admin.product-link-commission.index', 'admin.marketer-settings.index',
+            ]],
+            'loyalty' => ['label' => null, 'routes' => [
+                'admin.stores.index', 'admin.store-staff.index', 'admin.loyalty.index', 'admin.pos-reports.index',
+            ]],
+            'classifieds' => ['label' => null, 'routes' => [
+                'admin.classifieds.listings.index', 'admin.classifieds.categories.index', 'admin.contracts.customer.index',
+            ]],
+            'travel' => ['label' => null, 'routes' => [
+                'admin.travel.packages.index', 'admin.travel.bookings.index', 'admin.travel.inquiries.index', 'admin.travel.agencies.index',
+                'admin.travel.change-requests.index', 'admin.travel.bookable-units.index', 'admin.travel.categories.index',
+                'admin.travel.countries.index', 'admin.travel.cities.index', 'admin.travel.inclusions.index',
+            ]],
+            'content' => ['label' => __('admin.nav.ia_content'), 'icon' => 'paint-brush', 'routes' => [
+                'admin.page-builder.index', 'admin.app-contexts.index', 'admin.static-pages.index', 'admin.blog.posts.index',
+                'admin.blog.categories.index', 'admin.faqs.index', 'admin.footer-settings.index', 'admin.live-streams.index',
+                'admin.helpcenter.articles.index', 'admin.helpcenter.categories.index', 'admin.adsupport.articles.index',
+                'admin.adsupport.collections.index', 'admin.portal-content.index', 'admin.portal-analytics.index',
+            ]],
+            'platform' => ['label' => __('admin.nav.ia_platform'), 'icon' => 'cog-6-tooth', 'routes' => [
+                'admin.countries.index', 'admin.cities.index', 'admin.currencies.index', 'admin.currency-exchange-rates.index',
+                'admin.payment-gateways.index', 'admin.vendor-document-types.index', 'admin.admins.index', 'admin.roles.index',
+                'admin.activity-log.index', 'admin.trash.index',
+            ]],
+        ];
+
+        // Pages that already exist and are permission-gated but had no menu entry (audit A §2.4).
+        // Permission = the route's own admin.permission middleware, so visibility equals access.
+        $newEntryPoints = [
+            ['label' => __('admin.nav.ia_bestsellers'), 'route' => 'admin.bestsellers.index', 'icon' => 'star', 'permission' => 'products.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_fbt'), 'route' => 'admin.fbt.index', 'icon' => 'squares-plus', 'permission' => 'products.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_refunds'), 'route' => 'admin.transactions.refunds.index', 'icon' => 'arrow-uturn-left', 'permission' => 'transactions.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_withdrawals'), 'route' => 'admin.wallets.withdrawals', 'icon' => 'wallet', 'permission' => 'wallets.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_wallet_cod_settlements'), 'route' => 'admin.wallets.cod-settlements', 'icon' => 'scale', 'permission' => 'wallets.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_banner_placements'), 'route' => 'admin.banners.placements', 'icon' => 'view-columns', 'permission' => 'banners.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_international_shipping_rates'), 'route' => 'admin.international-shipping-rates.index', 'icon' => 'globe-alt', 'permission' => 'settings.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_exchange_rates'), 'route' => 'admin.currency-exchange-rates.index', 'icon' => 'arrow-path', 'permission' => 'settings.view', 'badge' => null],
+            ['label' => __('admin.nav.ia_travel_change_requests'), 'route' => 'admin.travel.change-requests.index', 'icon' => 'pencil-square', 'permission' => 'travel_agency_change_requests.view', 'badge' => null],
+        ];
+
+        $originalByRoute = [];
+        foreach ($groups as $groupIndex => $group) {
+            foreach ($group['items'] as $item) {
+                $originalByRoute[$item['route']][] = ['item' => $item, 'group' => $groupIndex];
+            }
+        }
+        foreach ($newEntryPoints as $item) {
+            if (! isset($originalByRoute[$item['route']]) && Route::has($item['route'])) {
+                $originalByRoute[$item['route']][] = ['item' => $item, 'group' => null];
+            }
+        }
+
+        $placed = [];
+        $result = [];
+        foreach ($layout as $key => $definition) {
+            $items = [];
+            $keysInGroup = [];
+            $sourceGroup = null;
+            foreach ($definition['routes'] as $route) {
+                foreach ($originalByRoute[$route] ?? [] as $index => $entry) {
+                    $marker = $route.'#'.$index;
+                    $itemKey = $this->navigationItemKey($entry['item']);
+                    // Each original entry is placed once. An exact duplicate of the original menu
+                    // (same route + params, e.g. product-link commission) may sit in two groups, as before.
+                    if (isset($placed[$marker]) || isset($keysInGroup[$itemKey])) {
+                        continue;
+                    }
+                    $placed[$marker] = true;
+                    $keysInGroup[$itemKey] = true;
+                    $items[] = $entry['item'];
+                    $sourceGroup ??= $entry['group'];
+                }
+            }
+            if ($items === []) {
+                continue;
+            }
+            $original = $sourceGroup !== null ? $groups[$sourceGroup] : [];
+            $group = [
+                'group' => $definition['label'] ?? ($original['group'] ?? ''),
+                'icon' => $definition['icon'] ?? ($original['icon'] ?? 'squares-2x2'),
+                'items' => $items,
+            ];
+            if (! empty($definition['flat'])) {
+                $group['flat'] = true;
+            }
+            $result[$key] = $group;
+        }
+
+        // Safety net: anything not mapped above (including every Documentation item and every
+        // remaining duplicate) stays in a group with its original name, so no destination is lost.
+        foreach ($groups as $groupIndex => $group) {
+            $leftovers = [];
+            foreach ($group['items'] as $item) {
+                $entries = $originalByRoute[$item['route']];
+                foreach ($entries as $index => $entry) {
+                    if ($entry['group'] === $groupIndex && $entry['item'] === $item && ! isset($placed[$item['route'].'#'.$index])) {
+                        $placed[$item['route'].'#'.$index] = true;
+                        $leftovers[] = $item;
+                        break;
+                    }
+                }
+            }
+            if ($leftovers === []) {
+                continue;
+            }
+            $target = $this->leftoverTargetGroup($result, $group);
+            if ($target !== null) {
+                $result[$target]['items'] = array_merge($result[$target]['items'], $leftovers);
+            } else {
+                $result['original_'.$groupIndex] = array_merge($group, ['items' => $leftovers]);
+            }
+        }
+
+        return array_values($result);
+    }
+
+    /**
+     * Group key in the new layout that already carries the same label/icon as an original group,
+     * so leftovers from e.g. "Platform Settings" land beside their siblings instead of a duplicate group.
+     *
+     * @param  array<string, array<string, mixed>>  $result
+     * @param  array<string, mixed>  $originalGroup
+     */
+    private function leftoverTargetGroup(array $result, array $originalGroup): ?string
+    {
+        foreach ($result as $key => $group) {
+            if (($group['group'] ?? null) === ($originalGroup['group'] ?? null)) {
+                return $key;
+            }
+        }
+
+        return null;
     }
 
     /**

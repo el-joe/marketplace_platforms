@@ -25,6 +25,10 @@ export const ProductsSlider = ({ data }: { data: Block }) => {
   const isSpecial = cardStyle === "special";
   const isMultiRow = rowsCount > 1;
 
+  // A row whose source returned no products (e.g. no best sellers yet) would
+  // render its heading over empty space — hide the whole block instead.
+  if (!data?.products?.length) return null;
+
   return (
     <div>
       {(locale === "ar" ? data.config?.title_ar : data.config?.title_en) && (

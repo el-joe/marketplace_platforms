@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/i18n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/json_num.dart';
 import '../../../core/utils/money_formatter.dart';
 import '../../../shared/widgets/primary_button.dart';
 
 class CodCollectionResult {
-  final int amountCollected;
+  final num amountCollected;
   final String? discrepancyNote;
 
   CodCollectionResult({required this.amountCollected, this.discrepancyNote});
@@ -17,7 +19,7 @@ class CodCollectionResult {
 /// forces one via [forceDiscrepancyNote] after a 422 response.
 Future<CodCollectionResult?> showCodCollectionSheet(
   BuildContext context, {
-  required int expectedAmount,
+  required num expectedAmount,
   required String currency,
   bool forceDiscrepancyNote = false,
 }) {
@@ -26,12 +28,7 @@ Future<CodCollectionResult?> showCodCollectionSheet(
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (context) => Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
+      padding: EdgeInsetsDirectional.fromSTEB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
       child: _CodSheetContent(
         expectedAmount: expectedAmount,
         currency: currency,
@@ -42,7 +39,7 @@ Future<CodCollectionResult?> showCodCollectionSheet(
 }
 
 class _CodSheetContent extends StatefulWidget {
-  final int expectedAmount;
+  final num expectedAmount;
   final String currency;
   final bool forceDiscrepancyNote;
 
@@ -63,7 +60,7 @@ class _CodSheetContentState extends State<_CodSheetContent> {
   @override
   void initState() {
     super.initState();
-    _amountController.text = widget.expectedAmount.toString();
+    _amountController.text = moneyInputText(widget.expectedAmount);
     _amountController.addListener(() => setState(() {}));
   }
 
@@ -74,7 +71,7 @@ class _CodSheetContentState extends State<_CodSheetContent> {
     super.dispose();
   }
 
-  int? get _collected => int.tryParse(_amountController.text.trim());
+  num? get _collected => parseMoneyInput(_amountController.text);
 
   bool get _needsNote {
     final collected = _collected;
@@ -94,30 +91,35 @@ class _CodSheetContentState extends State<_CodSheetContent> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // Same placement as formatted amounts: code before (en), symbol after (ar).
+    final currencyLabel = MoneyFormatter.label(widget.currency, context.lang);
+    final symbolAfter = context.lang == 'ar';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Collect Cash on Delivery', style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+        Text(l10n.codSheetTitle, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: 8),
         Text(
-          'Expected: ${MoneyFormatter.format(widget.expectedAmount, widget.currency)}',
+          l10n.codExpected(MoneyFormatter.format(widget.expectedAmount, widget.currency)),
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.grey.shade600),
         ),
         const SizedBox(height: 20),
         TextField(
           controller: _amountController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: false),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: 'Amount collected',
-            prefixText: '${widget.currency} ',
+            labelText: l10n.amountCollected,
+            prefixText: symbolAfter ? null : '$currencyLabel ',
+            suffixText: symbolAfter ? currencyLabel : null,
           ),
         ),
         if (_needsNote) ...[
           const SizedBox(height: 16),
           Text(
-            'Amount differs from expected — please explain.',
+            l10n.amountDiffers,
             style: TextStyle(color: AppTheme.warning, fontSize: 13),
           ),
           const SizedBox(height: 8),
@@ -125,12 +127,12 @@ class _CodSheetContentState extends State<_CodSheetContent> {
             controller: _noteController,
             maxLines: 3,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(labelText: 'Discrepancy note'),
+            decoration: InputDecoration(labelText: l10n.discrepancyNote),
           ),
         ],
         const SizedBox(height: 20),
         PrimaryButton(
-          label: 'Confirm Collection',
+          label: l10n.confirmCollection,
           onPressed: _canSubmit
               ? () => Navigator.of(context).pop(
                     CodCollectionResult(

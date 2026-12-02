@@ -1,25 +1,27 @@
+import '../../core/utils/json_num.dart';
+
 class TicketMessage {
-  final int id;
+  final String id;
   final String? message;
   final DateTime? createdAt;
 
   TicketMessage({required this.id, this.message, this.createdAt});
 
   factory TicketMessage.fromJson(Map<String, dynamic> json) => TicketMessage(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         message: json['message'] as String?,
         createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at']) : null,
       );
 }
 
 class SupportTicket {
-  final int id;
+  final String id;
   final String ticketNumber;
   final String? category;
   final String? priority;
   final String? status;
   final String? subject;
-  final int? relatedAssignmentId;
+  final String? relatedAssignmentId;
   final DateTime? createdAt;
   final DateTime? resolvedAt;
   final int? satisfactionRating;
@@ -42,16 +44,16 @@ class SupportTicket {
   });
 
   factory SupportTicket.fromJson(Map<String, dynamic> json) => SupportTicket(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         ticketNumber: json['ticket_number'] as String? ?? '',
         category: json['category'] as String?,
         priority: json['priority'] as String?,
         status: json['status'] as String?,
         subject: json['subject'] as String?,
-        relatedAssignmentId: (json['related_assignment_id'] as num?)?.toInt(),
+        relatedAssignmentId: json['related_assignment_id']?.toString(),
         createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at']) : null,
         resolvedAt: json['resolved_at'] != null ? DateTime.tryParse(json['resolved_at']) : null,
-        satisfactionRating: (json['satisfaction_rating'] as num?)?.toInt(),
+        satisfactionRating: asInt(json['satisfaction_rating']),
         satisfactionComment: json['satisfaction_comment'] as String?,
         messages: (json['messages'] as List? ?? [])
             .map((e) => TicketMessage.fromJson(e as Map<String, dynamic>))

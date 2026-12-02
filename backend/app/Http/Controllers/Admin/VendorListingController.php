@@ -8,6 +8,7 @@ use App\Models\Country;
 use App\Models\InternationalShippingEligibility;
 use App\Models\VendorListing;
 use App\Models\Warehouse;
+use App\Services\Fbn\FbnMinimumPriceService;
 use App\Services\ListingCertificationGate;
 use App\Services\ListingContractGate;
 use App\Services\Shared\PageCacheService;
@@ -191,6 +192,8 @@ class VendorListingController extends Controller
         if ($data['status'] === VendorListingStatus::Active->value) {
             ListingCertificationGate::assertCanGoLive($vendorListing);
             ListingContractGate::assertCanGoLive($vendorListing);
+            // M2-07: re-check the FBN minimum at acceptance time (the rule may have changed since submission).
+            app(FbnMinimumPriceService::class)->assertCanGoLive($vendorListing);
         }
 
         $vendorListing->update($data);

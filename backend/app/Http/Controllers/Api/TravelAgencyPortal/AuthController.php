@@ -11,6 +11,7 @@ use App\Http\Resources\Api\TravelAgencyPortal\TravelAgencyProfileResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\DeviceToken;
 use App\Models\TravelAgency;
+use App\Support\ApiLocale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -77,7 +78,8 @@ class AuthController extends Controller
     public function refresh(): JsonResponse
     {
         try {
-            $newToken = auth('travel_agencies')->refresh();
+            // jwt.ttl is null (0 minutes): every issued token needs an explicit TTL.
+            $newToken = auth('travel_agencies')->setTTL(self::ACCESS_TTL_MINUTES)->refresh();
         } catch (\Throwable) {
             return ApiResponse::error('Invalid or expired refresh token.', [], 401);
         }
@@ -122,10 +124,10 @@ class AuthController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            return ApiResponse::error(__($status), [], 422);
+            return ApiResponse::error(ApiLocale::trans($status), [], 422);
         }
 
-        return ApiResponse::success(null, 'Password reset successfully.');
+        return ApiResponse::success(null, ApiLocale::trans('api.password_reset_success'));
     }
 
     // ── Token helpers ─────────────────────────────────────────────────────────
@@ -139,7 +141,7 @@ class AuthController extends Controller
         $refreshToken = JWTAuth::customClaims([
             'type' => 'refresh',
             'guard' => 'travel_agencies',
-        ])->setTTL(self::REFRESH_TTL_MINUTES)->fromUser($agency);
+        ])->fromUser($agency);
 
         return [
             'access_token' => $accessToken,

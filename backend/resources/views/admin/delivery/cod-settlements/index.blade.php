@@ -64,7 +64,7 @@
                         <td class="px-4 py-3">
                             @if($lastSettlement)
                                 <div class="text-xs">
-                                    {{ $lastSettlement->period_start->format('M d') }} – {{ $lastSettlement->period_end->format('M d, Y') }}
+                                    {{ $lastSettlement->period_start->format('M d') }} – {{ $lastSettlement->period_end->translatedFormat('M d, Y') }}
                                 </div>
                                 <div class="text-xs text-gray-400">
                                     {{ __('admin.cod.net_label') }} {{ number_format($lastSettlement->net_to_remit, 2) }}

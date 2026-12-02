@@ -9,11 +9,13 @@ use App\Models\VendorListing;
 use App\Models\WarehouseInventory;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InventoryController extends Controller
 {
@@ -36,7 +38,7 @@ class InventoryController extends Controller
     // Index — all inventory rows for vendor
     // ─────────────────────────────────────────────────────────────────────────
 
-    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
+    public function index(Request $request): View|StreamedResponse
     {
         if ($request->filled('export')) {
             return $this->exportInventory($request);
@@ -73,7 +75,7 @@ class InventoryController extends Controller
     // Export
     // ─────────────────────────────────────────────────────────────────────────
 
-    private function buildInventoryQuery(Request $request): \Illuminate\Database\Eloquent\Builder
+    private function buildInventoryQuery(Request $request): Builder
     {
         $vendorId = $this->vendorId();
 
@@ -123,6 +125,7 @@ class InventoryController extends Controller
                 if ($v === 'out_of_stock') {
                     return $q->whereRaw('warehouse_inventories.quantity_on_hand - warehouse_inventories.quantity_reserved <= 0');
                 }
+
                 return $q;
             },
         ]);
@@ -130,13 +133,13 @@ class InventoryController extends Controller
         return $query;
     }
 
-    private function exportInventory(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
+    private function exportInventory(Request $request): StreamedResponse
     {
         $items = $this->buildInventoryQuery($request)->get();
 
         $headers = ['Product', 'Variant', 'SKU', 'Warehouse', 'On Hand', 'Reserved', 'Available', 'Inbound', 'Damaged'];
 
-        $rows = $items->map(fn($row) => [
+        $rows = $items->map(fn ($row) => [
             $row->name_en,
             $row->variant_name ?: '—',
             $row->sku,
@@ -152,6 +155,7 @@ class InventoryController extends Controller
             'excel' => $this->exportExcel('inventory', $headers, $rows),
             'csv' => $this->exportCsv('inventory', $headers, $rows),
             'word' => $this->exportWord('inventory', 'Inventory', $rows),
+            'pdf' => $this->exportPdf('inventory', 'Inventory', $rows, $headers ?? []),
             default => abort(400, __('common.invalid_export_format')),
         };
     }

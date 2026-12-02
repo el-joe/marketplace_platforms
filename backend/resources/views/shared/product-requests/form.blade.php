@@ -68,6 +68,8 @@
         <section class="bg-white rounded-2xl border border-gray-200 p-6">
             <h3 class="font-semibold text-gray-800">{{ __('product_requests.panel.sections.basic') }}</h3>
             <p class="text-xs text-gray-500 mt-1 mb-4">{{ __('product_requests.panel.sections.basic_hint') }}</p>
+            {{-- M2-09: AI writing + Arabic ↔ English translation (uses the seller's / marketer's monthly AI credits) --}}
+            <x-ai.assist :panel="$panel" subject="product_request" :fields="['name', 'description']" class="mb-4" />
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="pr-name-en" class="block text-sm font-medium text-gray-700 mb-1.5">
@@ -106,6 +108,8 @@
                         @endforeach
                     </select>
                     @error('category_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    {{-- M2-35 B: AI category suggestion from the product name --}}
+                    <x-ai.category-suggest :panel="$panel" target="category_id" />
                 </div>
                 <div>
                     <label for="pr-brand" class="block text-sm font-medium text-gray-700 mb-1.5">

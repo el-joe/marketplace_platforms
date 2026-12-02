@@ -18,4 +18,6 @@ enum InventoryMovementReferenceType: string
     case WarrantyReplacement = 'warranty_replacement';
     case Rto = 'rto';
     case FbnInboundRequest = 'fbn_inbound_request';
+    case StoreSale = 'store_sale';      // M1-02 in-store sale / void
+    case StoreRefund = 'store_refund';  // M1-02 in-store refund
 }

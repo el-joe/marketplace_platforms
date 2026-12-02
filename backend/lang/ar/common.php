@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'tryon_failed' => 'تعذّر إنشاء صورة التجربة. يرجى المحاولة مجددًا بصورة أخرى.',
     // Navigation
     'dashboard' => 'لوحة التحكم',
     'logout' => 'تسجيل الخروج',
@@ -45,6 +46,7 @@ return [
     'export_excel' => 'تصدير Excel',
     'export_csv' => 'تصدير CSV',
     'export_word' => 'تصدير Word',
+    'export_pdf' => 'تصدير PDF',
     'last_7_days' => '7 أيام',
     'last_30_days' => '30 يوم',
     'last_90_days' => '90 يوم',
@@ -455,6 +457,7 @@ return [
             'updated' => 'تم تحديث الملف الشخصي.',
             'password_updated' => 'تم تحديث كلمة المرور. الرجاء تسجيل الدخول مرة أخرى.',
             'account_deleted' => 'تم حذف الحساب.',
+            'avatar_updated' => 'تم تحديث صورة الملف الشخصي.',
             'retrieved' => 'تم استرجاع الملف الشخصي.',
         ],
 
@@ -477,6 +480,9 @@ return [
             'cod_limit_exceeded' => 'إجمالي سلتك يتجاوز الحد الأقصى المسموح به للدفع عند الاستلام (:limit).',
             'cod_supermall_limit_exceeded' => 'منتجات سوبر مول في سلتك تتجاوز الحد الأقصى المسموح به للدفع عند الاستلام (:limit).',
             'cod_international_not_allowed' => 'الدفع عند الاستلام غير متاح للمنتجات الدولية في سلتك. يرجى اختيار وسيلة دفع مسبق الدفع.',
+            'cod_wallet_minimum_required' => 'يتطلب الدفع عند الاستلام رصيداً في المحفظة لا يقل عن :amount :currency. اشحن محفظتك أو اختر وسيلة دفع أخرى.',
+            'cod_only_cart' => 'سلتك تحتوي على منتج لا يمكن دفع ثمنه إلا عند الاستلام.',
+            'cod_only_cart_gateway_not_allowed' => 'سلتك تحتوي على منتج متاح للدفع عند الاستلام فقط. يرجى اختيار الدفع عند الاستلام.',
             'international_shipping_ineligible' => 'لا يمكن شحن هذا المنتج إلى الدولة التي اخترتها.',
             'invalid_coupon' => 'رمز الكوبون غير صالح.',
             'order_already_placed' => 'تم تقديم الطلب بالفعل.',
@@ -509,6 +515,7 @@ return [
                 'monthly_limit_reached' => 'لقد بلغت الحد الأقصى الشهري لاستخدام هذا الكوبون.',
                 'shipping_type_restricted' => 'هذه القسيمة غير صالحة لنوع الشحن المحدد',
                 'no_applicable_items' => 'لا ينطبق هذا الكوبون على أي عناصر في سلتك.',
+                'not_allowed_on_campaign_items' => 'لا يمكن استخدام هذا الكوبون على منتجات الحملة الموجودة في سلتك.',
                 'account_required' => 'يجب تسجيل الدخول لاستخدام هذا الكوبون.',
             ],
             'addon_group_required' => 'يرجى اختيار خيار لـ ":name".',

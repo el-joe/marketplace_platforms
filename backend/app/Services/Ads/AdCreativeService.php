@@ -11,6 +11,7 @@ use App\Models\File;
 use App\Models\PaidAdBooking;
 use App\Models\PaidAdCreative;
 use App\Notifications\Ads\AdCreativeRejectedNotification;
+use App\Services\Media\ImageOptimizer;
 use DomainException;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\UploadedFile;
@@ -28,8 +29,7 @@ class AdCreativeService
     public function __construct(
         private readonly AdDestinationResolver $destinationResolver,
         private readonly PaidAdResolver $resolver,
-    ) {
-    }
+    ) {}
 
     private const ALLOWED_UPLOAD_STATUSES = [
         PaidAdBookingStatus::Draft,
@@ -93,7 +93,7 @@ class AdCreativeService
             $data['external_url'] ?? null,
         );
 
-        return DB::transaction(function () use ($booking, $files, $destination, $data, $actor) {
+        return DB::transaction(function () use ($booking, $files, $destination, $data) {
             $version = (int) $booking->creatives()->max('version') + 1;
             $hasCurrent = $booking->creatives()->where('is_current', true)->exists();
 
@@ -209,20 +209,19 @@ class AdCreativeService
 
     private function storeImage(UploadedFile $file, PaidAdCreative $creative, string $slot): File
     {
-        $ext = strtolower($file->getClientOriginalExtension());
         $key = "{$slot}_".Str::random(8);
-        $path = "ads/{$creative->paid_ad_booking_id}/v{$creative->version}/{$key}.{$ext}";
-
-        $file->storeAs(dirname($path), basename($path), self::DISK);
+        $stored = app(ImageOptimizer::class)->storeUpload($file, "ads/{$creative->paid_ad_booking_id}/v{$creative->version}", 'banner', self::DISK, $key);
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         return File::create([
             'key' => $key,
             'path' => $path,
             'storage_type' => self::DISK,
             'file_type' => "ad_{$slot}",
-            'mime_type' => $file->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $ext,
-            'size' => $file->getSize(),
+            'size' => $stored->size,
             'model_type' => PaidAdCreative::class,
             'model_id' => $creative->id,
         ]);

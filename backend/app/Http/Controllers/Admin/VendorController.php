@@ -120,7 +120,7 @@ class VendorController extends Controller
                 $vendor->country?->name_en ?? '—',
                 $vendor->global_status?->value,
                 $vendor->total_orders,
-                admin_tz($vendor->created_at)?->format('d M Y'),
+                admin_tz($vendor->created_at)?->translatedFormat('d M Y'),
             ];
 
             if (! $isScopedAdmin) {
@@ -134,6 +134,7 @@ class VendorController extends Controller
             'excel' => $this->exportExcel('vendors', $headers, $rows),
             'csv' => $this->exportCsv('vendors', $headers, $rows),
             'word' => $this->exportWord('vendors', 'Vendors', $rows),
+            'pdf' => $this->exportPdf('vendors', 'Vendors', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -173,7 +174,7 @@ class VendorController extends Controller
                 'rating' => number_format($vendor->store_rating_avg, 1),
                 'global_status' => $vendor->global_status?->value,
                 'manager' => $vendor->accountManagerAdmin?->name ?? '—',
-                'created_at' => admin_tz($vendor->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($vendor->created_at)?->translatedFormat('d M Y'),
                 'actions' => [
                     'id' => $vendor->id,
                     'store_name' => $vendor->store_name,

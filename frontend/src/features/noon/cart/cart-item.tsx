@@ -97,6 +97,7 @@ export default function CartItem({
             {/* price */}
             <Price
               currentPrice={item.unit_price}
+              oldPrice={item.compare_at_price ?? undefined}
               variant="cart"
               className="hidden! lg:inline-flex!"
             />
@@ -118,10 +119,20 @@ export default function CartItem({
           {/* small screen price */}
           <Price
             currentPrice={item.unit_price}
-            // discountPercent={item.discountPercentage}
-            // oldPrice={item.oldPrice}
+            oldPrice={item.compare_at_price ?? undefined}
             className="lg:hidden"
           />
+          {/* M2-16 / M2-03: campaign name and quantity-offer saving on the line */}
+          {item.campaign && (
+            <p className="text-xs font-semibold text-[#7a5a00] bg-[#fff4cc] rounded-md px-1 w-fit" data-testid="cart-line-campaign">
+              {t("campaignLabel", { name: locale === "ar" ? item.campaign.name_ar : item.campaign.name_en })}
+            </p>
+          )}
+          {item.quantity_offer && (
+            <p className="text-xs font-semibold text-green-700" data-testid="cart-line-quantity-offer">
+              {t("quantityOfferSaving", { label: item.quantity_offer.label, saving: item.quantity_offer.saving })}
+            </p>
+          )}
           {/* delivery date */}
           {(shippingMethod?.badge_label_ar || shippingMethod?.badge_label_en) && (
               <p
@@ -141,7 +152,7 @@ export default function CartItem({
           <Swiper slidesPerView={"auto"} spaceBetween={8} className="w-full">
             {cart?.cart.items
               .find((e) => e.cart_item_id === item.id)
-              ?.applicable_coupons?.filter((c) => !!c?.title)
+              ?.applicable_coupons?.filter((c) => !!(c?.title?.[locale] || c?.title?.en || c?.title?.ar))
               .map((c, i) => (
                 <SwiperSlide key={i} className="w-fit!">
                   <CouponDetailsModal

@@ -6,6 +6,7 @@ use App\Enums\CurrencySymbolType;
 use App\Http\Controllers\Controller;
 use App\Jobs\UpdateExchangeRatesJob;
 use App\Models\Currency;
+use App\Services\Media\ImageOptimizer;
 use App\Traits\HasDataTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -153,7 +154,7 @@ class CurrencyController extends Controller
             $path = 'currencies/'.Str::uuid().'.svg';
             Storage::disk('public')->put($path, $svg);
         } else {
-            $path = $file->store('currencies', 'public');
+            $path = app(ImageOptimizer::class)->storeUpload($file, 'currencies', 'icon')->path;
         }
 
         $currency->update(['symbol_image' => $path]);

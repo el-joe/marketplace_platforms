@@ -15,7 +15,7 @@
 <section data-portal-section="steps" class="bg-black relative pt-8 pb-10 lg:pb-12 md:py-10 lg:py-12">
     <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <h2 class="text-[32px] sm:text-[40px] lg:text-[48px] font-black mb-6 lg:mb-8 text-white leading-tight">
-            {{ portal_content('how-it-works', 'steps', 'title_prefix', 'Steps to ', 'خطوات لـ ') }}<span class="text-[#0F807E] animate-blink-4 inline-block">{{ portal_content('how-it-works', 'steps', 'title_highlight', 'Go Live', 'البدء') }}</span>
+            {{ portal_content('how-it-works', 'steps', 'title_prefix', 'Steps to ', 'خطوات لـ ') }}<span class="text-primary-500 animate-blink-4 inline-block">{{ portal_content('how-it-works', 'steps', 'title_highlight', 'Go Live', 'البدء') }}</span>
         </h2>
 
         <div class="rounded-2xl overflow-hidden bg-[#1c1c1c] md:bg-transparent md:grid md:grid-cols-[1.5fr_2fr] md:gap-10 lg:gap-14">
@@ -37,7 +37,7 @@
                         [portal_content('how-it-works', 'steps', 'step_3', 'Choose your fulfilment model', 'اختر نموذج التنفيذ الخاص بك')],
                     ] as $item)
                         <li class="flex items-start gap-3 text-white font-bold text-[15px]">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#feee00" width="16" class="shrink-0 mt-1 {{ $isAr ? '-scale-x-100' : '' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#3fa5a2" width="16" class="shrink-0 mt-1 {{ $isAr ? '-scale-x-100' : '' }}">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                             </svg>
                             <span>{{ $item[0] }}</span>

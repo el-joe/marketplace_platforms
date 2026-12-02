@@ -25,4 +25,5 @@
     @method('PUT')
     @include('admin.products._form', ['mode' => 'edit', 'product' => $product])
 </form>
+@include('admin.products._placements', ['product' => $product])
 @endsection

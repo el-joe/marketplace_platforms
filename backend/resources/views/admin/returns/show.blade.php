@@ -92,7 +92,17 @@
                 <div class="divide-y divide-gray-100">
                     @foreach($returnRequest->items as $item)
                         <div class="py-3 flex items-center justify-between gap-3">
-                            <div>
+                            @if(!empty($itemImages[$item->id]))
+                                <a href="{{ $itemImages[$item->id] }}" target="_blank" rel="noopener" class="flex-shrink-0">
+                                    <img src="{{ $itemImages[$item->id] }}" alt=""
+                                        class="w-14 h-14 rounded-lg object-cover border border-gray-200">
+                                </a>
+                            @else
+                                <div class="w-14 h-14 rounded-lg bg-gray-100 flex-shrink-0 flex items-center justify-center">
+                                    <x-heroicon name="photo" class="w-5 h-5 text-gray-300" />
+                                </div>
+                            @endif
+                            <div class="flex-1 min-w-0">
                                 <p class="text-sm font-medium text-gray-800">
                                     {{ $item->orderItem?->product_snapshot['title'] ?? $item->orderItem?->sku ?? '—' }}
                                 </p>
@@ -248,14 +258,14 @@
                     @if($returnRequest->pickup_scheduled_at)
                         <div>
                             <dt class="text-xs text-gray-500 mb-0.5">{{ __('admin.returns_section.pickup_scheduled_at') }}</dt>
-                            <dd class="text-sm text-gray-700">{{ admin_tz(\Carbon\Carbon::parse($returnRequest->pickup_scheduled_at))->format('M d, Y') }}</dd>
+                            <dd class="text-sm text-gray-700">{{ admin_tz(\Carbon\Carbon::parse($returnRequest->pickup_scheduled_at))->translatedFormat('M d, Y') }}</dd>
                         </div>
                     @endif
 
                     @if($returnRequest->received_at_warehouse_at)
                         <div>
                             <dt class="text-xs text-gray-500 mb-0.5">{{ __('admin.returns_section.received_at') }}</dt>
-                            <dd class="text-sm text-gray-700">{{ admin_tz(\Carbon\Carbon::parse($returnRequest->received_at_warehouse_at))->format('M d, Y H:i') }}</dd>
+                            <dd class="text-sm text-gray-700">{{ admin_tz(\Carbon\Carbon::parse($returnRequest->received_at_warehouse_at))->translatedFormat('M d, Y H:i') }}</dd>
                         </div>
                     @endif
 
@@ -303,7 +313,7 @@
 
                     <div>
                         <dt class="text-xs text-gray-500 mb-0.5">{{ __('admin.returns_section.created_at') }}</dt>
-                        <dd class="text-sm text-gray-700">{{ admin_tz($returnRequest->created_at)?->format('M d, Y H:i') }}</dd>
+                        <dd class="text-sm text-gray-700">{{ admin_tz($returnRequest->created_at)?->translatedFormat('M d, Y H:i') }}</dd>
                     </div>
 
                 </dl>

@@ -28,7 +28,7 @@
                 <h1 class="text-white font-black leading-[1.1] text-[40px] sm:text-[44px] md:text-[50px]">
                     {{ portal_content('how-it-works', 'hero', 'title_line1', 'Welcome to', 'مرحبا بك في') }}
                     <span
-                        class="block text-[#0F807E]">{{ portal_content('how-it-works', 'hero', 'title_line2', 'selling on Nawy!', 'البيع على ناوي!') }}</span>
+                        class="block text-primary-500">{{ portal_content('how-it-works', 'hero', 'title_line2', 'selling on Nawy!', 'البيع على ناوي!') }}</span>
                 </h1>
                 <p class="mt-3 text-gray-200 font-semibold text-[16px] md:text-[18px] max-w-[500px] leading-relaxed">
                     {{ portal_content(

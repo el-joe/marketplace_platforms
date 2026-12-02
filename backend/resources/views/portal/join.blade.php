@@ -79,20 +79,20 @@
                     <button type="button" role="radio" data-classified-option="{{ $option['value'] }}"
                         @click="classifiedOption = @js($option['value'])"
                         :aria-checked="classifiedOption === @js($option['value']) ? 'true' : 'false'"
-                        class="flex items-center gap-3 rounded-2xl border bg-gray-900 p-3 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#feee00] focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-                        :class="classifiedOption === @js($option['value']) ? 'border-[#feee00]' : 'border-gray-800 hover:border-gray-600'">
+                        class="flex items-center gap-3 rounded-2xl border bg-gray-900 p-3 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
+                        :class="classifiedOption === @js($option['value']) ? 'border-primary-400' : 'border-gray-800 hover:border-gray-600'">
                         @if ($option['image'])
                             <img src="{{ $option['image'] }}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-xl object-cover">
                         @else
-                            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-800 text-lg font-extrabold text-[#feee00]" aria-hidden="true">{{ mb_substr($option['title'], 0, 1) }}</span>
+                            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-800 text-lg font-extrabold text-primary-300" aria-hidden="true">{{ mb_substr($option['title'], 0, 1) }}</span>
                         @endif
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-extrabold text-white">{{ $option['title'] }}</span>
                             <span class="mt-0.5 block text-xs leading-snug text-gray-400">{{ $option['description'] }}</span>
                         </span>
                         <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2"
-                            :class="classifiedOption === @js($option['value']) ? 'border-[#feee00] bg-[#feee00]' : 'border-gray-600'" aria-hidden="true">
-                            <span x-show="classifiedOption === @js($option['value'])" x-cloak class="h-2 w-2 rounded-full bg-gray-950"></span>
+                            :class="classifiedOption === @js($option['value']) ? 'border-primary-400 bg-primary-500' : 'border-gray-600'" aria-hidden="true">
+                            <span x-show="classifiedOption === @js($option['value'])" x-cloak class="h-2 w-2 rounded-full bg-white"></span>
                         </span>
                     </button>
                 @endforeach

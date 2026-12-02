@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/d_card.dart';
@@ -18,9 +19,12 @@ class CodSettlementsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentAsync = ref.watch(currentCodProvider);
     final historyAsync = ref.watch(codSettlementsProvider);
+    final l10n = context.l10n;
+    // Settlement history rows carry no currency; use the agent's current one.
+    final currency = currentAsync.valueOrNull?.currency;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('COD Settlements')),
+      appBar: AppBar(title: Text(l10n.codSettlements)),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(currentCodProvider);
@@ -29,19 +33,19 @@ class CodSettlementsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Current (unsettled)', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.codCurrentUnsettled, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             currentAsync.when(
               loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(message: e is ApiException ? e.message : 'Failed to load.'),
+              error: (e, _) => ErrorView(message: e is ApiException ? e.message : l10n.failedToLoad),
               data: (current) => DCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _row('COD collected', MoneyFormatter.format(current.codTotal, current.currency)),
-                    _row('Earnings owed', MoneyFormatter.format(current.earningsTotal, current.currency)),
+                    _row(l10n.codCollected, MoneyFormatter.format(current.codTotal, current.currency)),
+                    _row(l10n.earningsOwed, MoneyFormatter.format(current.earningsTotal, current.currency)),
                     const Divider(height: 20),
-                    _row('Net to remit', MoneyFormatter.format(current.netToRemit, current.currency), bold: true),
+                    _row(l10n.netToRemit, MoneyFormatter.format(current.netToRemit, current.currency), bold: true),
                     if (current.deliveries.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       ...current.deliveries.map((d) => Padding(
@@ -54,31 +58,34 @@ class CodSettlementsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text('Settlement history', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.settlementHistory, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             historyAsync.when(
               loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(message: e is ApiException ? e.message : 'Failed to load.'),
+              error: (e, _) => ErrorView(message: e is ApiException ? e.message : l10n.failedToLoad),
               data: (paginated) => paginated.items.isEmpty
-                  ? const EmptyView(message: 'No settlements yet.', icon: Icons.receipt_long_outlined)
+                  ? EmptyView(message: l10n.noSettlements, icon: Icons.receipt_long_outlined)
                   : Column(
                       children: paginated.items
                           .map((s) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
+                                padding: const EdgeInsetsDirectional.only(bottom: 12),
                                 child: DCard(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
-                                          Text('${s.periodStart ?? ''} - ${s.periodEnd ?? ''}'),
-                                          const Spacer(),
+                                          Expanded(
+                                            child: Text(
+                                              '${DateFormatter.dateString(s.periodStart)} ${context.arrow} ${DateFormatter.dateString(s.periodEnd)}',
+                                            ),
+                                          ),
                                           StatusChip(status: s.status ?? ''),
                                         ],
                                       ),
                                       const SizedBox(height: 8),
-                                      _row('Net remitted', MoneyFormatter.format(s.netToRemit, 'AED')),
-                                      if (s.settledAt != null) _row('Settled', DateFormatter.date(s.settledAt)),
+                                      _row(l10n.netRemitted, MoneyFormatter.format(s.netToRemit, currency)),
+                                      if (s.settledAt != null) _row(l10n.settledOn, DateFormatter.date(s.settledAt)),
                                     ],
                                   ),
                                 ),

@@ -12,7 +12,7 @@
                 <img src="{{ Storage::url($profile->avatarFile->path) }}" alt="{{ $marketer->name }}"
                      class="w-16 h-16 rounded-full object-cover">
             @else
-                <div class="w-16 h-16 rounded-full bg-yellow-400 flex items-center justify-center font-black text-2xl text-gray-900">
+                <div class="w-16 h-16 rounded-full bg-violet-700 flex items-center justify-center font-black text-2xl text-white">
                     {{ mb_substr($marketer->name, 0, 1) }}
                 </div>
             @endif
@@ -33,12 +33,12 @@
             <div class="flex items-start gap-4">
                 <img src="{{ Storage::url($profile->qr_code_path) }}" alt="{{ __('marketer.static_text.marketer_profile.qr_code') }}"
                      class="w-28 h-28 rounded-lg border border-gray-200 shrink-0">
-                <div class="flex-1 space-y-2">
+                <div class="min-w-0 flex-1 space-y-2">
                     <div class="text-xs font-semibold text-gray-600">{{ __('marketer.profile.public_profile_url_label') }}</div>
                     <div class="flex items-center gap-2">
                         <code class="text-xs bg-white px-2 py-1 rounded border text-gray-700 flex-1 overflow-auto">{{ $profileUrl }}</code>
                         <button onclick="navigator.clipboard.writeText('{{ $profileUrl }}')"
-                                class="shrink-0 text-xs px-3 py-1 bg-yellow-400 text-gray-900 font-bold rounded hover:bg-yellow-500">
+                                class="shrink-0 text-xs px-3 py-1 bg-primary-600 text-white font-bold rounded hover:bg-primary-700">
                             {{ __('marketer.profile.copy_button') }}
                         </button>
                     </div>
@@ -71,12 +71,12 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.whatsapp_label') }}</label>
                 <input type="text" name="whatsapp_for_campaigns" value="{{ old('whatsapp_for_campaigns', $marketer->whatsapp_for_campaigns) }}"
                        placeholder="+966XXXXXXXXX"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
             </div>
 
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.gender_label') }}</label>
-                <select name="gender" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                <select name="gender" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                     <option value="">{{ __('marketer.profile.gender_unset') }}</option>
                     @foreach(\App\Enums\MarketerGender::cases() as $g)
                         <option value="{{ $g->value }}" @selected(old('gender', $profile->gender?->value) === $g->value)>{{ __('marketer.profile.gender_'.$g->value) }}</option>
@@ -87,11 +87,11 @@
 
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.bio_ar_label') }}</label>
-                <textarea name="bio_ar" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">{{ old('bio_ar', $profile->bio_ar) }}</textarea>
+                <textarea name="bio_ar" rows="3" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">{{ old('bio_ar', $profile->bio_ar) }}</textarea>
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.bio_en_label') }}</label>
-                <textarea name="bio_en" rows="3" dir="ltr" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">{{ old('bio_en', $profile->bio_en) }}</textarea>
+                <textarea name="bio_en" rows="3" dir="ltr" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">{{ old('bio_en', $profile->bio_en) }}</textarea>
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('common.specialty_ar') }}</label>
@@ -104,7 +104,7 @@
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.video_url_label') }}</label>
                 <input type="url" name="video_url" value="{{ old('video_url', $profile->video_url) }}" dir="ltr"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.avatar_label') }}</label>
@@ -146,7 +146,7 @@
             </div>
             @endif
 
-            <button type="submit" class="px-6 py-2.5 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-lg text-sm">
+            <button type="submit" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg text-sm">
                 {{ __('marketer.profile.save_button') }}
             </button>
         </form>
@@ -162,14 +162,14 @@
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.ad_price_label') }}</label>
                 <input type="number" step="0.01" min="0" name="ad_price" value="{{ old('ad_price', $profile->ad_price) }}"
-                       class="border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 w-40">
+                       class="border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 w-40">
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.profile.ad_currency_label') }}</label>
                 <input type="text" maxlength="3" name="ad_price_currency" value="{{ old('ad_price_currency', $profile->ad_price_currency) }}"
-                       placeholder="SAR" class="border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 w-24">
+                       placeholder="SAR" class="border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 w-24">
             </div>
-            <button type="submit" class="px-6 py-2.5 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-lg text-sm">
+            <button type="submit" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg text-sm">
                 {{ __('marketer.profile.save_price_button') }}
             </button>
         </form>

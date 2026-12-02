@@ -20,7 +20,7 @@ class WalletRepository {
   }
 
   Future<void> requestWithdrawal({
-    required int amount,
+    required num amount,
     required String bankName,
     required String bankIban,
   }) {

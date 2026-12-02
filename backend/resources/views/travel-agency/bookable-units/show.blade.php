@@ -9,7 +9,7 @@
                 <h1 class="text-2xl font-black text-gray-900">{{ $unit->name }}</h1>
                 <p class="text-sm text-gray-500">{{ __('travel.bookable_units.types.' . ($unit->type->value ?? $unit->type)) }} · {{ __('travel.bookable_units.capacity') }}: {{ $unit->capacity }}</p>
             </div>
-            <a href="{{ route('travel-agency.bookable-units.edit', $unit) }}" class="text-sm font-medium text-blue-600">{{ __('common.edit') }}</a>
+            <a href="{{ route('travel-agency.bookable-units.edit', $unit) }}" class="text-sm font-medium text-primary-700">{{ __('common.edit') }}</a>
         </div>
 
         @if (session('success'))
@@ -56,7 +56,7 @@
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">{{ __('common.save') }}</button>
+                <button type="submit" class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white">{{ __('common.save') }}</button>
             </form>
         </div>
 
@@ -104,7 +104,7 @@
                                     <input type="number" step="0.01" name="price_with_overnight" min="0" value="{{ $row->price_with_overnight ?? '' }}" class="w-24 rounded border-gray-300 text-xs">
                                 </td>
                                 <td class="px-3 py-2">
-                                    <button type="submit" class="text-xs font-medium text-blue-600">{{ __('common.save') }}</button>
+                                    <button type="submit" class="text-xs font-medium text-primary-700">{{ __('common.save') }}</button>
                                 </td>
                             </form>
                         </tr>

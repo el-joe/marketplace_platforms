@@ -16,6 +16,7 @@ class NotificationPreferencesResource extends JsonResource
                 'sms' => $this->marketing_sms_enabled,
                 'whatsapp' => $this->marketing_whatsapp_enabled,
             ],
+            'push_notifications' => $this->push_notifications_enabled ?? true,
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use App\Enums\CouponCustomerEligibility;
 use App\Enums\CouponScope;
 use App\Enums\CouponShippingTypeRestriction;
@@ -12,10 +13,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Coupon extends Model
 {
     use HasFactory, HasUuids;
+    use SoftDeletes; // M2-25: deletes go to the admin trash bin
 
     protected $fillable = [
         'code',
@@ -64,8 +67,8 @@ class Coupon extends Model
         'valid_until' => 'datetime',
         'is_active' => 'boolean',
         'is_stackable' => 'boolean',
-        'min_order_amount' => \App\Casts\DecimalMoney::class,
-        'max_discount' => \App\Casts\DecimalMoney::class,
+        'min_order_amount' => DecimalMoney::class,
+        'max_discount' => DecimalMoney::class,
         'value' => 'decimal:2',
     ];
 

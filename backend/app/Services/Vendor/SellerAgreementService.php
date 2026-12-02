@@ -16,9 +16,10 @@ use Illuminate\Support\Facades\Mail;
  * The platform-wide Seller Agreement: one document per country for every vendor, signed once per version.
  *
  * Every country has its own lineage of versions (country_id on the template). Templates without a country are
- * the legacy country-agnostic lineage: they serve every country that has no agreement of its own, and they keep
- * working exactly as before until an admin publishes a country-specific agreement. Lineages never touch each
- * other: publishing, retiring, notices and implicit acceptances are all scoped to one country.
+ * the legacy country-agnostic lineage, which applies to every country: a country is served by whichever of its own
+ * lineage and the legacy lineage was published most recently (so a new "all countries" version reaches every
+ * vendor, and a newer country version takes that country back). Publishing and retiring never touch another
+ * lineage, and implicit (notice) acceptances never move a vendor from one lineage to another.
  *
  * A new version reaches vendors in one of two ways: click_wrap (vendors must accept before they continue) or
  * notice (it takes effect after the notice period and continued use is recorded as an implicit acceptance).
@@ -47,7 +48,7 @@ class SellerAgreementService
      */
     public function inForce(?string $countryId = null): ?ClassifiedContractTemplate
     {
-        return $this->resolver->platformQuery($countryId)
+        return $this->resolver->platformQuery($countryId, inForceOnly: true)
             ->where(fn ($query) => $query->whereNull('effective_at')->orWhere('effective_at', '<=', now()))
             ->orderByDesc('version')
             ->first();
@@ -326,25 +327,31 @@ class SellerAgreementService
     }
 
     /**
-     * Vendors an agreement lineage serves: a country's own lineage serves vendors of that country; the legacy
-     * (null) lineage serves vendors of every country that has no published agreement of its own, and vendors
-     * without a country.
+     * Vendors an agreement lineage serves (see {@see ContractResolver::platformLineageCountryId()}): a country's own
+     * lineage serves vendors of that country while it is the most recently published one for them; the legacy (null)
+     * lineage applies to every country, so it serves vendors without a country and vendors of every country whose own
+     * lineage is older than the legacy one (or that has none).
      *
      * @return Builder<Vendor>
      */
     private function vendorsInLineage(?string $countryId): Builder
     {
-        if ($countryId) {
-            return Vendor::query()->where('country_id', $countryId);
-        }
-
-        $ownLineages = ClassifiedContractTemplate::query()
+        $countriesOnOwnLineage = ClassifiedContractTemplate::query()
             ->where('category_scope', ClassifiedContractTemplate::SCOPE_PLATFORM)
             ->where('is_published', true)->where('is_active', true)
             ->whereNotNull('country_id')
-            ->select('country_id');
+            ->distinct()
+            ->pluck('country_id')
+            ->filter(fn (string $id) => $this->resolver->platformLineageCountryId($id) === $id)
+            ->values()
+            ->all();
 
-        return Vendor::query()->where(fn (Builder $query) => $query->whereNull('country_id')->orWhereNotIn('country_id', $ownLineages));
+        if ($countryId) {
+            return Vendor::query()->where('country_id', $countryId)
+                ->when(! in_array($countryId, $countriesOnOwnLineage, true), fn (Builder $query) => $query->whereRaw('1 = 0'));
+        }
+
+        return Vendor::query()->where(fn (Builder $query) => $query->whereNull('country_id')->orWhereNotIn('country_id', $countriesOnOwnLineage));
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Notifications\Admin\NewProductRequestSubmitted;
 use App\Notifications\ProductRequestApproved;
 use App\Notifications\ProductRequestRejected;
 use App\Services\ActivityLoggerService;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -53,7 +54,7 @@ class ProductRequestService
 
         $storedPaths = [];
         foreach ($uploadedImages as $image) {
-            $storedPaths[] = $image->store(ProductRequest::IMAGE_DIRECTORY.'/'.$productRequest->id, 'public');
+            $storedPaths[] = app(ImageOptimizer::class)->storeUpload($image, ProductRequest::IMAGE_DIRECTORY.'/'.$productRequest->id, 'product')->path;
         }
 
         try {

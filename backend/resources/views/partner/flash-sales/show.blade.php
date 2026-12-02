@@ -15,6 +15,8 @@
             isLive:                  {{ $flashSale->isLive() ? 'true' : 'false' }},
             isAcceptingSubmissions:  {{ $flashSale->status === \App\Enums\FlashSaleStatus::SubmissionOpen ? 'true' : 'false' }},
             minDiscountPct:          {{ (float) $flashSale->min_discount_pct }},
+            minDiscountLabel:        @json(__('promotions.floor.minimum_label')),
+            maxFlashLabel:           @json(__('promotions.partner.max_flash_price')),
             csrf:                    '{{ csrf_token() }}',
         };
     </script>
@@ -160,7 +162,7 @@
                 </p>
             </div>
             <button id="btn-add-product" type="button"
-                class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors">
+                class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 transition-colors">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                 {{ __('partner.flash_sales_extra.submit_product') }}
             </button>
@@ -177,13 +179,13 @@
             <table class="w-full text-sm text-right">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.table.product') }}</th>
-                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.table.flash_price') }}</th>
-                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.table.original_price') }}</th>
-                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.table.discount') }}</th>
-                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.table.quantity') }}</th>
-                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.table.status') }}</th>
-                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.table.submitted_at') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.table.product') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.table.flash_price') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.table.original_price') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.table.discount') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.table.quantity') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.table.status') }}</th>
+                        <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.table.submitted_at') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -260,11 +262,11 @@
                 <table class="w-full text-sm text-right">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.live_table.product') }}</th>
-                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.live_table.sold') }}</th>
-                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.live_table.remaining') }}</th>
-                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.live_table.revenue') }}</th>
-                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-right">{{ __('partner.flash_sales_extra.live_table.status') }}</th>
+                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.live_table.product') }}</th>
+                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.live_table.sold') }}</th>
+                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.live_table.remaining') }}</th>
+                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.live_table.revenue') }}</th>
+                            <th class="px-4 py-3 text-xs font-medium text-gray-500 text-start">{{ __('partner.flash_sales_extra.live_table.status') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -336,6 +338,7 @@
                         <option value="">{{ __('partner.flash_sales_extra.modal_loading_products') }}</option>
                     </select>
                     <p id="avg-price-hint" class="mt-1 text-xs text-gray-500 hidden"></p>
+                    <p id="min-discount-hint" class="mt-1 text-xs text-amber-700 hidden" data-testid="min-discount-hint"></p>
                 </div>
 
                 {{-- Price row --}}

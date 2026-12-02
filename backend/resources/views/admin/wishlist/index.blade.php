@@ -8,9 +8,12 @@
 
 @section('content')
 
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">{{ __('admin.wishlist_section.title') }}</h1>
-        <p class="text-sm text-gray-500 mt-0.5">{{ __('admin.wishlist_section.subtitle') }}</p>
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ __('admin.wishlist_section.title') }}</h1>
+            <p class="text-sm text-gray-500 mt-0.5">{{ __('admin.wishlist_section.subtitle') }}</p>
+        </div>
+        <x-export-dropdown />
     </div>
 
     {{-- ─── Filters ─────────────────────────────────────────────────────────────── --}}

@@ -67,6 +67,10 @@ return [
     ],
 
     'nav' => [
+        // Redesign 2026-12 sidebar group headings
+        'group_operations' => 'Operations',
+        'group_team' => 'Team',
+        'group_reports' => 'Reports',
         'home' => 'Home',
         'assignments' => 'Assignments',
         'agents' => 'Agents',

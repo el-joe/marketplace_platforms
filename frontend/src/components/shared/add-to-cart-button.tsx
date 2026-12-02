@@ -63,6 +63,10 @@ export default function AddToCartButton({
           sizes[size],
         )}
         disabled={isThisItemMutating}
+        // In the cart it holds the quantity Counter (its own +/- buttons), so it
+        // must not be a <button> itself: a button inside a button is invalid HTML.
+        nativeButton={!cartItem}
+        render={cartItem ? <div role="group" /> : undefined}
         onClick={(e) => {
           e.preventDefault();
           if (cartItem) return;

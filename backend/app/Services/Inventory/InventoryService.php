@@ -238,6 +238,49 @@ class InventoryService
         });
     }
 
+    /**
+     * M1-02: an in-store sale takes stock off the shelf like a shipped order (outbound movement, reference
+     * store_sale) — from the store's own warehouse first, then the other warehouses of the listing.
+     *
+     * @return array<string, int> warehouse_inventory_id => quantity taken (to restock exactly on refund/void)
+     */
+    public function sellInStore(AdminListing $listing, int $qty, ?string $preferredWarehouseId, string $saleId, ?string $actorId = null): array
+    {
+        if ($qty <= 0) {
+            return [];
+        }
+
+        return DB::transaction(function () use ($listing, $qty, $preferredWarehouseId, $saleId, $actorId) {
+            $rows = WarehouseInventory::where('admin_listing_id', $listing->id)->lockForUpdate()
+                ->orderByRaw('warehouse_id = ? DESC', [(string) $preferredWarehouseId])
+                ->orderByRaw('(quantity_on_hand - quantity_reserved) DESC')
+                ->get();
+
+            $taken = [];
+            $remaining = $qty;
+            foreach ($rows as $row) {
+                $take = min($row->quantity_on_hand - $row->quantity_reserved, $remaining);
+                if ($take <= 0) {
+                    continue;
+                }
+                $this->mutate($row, onHandDelta: -$take, reason: 'In-store sale', movementType: 'outbound', referenceType: 'store_sale', referenceId: $saleId, actorType: 'store_staff', actorId: $actorId, quantityDeltaSign: -1);
+                $taken[$row->id] = $take;
+                $remaining -= $take;
+                if ($remaining <= 0) {
+                    break;
+                }
+            }
+
+            if ($remaining > 0) {
+                throw new InsufficientStockException("Insufficient stock for in-store sale of listing {$listing->id}: short by {$remaining}.");
+            }
+
+            $this->fireStockChanged($listing);
+
+            return $taken;
+        });
+    }
+
     /** Manual on_hand adjustment (stock count correction, etc). */
     public function adjust(WarehouseInventory $row, int $delta, string $reason, ?string $actorType = null, ?string $actorId = null): void
     {

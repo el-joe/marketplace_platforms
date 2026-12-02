@@ -46,7 +46,7 @@ function initOrdersDataTable() {
         language: {
             emptyTable:  '<div class="py-16 text-center"><div class="text-4xl mb-3">📦</div><p class="text-gray-500 font-medium">لا توجد طلبات</p></div>',
             zeroRecords: '<div class="py-16 text-center"><div class="text-4xl mb-3">🔍</div><p class="text-gray-500 font-medium">لا توجد نتائج مطابقة</p></div>',
-            processing:  '<div class="flex justify-center py-12"><div class="w-7 h-7 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div></div>',
+            processing:  '<div class="flex justify-center py-12"><div class="w-7 h-7 border-2 border-primary-600 border-t-transparent rounded-full animate-spin"></div></div>',
         },
         columns: [
             {

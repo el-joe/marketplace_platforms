@@ -67,7 +67,7 @@ class IndividualContractEnforcementTest extends TestCase
         $before = VendorListing::count();
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/listings', $this->listingPayload())
+            ->postJson('/api/partner/v1/listings', $this->listingPayload())
             ->assertStatus(422)
             ->assertJsonPath('success', false)
             ->assertJsonPath('code', 'contract_required')
@@ -79,12 +79,12 @@ class IndividualContractEnforcementTest extends TestCase
         $this->assertSame($before, VendorListing::count(), 'nothing is created while the contract is unsigned');
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/contracts/'.$template->id.'/accept', ['signature_name' => 'Owner', 'language' => 'en', 'agreed' => true])
+            ->postJson('/api/partner/v1/contracts/'.$template->id.'/accept', ['signature_name' => 'Owner', 'language' => 'en', 'agreed' => true])
             ->assertOk()
             ->assertJsonPath('data.remaining_pending', 0);
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/listings', $this->listingPayload())
+            ->postJson('/api/partner/v1/listings', $this->listingPayload())
             ->assertCreated();
 
         $this->assertSame($before + 1, VendorListing::count());
@@ -99,13 +99,13 @@ class IndividualContractEnforcementTest extends TestCase
         $exemptVariant = $exempt->variants()->create(['sku' => 'EX-'.uniqid(), 'variant_name' => 'x', 'is_default' => true, 'is_active' => true, 'position' => 0]);
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/listings', $this->listingPayload($exemptVariant->id))
+            ->postJson('/api/partner/v1/listings', $this->listingPayload($exemptVariant->id))
             ->assertCreated();
 
         $this->scenario->category->forceFill(['requires_contract' => false])->save();
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/listings', $this->listingPayload())
+            ->postJson('/api/partner/v1/listings', $this->listingPayload())
             ->assertCreated();
 
         $this->assertSame(0, VendorContract::count());
@@ -122,18 +122,18 @@ class IndividualContractEnforcementTest extends TestCase
         $this->assignCategoryTemplate($this->scenario->category, $this->scenario->country, $food);
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/listings', $this->listingPayload() + [])
+            ->postJson('/api/partner/v1/listings', $this->listingPayload() + [])
             ->assertStatus(422)
             ->assertJsonPath('code', 'contract_not_configured')
             ->assertJsonPath('data.country.code', 'OM');
 
         $this->actingAs($owner, 'vendor')
-            ->getJson('/api/vendor/v1/contracts/check-category?scope=product&category_id='.$this->scenario->category->id)
+            ->getJson('/api/partner/v1/contracts/check-category?scope=product&category_id='.$this->scenario->category->id)
             ->assertStatus(422)
             ->assertJsonPath('code', 'contract_not_configured');
 
         $this->actingAs($owner, 'vendor')
-            ->getJson('/api/vendor/v1/contracts/pending')
+            ->getJson('/api/partner/v1/contracts/pending')
             ->assertOk()
             ->assertJsonCount(0, 'data');
     }
@@ -146,14 +146,14 @@ class IndividualContractEnforcementTest extends TestCase
         $omanAgreement = $this->contractTemplate('platform', 'Seller Agreement', $oman);
 
         $this->actingAs($this->ownerFor($omani), 'vendor')
-            ->getJson('/api/vendor/v1/legal/agreement')
+            ->getJson('/api/partner/v1/legal/agreement')
             ->assertOk()
             ->assertJsonPath('data.country.code', 'OM')
             ->assertJsonPath('data.agreement_configured', true)
             ->assertJsonPath('data.pending.template_id', $omanAgreement->id);
 
         $this->actingAs($this->ownerFor($this->scenario->vendor), 'vendor')
-            ->getJson('/api/vendor/v1/legal/agreement')
+            ->getJson('/api/partner/v1/legal/agreement')
             ->assertJsonPath('data.pending.template_id', $uaeAgreement->id);
     }
 
@@ -165,14 +165,14 @@ class IndividualContractEnforcementTest extends TestCase
         $owner = $this->ownerFor($this->scenario->vendor);
 
         $this->actingAs($owner, 'vendor')
-            ->getJson('/api/vendor/v1/contracts/check-category?scope=product&product_id='.$licensed->id)
+            ->getJson('/api/partner/v1/contracts/check-category?scope=product&product_id='.$licensed->id)
             ->assertOk()
             ->assertJsonPath('data.requires_contract', true)
             ->assertJsonPath('data.product_id', $licensed->id)
             ->assertJsonPath('data.template_id', $template->id);
 
         $this->actingAs($owner, 'vendor')
-            ->getJson('/api/vendor/v1/contracts/check-category?scope=product&category_id='.$this->scenario->category->id)
+            ->getJson('/api/partner/v1/contracts/check-category?scope=product&category_id='.$this->scenario->category->id)
             ->assertOk()
             ->assertJsonPath('data.requires_contract', false);
     }

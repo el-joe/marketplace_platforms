@@ -77,7 +77,7 @@ export default function ClassifiedInquiry({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t("messagePlaceholder")}
-            className="w-full text-xs sm:text-sm px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400"
+            className="w-full text-xs sm:text-sm px-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent placeholder:text-gray-400"
           />
         </div>
 
@@ -86,7 +86,7 @@ export default function ClassifiedInquiry({
           disabled={!message.trim() || isSending}
           className={`px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors shrink-0 flex items-center gap-1.5 ${
             message.trim()
-              ? "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer shadow-xs"
+              ? "bg-brand-600 text-white hover:bg-brand-700 cursor-pointer shadow-xs"
               : "bg-gray-400 text-white cursor-not-allowed"
           }`}
         >

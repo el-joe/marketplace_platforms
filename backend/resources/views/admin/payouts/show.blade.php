@@ -110,6 +110,33 @@
                             <span class="text-danger-600" dir="ltr">−{{ $fmt($payout->storage_fees) }}</span>
                         </div>
                     @endif
+                    {{-- M1-04: FBN inbound processing fees (credits of reversed fees reduce it) --}}
+                    @if((float) $payout->inbound_fees != 0)
+                        <details class="py-3 text-sm">
+                            <summary class="flex cursor-pointer items-center justify-between">
+                                <span class="text-gray-500">{{ __('admin.fbn_inbound_fees.payout_line') }}</span>
+                                <span class="{{ $payout->inbound_fees > 0 ? 'text-danger-600' : 'text-success-600' }}" dir="ltr">{{ $payout->inbound_fees > 0 ? '−' : '+' }}{{ $fmt(abs($payout->inbound_fees)) }}</span>
+                            </summary>
+                            <ul class="mt-2 space-y-1 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+                                @foreach($payout->fbnInboundFees()->with('inboundRequest:id,request_number')->get() as $inboundFee)
+                                    <li class="flex justify-between gap-2">
+                                        <span>{{ $inboundFee->inboundRequest?->request_number }} · {{ __('admin.fbn_inbound_fees.basis_'.$inboundFee->fee_basis) }}@if($inboundFee->isCredit()) · {{ __('admin.fbn_inbound_fees.credit') }}@endif</span>
+                                        <span dir="ltr">{{ \App\Support\Money::format($inboundFee->amount) }} {{ $inboundFee->currency }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </details>
+                    @endif
+                    {{-- M2-07: delivery fees the vendor bore because the item is priced below the FBN minimum (already netted in the sales line) --}}
+                    @php
+                        $fbnMinDelivery = (float) \App\Models\SubOrder::whereIn('id', $payout->items->pluck('sub_order_id')->filter())->where('vendor_delivery_charge_reason', 'fbn_below_min')->sum('vendor_contribution_amount');
+                    @endphp
+                    @if($fbnMinDelivery > 0)
+                        <div class="flex items-center justify-between py-3 text-sm">
+                            <span class="text-gray-500">{{ __('admin.fbn_min_price.payout_line') }}</span>
+                            <span class="text-gray-500" dir="ltr">({{ $fmt($fbnMinDelivery) }})</span>
+                        </div>
+                    @endif
                     @if($payout->ad_fees > 0)
                         <div class="flex items-center justify-between py-3 text-sm">
                             <span class="text-gray-500">{{ __('admin.payouts.advertising_fees') }}</span>
@@ -221,7 +248,7 @@
                                             @endif
                                         </td>
                                         <td class="px-4 py-3 text-xs text-gray-400">
-                                            {{ admin_tz(\Carbon\Carbon::parse($entry->created_at))->format('M j, Y H:i') }}
+                                            {{ admin_tz(\Carbon\Carbon::parse($entry->created_at))->translatedFormat('M j, Y H:i') }}
                                         </td>
                                     </tr>
                                 @endforeach
@@ -250,7 +277,7 @@
                         <span class="text-gray-700">
                             {{ \Carbon\Carbon::parse($payout->period_start)->format('M j') }}
                             →
-                            {{ \Carbon\Carbon::parse($payout->period_end)->format('M j, Y') }}
+                            {{ \Carbon\Carbon::parse($payout->period_end)->translatedFormat('M j, Y') }}
                         </span>
                     </div>
                     <div class="flex justify-between items-center">
@@ -266,7 +293,7 @@
                     @if($payout->processed_at)
                         <div class="flex justify-between">
                             <span class="text-gray-500">{{ __('admin.payouts.processed') }}</span>
-                            <span class="text-gray-700">{{ admin_tz(\Carbon\Carbon::parse($payout->processed_at))->format('M j, Y') }}</span>
+                            <span class="text-gray-700">{{ admin_tz(\Carbon\Carbon::parse($payout->processed_at))->translatedFormat('M j, Y') }}</span>
                         </div>
                     @endif
                     @if($payout->gateway_reference)
@@ -493,7 +520,7 @@
                 <p class="text-sm text-gray-600">
                     {{ __('admin.payouts.recalculate_payout_notice') }}
                     <strong>{{ \Carbon\Carbon::parse($payout->period_start)->format('M j') }}
-                    → {{ \Carbon\Carbon::parse($payout->period_end)->format('M j, Y') }}</strong>
+                    → {{ \Carbon\Carbon::parse($payout->period_end)->translatedFormat('M j, Y') }}</strong>
                     {{ __('admin.payouts.and_update_net_amount') }}
                 </p>
             </div>

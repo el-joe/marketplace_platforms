@@ -16,7 +16,7 @@
             <label class="block text-xs font-medium text-gray-500 mb-1">{{ __('travel.reports.date_to') }}</label>
             <input type="date" name="date_to" value="{{ $to->toDateString() }}" class="rounded-lg border-gray-300 text-sm">
         </div>
-        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500">
+        <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
             {{ __('travel.reports.filter') }}
         </button>
     </form>

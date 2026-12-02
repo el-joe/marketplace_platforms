@@ -168,6 +168,7 @@ class NotificationController extends Controller
             'marketing_preferences.email' => ['sometimes', 'boolean'],
             'marketing_preferences.sms' => ['sometimes', 'boolean'],
             'marketing_preferences.whatsapp' => ['sometimes', 'boolean'],
+            'push_notifications' => ['sometimes', 'boolean'],
         ]);
 
         if ($validator->fails()) {
@@ -190,6 +191,9 @@ class NotificationController extends Controller
         }
         if (array_key_exists('whatsapp', $prefs)) {
             $update['marketing_whatsapp_enabled'] = $prefs['whatsapp'];
+        }
+        if (array_key_exists('push_notifications', $data)) {
+            $update['push_notifications_enabled'] = $data['push_notifications'];
         }
 
         $customer->update($update);

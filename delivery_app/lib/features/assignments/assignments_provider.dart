@@ -24,13 +24,13 @@ class AssignmentsNotifier extends AsyncNotifier<AssignmentsDashboard> {
 }
 
 final assignmentDetailProvider =
-    AsyncNotifierProvider.family<AssignmentDetailNotifier, Assignment, int>(AssignmentDetailNotifier.new);
+    AsyncNotifierProvider.family<AssignmentDetailNotifier, Assignment, String>(AssignmentDetailNotifier.new);
 
-class AssignmentDetailNotifier extends FamilyAsyncNotifier<Assignment, int> {
+class AssignmentDetailNotifier extends FamilyAsyncNotifier<Assignment, String> {
   AssignmentsRepository get _repository => ref.read(assignmentsRepositoryProvider);
 
   @override
-  Future<Assignment> build(int arg) => _repository.show(arg);
+  Future<Assignment> build(String arg) => _repository.show(arg);
 
   Future<Position?> _currentPosition() async {
     try {
@@ -73,7 +73,7 @@ class AssignmentDetailNotifier extends FamilyAsyncNotifier<Assignment, int> {
   Future<void> deliver({
     required String otpCode,
     File? proofImage,
-    int? codAmountCollected,
+    num? codAmountCollected,
     String? discrepancyNote,
   }) async {
     final position = await _currentPosition();

@@ -46,6 +46,7 @@ $deliveryDomain = config('app.subdomains.delivery') . '.' . $appDomain;
 $travelDomain = config('app.subdomains.travel') . '.' . $appDomain;
 $carrierDomain = config('app.subdomains.carrier') . '.' . $appDomain;
 $marketerDomain = config('app.subdomains.marketer') . '.' . $appDomain;
+$posDomain = config('app.subdomains.pos', 'pos') . '.' . $appDomain;
 
 
 Route::domain($adminDomain)->name('admin.')->group(function () {
@@ -110,6 +111,16 @@ Route::domain($carrierDomain)->group(
 */
 Route::domain($marketerDomain)->name('marketer.')->group(
     base_path('routes/marketer.php')
+);
+
+/*
+|--------------------------------------------------------------------------
+| In-store cashier panel (M1-02, tablet-first)
+| pos.noon.loc
+|--------------------------------------------------------------------------
+*/
+Route::domain($posDomain)->name('pos.')->group(
+    base_path('routes/pos.php')
 );
 
 /*
@@ -190,10 +201,15 @@ Route::prefix('{country}/try-on')
     ->group(function () {
         Route::get('/{listing}', [\App\Http\Controllers\Storefront\TryOnController::class, 'create'])
             ->name('create');
+        // Each try-on is a paid AI call and a stored customer photo — rate limited per IP.
         Route::post('/{listing}', [\App\Http\Controllers\Storefront\TryOnController::class, 'process'])
+            ->middleware('throttle:10,1')
             ->name('process');
         Route::get('/status/{sessionId}', [\App\Http\Controllers\Storefront\TryOnController::class, 'status'])
             ->name('status');
+        // Result image, private disk, owner-checked (never a public /storage URL).
+        Route::get('/result/{sessionId}', [\App\Http\Controllers\Storefront\TryOnController::class, 'result'])
+            ->name('result');
     });
 
 

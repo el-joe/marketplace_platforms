@@ -51,7 +51,7 @@
                            class="w-full form-input rounded-lg border-gray-300 text-sm font-mono" placeholder="EG000000000000000000000000000">
                 </div>
             </div>
-            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition">
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition">
                 {{ __('partner.wallet.request_withdrawal') }}
             </button>
         </form>

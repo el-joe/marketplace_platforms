@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\TravelAgencyPortal;
 
-use App\Support\Money;
 use App\Enums\TravelBookingStatus;
-use App\Enums\WalletTransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\TravelBooking;
 use App\Models\TravelPackage;
 use App\Services\WalletService;
+use App\Support\Money;
 use App\Traits\HasExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +15,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FinanceController extends Controller
 {
@@ -70,10 +70,10 @@ class FinanceController extends Controller
                 $commission = round($row->gross * $rate, 2);
 
                 return [
-                    'currency'       => $row->currency,
-                    'gross'          => \App\Support\Money::number($row->gross),
-                    'commission'     => $commission,
-                    'net_revenue'    => Money::number($row->gross - $commission),
+                    'currency' => $row->currency,
+                    'gross' => Money::number($row->gross),
+                    'commission' => $commission,
+                    'net_revenue' => Money::number($row->gross - $commission),
                     'bookings_count' => (int) $row->bookings_count,
                 ];
             });
@@ -107,12 +107,12 @@ class FinanceController extends Controller
                 $commission = round($row->gross * $rate, 2);
 
                 return [
-                    'period'         => $row->period,
-                    'currency'       => $row->currency,
+                    'period' => $row->period,
+                    'currency' => $row->currency,
                     'bookings_count' => (int) $row->bookings_count,
-                    'gross'          => \App\Support\Money::number($row->gross),
-                    'commission'     => $commission,
-                    'net_payout'     => \App\Support\Money::number($row->gross - $commission),
+                    'gross' => Money::number($row->gross),
+                    'commission' => $commission,
+                    'net_payout' => Money::number($row->gross - $commission),
                 ];
             });
 
@@ -153,12 +153,12 @@ class FinanceController extends Controller
         $wallet = $this->walletService->getOrCreateWallet('travel_agency', $agencyId, $currency);
 
         $data = $request->validate([
-            'amount'    => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:1'],
             'bank_name' => ['required', 'string', 'max:150'],
             'bank_iban' => ['required', 'string', 'max:50'],
         ]);
 
-        $amount = \App\Support\Money::number($data["amount"]);
+        $amount = Money::number($data['amount']);
 
         $this->walletService->requestWithdrawal($wallet, $amount, [
             'bank_name' => $data['bank_name'],
@@ -177,7 +177,7 @@ class FinanceController extends Controller
         }
 
         return collect(explode(' ', $name))
-            ->map(fn ($part, $i) => $i === 0 ? $part : mb_substr($part, 0, 1) . str_repeat('*', max(mb_strlen($part) - 1, 1)))
+            ->map(fn ($part, $i) => $i === 0 ? $part : mb_substr($part, 0, 1).str_repeat('*', max(mb_strlen($part) - 1, 1)))
             ->implode(' ');
     }
 
@@ -223,16 +223,16 @@ class FinanceController extends Controller
             $commission = round($booking->total_price * $rate, 2);
 
             return (object) [
-                'booking_ref'   => $booking->booking_number,
-                'package_name'  => $booking->package->title_en ?? '',
+                'booking_ref' => $booking->booking_number,
+                'package_name' => $booking->package->title_en ?? '',
                 'customer_name' => $this->maskName($booking->customer->name ?? ''),
-                'travelers'     => $booking->travelers_count,
-                'price'         => Money::number($booking->total_price),
-                'commission'    => $commission,
-                'net_revenue'   => Money::number($booking->total_price - $commission),
-                'currency'      => $booking->package->currency ?? '',
-                'date'          => $booking->created_at,
-                'status'        => $booking->status,
+                'travelers' => $booking->travelers_count,
+                'price' => Money::number($booking->total_price),
+                'commission' => $commission,
+                'net_revenue' => Money::number($booking->total_price - $commission),
+                'currency' => $booking->package->currency ?? '',
+                'date' => $booking->created_at,
+                'status' => $booking->status,
             ];
         });
 
@@ -242,7 +242,7 @@ class FinanceController extends Controller
         return view('travel-agency.finance.sales-report', compact('bookings', 'packages'));
     }
 
-    public function exportSalesReport(Request $request): Response|\Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportSalesReport(Request $request): Response|StreamedResponse
     {
         [$query, $rate] = $this->salesReportQuery($request);
 
@@ -278,12 +278,13 @@ class FinanceController extends Controller
             ];
         });
 
-        $filename = 'sales-report-' . now()->toDateString();
+        $filename = 'sales-report-'.now()->toDateString();
         $format = $request->input('format', 'csv');
 
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, __('travel.finance.export.sheet_title'), $rows),
+            'pdf' => $this->exportPdf($filename, __('travel.finance.export.sheet_title'), $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('travel.export.invalid_format')),
         };

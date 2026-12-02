@@ -87,6 +87,7 @@ class HomePageSeeder extends Seeder
                 return [$code => [
                     'id'       => $country->id,
                     'name'     => $country->name_en,
+                    'name_ar'  => $country->name_ar ?: $country->name_en,
                     'currency' => $country->currency_code,
                     'color'    => self::COUNTRY_COLORS[$code] ?? self::DEFAULT_COLOR,
                 ]];
@@ -421,7 +422,7 @@ class HomePageSeeder extends Seeder
                 'type'   => 'text_block',
                 'config' => [
                     'content_html_en' => '<h2>Shop Smarter in ' . $name . '</h2><p>Discover thousands of products across fashion, electronics, home, beauty, and more — with fast delivery and easy returns.</p>',
-                    'content_html_ar' => '<h2>تسوق بذكاء في ' . $name . '</h2><p>اكتشف آلاف المنتجات في الأزياء والإلكترونيات والمنزل والجمال والمزيد — مع توصيل سريع وإرجاع سهل.</p>',
+                    'content_html_ar' => '<h2>تسوق بذكاء في ' . ($country['name_ar'] ?? $name) . '</h2><p>اكتشف آلاف المنتجات في الأزياء والإلكترونيات والمنزل والجمال والمزيد — مع توصيل سريع وإرجاع سهل.</p>',
                     'text_align'      => 'center',
                     'max_width'       => '800px',
                 ],

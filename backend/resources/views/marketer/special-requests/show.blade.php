@@ -37,9 +37,9 @@
     @if($specialRequest->status === 'open')
         <form method="POST" action="{{ route('marketer.special-requests.start', $specialRequest->id) }}">
             @csrf @method('PATCH')
-            <button class="px-3 py-2 bg-blue-600 text-white rounded text-sm">{{ __('marketer.special_requests.start_working') }}</button>
+            <button class="px-3 py-2 bg-primary-600 text-white rounded text-sm hover:bg-primary-700">{{ __('marketer.special_requests.start_working') }}</button>
         </form>
     @endif
-    <a href="{{ route('marketer.special-requests.index') }}" class="inline-block mt-2 text-sm text-blue-600">{{ __('marketer.special_requests.back') }}</a>
+    <a href="{{ route('marketer.special-requests.index') }}" class="inline-block mt-2 text-sm text-primary-700">{{ __('marketer.special_requests.back') }}</a>
 </div>
 @endsection

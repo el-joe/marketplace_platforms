@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Customer\CustomerContractController;
 use App\Http\Controllers\Api\Customer\CustomerGiftCardStoreController;
 use App\Http\Controllers\Api\Customer\GiftCardController as ApiGiftCardController;
 use App\Http\Controllers\Api\Customer\ListingController as ApiListingController;
+use App\Http\Controllers\Api\Customer\LoyaltyController;
 use App\Http\Controllers\Api\Customer\MarketerContractController;
 use App\Http\Controllers\Api\Customer\MyBookingsController;
 use App\Http\Controllers\Api\Customer\NewsletterController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Api\Customer\SecurityController;
 use App\Http\Controllers\Api\Customer\SpecialRequestController;
 use App\Http\Controllers\Api\Customer\WarrantyController as ApiWarrantyController;
 use App\Http\Controllers\Api\Customer\WishlistController as ApiWishlistController;
+use App\Http\Controllers\Api\Public\FeaturedMarketerController;
 use App\Http\Controllers\Api\Public\MarketerProfileController;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\Customer\AddressController;
@@ -34,6 +36,7 @@ use App\Http\Controllers\Customer\BrandPageController;
 use App\Http\Controllers\Customer\BrowseController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CartRecommendationsController;
+use App\Http\Controllers\Customer\LastMeasurementsController;
 use App\Http\Controllers\Customer\CategoryController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\ClassifiedSectionController;
@@ -91,6 +94,11 @@ Route::prefix('products')->name('customer.products.')->group(function (): void {
 
     Route::get('/', [ProductController::class, 'index'])->name('index');
 });
+
+// ── Campaign landing page (PROMO-ENGINE §9, M2-16 / M2-03) ─────────────
+Route::get('campaigns/{campaign}', [\App\Http\Controllers\Customer\CampaignController::class, 'show'])
+    ->whereUuid('campaign')
+    ->name('customer.campaigns.show');
 
 // ── Listing detail (public) ───────────────────────────────────────────
 // GET /l/{identifier} — identifier IN (listing UUID, variant SKU, listing_ref, product slug)
@@ -285,6 +293,9 @@ Route::get('directory/{type}', [MarketerProfileController::class, 'directory'])
     ->name('customer.directory.marketers');
 Route::get('marketers/{slug}', [MarketerProfileController::class, 'show'])
     ->name('customer.marketer.profile');
+// M2-02: marketers featured on the homepage (challenge rewards / admin picks).
+Route::get('featured-marketers', [FeaturedMarketerController::class, 'index'])
+    ->name('customer.featured-marketers');
 
 // ── Coupon detail — public "Learn more" CTA (public) ──────────────────
 Route::get('coupons/{code}', [CouponController::class, 'show'])
@@ -295,6 +306,22 @@ Route::prefix('search')->name('customer.search.')->group(function (): void {
     Route::get('/', [SearchController::class, 'search'])->name('search');
     Route::get('suggestions', [SearchController::class, 'suggestions'])->name('suggestions');
     Route::get('popular', [SearchController::class, 'popular'])->name('popular');
+});
+
+// ── Nawy AI (M1-09 search by photo, M2-35 assistant, M2-10 try-on) — guests per admin settings ──
+Route::prefix('ai')->name('customer.ai.')->middleware('auth.optional')->group(function (): void {
+    Route::get('features', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'features'])->name('features');
+    Route::post('image-search', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'imageSearch'])->middleware('throttle:10,1')->name('image-search');
+    Route::post('image-search/{queryId}/click', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'imageSearchClick'])->whereUuid('queryId')->middleware('throttle:60,1')->name('image-search.click');
+    Route::post('assistant/messages', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'assistantMessage'])->middleware('throttle:20,1')->name('assistant.messages');
+    Route::get('assistant/conversations/{conversationId}', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'assistantConversation'])->whereUuid('conversationId')->name('assistant.conversation');
+    Route::delete('assistant/conversations/{conversationId}', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'assistantDestroy'])->whereUuid('conversationId')->name('assistant.destroy');
+    Route::get('try-on/availability/{listingType}/{listingId}', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'availability'])->where('listingType', 'vendor|admin')->whereUuid('listingId')->name('tryon.availability');
+    Route::post('try-on', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'store'])->middleware('throttle:10,1')->name('tryon.store');
+    Route::get('try-on/{sessionId}', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'show'])->whereUuid('sessionId')->name('tryon.show');
+    Route::delete('try-on/{sessionId}', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'destroy'])->whereUuid('sessionId')->name('tryon.destroy');
+    Route::post('try-on/{sessionId}/feedback', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'feedback'])->whereUuid('sessionId')->name('tryon.feedback');
+    Route::get('try-on/{sessionId}/image', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'image'])->whereUuid('sessionId')->middleware('signed')->name('tryon.image');
 });
 
 // ── Newsletter (public — guest + authenticated) ───────────────────────
@@ -365,6 +392,8 @@ Route::prefix('marketers/{marketer}/contract')->name('customer.api.marketer-cont
 Route::prefix('cart')->name('customer.cart.')->middleware(['guest.cart.token', 'auth.optional'])->group(function (): void {
     Route::get('/', [CartController::class, 'show'])->name('show');
     Route::get('recommendations', [CartRecommendationsController::class, 'index'])->name('recommendations');
+    // M1-01: "added from the Nawy Options strip" event for the admin report (the add itself is POST items).
+    Route::post('upsell-events', [CartRecommendationsController::class, 'upsellEvent'])->middleware('throttle:60,1')->name('upsell-events');
     Route::post('items', [CartController::class, 'addItem'])->name('items.add');
     Route::post('items/bulk', [CartController::class, 'addItems'])->name('items.add-bulk');
     Route::put('items/{id}', [CartController::class, 'updateItem'])->name('items.update');
@@ -403,6 +432,7 @@ Route::middleware('auth:customer')->group(function (): void {
     Route::prefix('profile')->name('customer.profile.')->group(function (): void {
         Route::get('/', [ProfileController::class, 'show'])->name('show');
         Route::put('/', [ProfileController::class, 'update'])->name('update');
+        Route::post('avatar', [ProfileController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('avatar');
         Route::put('password', [ProfileController::class, 'updatePassword'])->name('password');
         Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
 
@@ -472,6 +502,15 @@ Route::middleware('auth:customer')->group(function (): void {
 
     // Cart merge (auth only)
     Route::post('cart/merge', [CartController::class, 'mergeCart'])->name('customer.cart.merge');
+
+    // M1-02: Nawy card & loyalty points, in-store purchases.
+    Route::prefix('loyalty')->name('customer.loyalty.')->group(function (): void {
+        Route::get('summary', [LoyaltyController::class, 'summary'])->name('summary');
+        Route::get('transactions', [LoyaltyController::class, 'transactions'])->name('transactions');
+        Route::get('card-token', [LoyaltyController::class, 'cardToken'])->middleware('throttle:30,1')->name('card-token');
+    });
+    Route::get('store-purchases', [LoyaltyController::class, 'storePurchases'])->name('customer.store-purchases.index');
+    Route::get('store-purchases/{saleNumber}', [LoyaltyController::class, 'storePurchase'])->name('customer.store-purchases.show');
 
     // Wallet — canonical route family (customer.wallet.*), backed by
     // Customer\WalletController. `api-wallet/*` and `gift-card-wallet/*`
@@ -680,6 +719,12 @@ Route::middleware('auth:customer')->group(function (): void {
         Route::post('claims/{claimNumber}/messages', [ApiWarrantyController::class, 'claimsAddMessage'])->name('claims.messages.store');
     });
 });
+
+// M2-34: "Use my last measurements" on the product page (signed-in customers).
+Route::get('products/{product}/last-measurements', [LastMeasurementsController::class, 'show'])
+    ->middleware('auth:customer')
+    ->whereUuid('product')
+    ->name('customer.products.last-measurements');
 
 // Public review listing (outside auth guard)
 Route::get('products/{slug}/reviews', [ReviewController::class, 'indexByProduct'])

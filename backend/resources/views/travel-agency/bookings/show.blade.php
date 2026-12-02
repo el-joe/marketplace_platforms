@@ -35,7 +35,7 @@ $statusLabels = [
                 <div class="flex justify-between">
                     <dt class="text-gray-500">{{ __('travel.bookings.package') }}</dt>
                     <dd class="font-medium text-gray-900">
-                        <a href="{{ route('travel-agency.packages.show', $booking->package) }}" class="text-blue-600 hover:underline">
+                        <a href="{{ route('travel-agency.packages.show', $booking->package) }}" class="text-primary-700 hover:underline">
                             {{ $booking->package->title_ar ?: $booking->package->title_en }}
                         </a>
                     </dd>
@@ -79,7 +79,7 @@ $statusLabels = [
                     <dt class="text-gray-500">{{ __('travel.bookings.phone') }}</dt>
                     <dd class="text-gray-700">
                         @if($booking->customer?->phone)
-                            <a href="tel:{{ $booking->customer->phone }}" class="text-blue-600 hover:underline">{{ $booking->customer->phone }}</a>
+                            <a href="tel:{{ $booking->customer->phone }}" class="text-primary-700 hover:underline">{{ $booking->customer->phone }}</a>
                         @else
                             —
                         @endif
@@ -103,7 +103,7 @@ $statusLabels = [
                 <p class="text-gray-500 mb-1">{{ __('travel.bookings.passport') }}</p>
                 @if($booking->passport_file_path)
                     <a href="{{ route('travel-agency.bookings.passport.download', $booking) }}"
-                       class="inline-flex items-center gap-1 text-blue-600 hover:underline font-medium text-sm">
+                       class="inline-flex items-center gap-1 text-primary-700 hover:underline font-medium text-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         {{ __('travel.bookings.download_passport') }}
                     </a>
@@ -129,7 +129,7 @@ $statusLabels = [
                         <form method="POST" action="{{ route('travel-agency.bookings.passport.upload', $booking) }}"
                               enctype="multipart/form-data">
                             @csrf
-                            <label class="flex items-center gap-2 cursor-pointer px-3 py-2 border border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors text-sm text-gray-600">
+                            <label class="flex items-center gap-2 cursor-pointer px-3 py-2 border border-dashed border-gray-300 rounded-lg hover:border-primary-400 hover:bg-primary-50 transition-colors text-sm text-gray-600">
                                 <input type="file" name="passport_file" accept=".pdf,.jpg,.jpeg,.png"
                                        class="hidden" onchange="this.form.submit()">
                                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,11 +213,11 @@ $statusLabels = [
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="text-left text-gray-500 border-b border-gray-100">
+                    <tr class="text-start text-gray-500 border-b border-gray-100">
                         <th class="pb-2 font-medium">Date</th>
                         <th class="pb-2 font-medium">Overnight</th>
                         <th class="pb-2 font-medium">{{ __('travel.static_text.travel_agency_bookings_show.time_slot') }}</th>
-                        <th class="pb-2 font-medium text-right">Price</th>
+                        <th class="pb-2 font-medium text-end">Price</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
@@ -226,7 +226,7 @@ $statusLabels = [
                         <td class="py-2 text-gray-900">{{ $day->date->format('d M Y') }}</td>
                         <td class="py-2 text-gray-700">{{ $day->includes_overnight ? 'Yes' : 'No' }}</td>
                         <td class="py-2 text-gray-700">{{ $day->timeSlot?->slot_type ?? '—' }}</td>
-                        <td class="py-2 text-gray-900 text-right">{{ number_format($day->price / 100, 2) }}</td>
+                        <td class="py-2 text-gray-900 text-end">{{ number_format($day->price / 100, 2) }}</td>
                     </tr>
                     @endforeach
                 </tbody>

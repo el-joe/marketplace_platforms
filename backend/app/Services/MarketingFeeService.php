@@ -41,8 +41,9 @@ class MarketingFeeService
         $country = $countryId ? MarketingFeeCountrySetting::where('country_id', $countryId)->first() : null;
         $category = MarketingFeeCategorySetting::forCategory($countryId, $categoryId, $type);
 
-        $fixed = $this->part($subtotal, $country?->fixed_amount, $country?->fixed_percentage);
-        $variable = $this->part($subtotal, $category?->fixed_amount, $category?->percentage);
+        // M2-06: the fixed part may be limited to some billing types; an excluded variable row charges nothing.
+        $fixed = $country && $country->appliesToType($type) ? $this->part($subtotal, $country->fixed_amount, $country->fixed_percentage) : 0.0;
+        $variable = $category && ! $category->is_excluded ? $this->part($subtotal, $category->fixed_amount, $category->percentage) : 0.0;
 
         return [
             'fixed_fee' => $fixed,
@@ -67,7 +68,7 @@ class MarketingFeeService
         $country = $countryId ? MarketingFeeCountrySetting::where('country_id', $countryId)->first() : null;
         $setting = MarketingFeeVerticalSetting::forVertical($countryId, $vertical);
 
-        $fixed = $this->part($subtotal, $country?->fixed_amount, $country?->fixed_percentage);
+        $fixed = $country && $country->appliesToVertical($vertical) ? $this->part($subtotal, $country->fixed_amount, $country->fixed_percentage) : 0.0;
         $variable = $this->part($subtotal, $setting?->fixed_amount, $setting?->percentage);
 
         return [

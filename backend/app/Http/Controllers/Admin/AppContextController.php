@@ -8,10 +8,10 @@ use App\Models\AppContext;
 use App\Models\AppContextCountry;
 use App\Models\Country;
 use App\Models\Page;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AppContextController extends Controller
@@ -48,7 +48,7 @@ class AppContextController extends Controller
             ->collect();
 
         $overrideCountryId = $request->query('override_country');
-        if ($overrideCountryId && $countries->contains('id', $overrideCountryId) && !$navItems->has($overrideCountryId)) {
+        if ($overrideCountryId && $countries->contains('id', $overrideCountryId) && ! $navItems->has($overrideCountryId)) {
             $navItems->put($overrideCountryId, collect());
         }
 
@@ -76,7 +76,7 @@ class AppContextController extends Controller
             if ($context->icon_path) {
                 Storage::disk('public')->delete($context->icon_path);
             }
-            $data['icon_path'] = $request->file('icon')->store('app-contexts', 'public');
+            $data['icon_path'] = app(ImageOptimizer::class)->storeUpload($request->file('icon'), 'app-contexts', 'icon')->path;
         }
 
         $context->update($data);

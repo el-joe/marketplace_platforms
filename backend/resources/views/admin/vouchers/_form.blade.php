@@ -123,6 +123,25 @@
                 </div>
             </div>
 
+            {{-- M2-19: promotional image --}}
+            <div>
+                <label for="image" class="block text-xs font-medium text-gray-700 mb-1">{{ __('admin.vouchers_section.promo_image') }}</label>
+                @if($isEdit && $voucher->image_url)
+                    <div class="flex items-center gap-3 mb-2">
+                        <img src="{{ $voucher->image_url }}" alt="" class="h-20 rounded-lg border border-gray-200 object-cover">
+                        <label class="inline-flex items-center gap-2 text-xs text-gray-600">
+                            <input type="hidden" name="remove_image" value="0">
+                            <input type="checkbox" name="remove_image" value="1" class="form-checkbox">
+                            {{ __('admin.vouchers_section.remove_image') }}
+                        </label>
+                    </div>
+                @endif
+                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+                       class="input w-full @error('image') border-red-400 @enderror" />
+                <p class="text-xs text-gray-400 mt-1">{{ __('admin.vouchers_section.promo_image_hint') }}</p>
+                @error('image') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+
         </div>
     </div>
 

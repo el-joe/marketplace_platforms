@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Voucher;
 use App\Models\VoucherRedemption;
 use App\Models\Wallet;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -91,7 +92,7 @@ class VoucherService
                 ['balance' => 0, 'pending_balance' => 0]
             );
 
-            $newBalance = \App\Support\Money::number(round($wallet->balance + $voucher->amount, 4));
+            $newBalance = Money::number(round($wallet->balance + $voucher->amount, 4));
             $wallet->balance = $newBalance;
             $wallet->save();
 
@@ -153,6 +154,7 @@ class VoucherService
                     'description' => $data['description'] ?? null,
                     'title_ar' => $data['title_ar'] ?? null,
                     'title_en' => $data['title_en'] ?? null,
+                    'image_path' => $data['image_path'] ?? null,
                     'amount' => $data['amount'],
                     'currency_code' => $data['currency_code'],
                     'country_id' => $data['country_id'] ?? null,

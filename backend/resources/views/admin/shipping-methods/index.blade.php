@@ -44,7 +44,7 @@
                 <tbody>
                     @forelse($shippingMethods as $method)
                         <tr>
-                            <td class="font-medium text-gray-900">{{ $method->name }}</td>
+                            <td class="font-medium text-gray-900">{{ $method->localizedName() }}</td>
                             <td><code class="text-xs text-gray-500 font-mono">{{ $method->code }}</code></td>
                             <td>
                                 @if($method->badge_label_en)

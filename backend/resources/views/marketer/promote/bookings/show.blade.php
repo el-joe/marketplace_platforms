@@ -79,7 +79,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-6">
             <h3 class="text-sm font-semibold text-gray-700 mb-3">{{ __('marketer.promote.booking_charges_heading') }}</h3>
             <table class="w-full text-xs">
-                <thead><tr class="text-gray-400"><th class="text-left py-1">{{ __('marketer.promote.booking_charges_type_header') }}</th><th class="text-left py-1">{{ __('marketer.promote.booking_charges_amount_header') }}</th><th class="text-left py-1">{{ __('marketer.promote.booking_charges_settlement_header') }}</th></tr></thead>
+                <thead><tr class="text-gray-400"><th class="text-start py-1">{{ __('marketer.promote.booking_charges_type_header') }}</th><th class="text-start py-1">{{ __('marketer.promote.booking_charges_amount_header') }}</th><th class="text-start py-1">{{ __('marketer.promote.booking_charges_settlement_header') }}</th></tr></thead>
                 <tbody>
                     @forelse ($booking->charges as $charge)
                         <tr class="border-t border-gray-50">

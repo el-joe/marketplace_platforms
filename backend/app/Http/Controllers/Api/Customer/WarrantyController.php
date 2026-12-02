@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
-use App\Support\Money;
 use App\Enums\WalletOwnerType;
 use App\Exceptions\InsufficientBalanceException;
 use App\Http\Controllers\Controller;
@@ -24,6 +23,7 @@ use App\Models\WarrantyPurchase;
 use App\Notifications\Admin\NewWarrantyClaimNotification as AdminNewWarrantyClaimNotification;
 use App\Notifications\Vendor\NewWarrantyClaimNotification as VendorNewWarrantyClaimNotification;
 use App\Services\WarrantyPlanService;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -81,10 +81,11 @@ class WarrantyController extends Controller
         // and it never showed up." Show pending ones too, as
         // upcoming/not-yet-active — WarrantyPurchaseResource marks them
         // clearly non-claimable via `is_claimable`/`status` rather than
-        // dropping them from the list.
+        // dropping them from the list. M2-23: expired ones are listed too
+        // (history, with remaining = null) and each row carries its provider.
         $paginator = WarrantyPurchase::forCustomer($customer->id)
-            ->whereIn('status', ['pending', 'active'])
-            ->with(['orderItem', 'plan', 'product.images'])
+            ->whereIn('status', ['pending', 'active', 'expired'])
+            ->with(['orderItem.vendor:id,store_name,warranty_months', 'plan', 'product.images'])
             ->orderByDesc('created_at')
             ->paginate(15);
 
@@ -199,7 +200,7 @@ class WarrantyController extends Controller
         }
 
         return ApiResponse::success(
-            new WarrantyPurchaseResource($warrantyPurchase->load(['orderItem', 'plan'])),
+            new WarrantyPurchaseResource($warrantyPurchase->load(['orderItem.vendor:id,store_name,warranty_months', 'plan'])),
             __('customer_api.warranty.purchase_created'),
             201,
         );

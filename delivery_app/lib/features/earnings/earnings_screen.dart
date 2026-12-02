@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/d_card.dart';
@@ -17,27 +19,28 @@ class EarningsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final earningsAsync = ref.watch(earningsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Earnings'),
+        title: Text(l10n.earningsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.account_balance_wallet_outlined),
             onPressed: () => context.push('/wallet'),
-            tooltip: 'Wallet',
+            tooltip: l10n.wallet,
           ),
           IconButton(
             icon: const Icon(Icons.receipt_long_outlined),
             onPressed: () => context.push('/cod-settlements'),
-            tooltip: 'COD Settlements',
+            tooltip: l10n.codSettlements,
           ),
         ],
       ),
       body: earningsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load earnings.',
+          message: e is ApiException ? e.message : l10n.earningsLoadFailed,
           onRetry: () => ref.read(earningsProvider.notifier).refresh(),
         ),
         data: (summary) => RefreshIndicator(
@@ -49,7 +52,7 @@ class EarningsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Today', style: TextStyle(color: Colors.grey.shade600)),
+                    Text(l10n.today, style: TextStyle(color: Colors.grey.shade600)),
                     const SizedBox(height: 4),
                     Text(
                       MoneyFormatter.format(summary.todayTotal, summary.currency),
@@ -60,17 +63,17 @@ class EarningsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               if (summary.days.isEmpty)
-                const EmptyView(message: 'No earnings recorded yet.', icon: Icons.payments_outlined)
+                EmptyView(message: l10n.noEarnings, icon: Icons.payments_outlined)
               else
                 ...summary.days.map((day) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsetsDirectional.only(bottom: 12),
                       child: DCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                Text(day.date, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                Text(DateFormatter.dateString(day.date), style: const TextStyle(fontWeight: FontWeight.w600)),
                                 const Spacer(),
                                 Text(MoneyFormatter.format(day.total, summary.currency)),
                               ],
@@ -81,7 +84,7 @@ class EarningsScreen extends ConsumerWidget {
                                   child: Row(
                                     children: [
                                       Expanded(
-                                        child: Text(e.earningType ?? '-',
+                                        child: Text(e.earningType == null ? '-' : earningTypeLabel(l10n, e.earningType!),
                                             style: TextStyle(color: Colors.grey.shade700)),
                                       ),
                                       Text(DateFormatter.time(e.earnedAt),

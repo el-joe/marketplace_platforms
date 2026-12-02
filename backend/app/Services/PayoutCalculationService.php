@@ -8,19 +8,23 @@ use App\Enums\PaymentTransactionStatus;
 use App\Enums\RefundStatus;
 use App\Enums\VendorSubscriptionInvoiceStatus;
 use App\Models\FbnDailyOverageFee;
+use App\Models\FbnInboundFee;
 use App\Models\FbnStorageFee;
 use App\Models\MarketerCampaign;
 use App\Models\MarketerCampaignConversion;
 use App\Models\MarketerCampaignInvitation;
 use App\Models\MarketerCampaignSample;
 use App\Models\PackagingSupplyRequest;
+use App\Models\PaidAdCharge;
 use App\Models\PaymentTransaction;
+use App\Models\Payout;
 use App\Models\Refund;
 use App\Models\SubOrder;
 use App\Models\Vendor;
 use App\Models\VendorSubscriptionInvoice;
 use App\Services\Ads\AdBillingService;
 use App\Services\Campaign\CampaignSampleService;
+use App\Services\Promotions\CampaignProposalFeeService;
 use Carbon\Carbon;
 
 class PayoutCalculationService
@@ -74,6 +78,7 @@ class PayoutCalculationService
      *   refunds_deducted: int,
      *   chargebacks_deducted: int,
      *   storage_fees: int,
+     *   inbound_fees: float,
      *   ad_fees: int,
      *   other_adjustments: int,
      *   net_amount: int,
@@ -161,6 +166,13 @@ class PayoutCalculationService
                 ->get();
             $storageFeesTotal = round((float) $storageFees->sum('total_fee') + (float) $overageFees->sum('total_fee'), 2);
 
+            // M1-04: FBN inbound processing fees not yet settled (charges, minus credits of reversed fees).
+            $inboundFees = FbnInboundFee::where('vendor_id', $vendor->id)
+                ->unsettled()
+                ->where('currency', $currency)
+                ->get();
+            $inboundFeesTotal = round((float) $inboundFees->sum('amount'), 2);
+
             // Packaging supply requests delivered but not yet deducted from a payout.
             $packagingRequests = PackagingSupplyRequest::where('vendor_id', $vendor->id)
                 ->where('status', PackagingSupplyRequestStatus::Delivered)
@@ -176,7 +188,7 @@ class PayoutCalculationService
                 ->get();
             $subscriptionTotal = round((float) $subscriptionInvoices->sum('amount'), 2);
 
-            $netBeforeSamples = round($vendorPayoutTotal - $refundsDeducted - $chargebacksDeducted - $storageFeesTotal - $packagingTotal - $subscriptionTotal, 2);
+            $netBeforeSamples = round($vendorPayoutTotal - $refundsDeducted - $chargebacksDeducted - $storageFeesTotal - $inboundFeesTotal - $packagingTotal - $subscriptionTotal, 2);
 
             // Promotion samples dispatched from stock: 0-priced lines that only
             // carry the admin sale commission (see CampaignSampleService).
@@ -184,6 +196,11 @@ class PayoutCalculationService
 
             // Campaign fees the seller's wallet did not cover when the campaign went live: deducted here, once.
             [$campaignFees, $campaignFeeItems] = $this->selectCampaignFees($vendor, $currency, $netBeforeSamples - $sampleCommission);
+
+            // M2-18: vendor campaign-proposal fees (fixed fee not covered by the wallet, % of campaign sales) — added
+            // to the campaign fees deducted on this statement, oldest first, as far as the statement can absorb.
+            [$proposalFees, $proposalFeeIds] = $this->selectProposalFees($vendor, $currency, $netBeforeSamples - $sampleCommission - $campaignFees);
+            $campaignFees = round($campaignFees + $proposalFees, 2);
 
             // Commissions paid out of the campaigns' Max Commission Budget since the last statement: affiliate / broker
             // conversions released to the marketer wallet, and influencer fixed amounts paid at campaign completion.
@@ -205,10 +222,13 @@ class PayoutCalculationService
                 'refunds_deducted' => $refundsDeducted,
                 'chargebacks_deducted' => $chargebacksDeducted,
                 'storage_fees' => $storageFeesTotal,
+                'inbound_fees' => $inboundFeesTotal,
                 'ad_fees' => $adFees,
                 'other_adjustments' => -round($packagingTotal + $subscriptionTotal + $campaignFees + $budgetCommissions, 2),
                 'campaign_fees' => $campaignFees,
                 'campaign_fee_items' => $campaignFeeItems,
+                'proposal_fees' => $proposalFees,
+                'proposal_fee_ids' => $proposalFeeIds,
                 'budget_commissions' => $budgetCommissions,
                 'budget_commission_items' => $budgetCommissionItems,
                 'net_amount' => max(0, $netAmount),
@@ -218,12 +238,90 @@ class PayoutCalculationService
                 'sample_items' => $sampleItems,
                 'storage_fee_ids' => $storageFees->pluck('id')->all(),
                 'overage_fee_ids' => $overageFees->pluck('id')->all(),
+                'inbound_fee_ids' => $inboundFees->pluck('id')->all(),
                 'packaging_request_ids' => $packagingRequests->pluck('id')->all(),
                 'subscription_invoice_ids' => $subscriptionInvoices->pluck('id')->all(),
             ];
         }
 
         return $results;
+    }
+
+    /**
+     * Re-price an existing (pending / on-hold) payout from the rows already attached to it.
+     *
+     * calculateForVendor() cannot be reused for this: it only selects sub-orders and fees NOT yet on any payout, so
+     * for an existing payout it would drop the payout's own lines. Instead each figure is refreshed from what the
+     * payout already holds — its sub-order items (current vendor_payout / commission / gateway fee), refunds and
+     * chargebacks of those sub-orders, and the storage / inbound / ad fees linked by payout_id — and the net moves by
+     * the same deltas, so lines that are not recomputed here (samples, campaign fees, packaging, subscriptions) keep
+     * their amounts. Currency is the payout's own; nothing is mixed.
+     *
+     * @return array<string, float>
+     */
+    public function recalculatePayout(Payout $payout): array
+    {
+        $currency = $payout->currency;
+        $items = $payout->items()->where('item_type', 'sub_order')->whereNotNull('sub_order_id')->get();
+        $subOrders = SubOrder::whereIn('id', $items->pluck('sub_order_id'))->get()->keyBy('id');
+        $subOrderIds = $subOrders->keys()->all();
+
+        $oldItemsNet = round((float) $items->sum(fn ($i) => (float) $i->net), 2);
+        $newItemsNet = 0.0;
+        foreach ($items as $item) {
+            $subOrder = $subOrders->get($item->sub_order_id);
+            if (! $subOrder) {
+                $newItemsNet += (float) $item->net;
+
+                continue;
+            }
+            $item->update([
+                'gross' => round((float) $subOrder->subtotal, 2),
+                'commission' => round((float) $subOrder->platform_commission, 2),
+                'net' => round((float) $subOrder->vendor_payout, 2),
+            ]);
+            $newItemsNet += round((float) $subOrder->vendor_payout, 2);
+        }
+        $newItemsNet = round($newItemsNet, 2);
+
+        $sampleCommission = round((float) $payout->items()->where('item_type', 'promotion_sample')->sum('commission'), 2);
+
+        $refunds = round((float) Refund::whereIn('sub_order_id', $subOrderIds)
+            ->where('vendor_charged_back', true)
+            ->where('status', RefundStatus::Completed->value)
+            ->where('currency', $currency)
+            ->sum('amount'), 2);
+        $chargebacks = round((float) PaymentTransaction::where('type', 'chargeback')
+            ->whereHas('order', fn ($q) => $q->whereHas('subOrders', fn ($s) => $s->whereIn('id', $subOrderIds)))
+            ->where('status', PaymentTransactionStatus::Succeeded->value)
+            ->where('currency', $currency)
+            ->sum('amount'), 2);
+        $storage = round((float) FbnStorageFee::where('payout_id', $payout->id)->sum('total_fee'), 2);
+        $inbound = round((float) FbnInboundFee::where('payout_id', $payout->id)->sum('amount'), 2);
+        $adFees = round((float) PaidAdCharge::where('payout_id', $payout->id)->get()->sum(fn ($c) => (float) $c->amount + (float) $c->tax_amount), 2);
+
+        $net = round(
+            (float) $payout->net_amount
+            + ($newItemsNet - $oldItemsNet)
+            - ($refunds - (float) $payout->refunds_deducted)
+            - ($chargebacks - (float) $payout->chargebacks_deducted)
+            - ($storage - (float) $payout->storage_fees)
+            - ($inbound - (float) $payout->inbound_fees)
+            - ($adFees - (float) $payout->ad_fees),
+            2
+        );
+
+        return [
+            'gross_sales' => round((float) $subOrders->sum('subtotal'), 2),
+            'commission' => round((float) $subOrders->sum('platform_commission') + $sampleCommission, 2),
+            'gateway_fee_deducted' => round((float) $subOrders->sum('gateway_fee'), 2),
+            'refunds_deducted' => $refunds,
+            'chargebacks_deducted' => $chargebacks,
+            'storage_fees' => $storage,
+            'inbound_fees' => $inbound,
+            'ad_fees' => $adFees,
+            'net_amount' => max(0, $net),
+        ];
     }
 
     /**
@@ -286,6 +384,28 @@ class PayoutCalculationService
         }
 
         return [$sum, $items];
+    }
+
+    /**
+     * Pending vendor campaign-proposal fees (M2-18) that fit on this statement, oldest first.
+     *
+     * @return array{0: float, 1: list<string>}
+     */
+    private function selectProposalFees(Vendor $vendor, string $currency, float $netBefore): array
+    {
+        $cap = max(0.0, $netBefore);
+        $sum = 0.0;
+        $ids = [];
+
+        foreach (app(CampaignProposalFeeService::class)->pendingForStatement($vendor->id, $currency) as $fee) {
+            if (round($sum + (float) $fee->amount, 2) > $cap) {
+                break;
+            }
+            $sum = round($sum + (float) $fee->amount, 2);
+            $ids[] = $fee->id;
+        }
+
+        return [$sum, $ids];
     }
 
     /**

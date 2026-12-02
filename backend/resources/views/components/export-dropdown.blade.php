@@ -1,8 +1,8 @@
 {{--
   Usage:  <x-export-dropdown />
 
-  Small Excel/CSV/Word export dropdown. Builds links from the current
-  request's query string plus `export=excel|csv|word`, pointing at the
+  Small Excel/CSV/Word/PDF export dropdown. Builds links from the current
+  request's query string plus `export=excel|csv|word|pdf`, pointing at the
   controller's own index route (which handles the `export` param).
 --}}
 <div class="relative" x-data="{ open: false }" @click.outside="open = false">
@@ -18,5 +18,8 @@
             class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('common.export_csv') }}</a>
         <a href="{{ request()->fullUrlWithQuery(['export' => 'word']) }}"
             class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('common.export_word') }}</a>
+        {{-- PDF = print-friendly page that opens the browser print dialog (no PDF library installed). --}}
+        <a href="{{ request()->fullUrlWithQuery(['export' => 'pdf']) }}" target="_blank" rel="noopener"
+            class="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('common.export_pdf') }}</a>
     </div>
 </div>

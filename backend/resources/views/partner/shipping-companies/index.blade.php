@@ -85,19 +85,19 @@
                         {{ __('partner.shipping_companies.name') }} <span class="text-red-500">*</span>
                     </label>
                     <input type="text" name="name" required
-                           class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                           class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">
                         {{ __('partner.shipping_companies.contact') }} <span class="text-red-500">*</span>
                     </label>
                     <input type="email" name="contact_email" required
-                           class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                           class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.shipping_companies.phone') }}</label>
                     <input type="text" name="contact_phone"
-                           class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                           class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                 </div>
                 <div id="company-form-error" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-3"></div>
                 <div class="flex gap-2 pt-1">

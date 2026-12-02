@@ -55,7 +55,17 @@
                 </div>
                 <div>
                     <dt class="text-gray-400 text-xs uppercase tracking-wide">{{ __('admin.vendor_listings.price_col') }}</dt>
-                    <dd class="mt-1 text-gray-800">{{ number_format($listing->price, 2) }} {{ $listing->currency }}</dd>
+                    <dd class="mt-1 text-gray-800">{{ number_format($listing->price, 2) }} {{ $listing->currency }}
+                        {{-- M2-07: FBN minimum price check (current rule) --}}
+                        @php
+                            $fbnMin = app(\App\Services\Fbn\FbnMinimumPriceService::class)->evaluate($listing->country_id, $listing->productVariant?->product?->category_id, $listing->fulfillment_model, (float) $listing->price);
+                        @endphp
+                        @if($fbnMin['below'])
+                            <span class="badge {{ $fbnMin['policy'] === 'reject' ? 'badge-danger' : 'badge-warning' }} ms-1" title="{{ __('admin.fbn_min_price.policy_'.$fbnMin['policy']) }}">
+                                {{ __('admin.fbn_min_price.badge', ['min' => \App\Support\Money::format($fbnMin['min_price']), 'currency' => $fbnMin['currency']]) }} · {{ $fbnMin['policy'] === 'reject' ? __('admin.fbn_min_price.policy_reject') : ($listing->fbn_below_min ? __('admin.fbn_min_price.badge_vendor_pays') : __('admin.fbn_min_price.vendor_not_accepted')) }}
+                            </span>
+                        @endif
+                    </dd>
                 </div>
                 <div>
                     <dt class="text-gray-400 text-xs uppercase tracking-wide">{{ __('admin.vendor_listings.vendor_sku') }}</dt>

@@ -204,6 +204,7 @@ return [
         'list_desc' => 'Contracts customers accepted before buying or renting classified items. Each record keeps the text that was shown, the typed name, the time and the IP address.',
         'show_title' => 'Customer purchase contract',
         'accepted_text' => 'Contract text accepted by the customer',
+        'view_text' => 'View contract text',
         'search' => 'Search',
         'search_placeholder' => 'Customer, email or advertisement...',
         'date_from' => 'Accepted from',

@@ -26,14 +26,11 @@ const SpecialProductCard = ({ productData }: Props) => {
 
   const imageUrl = getListingImage(productData);
 
-  const hasCompareAtPrice =
-    !!productData.compare_at_price &&
-    productData.compare_at_price > productData.price;
 
   return (
     <Link
       href={`/products/${productData.url_param}`}
-      className="group flex flex-col bg-white rounded-xl overflow-hidden h-full border border-border-color"
+      className="group card-product flex flex-col h-full"
     >
       <div className="relative w-full aspect-square bg-gray-50 overflow-hidden">
         {!!productData.is_sponsored && <AdBadge />}
@@ -70,9 +67,9 @@ const SpecialProductCard = ({ productData }: Props) => {
         <Price
           className="mt-auto pt-1"
           currentPrice={productData.price}
-          oldPrice={
-            hasCompareAtPrice ? productData.compare_at_price! : undefined
-          }
+          // Same as ProductCard: Price decides whether the was-price is a real
+          // discount (prices can arrive as decimal strings, so no string compare here).
+          oldPrice={Number(productData.compare_at_price) || undefined}
           currency={productData.currency}
           size="sm"
         />

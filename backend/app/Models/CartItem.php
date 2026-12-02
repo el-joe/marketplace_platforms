@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,11 @@ class CartItem extends Model
         'vendor_listing_id',
         'admin_listing_id',
         'marketer_listing_id',
+        'flash_sale_submission_id',
+        'quantity_offer_id',
+        'campaign_flash_sale_id',
+        'pre_offer_unit_price',
+        'quantity_offer_discount',
         'selected_shipping_method_id',
         'quantity',
         'unit_price',
@@ -24,7 +30,9 @@ class CartItem extends Model
     ];
 
     protected $casts = [
-        'unit_price' => \App\Casts\DecimalMoney::class,
+        'unit_price' => DecimalMoney::class,
+        'pre_offer_unit_price' => DecimalMoney::class,
+        'quantity_offer_discount' => DecimalMoney::class,
     ];
 
     public function cart(): BelongsTo

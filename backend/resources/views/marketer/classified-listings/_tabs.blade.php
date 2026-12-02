@@ -12,7 +12,7 @@
         @endforeach
     </div>
     <a href="{{ request()->routeIs('marketer.wanted-listings.*') ? route('marketer.wanted-listings.create') : route('marketer.classified-listings.create') }}"
-       class="px-4 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm hover:bg-yellow-500">
+       class="px-4 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">
         + {{ request()->routeIs('marketer.wanted-listings.*') ? __('marketer.add_wanted_listing') : __('marketer.add_classified_listing') }}
     </a>
 </div>

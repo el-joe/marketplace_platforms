@@ -2,10 +2,12 @@
 
 namespace App\Observers;
 
+use App\Models\Order;
 use App\Models\SubOrder;
 use App\Models\WarrantyPurchase;
 use App\Services\Customer\LoyaltyService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SubOrderObserver
 {
@@ -19,6 +21,17 @@ class SubOrderObserver
             ? $subOrder->status->value
             : $subOrder->status;
 
+        // M1-02: the sub-order completed (return window over) — its pending loyalty points become spendable.
+        if ($newStatus === 'completed') {
+            try {
+                app(LoyaltyService::class)->releaseForSubOrder($subOrder);
+            } catch (\Throwable $e) {
+                LoyaltyService::logFailure('releaseForSubOrder', $e, ['sub_order_id' => $subOrder->id]);
+            }
+
+            return;
+        }
+
         if ($newStatus !== 'delivered') {
             return;
         }
@@ -31,9 +44,9 @@ class SubOrderObserver
         } catch (\Throwable $e) {
             // Non-fatal: log and continue. Points can be manually adjusted
             // by admin if the earn fails — delivery must not be blocked.
-            \Illuminate\Support\Facades\Log::error('LoyaltyService::earnForSubOrder failed', [
+            Log::error('LoyaltyService::earnForSubOrder failed', [
                 'sub_order_id' => $subOrder->id,
-                'error'        => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
         }
 
@@ -80,7 +93,7 @@ class SubOrderObserver
             return;
         }
 
-        $order = \App\Models\Order::find($subOrder->order_id);
+        $order = Order::find($subOrder->order_id);
         $order?->syncStatusFromSubOrders(changedByAdminId: null);
     }
 }

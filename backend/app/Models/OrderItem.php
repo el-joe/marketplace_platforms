@@ -21,6 +21,9 @@ class OrderItem extends Model
             'return_eligible_until' => 'date',
             'fulfillment_status' => OrderItemFulfillmentStatus::class,
             'unit_price' => 'decimal:4',
+            'original_unit_price' => 'decimal:4',
+            'campaign_discount_amount' => 'decimal:4',
+            'quantity_offer_discount_amount' => 'decimal:4',
             'unit_cost_price' => 'decimal:4',
             'line_subtotal' => 'decimal:4',
             'line_discount' => 'decimal:4',
@@ -46,6 +49,12 @@ class OrderItem extends Model
         'admin_listing_id',
         'marketer_listing_id',
         'marketer_campaign_invitation_id',
+        'flash_sale_id',
+        'flash_sale_submission_id',
+        'quantity_offer_id',
+        'original_unit_price',
+        'campaign_discount_amount',
+        'quantity_offer_discount_amount',
         'product_snapshot',
         'vendor_id',
         'sku',
@@ -134,6 +143,12 @@ class OrderItem extends Model
     public function flashSaleOrder(): HasOne
     {
         return $this->hasOne(FlashSaleOrder::class);
+    }
+
+    /** The flash sale whose price this line was charged at (null = regular price). */
+    public function flashSale(): BelongsTo
+    {
+        return $this->belongsTo(FlashSale::class);
     }
 
     public function returnRequestItems(): HasMany

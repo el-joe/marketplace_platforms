@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import useLocale from "@/src/hooks/use-locale";
 import { Block } from "../types";
 import SectionTitle from "./section-title";
+import CategoryImage from "@/src/components/shared/category-image";
 
 /**
  * Page-builder `category_pills` block: a horizontal row of category chips.
@@ -31,21 +32,13 @@ export const CategoryPills = ({ data }: { data: Block }) => {
                 href={`/${category.slug}`}
                 className="flex w-24 flex-col items-center gap-2 text-center lg:w-28"
               >
-                <span className="flex size-20 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-gray-50 lg:size-24">
-                  {category.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={category.image_url}
-                      alt={name}
-                      loading="lazy"
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-2xl font-bold text-gray-400">
-                      {name.charAt(0)}
-                    </span>
-                  )}
-                </span>
+                <CategoryImage
+                  src={category.image_url}
+                  name={name}
+                  shape="circle"
+                  sizes="(min-width: 1024px) 96px, 80px"
+                  className="size-20 bg-white lg:size-24"
+                />
                 <span className="line-clamp-2 text-xs font-medium text-gray-800 lg:text-sm">
                   {name}
                 </span>

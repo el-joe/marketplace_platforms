@@ -88,6 +88,9 @@ class CustomerGiftCardStoreController extends Controller
             'order_id' => $result['order']->id,
             'order_number' => $result['order']->order_number,
             'purchases' => GiftCardPurchaseResource::collection(collect($result['purchases'])),
+            'payment_status' => $result['order']->payment_status?->value,
+            'payment_redirect_url' => $result['payment_redirect_url'] ?? null,
+            'requires_redirect' => ! empty($result['payment_redirect_url']),
         ], __('customer_api.gift_card_store.purchased'), 201);
     }
 

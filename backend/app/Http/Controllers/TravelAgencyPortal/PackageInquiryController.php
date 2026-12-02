@@ -18,12 +18,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PackageInquiryController extends Controller
 {
-    use ResolvesTravelAgency;
     use HasExport;
+    use ResolvesTravelAgency;
 
-    public function __construct(private readonly BookingCreationService $bookingCreationService)
-    {
-    }
+    public function __construct(private readonly BookingCreationService $bookingCreationService) {}
 
     private function authorise(TravelPackageInquiry $inquiry): void
     {
@@ -101,13 +99,14 @@ class PackageInquiryController extends Controller
             $inquiry->created_at?->toDateString(),
         ]);
 
-        $filename = 'inquiries-' . now()->toDateString();
+        $filename = 'inquiries-'.now()->toDateString();
         $format = $request->input('format', 'csv');
 
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
-            'word'  => $this->exportWord($filename, __('travel.inquiries.export.sheet_title'), $rows),
-            'csv'   => $this->exportCsv($filename, $headers, $rows),
+            'word' => $this->exportWord($filename, __('travel.inquiries.export.sheet_title'), $rows),
+            'pdf' => $this->exportPdf($filename, __('travel.inquiries.export.sheet_title'), $rows, $headers ?? []),
+            'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('travel.export.invalid_format')),
         };
     }
@@ -118,12 +117,12 @@ class PackageInquiryController extends Controller
     {
         $this->authorise($inquiry);
 
-        if (!in_array($inquiry->status, [TravelPackageInquiryStatus::New])) {
+        if (! in_array($inquiry->status, [TravelPackageInquiryStatus::New])) {
             return back()->withErrors(['status' => __('travel.inquiries.status_change_forbidden')]);
         }
 
         $inquiry->update([
-            'status'       => TravelPackageInquiryStatus::Contacted,
+            'status' => TravelPackageInquiryStatus::Contacted,
             'contacted_at' => now(),
         ]);
 
@@ -136,7 +135,7 @@ class PackageInquiryController extends Controller
     {
         $this->authorise($inquiry);
 
-        if (!in_array($inquiry->status, [TravelPackageInquiryStatus::New, TravelPackageInquiryStatus::Contacted])) {
+        if (! in_array($inquiry->status, [TravelPackageInquiryStatus::New, TravelPackageInquiryStatus::Contacted])) {
             return back()->withErrors(['status' => __('travel.inquiries.convert_forbidden')]);
         }
 
@@ -146,18 +145,18 @@ class PackageInquiryController extends Controller
         if ($customer) {
             $data = [
                 'travel_package_id' => $inquiry->travel_package_id,
-                'travelers_count'   => $inquiry->travelers_count ?? 1,
-                'customer_mode'     => 'existing',
-                'customer_id'       => $customer->id,
+                'travelers_count' => $inquiry->travelers_count ?? 1,
+                'customer_mode' => 'existing',
+                'customer_id' => $customer->id,
             ];
         } elseif ($inquiry->email) {
             $data = [
                 'travel_package_id' => $inquiry->travel_package_id,
-                'travelers_count'   => $inquiry->travelers_count ?? 1,
-                'customer_mode'     => 'new',
-                'new_name'          => $inquiry->name,
-                'new_phone'         => $inquiry->phone,
-                'new_email'         => $inquiry->email,
+                'travelers_count' => $inquiry->travelers_count ?? 1,
+                'customer_mode' => 'new',
+                'new_name' => $inquiry->name,
+                'new_phone' => $inquiry->phone,
+                'new_email' => $inquiry->email,
             ];
         } else {
             return back()->withErrors([
@@ -168,7 +167,7 @@ class PackageInquiryController extends Controller
         $booking = $this->bookingCreationService->create($this->agencyId(), $data);
 
         $inquiry->update([
-            'status'                  => TravelPackageInquiryStatus::Converted,
+            'status' => TravelPackageInquiryStatus::Converted,
             'converted_to_booking_id' => $booking->id,
         ]);
 
@@ -183,7 +182,7 @@ class PackageInquiryController extends Controller
     {
         $this->authorise($inquiry);
 
-        if (!in_array($inquiry->status, [TravelPackageInquiryStatus::New, TravelPackageInquiryStatus::Contacted])) {
+        if (! in_array($inquiry->status, [TravelPackageInquiryStatus::New, TravelPackageInquiryStatus::Contacted])) {
             return back()->withErrors(['status' => __('travel.inquiries.close_forbidden')]);
         }
 
@@ -192,7 +191,7 @@ class PackageInquiryController extends Controller
         ]);
 
         $inquiry->update([
-            'status'       => TravelPackageInquiryStatus::Closed,
+            'status' => TravelPackageInquiryStatus::Closed,
             'close_reason' => $validated['reason'] ?? null,
         ]);
 

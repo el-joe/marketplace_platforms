@@ -85,7 +85,7 @@ const ARABIC_LANGUAGE = {
     infoFiltered:   '(مصفاة من _MAX_ سجل إجمالي)',
     lengthMenu:     'أظهر _MENU_ سجلاً',
     loadingRecords: 'جارٍ التحميل...',
-    processing:     '<div class="flex justify-center py-8"><div class="w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin"></div></div>',
+    processing:     '<div class="flex justify-center py-8"><div class="w-6 h-6 border-2 border-primary-600 border-t-transparent rounded-full animate-spin"></div></div>',
     search:         'بحث:',
     zeroRecords:    'لم يتم العثور على نتائج',
     paginate: {
@@ -130,7 +130,7 @@ function buildPaginationDrawCallback(tableId) {
             b.innerHTML = label;
             b.className = [
                 'min-w-[32px] h-8 px-2 rounded-lg text-xs font-medium transition-colors',
-                active   ? 'bg-yellow-400 text-gray-900 font-bold' : 'text-gray-600 hover:bg-gray-100',
+                active   ? 'bg-primary-600 text-white font-bold' : 'text-gray-600 hover:bg-gray-100',
                 disabled ? 'opacity-30 cursor-not-allowed pointer-events-none' : '',
             ].join(' ');
             if (!disabled && !active) b.addEventListener('click', () => { api.page(pg).draw(false); });

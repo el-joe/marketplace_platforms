@@ -117,6 +117,7 @@ class TeamController extends Controller
             'excel' => $this->exportExcel('team', $headers, $rows),
             'csv' => $this->exportCsv('team', $headers, $rows),
             'word' => $this->exportWord('team', 'Team', $rows),
+            'pdf' => $this->exportPdf('team', 'Team', $rows, $headers ?? []),
             default => abort(400, __('common.invalid_export_format')),
         };
     }

@@ -251,6 +251,8 @@ class CheckoutPreview {
     this.contractGate,
     this.deliveryInstructions = const [],
     this.addressLine,
+    this.loyalty,
+    this.loyaltyDiscount = 0,
   });
 
   final Map<String, dynamic> summary;
@@ -268,6 +270,14 @@ class CheckoutPreview {
   final Map<String, dynamic>? contractGate;
   final List<(String, Translated)> deliveryInstructions;
   final String? addressLine;
+
+  /// `loyalty`: the customer's Nawy points for this order's currency. Null
+  /// when the API omits the block.
+  final CheckoutLoyalty? loyalty;
+
+  /// Server's points discount when `prepare` was called with
+  /// `loyalty_points_to_use` ([summary] totals already subtract it).
+  final num loyaltyDiscount;
 
   num get total => asNum(summary['total']) ?? 0;
   String get currency => asString(summary['currency']) ?? 'AED';
@@ -291,9 +301,93 @@ class CheckoutPreview {
         for (final i in asMapList(d['delivery_instructions'])) (asString(i['key']) ?? '', Translated.parse(i['value'])),
       ],
       addressLine: addr == null ? null : [asString(addr['street_address']), asString(addr['city'])].whereType<String>().join(', '),
+      loyalty: CheckoutLoyalty.fromJson(d['loyalty']),
+      loyaltyDiscount: asNum(d['loyalty_discount']) ?? asNum(asMap(d['order_summary'])?['loyalty_discount']) ?? 0,
     );
   }
 }
+
+/// `prepare.loyalty` (`LoyaltyService::previewInfo`): whether points can be
+/// redeemed on this order and the program's redeem rules.
+class CheckoutLoyalty {
+  const CheckoutLoyalty({
+    required this.enabled,
+    this.applicable = false,
+    this.balance = 0,
+    this.minRedeem = 0,
+    this.redeemRate = 0,
+    this.maxRedeemPct = 0,
+  });
+
+  final bool enabled;
+
+  /// Enabled and the balance reaches [minRedeem].
+  final bool applicable;
+  final double balance;
+  final num minRedeem;
+
+  /// Currency value of one point.
+  final double redeemRate;
+  final num maxRedeemPct;
+
+  static CheckoutLoyalty? fromJson(Object? raw) {
+    final j = asMap(raw);
+    if (j == null) return null;
+    return CheckoutLoyalty(
+      enabled: asBool(j['enabled']),
+      applicable: asBool(j['applicable']),
+      balance: asDouble(j['balance']) ?? 0,
+      minRedeem: asNum(j['min_redeem']) ?? 0,
+      redeemRate: asDouble(j['redeem_rate']) ?? 0,
+      maxRedeemPct: asNum(j['max_redeem_pct']) ?? 0,
+    );
+  }
+}
+
+/// Points redemption for one order, mirroring the server's rules
+/// (`LoyaltyService::calculateRedemptionDiscount`): at least [minRedeem]
+/// points, at most the balance, and the discount is capped at [maxPct] % of
+/// the order's goods (subtotal − discount). The rules come from the API and
+/// only validate the input; the discount itself is `prepare`'s
+/// ([CheckoutPreview.loyaltyDiscount]).
+class PointsRedemption {
+  const PointsRedemption({required this.balance, required this.minRedeem, required this.maxPct, required this.pointValue, required this.base});
+
+  final double balance;
+  final num minRedeem;
+  final num maxPct;
+  final double pointValue;
+
+  /// Amount the cap applies to: `order_summary.subtotal − discount`.
+  final num base;
+
+  /// Largest discount allowed on this order.
+  num get cap {
+    final pct = maxPct > 0 ? (maxPct > 100 ? 100 : maxPct) : 100;
+    return ((base * pct) + 1e-9).floor() / 100;
+  }
+
+  /// Points that buy the whole [cap] (rounded up), or the balance if lower.
+  int get maxPoints {
+    if (pointValue <= 0) return 0;
+    final forCap = (cap / pointValue - 1e-9).ceil();
+    final owned = balance.floor();
+    return forCap < owned ? forCap : owned;
+  }
+
+  /// The balance and the cap leave room for at least [minRedeem] points.
+  bool get usable => pointValue > 0 && cap > 0 && maxPoints >= minRedeem && maxPoints > 0;
+
+  /// null when [points] are valid, else the reason.
+  PointsError? check(num points) {
+    if (points < minRedeem || points < 1) return PointsError.belowMin;
+    if (points > balance + 1e-6) return PointsError.aboveBalance;
+    if (points > maxPoints) return PointsError.aboveCap;
+    return null;
+  }
+}
+
+enum PointsError { belowMin, aboveBalance, aboveCap }
 
 class ShipmentPreview {
   const ShipmentPreview({required this.group, this.images = const []});

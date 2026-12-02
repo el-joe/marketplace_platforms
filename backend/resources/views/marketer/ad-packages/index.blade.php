@@ -24,7 +24,7 @@
             @foreach($p->features ?? [] as $f)<li>{{ $f }}</li>@endforeach
         </ul>
         @unless($active)
-            <a href="{{ route('marketer.ad-packages.contract', $p->id) }}" class="mt-4 text-center bg-blue-600 text-white rounded-lg py-2">{{ __('ad_packages.subscribe_now') }}</a>
+            <a href="{{ route('marketer.ad-packages.contract', $p->id) }}" class="mt-4 text-center bg-primary-600 text-white rounded-lg py-2 hover:bg-primary-700">{{ __('ad_packages.subscribe_now') }}</a>
         @endunless
     </div>
 @empty

@@ -22,6 +22,15 @@
     $promotionSampleItems = $payout->items->where('item_type', 'promotion_sample');
     // influencer_fee / affiliate_marketing_fee only exist on statements generated before the v3 fee model.
     $campaignChargeItems = $payout->items->whereIn('item_type', ['campaign_fee', 'campaign_budget_commission', 'influencer_fee', 'affiliate_marketing_fee']);
+    // M2-15: sub-orders with lines sold at a flash-sale price, labelled with the campaign name (one query).
+    $flashSaleNamesBySubOrder = \App\Models\OrderItem::whereIn('sub_order_id', $subOrderItems->pluck('sub_order_id')->filter()->unique())
+        ->whereNotNull('flash_sale_id')
+        ->with('flashSale:id,name_en,name_ar')
+        ->get(['id', 'sub_order_id', 'flash_sale_id'])
+        ->groupBy('sub_order_id')
+        ->map(fn ($lines) => $lines->map(fn ($line) => app()->getLocale() === 'ar'
+            ? ($line->flashSale?->name_ar ?: $line->flashSale?->name_en)
+            : ($line->flashSale?->name_en ?: $line->flashSale?->name_ar))->filter()->unique()->values());
 @endphp
 
 @section('title', __('partner.payouts.payout_details_title', ['number' => $payout->payout_number]))
@@ -115,6 +124,35 @@
                             </span>
                         </div>
                     @endif
+                    {{-- M1-04: FBN inbound processing fees, with the request numbers behind the total --}}
+                    @if((float) $payout->inbound_fees != 0)
+                        <details class="text-sm">
+                            <summary class="flex cursor-pointer justify-between">
+                                <span class="text-gray-600">{{ __('partner.fbn_inbound_fee.payout_line') }}</span>
+                                <span class="{{ $payout->inbound_fees > 0 ? 'text-red-500' : 'text-green-600' }}">
+                                    {{ $payout->inbound_fees > 0 ? '−' : '+' }} {{ number_format(abs($payout->inbound_fees), 2) }} {{ $payout->currency }}
+                                </span>
+                            </summary>
+                            <ul class="mt-2 space-y-1 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+                                @foreach($payout->fbnInboundFees()->with('inboundRequest:id,request_number')->get() as $inboundFee)
+                                    <li class="flex justify-between gap-2">
+                                        <span>{{ $inboundFee->inboundRequest?->request_number }} · {{ __('partner.fbn_inbound_fee.basis_'.$inboundFee->fee_basis) }}@if($inboundFee->isCredit()) · {{ __('partner.fbn_inbound_fee.credit') }}@endif</span>
+                                        <span dir="ltr">{{ \App\Support\Money::format($inboundFee->amount) }} {{ $inboundFee->currency }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </details>
+                    @endif
+                    {{-- M2-07: delivery fees borne because the item is priced below the FBN minimum (already netted in sales) --}}
+                    @php
+                        $fbnMinDelivery = (float) \App\Models\SubOrder::whereIn('id', $payout->items->pluck('sub_order_id')->filter())->where('vendor_delivery_charge_reason', 'fbn_below_min')->sum('vendor_contribution_amount');
+                    @endphp
+                    @if($fbnMinDelivery > 0)
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">{{ __('partner.fbn_min_price.payout_line') }}</span>
+                            <span class="text-gray-500">({{ number_format($fbnMinDelivery, 2) }} {{ $payout->currency }})</span>
+                        </div>
+                    @endif
                     @if($payout->ad_fees)
                         <div class="flex justify-between text-sm">
                             <span class="text-gray-600">{{ __('partner.payouts.ad_fees') }}</span>
@@ -164,7 +202,7 @@
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 border-b border-gray-100">
                                 <tr class="text-xs text-gray-500 uppercase">
-                                    <th class="text-right py-3 px-5 font-medium">{{ __('partner.payouts.order_number_header') }}</th>
+                                    <th class="text-start py-3 px-5 font-medium">{{ __('partner.payouts.order_number_header') }}</th>
                                     <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.total') }}</th>
                                     <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.commission') }}</th>
                                     <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.net') }}</th>
@@ -177,6 +215,9 @@
                                             <span class="font-mono text-xs text-gray-700">
                                                 {{ $item->subOrder?->sub_order_number ?? '#' . $item->sub_order_id }}
                                             </span>
+                                            @foreach($flashSaleNamesBySubOrder->get($item->sub_order_id, collect()) as $flashSaleName)
+                                                <span class="block text-xs text-amber-600 mt-0.5">{{ __('partner.payouts.campaign_discount', ['name' => $flashSaleName]) }}</span>
+                                            @endforeach
                                         </td>
                                         <td class="py-3 px-4 text-center text-gray-700">
                                             {{ number_format($item->gross, 2) }}
@@ -248,7 +289,7 @@
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 border-b border-gray-100">
                                 <tr class="text-xs text-gray-500 uppercase">
-                                    <th class="text-right py-3 px-5 font-medium">{{ __('partner.payouts.description') }}</th>
+                                    <th class="text-start py-3 px-5 font-medium">{{ __('partner.payouts.description') }}</th>
                                     <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.gross') }}</th>
                                     <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.amount') }}</th>
                                 </tr>
@@ -289,7 +330,7 @@
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 border-b border-gray-100">
                                 <tr class="text-xs text-gray-500 uppercase">
-                                    <th class="text-right py-3 px-5 font-medium">{{ __('partner.payouts.description') }}</th>
+                                    <th class="text-start py-3 px-5 font-medium">{{ __('partner.payouts.description') }}</th>
                                     <th class="py-3 px-4 text-center font-medium">{{ __('partner.payouts.amount') }}</th>
                                 </tr>
                             </thead>

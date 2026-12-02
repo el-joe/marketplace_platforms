@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CategoryImage from "@/src/components/shared/category-image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import getLocale from "@/src/helpers/getLocale";
@@ -19,17 +19,14 @@ export default async function CategoryHeader({ category }: Props) {
   }
 
   return (
-    <section className="mb-4 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:p-4">
+    <section className="mb-4 flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:gap-4 sm:p-4">
       {category.image_url && (
-        <div className="relative aspect-16/9 w-full shrink-0 overflow-hidden rounded-lg bg-gray-100 sm:aspect-auto sm:h-28 sm:w-48">
-          <Image
-            src={category.image_url}
-            alt={category.name[locale]}
-            fill
-            sizes="(max-width: 640px) 100vw, 192px"
-            className="object-cover"
-          />
-        </div>
+        <CategoryImage
+          src={category.image_url}
+          name={category.name[locale]}
+          sizes="(min-width: 640px) 112px, 80px"
+          className="size-20 bg-white sm:size-28"
+        />
       )}
       <div className="min-w-0 flex-1">
         {description && (
@@ -44,7 +41,7 @@ export default async function CategoryHeader({ category }: Props) {
               <Link
                 key={child.id}
                 href={`/classified/${child.slug}`}
-                className="rounded-md border border-blue-200/80 bg-white px-3 py-1.5 text-xs font-medium text-blue-600 transition-colors hover:border-blue-400 hover:bg-blue-50/30"
+                className="rounded-md border border-brand-200/80 bg-white px-3 py-1.5 text-xs font-medium text-brand-600 transition-colors hover:border-brand-400 hover:bg-brand-50/30"
               >
                 {child.name[locale]}
               </Link>

@@ -25,7 +25,8 @@ class WarrantyPurchaseController extends Controller
         $query = WarrantyPurchase::forCustomer($customer->id)
             ->select(['id', 'customer_id', 'order_id', 'order_item_id', 'warranty_plan_id', 'plan_snapshot', 'price_paid', 'currency', 'status', 'coverage_starts_at', 'coverage_ends_at', 'created_at'])
             ->with([
-                'orderItem:id,sku,product_snapshot',
+                'orderItem:id,sku,product_snapshot,vendor_id',
+                'orderItem.vendor:id,store_name,warranty_months',
                 'plan:id,duration_months',
             ])
             ->orderByDesc('created_at');
@@ -49,12 +50,13 @@ class WarrantyPurchaseController extends Controller
         $purchase = WarrantyPurchase::where('id', $id)
             ->where('customer_id', $customer->id)
             ->with([
-                'orderItem:id,sku,product_snapshot',
+                'orderItem:id,sku,product_snapshot,vendor_id',
+                'orderItem.vendor:id,store_name,warranty_months',
                 'plan:id,duration_months',
             ])
             ->first();
 
-        if (!$purchase) {
+        if (! $purchase) {
             return ApiResponse::error(__('common.exceptions.warranty_purchase.not_found'), [], 404);
         }
 

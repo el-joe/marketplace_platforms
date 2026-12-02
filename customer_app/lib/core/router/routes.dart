@@ -1,3 +1,7 @@
+/// What a gateway hand-off pays for: a checkout order or a gift-card purchase
+/// (decides where the payment screen returns to).
+enum PaymentKind { order, giftCard }
+
 /// Every app path (deep-link ready). Build locations with these helpers,
 /// never with string literals in features.
 abstract final class Routes {
@@ -22,6 +26,9 @@ abstract final class Routes {
 
   // Shopping (P5)
   static String search({String? q}) => _q('/search', {'q': q});
+  // Nawy AI (WP3): the picked photo (XFile) is passed as `extra`; without it the screen asks for one.
+  static const aiImageSearch = '/ai/image-search';
+  static const aiAssistant = '/ai/assistant';
   /// Product listing. [sort] = API sort (`best_selling`...), [title] = header text
   /// when there is no category/query to name the page (e.g. "Bestsellers").
   static String listing({String? category, String? q, String? brand, String? sort, String? title}) =>
@@ -41,7 +48,8 @@ abstract final class Routes {
   static const checkoutAddressNew = '/checkout/address/new';
   static String checkoutAddressEdit(int id) => '/checkout/address/$id/edit';
   /// Card hand-off for [orderNumber]: [url] is `payment_redirect_url`.
-  static String checkoutPayFor(String orderNumber, String url) => _q(checkoutPay, {'order': orderNumber, 'url': url});
+  static String checkoutPayFor(String orderNumber, String url, {PaymentKind kind = PaymentKind.order}) =>
+      _q(checkoutPay, {'order': orderNumber, 'url': url, 'for': kind == PaymentKind.giftCard ? 'giftcard' : null});
   static String orderSuccess(String orderNumber) => '/order-success/$orderNumber';
   static const orders = '/account/orders';
   static String order(String n) => '/account/orders/$n';
@@ -84,7 +92,16 @@ abstract final class Routes {
   static String myAd(String n) => '/account/my-ads/$n';
   static String myAdEdit(String n) => '/account/my-ads/$n/edit';
   static const inquiries = '/account/inquiries';
+  // WP4: special requests (web `(profile)/special-requests`)
+  static const specialRequests = '/account/special-requests';
+  static const specialRequestNew = '/account/special-requests/new';
+  static String specialRequest(String id) => '/account/special-requests/${Uri.encodeComponent(id)}';
+  /// WP4: tracked short link (`r` referral, `s` vendor product, `n` Nawy promo,
+  /// `c` classified) — resolved by the API, then replaced by its target.
+  static String shortLink(String type, String code, {String? channel}) => _q('/link/$type/${Uri.encodeComponent(code)}', {'c': channel});
   static const qrCode = '/account/qr-code';
+  static const nawyCard = '/account/nawy-card';
+  static String storePurchase(String saleNumber) => '/account/nawy-card/purchases/${Uri.encodeComponent(saleNumber)}';
   static const notifications = '/account/notifications';
   static const notificationPrefs = '/account/notifications/settings';
   static const security = '/account/security';

@@ -109,13 +109,14 @@ class ReviewController extends Controller
             $review->customer?->name ?? 'Guest',
             (int) $review->rating,
             $review->status?->value,
-            optional(admin_tz($review->created_at))->format('d M Y H:i'),
+            optional(admin_tz($review->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('reviews', $headers, $rows),
             'csv' => $this->exportCsv('reviews', $headers, $rows),
             'word' => $this->exportWord('reviews', 'Reviews', $rows),
+            'pdf' => $this->exportPdf('reviews', 'Reviews', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -197,7 +198,7 @@ class ReviewController extends Controller
             $deleteUrl = route('admin.reviews.delete', $review->id);
 
             $actions = '<div class="flex items-center gap-1">'
-                ."<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">View</a>";
+                ."<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">".e(__('admin.view')).'</a>';
             if ($canModerate && $review->status !== ReviewStatus::Published) {
                 $actions .= "<button type=\"button\" class=\"btn btn-xs btn-success js-approve-btn\" data-url=\"{$approveUrl}\" data-id=\"{$review->id}\">Approve</button>";
             }
@@ -219,7 +220,7 @@ class ReviewController extends Controller
                 'verified' => $verified,
                 'helpful' => (int) $review->helpful_count,
                 'not_helpful' => (int) $review->not_helpful_count,
-                'created_at' => admin_tz($review->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($review->created_at)?->translatedFormat('d M Y'),
                 'actions' => $actions,
                 'DT_RowId' => 'row_'.$review->id,
                 'DT_RowData' => ['id' => $review->id, 'status' => $review->status->value],

@@ -14,7 +14,7 @@ class CategoryController extends Controller
     ) {}
 
     /**
-     * GET /categories
+     * GET /categories?scope=all|general|global|nawy_options&sort=default|name|newest|oldest
      * Lightweight nav tree for the storefront header. Cached 10 min per
      * (country, locale). See enhancement.md P-21: this is the CHEAP payload
      * (no filterable attributes, capped brand list) — /categories/browse
@@ -25,7 +25,7 @@ class CategoryController extends Controller
         $country = $request->attributes->get('country');
         return response()->json([
             'success' => true,
-            'data'    => $this->categories->getNavTree($country),
+            'data'    => $this->categories->getNavTree($country, $request->query('scope'), $request->query('sort')),
         ]);
     }
 
@@ -39,7 +39,7 @@ class CategoryController extends Controller
         $country = $request->attributes->get('country');
         return response()->json([
             'success' => true,
-            'data'    => $this->categories->getBrowseTree($country),
+            'data'    => $this->categories->getBrowseTree($country, $request->query('scope'), $request->query('sort')),
         ]);
     }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/empty_view.dart';
@@ -26,16 +28,17 @@ class _AssignmentsListScreenState extends ConsumerState<AssignmentsListScreen> {
   Widget build(BuildContext context) {
     final assignmentsAsync = ref.watch(assignmentsProvider);
     final filter = ref.watch(assignmentsFilterProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Orders'),
+        title: Text(l10n.navOrders),
         actions: [
           PermissionGate(
             permission: 'assign_orders',
             child: IconButton(
               icon: const Icon(Icons.assignment_late_outlined),
-              tooltip: 'Unassigned shipments',
+              tooltip: l10n.unassignedShipments,
               onPressed: () => context.push('/assignments/unassigned'),
             ),
           ),
@@ -53,7 +56,7 @@ class _AssignmentsListScreenState extends ConsumerState<AssignmentsListScreen> {
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final status = _statuses[index];
-                  final label = status.isEmpty ? 'All' : status.replaceAll('_', ' ');
+                  final label = status.isEmpty ? l10n.all : statusLabel(l10n, status);
                   final selected = (filter.status ?? '') == status;
                   return ChoiceChip(
                     label: Text(label),
@@ -71,15 +74,15 @@ class _AssignmentsListScreenState extends ConsumerState<AssignmentsListScreen> {
             child: assignmentsAsync.when(
               loading: () => const LoadingView(),
               error: (e, _) => ErrorView(
-                message: e is ApiException ? e.message : 'Failed to load orders.',
+                message: e is ApiException ? e.message : l10n.ordersLoadFailed,
                 onRetry: () => ref.read(assignmentsProvider.notifier).refresh(),
               ),
               data: (paginated) => paginated.items.isEmpty
-                  ? const EmptyView(message: 'No assignments found.', icon: Icons.local_shipping_outlined)
+                  ? EmptyView(message: l10n.noAssignmentsFound, icon: Icons.local_shipping_outlined)
                   : RefreshIndicator(
                       onRefresh: () => ref.read(assignmentsProvider.notifier).refresh(),
                       child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
                         itemCount: paginated.items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
@@ -94,7 +97,7 @@ class _AssignmentsListScreenState extends ConsumerState<AssignmentsListScreen> {
                                     children: [
                                       Text(a.subOrderNumber ?? '-', style: const TextStyle(fontWeight: FontWeight.w600)),
                                       const SizedBox(height: 4),
-                                      Text(a.agent?.name ?? 'Unassigned',
+                                      Text(a.agent?.name ?? l10n.unassigned,
                                           style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                     ],
                                   ),

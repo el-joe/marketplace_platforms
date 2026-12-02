@@ -112,7 +112,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700">{{ __('partner.product_certifications.index.cert_name_label') }}</label>
                     <input type="text" name="cert_name"
-                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                 </div>
 
                 <div>
@@ -126,7 +126,7 @@
                     <button type="button" class="js-cert-cancel-btn rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
                         {{ __('partner.product_certifications.index.cancel') }}
                     </button>
-                    <button type="submit" class="rounded-lg bg-yellow-400 px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-yellow-500">
+                    <button type="submit" class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
                         {{ __('partner.product_certifications.index.submit') }}
                     </button>
                 </div>

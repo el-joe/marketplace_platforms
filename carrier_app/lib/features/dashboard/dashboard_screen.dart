@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/dashboard.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/error_view.dart';
+import '../../shared/widgets/language_picker.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/permission_gate.dart';
 import '../../shared/widgets/status_chip.dart';
@@ -19,13 +21,17 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardAsync = ref.watch(dashboardProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: Text(l10n.dashboardTitle),
         actions: [
+          // Refetch so server-side texts follow the new language.
+          LanguageButton(onChanged: () => ref.read(dashboardProvider.notifier).refresh()),
           IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: l10n.logout,
             onPressed: () => ref.read(authProvider.notifier).logout(),
           ),
         ],
@@ -33,7 +39,7 @@ class DashboardScreen extends ConsumerWidget {
       body: dashboardAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load dashboard.',
+          message: e is ApiException ? e.message : l10n.dashboardLoadFailed,
           onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
         ),
         data: (dashboard) => RefreshIndicator(
@@ -43,13 +49,13 @@ class DashboardScreen extends ConsumerWidget {
             children: [
               _CompanyHeader(company: dashboard.company),
               const SizedBox(height: 20),
-              Text('Agents', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.navAgents, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Total',
+                      label: l10n.statTotal,
                       value: '${dashboard.agentsCount.total}',
                       icon: Icons.groups_outlined,
                       color: AppTheme.primary,
@@ -58,7 +64,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
-                      label: 'On Shift',
+                      label: l10n.statOnShift,
                       value: '${dashboard.agentsCount.onShift}',
                       icon: Icons.badge_outlined,
                       color: AppTheme.success,
@@ -67,7 +73,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
-                      label: 'Available',
+                      label: l10n.statAvailable,
                       value: '${dashboard.agentsCount.available}',
                       icon: Icons.check_circle_outline,
                       color: AppTheme.warning,
@@ -76,13 +82,13 @@ class DashboardScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              Text("Today's Assignments", style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.todaysAssignments, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Completed',
+                      label: l10n.statCompleted,
                       value: '${dashboard.todayAssignments.completed}',
                       icon: Icons.check_circle_outline,
                       color: AppTheme.success,
@@ -91,7 +97,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
-                      label: 'In Transit',
+                      label: l10n.statInTransit,
                       value: '${dashboard.todayAssignments.inTransit}',
                       icon: Icons.local_shipping_outlined,
                       color: AppTheme.primary,
@@ -100,7 +106,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
-                      label: 'Failed',
+                      label: l10n.statFailed,
                       value: '${dashboard.todayAssignments.failed}',
                       icon: Icons.cancel_outlined,
                       color: AppTheme.danger,
@@ -109,14 +115,14 @@ class DashboardScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              Text('Quick Actions', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.quickActions, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               _QuickActionsGrid(),
               const SizedBox(height: 24),
-              Text('Recent Assignments', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.recentAssignments, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               if (dashboard.recentAssignments.isEmpty)
-                const DCard(child: Text('No recent assignments.', style: TextStyle(color: AppTheme.textSecondary)))
+                DCard(child: Text(l10n.noRecentAssignments, style: const TextStyle(color: AppTheme.textSecondary)))
               else
                 ...dashboard.recentAssignments.map(
                   (a) => Padding(
@@ -133,7 +139,7 @@ class DashboardScreen extends ConsumerWidget {
                               children: [
                                 Text(a.subOrderNumber ?? '-', style: const TextStyle(fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 4),
-                                Text(a.agentName ?? 'Unassigned', style: const TextStyle(color: AppTheme.textSecondary)),
+                                Text(a.agentName ?? l10n.unassigned, style: const TextStyle(color: AppTheme.textSecondary)),
                               ],
                             ),
                           ),
@@ -214,6 +220,7 @@ class _StatCard extends StatelessWidget {
 class _QuickActionsGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return Column(
       children: [
         Row(
@@ -222,7 +229,7 @@ class _QuickActionsGrid extends ConsumerWidget {
               child: PermissionGate(
                 permission: 'view_orders',
                 child: _QuickActionCard(
-                  label: 'Unassigned Shipments',
+                  label: l10n.unassignedShipments,
                   icon: Icons.assignment_late_outlined,
                   onTap: () => context.push('/assignments/unassigned'),
                 ),
@@ -233,7 +240,7 @@ class _QuickActionsGrid extends ConsumerWidget {
               child: PermissionGate(
                 permission: 'manage_agents',
                 child: _QuickActionCard(
-                  label: 'Manage Agents',
+                  label: l10n.manageAgents,
                   icon: Icons.groups_outlined,
                   onTap: () => context.push('/agents'),
                 ),
@@ -248,7 +255,7 @@ class _QuickActionsGrid extends ConsumerWidget {
               child: PermissionGate(
                 permission: 'view_reports',
                 child: _QuickActionCard(
-                  label: 'Reports',
+                  label: l10n.navReports,
                   icon: Icons.bar_chart_outlined,
                   onTap: () => context.push('/reports'),
                 ),
@@ -259,7 +266,7 @@ class _QuickActionsGrid extends ConsumerWidget {
               child: PermissionGate(
                 permission: 'manage_agents',
                 child: _QuickActionCard(
-                  label: 'Supervisors',
+                  label: l10n.supervisors,
                   icon: Icons.admin_panel_settings_outlined,
                   onTap: () => context.push('/supervisors'),
                 ),

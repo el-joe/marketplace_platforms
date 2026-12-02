@@ -168,7 +168,7 @@
                     <p class="text-xs text-gray-400 mt-1">{{ __('admin.vendor_document_types.file_types_hint') }}</p>
                 </div>
                 <x-form.input name="dt_max_file_size_kb" id="dt-max-file-size-kb" label="{{ __('admin.vendor_document_types.max_file_size_kb') }}" type="number"
-                    placeholder="5120" />
+                    placeholder="10240" />
             </div>
 
             <div class="flex items-center gap-3">
@@ -270,14 +270,14 @@
 
         function openCreateModal() {
             document.getElementById('dt-id').value = '';
-            document.getElementById('dt_code').value = '';
-            document.getElementById('dt_name_en').value = '';
-            document.getElementById('dt_name_ar').value = '';
+            document.getElementById('dt-code').value = '';
+            document.getElementById('dt-name-en').value = '';
+            document.getElementById('dt-name-ar').value = '';
             document.getElementById('dt_description_en').value = '';
             document.getElementById('dt_description_ar').value = '';
             document.getElementById('dt-accepted-file-types').value = '';
-            document.getElementById('dt_max_file_size_kb').value = '';
-            document.getElementById('dt_sort_order').value = '0';
+            document.getElementById('dt-max-file-size-kb').value = '';
+            document.getElementById('dt-sort-order').value = '0';
             setToggle(false);
             document.getElementById('code-change-warning').classList.add('hidden');
             document.querySelector('#doc-type-modal [id$="-title"]').textContent = window.TRANSLATIONS.newDocumentTypeTitle;
@@ -286,18 +286,18 @@
 
         function openEditModal(type) {
             document.getElementById('dt-id').value = type.id;
-            document.getElementById('dt_code').value = type.code;
-            document.getElementById('dt_name_en').value = type.name_en;
-            document.getElementById('dt_name_ar').value = type.name_ar ?? '';
+            document.getElementById('dt-code').value = type.code;
+            document.getElementById('dt-name-en').value = type.name_en;
+            document.getElementById('dt-name-ar').value = type.name_ar ?? '';
             document.getElementById('dt_description_en').value = type.description_en ?? '';
             document.getElementById('dt_description_ar').value = type.description_ar ?? '';
             document.getElementById('dt-accepted-file-types').value = (type.accepted_file_types ?? []).join(', ');
-            document.getElementById('dt_max_file_size_kb').value = type.max_file_size_kb ?? '';
-            document.getElementById('dt_sort_order').value = type.sort_order ?? 0;
+            document.getElementById('dt-max-file-size-kb').value = type.max_file_size_kb ?? '';
+            document.getElementById('dt-sort-order').value = type.sort_order ?? 0;
             setToggle(!!type.requires_expiry_date);
             document.getElementById('code-change-warning').classList.add('hidden');
 
-            const codeInput = document.getElementById('dt_code');
+            const codeInput = document.getElementById('dt-code');
             const originalCode = type.code;
             codeInput.oninput = () => {
                 document.getElementById('code-change-warning')
@@ -323,14 +323,14 @@
                 : [];
 
             const payload = {
-                code: document.getElementById('dt_code').value,
-                name_en: document.getElementById('dt_name_en').value,
-                name_ar: document.getElementById('dt_name_ar').value,
+                code: document.getElementById('dt-code').value,
+                name_en: document.getElementById('dt-name-en').value,
+                name_ar: document.getElementById('dt-name-ar').value,
                 description_en: document.getElementById('dt_description_en').value || null,
                 description_ar: document.getElementById('dt_description_ar').value || null,
                 accepted_file_types: acceptedFileTypes.length ? acceptedFileTypes : null,
-                max_file_size_kb: document.getElementById('dt_max_file_size_kb').value || null,
-                sort_order: document.getElementById('dt_sort_order').value || 0,
+                max_file_size_kb: document.getElementById('dt-max-file-size-kb').value || null,
+                sort_order: document.getElementById('dt-sort-order').value || 0,
                 requires_expiry_date: document.getElementById('dt_requires_expiry_date').checked ? 1 : 0,
             };
 

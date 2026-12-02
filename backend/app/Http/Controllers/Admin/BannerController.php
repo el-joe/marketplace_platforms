@@ -12,6 +12,7 @@ use App\Models\Country;
 use App\Models\Marketer;
 use App\Models\Product;
 use App\Services\BannerService;
+use App\Services\Trash\TrashService;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
 use Carbon\Carbon;
@@ -101,14 +102,15 @@ class BannerController extends Controller
             $row->name,
             $row->placement_code,
             $row->status?->value === 'active' ? 'Yes' : 'No',
-            optional(admin_tz($row->starts_at))->format('d M Y H:i'),
-            optional(admin_tz($row->ends_at))->format('d M Y H:i'),
+            optional(admin_tz($row->starts_at))->translatedFormat('d M Y H:i'),
+            optional(admin_tz($row->ends_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('banners', $headers, $rows),
             'csv' => $this->exportCsv('banners', $headers, $rows),
             'word' => $this->exportWord('banners', 'Banners', $rows),
+            'pdf' => $this->exportPdf('banners', 'Banners', $rows, $headers ?? []),
             default => abort(400, __('admin.common.invalid_export_format')),
         };
     }
@@ -182,7 +184,7 @@ class BannerController extends Controller
                 'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-'.$statusColor.'-100 text-'.$statusColor.'-700">'.$statusLabel.'</span>',
                 'device_target' => $this->badgeHtml($deviceColors[$row->device_target->value] ?? 'gray', $row->device_target->label()),
                 'audience' => $this->badgeHtml($audienceColors[$row->audience->value] ?? 'gray', $row->audience->label()),
-                'date_range' => admin_tz(Carbon::parse($row->starts_at))->format('d M').' – '.admin_tz(Carbon::parse($row->ends_at))->format('d M Y'),
+                'date_range' => admin_tz(Carbon::parse($row->starts_at))->format('d M').' – '.admin_tz(Carbon::parse($row->ends_at))->translatedFormat('d M Y'),
                 'impressions' => number_format($row->impressions_count),
                 'clicks' => number_format($row->clicks_count),
                 'ctr' => $ctr.'%',
@@ -413,12 +415,11 @@ class BannerController extends Controller
         $admin = auth('admin')->user();
         abort_unless($admin->hasPermissionTo('banners.delete'), 403);
 
-        // Delete associated files (physical + DB records)
-        $this->bannerService->deleteAllImages($banner);
-
+        // M2-25: soft delete → admin trash bin. The images stay until the trash purges the banner
+        // (TrashRegistry on_purge → BannerService::deleteAllImages), so a restore brings them back.
         $banner->delete();
 
-        return response()->json(['message' => __('admin.banners.deleted_flash')]);
+        return response()->json(['message' => __('admin.trash.moved_to_trash', ['days' => app(TrashService::class)->retentionDays()])]);
     }
 
     // ─── Duplicate ────────────────────────────────────────────────────────────

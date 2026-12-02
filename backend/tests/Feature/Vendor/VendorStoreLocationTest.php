@@ -144,23 +144,23 @@ class VendorStoreLocationTest extends TestCase
         $vendorAdmin = $this->vendorAdminWith('settings.view', 'settings.edit');
 
         $this->actingAs($vendorAdmin, 'vendor')
-            ->putJson('/api/vendor/v1/profile/location', ['latitude' => '23.61', 'longitude' => '58.54'])
+            ->putJson('/api/partner/v1/profile/location', ['latitude' => '23.61', 'longitude' => '58.54'])
             ->assertOk()
             ->assertJsonPath('success', true);
 
         $this->actingAs($vendorAdmin, 'vendor')
-            ->getJson('/api/vendor/v1/profile/location')
+            ->getJson('/api/partner/v1/profile/location')
             ->assertOk()
             ->assertJsonPath('data.latitude', 23.61)
             ->assertJsonPath('data.longitude', 58.54)
             ->assertJsonPath('data.has_coordinates', true);
 
         $this->actingAs($vendorAdmin, 'vendor')
-            ->putJson('/api/vendor/v1/profile/location', ['latitude' => '23.61'])
+            ->putJson('/api/partner/v1/profile/location', ['latitude' => '23.61'])
             ->assertUnprocessable();
 
         $this->actingAs($this->vendorAdminWith('settings.view'), 'vendor')
-            ->putJson('/api/vendor/v1/profile/location', ['latitude' => '1', 'longitude' => '1'])
+            ->putJson('/api/partner/v1/profile/location', ['latitude' => '1', 'longitude' => '1'])
             ->assertForbidden();
     }
 }

@@ -24,8 +24,8 @@ const ShopToolbar = async ({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-color pt-8 pb-2 mb-8">
       <h1 className="text-sm font-medium lg:text-base">
-        {resultsCount.toLocaleString()}+ {t("resultsFor")} &quot;{categoryName}
-        &quot;
+        {/* Exact total from the API (meta.total), so no "+" and proper plurals. */}
+        {t("resultsCountFor", { count: resultsCount, name: categoryName })}
       </h1>
       <div className="flex items-center gap-2">
         {hasFilters && <MobileFiltersSheet facets={facets} locale={locale} />}

@@ -117,6 +117,8 @@ export default defineConfig({
                 'resources/js/vendor/coupons.js',
                 // Delivery Agent Panel (delivery.noon.loc)
                 'resources/js/delivery/app.js',
+                // In-store cashier panel (pos.noon.loc) — M1-02
+                'resources/js/pos/app.js',
                 'resources/js/marketer/app.js',
                 'resources/js/marketer/reports.js',
                 'resources/js/marketer/promote-wizard.js',

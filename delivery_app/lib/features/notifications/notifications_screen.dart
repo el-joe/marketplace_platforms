@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/d_card.dart';
 import '../../shared/widgets/empty_view.dart';
@@ -15,29 +17,30 @@ class NotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationsAsync = ref.watch(notificationsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(l10n.notificationsTitle),
         actions: [
           TextButton(
             onPressed: () => ref.read(notificationsProvider.notifier).markAllRead(),
-            child: const Text('Mark all read'),
+            child: Text(l10n.markAllRead),
           ),
         ],
       ),
       body: notificationsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load notifications.',
+          message: e is ApiException ? e.message : l10n.notificationsLoadFailed,
           onRetry: () => ref.read(notificationsProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyView(message: 'No notifications yet.', icon: Icons.notifications_none),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyView(message: l10n.noNotifications, icon: Icons.notifications_none),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -53,14 +56,14 @@ class NotificationsScreen extends ConsumerWidget {
                             Container(
                               width: 8,
                               height: 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              decoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
+                              margin: const EdgeInsetsDirectional.only(end: 10),
+                              decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
                             ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(n.title,
+                                Text(n.title ?? l10n.notificationFallback,
                                     style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold)),
                                 if (n.body.isNotEmpty) ...[
                                   const SizedBox(height: 4),

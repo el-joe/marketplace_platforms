@@ -109,7 +109,7 @@
 
             <div class="flex justify-end">
                 <button type="submit" :disabled="!selectedListingId || selectedCelebrities.length === 0"
-                        class="bg-yellow-400 hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed text-gray-900 font-semibold text-sm rounded-lg px-6 py-3">
+                        class="bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg px-6 py-3">
                     {{ __('partner.static_text.vendor_promotion_requests_create.submit_promotion_request') }}
                 </button>
             </div>

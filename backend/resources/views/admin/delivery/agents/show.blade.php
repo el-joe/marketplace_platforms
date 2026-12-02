@@ -116,9 +116,9 @@
                             __('admin.delivery_section.field_emergency_phone')         => $agent->emergency_contact_phone ?? '—',
                             __('admin.delivery_section.field_base_salary')             => $agent->base_salary ? number_format($agent->base_salary, 2) : '—',
                             __('admin.delivery_section.field_per_delivery_fee')        => number_format($agent->per_delivery_fee, 2),
-                            __('admin.delivery_section.field_last_login')              => admin_tz($agent->last_login_at)?->format('d M Y H:i') ?? __('admin.delivery_section.never'),
+                            __('admin.delivery_section.field_last_login')              => admin_tz($agent->last_login_at)?->translatedFormat('d M Y H:i') ?? __('admin.delivery_section.never'),
                             __('admin.delivery_section.field_last_login_ip')           => $agent->last_login_ip ?? '—',
-                            __('admin.delivery_section.field_joined')                  => admin_tz($agent->created_at)?->format('d M Y'),
+                            __('admin.delivery_section.field_joined')                  => admin_tz($agent->created_at)?->translatedFormat('d M Y'),
                         ] as $label => $value)
                             <div>
                                 <dt class="text-xs font-medium text-gray-400 uppercase tracking-wide">{{ $label }}</dt>
@@ -262,7 +262,7 @@
                             <p class="font-medium text-gray-800 text-sm">{{ $doc->label }}</p>
                             @if($doc->expires_at)
                                 <p class="text-xs text-gray-400 mt-0.5">
-                                    {{ __('admin.delivery_section.expires_label', ['date' => admin_tz($doc->expires_at)?->format('d M Y')]) }}
+                                    {{ __('admin.delivery_section.expires_label', ['date' => admin_tz($doc->expires_at)?->translatedFormat('d M Y')]) }}
                                     @if($doc->isExpired())
                                         <span class="text-red-500">{{ __('admin.delivery_section.expired_badge') }}</span>
                                     @endif
@@ -294,7 +294,7 @@
 
                     @if($doc->verified_at)
                         <p class="text-xs text-gray-400 mt-2">
-                            {{ __('admin.delivery_section.verified_on', ['date' => admin_tz($doc->verified_at)?->format('d M Y')]) }}
+                            {{ __('admin.delivery_section.verified_on', ['date' => admin_tz($doc->verified_at)?->translatedFormat('d M Y')]) }}
                         </p>
                     @endif
                 </div>
@@ -328,7 +328,7 @@
                             $shiftColors = ['scheduled'=>'gray','active'=>'primary','completed'=>'success','no_show'=>'warning','cancelled'=>'danger'];
                         @endphp
                         <tr>
-                            <td class="py-2">{{ admin_tz($shift->shift_date)?->format('d M Y') }}</td>
+                            <td class="py-2">{{ admin_tz($shift->shift_date)?->translatedFormat('d M Y') }}</td>
                             <td class="py-2">{{ $shift->zone?->name ?? '—' }}</td>
                             <td class="py-2 text-xs">{{ $shift->scheduled_start }} – {{ $shift->scheduled_end }}</td>
                             <td class="py-2 text-xs">

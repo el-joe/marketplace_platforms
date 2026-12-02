@@ -422,9 +422,10 @@ class CountryContractAdminAndPortalTest extends TestCase
         $this->assertSame($omanAgreement->id, $contract->contract_template_id);
         $this->assertSame($oman->id, $contract->country_id);
 
-        $page = $this->get(route('portal.register'))->assertOk();
-        $page->assertSee("agreementId === '{$uaeAgreement->id}'", false)
-            ->assertSee("agreementId === '{$omanAgreement->id}'", false)
+        // The signing step only carries the agreement of the country saved in step 1 (M2-30b).
+        $page = $this->withSession($this->registrationSession($oman))->get(route('portal.register'))->assertOk();
+        $page->assertSee("agreementId === '{$omanAgreement->id}'", false)
+            ->assertDontSee("agreementId === '{$uaeAgreement->id}'", false)
             ->assertSee($oman->id, false);
     }
 

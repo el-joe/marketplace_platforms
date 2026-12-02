@@ -40,6 +40,7 @@ class Product extends Model
         'is_age_restricted',
         'min_age',
         'is_hazardous',
+        'is_cod_only',
         'contract_requirement',
         'contract_template_id',
         'has_variants',
@@ -64,6 +65,7 @@ class Product extends Model
         'requires_brand_auth' => 'boolean',
         'is_age_restricted' => 'boolean',
         'is_hazardous' => 'boolean',
+        'is_cod_only' => 'boolean',
         'has_variants' => 'boolean',
         'has_custom_attributes' => 'boolean',
         'min_age' => 'integer',
@@ -127,6 +129,12 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /** M1-09 search vector (one per embedding model; see ProductEmbeddingService). */
+    public function aiEmbedding(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(ProductEmbedding::class);
     }
 
     public function brand(): BelongsTo

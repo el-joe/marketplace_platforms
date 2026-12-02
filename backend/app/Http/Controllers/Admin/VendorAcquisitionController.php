@@ -242,7 +242,7 @@ class VendorAcquisitionController extends Controller
                 'vendor' => $commission->vendor?->store_name,
                 'rate' => $commission->commission_rate,
                 'total_earned' => $commission->total_earned,
-                'expires_on' => admin_tz($commission->valid_until)?->format('d M Y'),
+                'expires_on' => admin_tz($commission->valid_until)?->translatedFormat('d M Y'),
             ];
         });
     }

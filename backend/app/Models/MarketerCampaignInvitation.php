@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\DecimalMoney;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,6 +61,23 @@ class MarketerCampaignInvitation extends Model
         'influencer_fixed_paid_at' => 'datetime',
         'influencer_fixed_released_at' => 'datetime',
     ];
+
+    /**
+     * The storefront referral URL of a code, always built from the configured storefront URL (FRONTEND_URL).
+     */
+    public static function referralUrlFor(string $referralCode): string
+    {
+        return rtrim((string) config('app.frontend_url'), '/').'/r/'.$referralCode;
+    }
+
+    /**
+     * The referral link is derived from the code and the current storefront URL, so links stored while another host
+     * was configured never leak to marketers.
+     */
+    protected function referralLink(): Attribute
+    {
+        return Attribute::get(fn (?string $value) => $this->referral_code ? self::referralUrlFor($this->referral_code) : $value);
+    }
 
     public function campaign(): BelongsTo
     {

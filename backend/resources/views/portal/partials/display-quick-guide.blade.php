@@ -70,7 +70,7 @@
                     </svg>
                 </button>
                 <div class="flex-1 h-1 rounded-full bg-white/30 overflow-hidden">
-                    <div class="h-full bg-[#0F807E]" :style="`width: ${progress}%`"></div>
+                    <div class="h-full bg-primary-600" :style="`width: ${progress}%`"></div>
                 </div>
             </div>
         </div>

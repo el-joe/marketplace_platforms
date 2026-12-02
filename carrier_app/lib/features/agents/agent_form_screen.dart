@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/agent.dart';
 import '../../shared/models/zone.dart';
@@ -73,6 +75,7 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = context.l10n;
     setState(() {
       _loading = true;
       _fieldErrors = null;
@@ -114,7 +117,7 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
         _generalError = e.errors == null ? e.message : null;
       });
     } catch (_) {
-      setState(() => _generalError = 'Failed to save agent.');
+      setState(() => _generalError = l10n.agentSaveFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -124,13 +127,14 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
   Widget build(BuildContext context) {
     final zonesAsync = ref.watch(zonesProvider);
     final agentAsync = widget.isEdit ? ref.watch(agentDetailProvider(widget.agentId!)) : null;
+    final l10n = context.l10n;
 
     if (widget.isEdit) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit Agent')),
+        appBar: AppBar(title: Text(l10n.editAgent)),
         body: agentAsync!.when(
           loading: () => const LoadingView(),
-          error: (e, _) => ErrorView(message: e is ApiException ? e.message : 'Failed to load agent.'),
+          error: (e, _) => ErrorView(message: e is ApiException ? e.message : l10n.agentLoadFailed),
           data: (agent) {
             _prefill(agent);
             return _buildForm(context, zonesAsync, showEmailPassword: false);
@@ -140,12 +144,13 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New Agent')),
+      appBar: AppBar(title: Text(l10n.newAgent)),
       body: _buildForm(context, zonesAsync, showEmailPassword: true),
     );
   }
 
   Widget _buildForm(BuildContext context, AsyncValue<List<Zone>> zonesAsync, {required bool showEmailPassword}) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Form(
@@ -155,24 +160,24 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: InputDecoration(labelText: 'Name', errorText: _fieldErrors?['name']?.first?.toString()),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              decoration: InputDecoration(labelText: l10n.name, errorText: _fieldErrors?['name']?.first?.toString()),
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
             ),
             const SizedBox(height: 12),
             if (showEmailPassword) ...[
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(labelText: 'Email', errorText: _fieldErrors?['email']?.first?.toString()),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                decoration: InputDecoration(labelText: l10n.email, errorText: _fieldErrors?['email']?.first?.toString()),
+                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
               ),
               const SizedBox(height: 12),
             ],
             TextFormField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: 'Phone', errorText: _fieldErrors?['phone']?.first?.toString()),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              decoration: InputDecoration(labelText: l10n.phone, errorText: _fieldErrors?['phone']?.first?.toString()),
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
             ),
             const SizedBox(height: 12),
             if (showEmailPassword) ...[
@@ -180,31 +185,31 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
                 controller: _passwordController,
                 obscureText: true,
                 decoration:
-                    InputDecoration(labelText: 'Password', errorText: _fieldErrors?['password']?.first?.toString()),
-                validator: (v) => (v == null || v.length < 8) ? 'Min 8 characters' : null,
+                    InputDecoration(labelText: l10n.password, errorText: _fieldErrors?['password']?.first?.toString()),
+                validator: (v) => (v == null || v.length < 8) ? l10n.minChars8 : null,
               ),
               const SizedBox(height: 12),
             ] else ...[
               TextFormField(
                 controller: _passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'New password (optional)'),
-                validator: (v) => (v != null && v.isNotEmpty && v.length < 8) ? 'Min 8 characters' : null,
+                decoration: InputDecoration(labelText: l10n.newPasswordOptional),
+                validator: (v) => (v != null && v.isNotEmpty && v.length < 8) ? l10n.minChars8 : null,
               ),
               const SizedBox(height: 12),
             ],
             DropdownButtonFormField<String>(
               initialValue: _vehicleType,
-              decoration: const InputDecoration(labelText: 'Vehicle type'),
+              decoration: InputDecoration(labelText: l10n.vehicleType),
               items: _vehicleTypes
-                  .map((v) => DropdownMenuItem(value: v, child: Text(v[0].toUpperCase() + v.substring(1))))
+                  .map((v) => DropdownMenuItem(value: v, child: Text(vehicleLabel(l10n, v))))
                   .toList(),
               onChanged: (v) => setState(() => _vehicleType = v ?? _vehicleType),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _licensePlateController,
-              decoration: const InputDecoration(labelText: 'Vehicle plate (optional)'),
+              decoration: InputDecoration(labelText: l10n.vehiclePlateOptional),
             ),
             if (showEmailPassword) ...[
               const SizedBox(height: 12),
@@ -213,9 +218,9 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
                 error: (_, __) => const SizedBox.shrink(),
                 data: (zones) => DropdownButtonFormField<int?>(
                   initialValue: _zoneId,
-                  decoration: const InputDecoration(labelText: 'Zone (optional)'),
+                  decoration: InputDecoration(labelText: l10n.zoneOptional),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Unassigned')),
+                    DropdownMenuItem(value: null, child: Text(l10n.unassigned)),
                     ...zones.map((z) => DropdownMenuItem(value: z.id, child: Text(z.name))),
                   ],
                   onChanged: (v) => setState(() => _zoneId = v),
@@ -226,17 +231,17 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _nationalIdController,
-                decoration: const InputDecoration(labelText: 'National ID (optional)'),
+                decoration: InputDecoration(labelText: l10n.nationalIdOptional),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _emergencyNameController,
-                decoration: const InputDecoration(labelText: 'Emergency contact name (optional)'),
+                decoration: InputDecoration(labelText: l10n.emergencyNameOptional),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _emergencyPhoneController,
-                decoration: const InputDecoration(labelText: 'Emergency contact phone (optional)'),
+                decoration: InputDecoration(labelText: l10n.emergencyPhoneOptional),
               ),
             ],
             if (_generalError != null) ...[
@@ -244,7 +249,7 @@ class _AgentFormScreenState extends ConsumerState<AgentFormScreen> {
               Text(_generalError!, style: const TextStyle(color: AppTheme.danger)),
             ],
             const SizedBox(height: 24),
-            PrimaryButton(label: widget.isEdit ? 'Save Changes' : 'Create Agent', onPressed: _submit, loading: _loading),
+            PrimaryButton(label: widget.isEdit ? l10n.saveChanges : l10n.createAgent, onPressed: _submit, loading: _loading),
           ],
         ),
       ),

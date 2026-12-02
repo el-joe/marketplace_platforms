@@ -121,13 +121,13 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 border-b border-gray-100">
                     <tr class="text-xs text-gray-500 uppercase">
-                        <th class="text-right py-3 px-5 font-medium">{{ __('partner.returns.return_number') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('partner.returns.order_number') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('partner.returns.customer') }}</th>
+                        <th class="text-start py-3 px-5 font-medium">{{ __('partner.returns.return_number') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('partner.returns.order_number') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('partner.returns.customer') }}</th>
                         <th class="text-center py-3 px-4 font-medium">{{ __('partner.returns.reason_header') }}</th>
                         <th class="text-center py-3 px-4 font-medium">{{ __('partner.returns.type_header') }}</th>
                         <th class="text-center py-3 px-4 font-medium">{{ __('common.status') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('common.date') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('common.date') }}</th>
                         <th class="py-3 px-4"></th>
                     </tr>
                 </thead>

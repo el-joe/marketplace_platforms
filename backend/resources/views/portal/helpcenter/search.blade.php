@@ -18,7 +18,7 @@
         @if($articles->isNotEmpty())
             <section class="flex flex-col rounded-[10px] border border-solid border-[#e6e6e6] bg-white p-2 sm:p-3">
                 @foreach($articles as $article)
-                    <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-3 no-underline transition ease-linear hover:bg-[#0F807E]/5"
+                    <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-3 no-underline transition ease-linear hover:bg-primary-600/5"
                        href="{{ route('portal.helpcenter.article.show', ['country' => $country, 'article' => $article->slug]) }}">
                         <div>
                             <span class="m-0 text-base text-black group-hover/article:text-[#0B6866] font-medium">{{ $article->localizedTitle() }}</span>

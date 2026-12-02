@@ -12,6 +12,7 @@ use App\Models\Country;
 use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Models\OpenMarketListingPrice;
+use App\Services\Marketer\MarketerScopeService;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,6 +69,11 @@ class ClassifiedListingController extends Controller
     {
         $marketer = $this->marketer();
         [$data, $price] = $this->validated($request);
+
+        // M2-29: the marketer's job sections must cover the classified section.
+        if (! app(MarketerScopeService::class)->allows($marketer, 'classified', $data['classified_category_id'] ?? null)) {
+            return back()->withErrors(['classified_category_id' => __('marketer_jobs.errors.out_of_scope')])->withInput();
+        }
 
         $country = Country::findOrFail($data['country_id']);
 

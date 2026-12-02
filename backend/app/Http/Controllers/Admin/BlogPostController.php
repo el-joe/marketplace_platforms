@@ -9,6 +9,7 @@ use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\Country;
 use App\Models\File;
+use App\Services\Media\ImageOptimizer;
 use App\Support\HtmlSanitizer;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
@@ -121,9 +122,9 @@ class BlogPostController extends Controller
             $statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium '.$sc['bg'].' '.$sc['text'].'">'.$sc['label'].'</span>';
 
             $dateHtml = $row->status === BlogPostStatus::Scheduled && $row->scheduled_for
-                ? '<div class="text-xs text-blue-600">'.$row->scheduled_for->format('d M Y H:i').'</div><div class="text-xs text-gray-400">Scheduled</div>'
+                ? '<div class="text-xs text-blue-600">'.$row->scheduled_for->translatedFormat('d M Y H:i').'</div><div class="text-xs text-gray-400">Scheduled</div>'
                 : ($row->published_at
-                    ? '<div class="text-xs text-gray-700">'.admin_tz($row->published_at)?->format('d M Y').'</div>'
+                    ? '<div class="text-xs text-gray-700">'.admin_tz($row->published_at)?->translatedFormat('d M Y').'</div>'
                     : '<span class="text-gray-300 text-xs">—</span>');
 
             $featuredStar = $row->is_featured
@@ -413,13 +414,14 @@ class BlogPostController extends Controller
             $post->category?->name_en,
             $post->published_at ? 'Yes' : 'No',
             (int) $post->views_count,
-            optional($post->published_at ?? $post->created_at)->format('d M Y H:i'),
+            optional($post->published_at ?? $post->created_at)->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('blog_posts', $headers, $rows),
             'csv' => $this->exportCsv('blog_posts', $headers, $rows),
             'word' => $this->exportWord('blog_posts', 'Blog Posts', $rows),
+            'pdf' => $this->exportPdf('blog_posts', 'Blog Posts', $rows, $headers ?? []),
             default => abort(400, __('admin.common.invalid_export_format')),
         };
     }
@@ -535,7 +537,12 @@ class BlogPostController extends Controller
 
         $file = $request->file($field);
 
-        return $file->store('blog/images', 'public');
+        // Social crawlers (Facebook, WhatsApp, X, LinkedIn) cannot render AVIF og:images, so those stay as uploaded.
+        if ($field === 'og_image') {
+            return $file->store('blog/images', 'public');
+        }
+
+        return app(ImageOptimizer::class)->storeUpload($file, 'blog/images', 'content')->path;
     }
 
     private function computeReadingTime(string $body): int

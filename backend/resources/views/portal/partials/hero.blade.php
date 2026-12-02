@@ -56,7 +56,7 @@
                     </h1>
                     @php($heroCta = portal_link('home', 'hero', 'cta_button', 'Sign Up Now', 'سجل الآن', route('portal.register')))
                     <a href="{{ $heroCta['url'] }}"
-                        class="group inline-flex items-center justify-center gap-3 mt-6 bg-[#0F807E] hover:opacity-90 text-white
+                        class="group inline-flex items-center justify-center gap-3 mt-6 bg-primary-600 hover:opacity-90 text-white
                               font-bold text-base min-w-[260px] py-[10px] rounded-full transition-all duration-300 capitalize">
                         <span>{{ $heroCta['label'] }}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"

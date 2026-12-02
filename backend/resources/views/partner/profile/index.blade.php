@@ -281,7 +281,7 @@ $businessTypeLabels = [
                                 </div>
                                 <div class="mt-4 flex justify-end">
                                     <button type="submit" id="btn-submit-change-request-store"
-                                        class="inline-flex items-center gap-2 rounded-lg bg-yellow-600 px-5 py-2 text-sm font-semibold text-white hover:bg-yellow-700">
+                                        class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700">
                                         {{ __('partner.profile.submit_change_request') }}
                                     </button>
                                 </div>

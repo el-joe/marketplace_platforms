@@ -147,7 +147,7 @@
             @switch($country->visibilityStatus())
                 @case(\App\Models\Country::STATUS_LIVE)
                     <x-badge color="success">{{ __('admin.geography.status_live') }}</x-badge>
-                    <span class="text-gray-400">{{ __('admin.geography.since') }} {{ admin_tz($country->launched_at)?->format('d M Y') ?? '—' }}</span>
+                    <span class="text-gray-400">{{ __('admin.geography.since') }} {{ admin_tz($country->launched_at)?->translatedFormat('d M Y') ?? '—' }}</span>
                     @break
                 @case(\App\Models\Country::STATUS_HIDDEN)
                     <x-badge color="warning">{{ __('admin.geography.status_hidden') }}</x-badge>

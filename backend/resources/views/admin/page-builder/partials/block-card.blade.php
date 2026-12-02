@@ -2,6 +2,8 @@
     /** @var \App\Models\PageBlock $block */
     $icon = optional($block->blockType)->icon ?? 'cube';
     $label = localized($block->blockType, 'label') ?: $block->block_type;
+    // X-03: content filled in only one language
+    $missingLocales = app(\App\Services\PageBuilder\BlockLocaleAudit::class)->missing($block);
 @endphp
 
 <div class="block-card group" data-block-id="{{ $block->id }}" data-block-type="{{ $block->block_type }}">
@@ -22,6 +24,11 @@
     </div>
 
     <div class="flex items-center gap-1.5">
+        @foreach(['en', 'ar'] as $missingLocale)
+            @if($missingLocales[$missingLocale])
+                <x-badge color="danger" size="sm" title="{{ __('admin.page_builder.locale_missing_hint') }}">{{ __('admin.page_builder.locale_missing_'.$missingLocale) }}</x-badge>
+            @endif
+        @endforeach
         @if(! $block->is_visible)
             <x-badge color="gray" size="sm">{{ __('admin.page_builder.hidden') }}</x-badge>
         @endif

@@ -28,6 +28,19 @@
 @section('page-title', __('marketer.listing_ui.details_title'))
 
 @section('content')
+@if($errors->has('price') || $errors->has('fbn_below_min_accepted') || $errors->has('status'))
+    {{-- M2-07: FBN minimum price messages from the inline price / status forms --}}
+    <div class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg text-sm">{{ $errors->first('price') ?: ($errors->first('fbn_below_min_accepted') ?: $errors->first('status')) }}</div>
+@endif
+
+    {{-- Promotions engine: lock banner (M2-15), Nawy promotions opt-in (M2-12), quantity offers (M2-03) --}}
+    @if(($listing->listing_category?->value ?? $listing->listing_category) === 'product')
+        @include('shared.promotions.listing-card', [
+            'promoListing' => $listing,
+            'consentUrl' => route('marketer.listings.promo-consent.update', $listing),
+            'offersUrl' => route('marketer.listings.quantity-offers.update', $listing),
+        ])
+    @endif
 
     {{-- Back link --}}
     <div class="mb-4">
@@ -110,7 +123,7 @@
                     <div>
                         <span class="text-xs text-gray-400 block mb-0.5">{{ __('marketer.static_text.marketer_listings_show.price') }}</span>
                         <span class="font-bold text-gray-900 text-lg">{{ number_format($listing->price, 2) }}</span>
-                        <span class="text-xs text-gray-500 mr-1">{{ $listing->currency }}</span>
+                        <span class="text-xs text-gray-500 me-1">{{ $listing->currency }}</span>
                     </div>
                     @if($listing->compare_at_price)
                         <div>
@@ -237,11 +250,11 @@
                         <table class="w-full text-xs">
                             <thead>
                                 <tr class="text-gray-400 border-b border-gray-50">
-                                    <th class="text-right py-2 font-medium">{{ __('marketer.static_text.marketer_listings_show.type') }}</th>
+                                    <th class="text-start py-2 font-medium">{{ __('marketer.static_text.marketer_listings_show.type') }}</th>
                                     <th class="py-2 text-center font-medium">{{ __('marketer.static_text.marketer_listings_show.quantity') }}</th>
                                     <th class="py-2 text-center font-medium">{{ __('marketer.static_text.marketer_listings_show.after') }}</th>
-                                    <th class="text-right py-2 font-medium">{{ __('marketer.static_text.marketer_listings_show.reason') }}</th>
-                                    <th class="text-right py-2 font-medium">{{ __('marketer.static_text.marketer_listings_show.date') }}</th>
+                                    <th class="text-start py-2 font-medium">{{ __('marketer.static_text.marketer_listings_show.reason') }}</th>
+                                    <th class="text-start py-2 font-medium">{{ __('marketer.static_text.marketer_listings_show.date') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-50">

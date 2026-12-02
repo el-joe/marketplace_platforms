@@ -51,12 +51,12 @@
         <table id="transfers-table" class="w-full text-sm" style="width:100%">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-500">
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('partner.warehouses.transfer_number') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('partner.warehouses.from') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('partner.warehouses.to') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('common.status') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('common.date') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide"></th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.warehouses.transfer_number') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.warehouses.from') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.warehouses.to') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.date') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100"></tbody>

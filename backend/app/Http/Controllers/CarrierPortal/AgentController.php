@@ -50,8 +50,8 @@ class AgentController extends Controller
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('email', 'like', '%' . $search . '%');
+                $q->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
             });
         }
 
@@ -81,6 +81,7 @@ class AgentController extends Controller
             'excel' => $this->exportExcel('carrier-agents', $headers, $rows),
             'csv' => $this->exportCsv('carrier-agents', $headers, $rows),
             'word' => $this->exportWord('carrier-agents', 'Carrier Agents', $rows),
+            'pdf' => $this->exportPdf('carrier-agents', 'Carrier Agents', $rows, $headers ?? []),
             default => abort(400, __('carrier.errors.invalid_export_format')),
         };
     }
@@ -90,7 +91,7 @@ class AgentController extends Controller
         $this->requirePermission('manage_agents');
 
         $supervisor = auth('shipping_supervisor')->user();
-        $countryId  = $supervisor->country_id ?? $supervisor->company?->country_id;
+        $countryId = $supervisor->country_id ?? $supervisor->company?->country_id;
 
         $zones = DeliveryZone::where('is_active', true)
             ->when($countryId, fn ($q) => $q->where('country_id', $countryId))
@@ -106,19 +107,19 @@ class AgentController extends Controller
         $this->requirePermission('manage_agents');
 
         $data = $request->validate([
-            'name'         => ['required', 'string', 'max:255'],
-            'email'        => ['required', 'email', 'unique:delivery_agents,email'],
-            'phone'        => ['required', 'string', 'max:30', 'unique:delivery_agents,phone'],
-            'password'     => ['required', 'string', 'min:8', 'confirmed'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:delivery_agents,email'],
+            'phone' => ['required', 'string', 'max:30', 'unique:delivery_agents,phone'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'vehicle_type' => ['required', 'in:motorcycle,car,van,bicycle'],
-            'national_id'  => ['nullable', 'string', 'max:50'],
-            'zone_id'      => ['nullable', 'exists:delivery_zones,id'],
+            'national_id' => ['nullable', 'string', 'max:50'],
+            'zone_id' => ['nullable', 'exists:delivery_zones,id'],
         ]);
 
         $supervisor = auth('shipping_supervisor')->user();
         $supervisorCountry = $supervisor->country_id ?? $supervisor->company?->country_id;
 
-        if (!empty($data['zone_id'])) {
+        if (! empty($data['zone_id'])) {
             $zone = DeliveryZone::find($data['zone_id']);
 
             if ($supervisorCountry && $zone->country_id !== $supervisorCountry) {
@@ -132,11 +133,11 @@ class AgentController extends Controller
 
         DeliveryAgent::create([
             ...$data,
-            'country_id'             => $supervisorCountry,
-            'agent_type'             => 'third_party',
-            'shipping_company_id'    => $supervisor->shipping_company_id,
+            'country_id' => $supervisorCountry,
+            'agent_type' => 'third_party',
+            'shipping_company_id' => $supervisor->shipping_company_id,
             'added_by_supervisor_id' => $supervisor->id,
-            'status'                 => DeliveryAgentStatus::Active,
+            'status' => DeliveryAgentStatus::Active,
         ]);
 
         return redirect()->route('carrier.agents.index')
@@ -151,7 +152,7 @@ class AgentController extends Controller
         $agent->load('zone', 'documents');
 
         $supervisor = auth('shipping_supervisor')->user();
-        $countryId  = $supervisor->country_id ?? $supervisor->company?->country_id;
+        $countryId = $supervisor->country_id ?? $supervisor->company?->country_id;
 
         $zones = DeliveryZone::where('is_active', true)
             ->when($countryId, fn ($q) => $q->where('country_id', $countryId))
@@ -169,28 +170,28 @@ class AgentController extends Controller
         $agent = $this->agentForCurrentCompany($id);
 
         $data = $request->validate([
-            'name'                    => ['required', 'string', 'max:255'],
-            'phone'                   => ['required', 'string', 'max:30',
-                                          'unique:delivery_agents,phone,' . $agent->id],
-            'vehicle_type'            => ['required', 'in:motorcycle,car,van,bicycle'],
-            'national_id'             => ['nullable', 'string', 'max:50'],
-            'vehicle_plate'           => ['nullable', 'string', 'max:20'],
-            'emergency_contact_name'  => ['nullable', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:30',
+                'unique:delivery_agents,phone,'.$agent->id],
+            'vehicle_type' => ['required', 'in:motorcycle,car,van,bicycle'],
+            'national_id' => ['nullable', 'string', 'max:50'],
+            'vehicle_plate' => ['nullable', 'string', 'max:20'],
+            'emergency_contact_name' => ['nullable', 'string', 'max:255'],
             'emergency_contact_phone' => ['nullable', 'string', 'max:30'],
-            'password'                => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
         $updateData = [
-            'name'                    => $data['name'],
-            'phone'                   => $data['phone'],
-            'vehicle_type'            => $data['vehicle_type'],
-            'national_id'             => $data['national_id'] ?? null,
-            'vehicle_plate'           => $data['vehicle_plate'] ?? null,
-            'emergency_contact_name'  => $data['emergency_contact_name'] ?? null,
+            'name' => $data['name'],
+            'phone' => $data['phone'],
+            'vehicle_type' => $data['vehicle_type'],
+            'national_id' => $data['national_id'] ?? null,
+            'vehicle_plate' => $data['vehicle_plate'] ?? null,
+            'emergency_contact_name' => $data['emergency_contact_name'] ?? null,
             'emergency_contact_phone' => $data['emergency_contact_phone'] ?? null,
         ];
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $updateData['password'] = $data['password'];
         }
 

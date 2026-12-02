@@ -63,7 +63,7 @@ export default function CouponDetailsModal({ trigger, coupon }: Props) {
         </DialogHeader>
         <div className="max-h-140 overflow-auto">
           <ul className="flex flex-col gap-3">
-            {coupon.terms[locale].map((t, i) => (
+            {(coupon.terms?.[locale] ?? coupon.terms?.en ?? coupon.terms?.ar ?? []).map((t, i) => (
               <li key={i} className="flex gap-2 items-center">
                 <CheckIcon
                   className="text-green"

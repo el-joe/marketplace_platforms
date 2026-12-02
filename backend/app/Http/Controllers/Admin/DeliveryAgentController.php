@@ -126,6 +126,7 @@ class DeliveryAgentController extends Controller
             'excel' => $this->exportExcel('delivery-agents', $headers, $rows),
             'csv' => $this->exportCsv('delivery-agents', $headers, $rows),
             'word' => $this->exportWord('delivery-agents', 'Delivery Agents', $rows),
+            'pdf' => $this->exportPdf('delivery-agents', 'Delivery Agents', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -164,7 +165,7 @@ class DeliveryAgentController extends Controller
                 'rating_avg' => $agent->rating_avg ? number_format((float) $agent->rating_avg, 1) : '—',
                 'total_deliveries' => (int) $agent->total_deliveries,
                 'is_available' => (bool) $agent->is_available,
-                'last_login_at' => admin_tz($agent->last_login_at)?->format('d M Y H:i') ?? '—',
+                'last_login_at' => admin_tz($agent->last_login_at)?->translatedFormat('d M Y H:i') ?? '—',
                 'country_id' => $agent->country_id,
                 'zone_id' => $agent->zone_id,
                 'national_id' => $agent->national_id,
@@ -388,9 +389,9 @@ class DeliveryAgentController extends Controller
                 'sub_order_number' => $row->sub_order_number ?? '—',
                 'status' => $row->status,
                 'assigned_at' => $row->assigned_at
-                    ? admin_tz(Carbon::parse($row->assigned_at))->format('d M Y H:i') : '—',
+                    ? admin_tz(Carbon::parse($row->assigned_at))->translatedFormat('d M Y H:i') : '—',
                 'delivered_at' => $row->delivered_at
-                    ? admin_tz(Carbon::parse($row->delivered_at))->format('d M Y H:i') : '—',
+                    ? admin_tz(Carbon::parse($row->delivered_at))->translatedFormat('d M Y H:i') : '—',
                 'duration_minutes' => $duration,
                 'customer_rating' => $row->customer_rating,
                 'failure_reason' => $row->failure_reason,

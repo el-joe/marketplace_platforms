@@ -7,6 +7,7 @@ use App\Support\Money;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 /**
  * WS12 #24: per-country discount on the platform commission of a vendor's item when the customer arrived through
@@ -40,7 +41,7 @@ class ProductLinkCommissionRule extends Model
     public const MAX_WINDOW_DAYS = 90;
 
     protected $fillable = [
-        'country_id', 'fulfillment_models', 'discount_type', 'discount_percent', 'discount_fixed',
+        'country_id', 'category_type', 'category_id', 'fulfillment_models', 'discount_type', 'discount_percent', 'discount_fixed',
         'attribution_window_days', 'is_active', 'updated_by_admin_id',
     ];
 
@@ -52,9 +53,47 @@ class ProductLinkCommissionRule extends Model
         'is_active' => 'boolean',
     ];
 
+    public const CATEGORY_PRODUCT = 'product';
+
+    public const CATEGORY_CLASSIFIED = 'classified';
+
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    /** The section (product category or classified category) of a section rule; null for the country default. */
+    public function section(): ?Model
+    {
+        if (! $this->category_id) {
+            return null;
+        }
+
+        return $this->category_type === self::CATEGORY_CLASSIFIED
+            ? ClassifiedCategory::find($this->category_id)
+            : Category::find($this->category_id);
+    }
+
+    /**
+     * M2-22: the rule for one item: the nearest section (the item's category, then its ancestors) with an active
+     * rule covering the sale model, else the country default (category_id NULL). Rules are passed in so a cart
+     * loads them once.
+     *
+     * @param  Collection<int, self>  $rules  active rules of one country and category type
+     * @param  list<string>  $chain  category id then its ancestors
+     */
+    public static function resolveFrom(Collection $rules, array $chain, ?string $fulfillmentModel): ?self
+    {
+        $covers = fn (self $r) => $fulfillmentModel === null || $r->appliesTo($fulfillmentModel);
+
+        foreach ($chain as $categoryId) {
+            $match = $rules->first(fn (self $r) => $r->category_id === $categoryId && $covers($r));
+            if ($match) {
+                return $match;
+            }
+        }
+
+        return $rules->first(fn (self $r) => $r->category_id === null && $covers($r));
     }
 
     public function appliesTo(string $fulfillmentModel): bool
@@ -90,10 +129,13 @@ class ProductLinkCommissionRule extends Model
         ]);
     }
 
-    /** @return array{discount_type: string, discount_percent: float, discount_fixed: float, attribution_window_days: int} */
+    /** @return array{rule_id: string, category_type: string, category_id: ?string, discount_type: string, discount_percent: float, discount_fixed: float, attribution_window_days: int} */
     public function snapshot(): array
     {
         return [
+            'rule_id' => (string) $this->id,
+            'category_type' => (string) ($this->category_type ?: self::CATEGORY_PRODUCT),
+            'category_id' => $this->category_id,
             'discount_type' => $this->discount_type,
             'discount_percent' => (float) $this->discount_percent,
             'discount_fixed' => (float) $this->discount_fixed,

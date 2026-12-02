@@ -7,7 +7,7 @@
 @endpush
 
 @section('content')
-    <form id="brand-form" method="POST" action="{{ route('admin.brands.store') }}" novalidate>
+    <form id="brand-form" method="POST" action="{{ route('admin.brands.store') }}" enctype="multipart/form-data" novalidate>
         @csrf
         @include('admin.brands._form', ['mode' => 'create'])
     </form>

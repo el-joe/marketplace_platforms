@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/i18n/locale_controller.dart';
 
 /// Shown instead of a blank screen whenever a list/detail has no data.
 class EmptyState extends StatelessWidget {
@@ -32,7 +33,7 @@ class EmptyState extends StatelessWidget {
 class RefreshableList extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final bool isEmpty;
-  final String emptyMessage;
+  final String? emptyMessage;
   final IconData emptyIcon;
   final Widget child;
 
@@ -41,7 +42,7 @@ class RefreshableList extends StatelessWidget {
     required this.onRefresh,
     required this.isEmpty,
     required this.child,
-    this.emptyMessage = 'Nothing here yet.',
+    this.emptyMessage,
     this.emptyIcon = Icons.inbox_outlined,
   });
 
@@ -53,7 +54,7 @@ class RefreshableList extends StatelessWidget {
           ? ListView(
               children: [
                 const SizedBox(height: 120),
-                EmptyState(message: emptyMessage, icon: emptyIcon),
+                EmptyState(message: emptyMessage ?? context.l10n.nothingHere, icon: emptyIcon),
               ],
             )
           : child,

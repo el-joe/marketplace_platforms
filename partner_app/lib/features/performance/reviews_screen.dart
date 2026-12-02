@@ -9,6 +9,7 @@ import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import 'performance_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class ReviewsScreen extends ConsumerWidget {
   const ReviewsScreen({super.key});
@@ -18,19 +19,19 @@ class ReviewsScreen extends ConsumerWidget {
     final reviewsAsync = ref.watch(reviewsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Reviews')),
+      appBar: AppBar(title: Text(context.l10n.reviews)),
       body: reviewsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load reviews.',
+          message: e is ApiException ? e.message : context.l10n.reviewsLoadFailed,
           onRetry: () => ref.invalidate(reviewsProvider),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(reviewsProvider),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No reviews yet.', icon: Icons.reviews_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noReviews, icon: Icons.reviews_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -47,7 +48,7 @@ class ReviewsScreen extends ConsumerWidget {
                             children: [
                               ...List.generate(
                                 5,
-                                (i) => Icon(i < rating ? Icons.star : Icons.star_border, size: 16, color: AppTheme.primary),
+                                (i) => Icon(i < rating ? Icons.star : Icons.star_border, size: 16, color: AppTheme.rating),
                               ),
                               const Spacer(),
                               Text(DateFormatter.relative(DateFormatter.parse(r['created_at'] as String?)),

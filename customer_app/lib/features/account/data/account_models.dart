@@ -26,6 +26,7 @@ class Profile {
     this.emailVerified = false,
     this.phoneVerified = false,
     this.memberSince,
+    this.avatarUrl,
   });
 
   final String id;
@@ -45,8 +46,12 @@ class Profile {
   final bool phoneVerified;
   final DateTime? memberSince;
 
+  /// Profile photo (`avatar_url`, set via `POST /profile/avatar`).
+  final String? avatarUrl;
+
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
     id: asString(j['id']) ?? '',
+    avatarUrl: asString(j['avatar_url']),
     name: asString(j['name']) ?? '',
     email: asString(j['email']),
     phone: asString(j['phone']),
@@ -613,17 +618,26 @@ class AppNotification {
 }
 
 class NotificationPrefs {
-  const NotificationPrefs({this.email = true, this.sms = true, this.whatsapp = true, this.locale});
+  const NotificationPrefs({this.email = true, this.sms = true, this.whatsapp = true, this.push = true, this.locale});
   final bool email;
   final bool sms;
   final bool whatsapp;
+
+  /// `push_notifications`: off = the server sends no push to this account.
+  final bool push;
   final String? locale;
 
-  NotificationPrefs copyWith({bool? email, bool? sms, bool? whatsapp}) =>
-      NotificationPrefs(email: email ?? this.email, sms: sms ?? this.sms, whatsapp: whatsapp ?? this.whatsapp, locale: locale);
+  NotificationPrefs copyWith({bool? email, bool? sms, bool? whatsapp, bool? push}) => NotificationPrefs(
+    email: email ?? this.email,
+    sms: sms ?? this.sms,
+    whatsapp: whatsapp ?? this.whatsapp,
+    push: push ?? this.push,
+    locale: locale,
+  );
 
   Map<String, dynamic> toJson() => {
     'marketing_preferences': {'email': email, 'sms': sms, 'whatsapp': whatsapp},
+    'push_notifications': push,
   };
 
   factory NotificationPrefs.fromJson(Map<String, dynamic> j) {
@@ -632,6 +646,7 @@ class NotificationPrefs {
       email: asBool(m['email'], true),
       sms: asBool(m['sms'], true),
       whatsapp: asBool(m['whatsapp'], true),
+      push: asBool(j['push_notifications'], true),
       locale: asString(j['locale']),
     );
   }

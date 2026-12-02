@@ -19,7 +19,7 @@
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-lg font-semibold text-gray-900">{{ __('partner.static_text.vendor_promotion_requests_index.influencer_promotion_requests') }}</h2>
             <a href="{{ route('partner.promotion-requests.create') }}"
-               class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold text-sm rounded-lg px-4 py-2">
+               class="bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm rounded-lg px-4 py-2">
                 {{ __('partner.static_text.vendor_promotion_requests_index.new_promotion_request') }}
             </a>
         </div>
@@ -28,11 +28,11 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
                     <tr>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_index.listing') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_index.number_of_influencers') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_index.total_fees') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_index.status') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_index.created_at') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_index.listing') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_index.number_of_influencers') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_index.total_fees') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_index.status') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_index.created_at') }}</th>
                         <th class="px-4 py-3"></th>
                     </tr>
                 </thead>

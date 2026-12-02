@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Api\TravelAgencyPortal;
 
-use App\Support\Money;
 use App\Enums\TravelBookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\TravelBooking;
 use App\Models\TravelPackageInquiry;
+use App\Support\ApiLocale;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -36,7 +37,7 @@ class PerformanceController extends Controller
             ->where('travel_packages.travel_agency_id', $agencyId)
             ->whereBetween('travel_bookings.created_at', [$from, $to]);
 
-        $total     = (clone $base)->count();
+        $total = (clone $base)->count();
         $completed = (clone $base)->where('travel_bookings.status', TravelBookingStatus::Completed)->count();
         $cancelled = (clone $base)->where('travel_bookings.status', TravelBookingStatus::Cancelled)->count();
 
@@ -46,8 +47,8 @@ class PerformanceController extends Controller
             ->groupBy('travel_packages.currency')
             ->get()
             ->map(fn ($r) => [
-                'currency'      => $r->currency,
-                'avg_value'     => Money::number(round((float) $r->avg_value, 2)),
+                'currency' => $r->currency,
+                'avg_value' => Money::number(round((float) $r->avg_value, 2)),
                 'total_revenue' => Money::number($r->total_revenue),
             ]);
 
@@ -83,25 +84,27 @@ class PerformanceController extends Controller
             ->get()
             ->map(fn ($r) => [
                 'package_id' => $r->package_id,
-                'title'      => $r->title_ar ?: $r->title_en,
-                'bookings'   => (int) $r->bookings_count,
-                'revenue'    => Money::number($r->revenue),
-                'currency'   => $r->currency,
+                'title' => ApiLocale::pick($r->title_en, $r->title_ar, 'ar'),
+                'title_en' => $r->title_en,
+                'title_ar' => $r->title_ar,
+                'bookings' => (int) $r->bookings_count,
+                'revenue' => Money::number($r->revenue),
+                'currency' => $r->currency,
             ]);
 
         return response()->json([
-            'date_from'            => $from->toDateString(),
-            'date_to'              => $to->toDateString(),
-            'total_bookings'       => $total,
-            'completed_bookings'   => $completed,
-            'cancelled_bookings'   => $cancelled,
-            'cancellation_rate'    => $total > 0 ? round($cancelled / $total * 100, 1) : 0,
-            'avg_booking_value'    => $avgValueByCurrency,
-            'total_inquiries'      => $totalInquiries,
+            'date_from' => $from->toDateString(),
+            'date_to' => $to->toDateString(),
+            'total_bookings' => $total,
+            'completed_bookings' => $completed,
+            'cancelled_bookings' => $cancelled,
+            'cancellation_rate' => $total > 0 ? round($cancelled / $total * 100, 1) : 0,
+            'avg_booking_value' => $avgValueByCurrency,
+            'total_inquiries' => $totalInquiries,
             'avg_response_minutes' => $avgResponseMinutes !== null ? (int) round((float) $avgResponseMinutes) : null,
-            'bookings_over_time'   => $bookingsOverTime,
-            'revenue_over_time'    => $revenueOverTime,
-            'package_performance'  => $packagePerformance,
+            'bookings_over_time' => $bookingsOverTime,
+            'revenue_over_time' => $revenueOverTime,
+            'package_performance' => $packagePerformance,
         ]);
     }
 }

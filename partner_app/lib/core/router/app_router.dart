@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/auth_provider.dart';
 import '../../features/auth/login_screen.dart';
+import '../../features/campaign_proposals/campaign_proposal_detail_screen.dart';
+import '../../features/campaign_proposals/campaign_proposal_form_screen.dart';
+import '../../features/campaign_proposals/campaign_proposals_list_screen.dart';
 import '../../features/classifieds/classified_detail_screen.dart';
 import '../../features/classifieds/classified_inquiries_screen.dart';
 import '../../features/classifieds/classifieds_list_screen.dart';
@@ -115,6 +118,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/classifieds/:id/inquiries',
         builder: (context, state) => ClassifiedInquiriesScreen(id: state.pathParameters['id']!),
+      ),
+
+      // Campaign proposals (M2-18) — `new` before the `:id` wildcard
+      GoRoute(path: '/campaign-proposals', builder: (context, state) => const CampaignProposalsListScreen()),
+      GoRoute(path: '/campaign-proposals/new', builder: (context, state) => const CampaignProposalFormScreen()),
+      GoRoute(
+        path: '/campaign-proposals/:id',
+        builder: (context, state) => CampaignProposalDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/campaign-proposals/:id/edit',
+        builder: (context, state) => CampaignProposalFormScreen(id: state.pathParameters['id']!),
       ),
 
       // Performance

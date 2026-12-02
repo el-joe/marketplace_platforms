@@ -141,12 +141,15 @@ class RegistrationController extends Controller
 
         $this->tracker->stepReached(RegistrationFlow::Vendor, max(1, (int) $currentStep));
 
-        // The Seller Agreement depends on the seller's country (chosen in step 1), so every country's agreement is
-        // prepared here and step 5 shows the one for the selected country. Countries without one are mapped to null.
+        // The Seller Agreement depends on the seller's country (chosen in step 1). Only the agreement of that one
+        // country is ever sent to the browser, so an applicant cannot read other countries' contracts by switching
+        // the country field; when step 1 is saved with another country the wizard reloads to fetch that country's.
+        $agreementCountryId = session('reg_data.step1.country_id') ?: ($savedData['step1']['country_id'] ?? null);
+        $agreementCountries = $countries->where('id', $agreementCountryId)->values();
         $agreementByCountry = [];
         $agreementDocs = [];
 
-        foreach ($countries as $country) {
+        foreach ($agreementCountries as $country) {
             $template = $this->agreements->latestPublished($country->id);
             $agreementByCountry[$country->id] = $template?->id;
 
@@ -161,7 +164,7 @@ class RegistrationController extends Controller
         $categoryContractDocs = [];
 
         if ($classifiedCategory) {
-            foreach ($countries as $country) {
+            foreach ($agreementCountries as $country) {
                 $template = $this->contracts->templateFor($classifiedCategory, $country);
                 $categoryContractByCountry[$country->id] = $template?->id;
 
@@ -175,7 +178,7 @@ class RegistrationController extends Controller
         $agreementEnforced = false;
         $agreementNotConfiguredMessage = __('contracts.api.not_configured', ['country' => ':country']);
 
-        return view('portal.register', compact('countries', 'currentStep', 'savedData', 'agreementByCountry', 'agreementDocs', 'agreementEnforced', 'agreementNotConfiguredMessage', 'isClassifiedAccount', 'classifiedCategory', 'categoryContractByCountry', 'categoryContractDocs'));
+        return view('portal.register', compact('countries', 'currentStep', 'savedData', 'agreementCountryId', 'agreementByCountry', 'agreementDocs', 'agreementEnforced', 'agreementNotConfiguredMessage', 'isClassifiedAccount', 'classifiedCategory', 'categoryContractByCountry', 'categoryContractDocs'));
     }
 
     /**

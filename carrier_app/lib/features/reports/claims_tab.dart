@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/d_card.dart';
@@ -18,15 +19,16 @@ class ClaimsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final claimsAsync = ref.watch(claimsProvider);
+    final l10n = context.l10n;
 
     return claimsAsync.when(
       loading: () => const LoadingView(),
       error: (e, _) => ErrorView(
-        message: e is ApiException ? e.message : 'Failed to load claims.',
+        message: e is ApiException ? e.message : l10n.claimsLoadFailed,
         onRetry: () => ref.read(claimsProvider.notifier).refresh(),
       ),
       data: (paginated) => paginated.items.isEmpty
-          ? const EmptyView(message: 'No claims found.', icon: Icons.report_gmailerrorred_outlined)
+          ? EmptyView(message: l10n.noClaimsFound, icon: Icons.report_gmailerrorred_outlined)
           : RefreshIndicator(
               onRefresh: () => ref.read(claimsProvider.notifier).refresh(),
               child: ListView.separated(
@@ -49,7 +51,7 @@ class ClaimsTab extends ConsumerWidget {
                                   style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                               if (claim.claimedAmount != null) ...[
                                 const SizedBox(height: 4),
-                                Text('Claimed: ${MoneyFormatter.format(claim.claimedAmount!, '')}',
+                                Text(l10n.claimedLabel(MoneyFormatter.format(claim.claimedAmount!, paginated.currency ?? '')),
                                     style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                               ],
                             ],

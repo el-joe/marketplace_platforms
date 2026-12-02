@@ -13,6 +13,9 @@ use App\Models\OpenMarketListingPrice;
 use App\Models\ProductVariant;
 use App\Models\Warehouse;
 use App\Models\WarehouseInventory;
+use App\Services\Fbn\FbnMinimumPriceService;
+use App\Services\Marketer\MarketerScopeService;
+use App\Services\Promotions\CampaignLockService;
 use App\Services\Shared\PromoBadgeSyncService;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Collection;
@@ -169,9 +172,23 @@ class ListingController extends Controller
             return back()->withErrors(['product_variant_id' => __('marketer.msg.variant_unavailable')])->withInput();
         }
 
+        // M2-29: the marketer's job sections must cover the product's section.
+        if (! app(MarketerScopeService::class)->allows($marketer, 'product', $variant->product?->category_id)) {
+            return back()->withErrors(['product_variant_id' => __('marketer_jobs.errors.out_of_scope')])->withInput();
+        }
+
         $country = Country::findOrFail($request->country_id);
 
-        MarketerListing::create([
+        // M2-07: FBN minimum price (reject, or the marketer pays delivery after accepting).
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforce(
+            (string) $request->country_id,
+            $variant->product?->category_id,
+            'fbn',
+            (float) $request->price,
+            $request->boolean(FbnMinimumPriceService::ACCEPT_FIELD),
+        );
+
+        MarketerListing::create($fbnMinAttributes + [
             'marketer_id' => $marketer->id,
             'product_variant_id' => $request->product_variant_id,
             'country_id' => $request->country_id,
@@ -279,7 +296,10 @@ class ListingController extends Controller
             'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);
 
-        $listing->update([
+        // M2-07: FBN minimum price.
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing($listing, (float) $validated['price'], $request->boolean(FbnMinimumPriceService::ACCEPT_FIELD));
+
+        $listing->update($fbnMinAttributes + [
             'price' => Money::number($validated['price']),
             'compare_at_price' => isset($validated['compare_at_price']) ? Money::number($validated['compare_at_price']) : null,
             'condition' => $validated['condition'],
@@ -309,6 +329,9 @@ class ListingController extends Controller
             'adjustment' => ['required', 'integer', 'between:-99999,99999', 'not_in:0'],
             'reason' => ['required', 'string', 'max:200'],
         ]);
+
+        // M2-15: a listing locked by a live campaign accepts stock increases only.
+        app(CampaignLockService::class)->assertStockChange($listing, (int) $request->adjustment);
 
         try {
             $result = DB::transaction(function () use ($request, $listing) {
@@ -369,7 +392,10 @@ class ListingController extends Controller
             return back()->withErrors(['status' => __('marketer.msg.listing_not_resubmittable')]);
         }
 
-        $listing->update([
+        // M2-07: the FBN minimum may have been added or raised since the rejection.
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing($listing, (float) $listing->price, false);
+
+        $listing->update($fbnMinAttributes + [
             'status' => MarketerListingStatus::PendingReview,
             'rejection_reason' => null,
         ]);
@@ -389,6 +415,10 @@ class ListingController extends Controller
     {
         $marketer = $this->marketer();
         abort_unless($listing->marketer_id === $marketer->id, 403);
+
+        if ($listing->status !== MarketerListingStatus::Active) {
+            app(FbnMinimumPriceService::class)->assertCanGoLive($listing); // M2-07
+        }
 
         $listing->update([
             'status' => $listing->status === MarketerListingStatus::Active
@@ -437,8 +467,11 @@ class ListingController extends Controller
             }
         }
 
+        // M2-07: FBN minimum price on a direct price change.
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing($listing, (float) $request->price, $request->boolean(FbnMinimumPriceService::ACCEPT_FIELD));
+
         // FBN own listings: no source listing → free pricing.
-        $listing->update([
+        $listing->update($fbnMinAttributes + [
             'price' => Money::number($request->price),
             'compare_at_price' => $request->compare_at_price ? Money::number($request->compare_at_price) : null,
         ]);

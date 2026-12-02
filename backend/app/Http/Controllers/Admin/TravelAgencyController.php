@@ -52,8 +52,8 @@ class TravelAgencyController extends Controller
                 'country' => $a->country?->name_en,
                 'status' => $a->status?->value,
                 'packages' => $a->packages()->count(),
-                'approved_at' => admin_tz($a->approved_at)?->format('d M Y'),
-                'created_at' => admin_tz($a->created_at)?->format('d M Y'),
+                'approved_at' => admin_tz($a->approved_at)?->translatedFormat('d M Y'),
+                'created_at' => admin_tz($a->created_at)?->translatedFormat('d M Y'),
             ]),
             'meta' => [
                 'total' => $agencies->total(),

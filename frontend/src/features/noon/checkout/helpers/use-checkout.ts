@@ -66,7 +66,8 @@ export const useCheckout = () => {
   const selectedGatewayId = selectedGateway?.id;
   // COD is collected on delivery: it never needs a payment-proof upload.
   const isOfflinePaymentMethod =
-    selectedGateway?.type === "offline" && selectedGateway?.gateway_code !== "cod";
+    selectedGateway?.type === "offline" &&
+    selectedGateway?.gateway_code !== "cod";
 
   const contractGates = useMemo(() => {
     const gates =
@@ -246,6 +247,21 @@ export const useCheckout = () => {
   };
 
   const defaultGatewayId = gateways.data?.[0]?.id;
+
+  // The prepared list can drop the default gateway (COD-only cart) or mark it unavailable (COD below
+  // the wallet minimum): move the selection to the first gateway the customer can actually use.
+  useEffect(() => {
+    if (!checkoutData || !selectedAddress) return;
+    const current = checkoutData.available_payment_gateways.find(
+      (g) => g.gateway_code === checkoutData.gateway_code,
+    );
+    if (current && current.is_available !== false) return;
+    const fallback = checkoutData.available_payment_gateways.find(
+      (g) => g.is_available !== false && g.id !== current?.id,
+    );
+    if (fallback) prepare(Number(selectedAddress.id), fallback.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutData]);
 
   useEffect(() => {
     if (!selectedAddress || !defaultGatewayId) return;

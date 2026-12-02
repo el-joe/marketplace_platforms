@@ -33,14 +33,14 @@
                     </div>
                     <div class="flex justify-between">
                         <dt class="text-gray-500">{{ __('admin.subscriptions.started') }}</dt>
-                        <dd class="font-medium text-gray-800">{{ admin_tz($subscription->started_at)?->format('d M Y') }}</dd>
+                        <dd class="font-medium text-gray-800">{{ admin_tz($subscription->started_at)?->translatedFormat('d M Y') }}</dd>
                     </div>
                     <div class="flex justify-between">
                         <dt class="text-gray-500">{{ __('admin.subscriptions.period') }}</dt>
                         <dd class="font-medium text-gray-800">
-                            {{ $subscription->period_start?->format('d M Y') }}
+                            {{ $subscription->period_start?->translatedFormat('d M Y') }}
                             →
-                            {{ $subscription->period_end?->format('d M Y') }}
+                            {{ $subscription->period_end?->translatedFormat('d M Y') }}
                         </dd>
                     </div>
                     @if($subscription->isActive())
@@ -76,7 +76,7 @@
                     @if($subscription->cancelled_at)
                         <div class="flex justify-between">
                             <dt class="text-gray-500">{{ __('admin.subscriptions.cancelled_at') }}</dt>
-                            <dd class="text-red-500">{{ admin_tz($subscription->cancelled_at)?->format('d M Y') }}</dd>
+                            <dd class="text-red-500">{{ admin_tz($subscription->cancelled_at)?->translatedFormat('d M Y') }}</dd>
                         </div>
                     @endif
                     @if($subscription->cancellation_reason)
@@ -166,10 +166,10 @@
                                                 class="badge badge-{{ $invoice->statusColor() }} text-xs">{{ __('admin.subscriptions.' . $invoice->status->value) }}</span>
                                         </td>
                                         <td class="px-4 py-3 text-xs text-gray-500">
-                                            {{ $invoice->period_start?->format('d M') }} → {{ $invoice->period_end?->format('d M Y') }}
+                                            {{ $invoice->period_start?->format('d M') }} → {{ $invoice->period_end?->translatedFormat('d M Y') }}
                                         </td>
                                         <td class="px-4 py-3 text-xs text-gray-500">
-                                            {{ admin_tz($invoice->paid_at)?->format('d M Y H:i') ?? '—' }}
+                                            {{ admin_tz($invoice->paid_at)?->translatedFormat('d M Y H:i') ?? '—' }}
                                         </td>
                                         <td class="px-4 py-3">
                                             @if($invoice->status !== \App\Enums\VendorSubscriptionInvoiceStatus::Paid)

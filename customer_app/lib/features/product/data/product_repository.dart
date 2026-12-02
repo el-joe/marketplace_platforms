@@ -4,6 +4,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_provider.dart';
 import '../../../core/config/site_controller.dart';
 import '../../../core/i18n/locale_controller.dart';
+import '../../../core/utils/json.dart';
 import '../../auth/providers/auth_controller.dart';
 import 'pdp.dart';
 
@@ -23,6 +24,16 @@ class ProductRepository {
 
   /// [id] = `url_param` (or listing UUID / slug).
   Future<ProductDetail> detail(String id) => _api.get('/l/${Uri.encodeComponent(id)}', parse: ProductDetail.fromJson);
+
+  /// M2-34 "Use my last measurements": `{attribute_id: value}` from the
+  /// signed-in customer's earlier orders (empty when none).
+  Future<Map<String, String>> lastMeasurements(String productId) => _api.get(
+        '/products/${Uri.encodeComponent(productId)}/last-measurements',
+        parse: (d) => {
+          for (final e in (asMap(asMap(d)?['values']) ?? const {}).entries)
+            if (e.value != null && '${e.value}'.isNotEmpty) e.key: '${e.value}',
+        },
+      );
 
   Future<ReviewsPage> reviews(String productSlug, {int page = 1}) async {
     final p = await _api.getPage('/products/${Uri.encodeComponent(productSlug)}/reviews', page: page, item: Review.fromJson);

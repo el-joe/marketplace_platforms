@@ -213,6 +213,7 @@ class GiftCardPurchaseService
             } else {
                 try {
                     $paymentResult = $this->paymentService->initiatePayment($order, $gatewayConfig, (string) Str::uuid(), \App\Support\Money::number($totalAmount));
+                    $paymentRedirectUrl = $paymentResult->success ? ($paymentResult->redirectUrl ?: null) : null;
 
                     if (! $paymentResult->success) {
                         Log::error('Gift card payment gateway declined purchase', [
@@ -248,6 +249,8 @@ class GiftCardPurchaseService
                 'order' => $order->fresh(),
                 'purchases' => $purchases,
                 'cards' => $cards,
+                // Redirect gateways (thawani, paytabs): where the buyer completes the payment.
+                'payment_redirect_url' => $paymentRedirectUrl ?? null,
             ];
         });
     }

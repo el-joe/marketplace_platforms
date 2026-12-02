@@ -97,7 +97,7 @@ class WarrantyClaimController extends Controller
                 'vendor' => $sellerCell,
                 'listing_type' => $listingTypeBadge,
                 'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$statusBadge.'">'.e($statusLabel).'</span>',
-                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($w->created_at))->format('M d, Y H:i').'</span>',
+                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($w->created_at))->translatedFormat('M d, Y H:i').'</span>',
                 'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-secondary">'.e(__('common.view')).'</a>',
             ];
         });
@@ -151,13 +151,14 @@ class WarrantyClaimController extends Controller
             $w->order_number,
             $w->issue_type,
             $w->status,
-            optional(admin_tz($w->created_at))->format('d M Y H:i'),
+            optional(admin_tz($w->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('warranty-claims', $headers, $rows),
             'csv' => $this->exportCsv('warranty-claims', $headers, $rows),
             'word' => $this->exportWord('warranty-claims', 'Warranty Claims', $rows),
+            'pdf' => $this->exportPdf('warranty-claims', 'Warranty Claims', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -352,7 +353,7 @@ class WarrantyClaimController extends Controller
                 : __('admin.warranty_claims_section.reply_sent'),
             'status' => $claim->status,
             'sender_name' => $admin->name,
-            'created_at' => admin_tz($message->created_at)?->format('M d, Y H:i'),
+            'created_at' => admin_tz($message->created_at)?->translatedFormat('M d, Y H:i'),
         ]);
     }
 

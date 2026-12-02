@@ -8,6 +8,7 @@ import ListingToolbar from "./listing-toolbar";
 import ListingsGrid from "./listings-grid";
 import Pagination from "@/src/components/shared/pagination";
 import { ProfileKind } from "./helpers/types";
+import CuratedPicks from "./components/curated-picks";
 
 const KINDS: ProfileKind[] = ["products", "classified", "travel"];
 
@@ -52,6 +53,10 @@ export default async function MarketerProfile({
           </div>
           <div className="flex-1 overflow-hidden">
             <HeroBanner banners={banners} />
+            <CuratedPicks
+              name={marketerProfile.data.marketer.name}
+              items={marketerProfile.data.own_listings?.items ?? []}
+            />
             <ListingTabs active={kind} kinds={facets.kinds} />
             <ListingToolbar
               facets={facets}

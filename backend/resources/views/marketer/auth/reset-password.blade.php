@@ -22,15 +22,15 @@
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.auth.new_password_label') }}</label>
                     <input type="password" name="password" required minlength="8"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 @error('password') border-red-500 @enderror">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 @error('password') border-red-500 @enderror">
                     @error('password') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.auth.password_confirmation_label') }}</label>
                     <input type="password" name="password_confirmation" required
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 </div>
-                <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-2.5 rounded-lg text-sm transition">
+                <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-lg text-sm transition">
                     {{ __('marketer.auth.reset_password_button') }}
                 </button>
             </form>

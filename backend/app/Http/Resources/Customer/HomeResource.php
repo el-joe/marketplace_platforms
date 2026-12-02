@@ -17,8 +17,10 @@ class HomeResource extends JsonResource
         return [
             'page_builder' => $pageBuilder,
             'has_page_builder' => $pageBuilder !== null && (
-                !empty($pageBuilder['sections']) || !empty($pageBuilder['blocks'])
+                ! empty($pageBuilder['sections']) || ! empty($pageBuilder['blocks'])
             ),
+            // Admin banner placements of the home page: hero, secondary_left, secondary_right, midpage.
+            'placement_banners' => $this->resource['placement_banners'] ?? [],
             'meta' => $this->resource['meta'] ?? [],
         ];
     }

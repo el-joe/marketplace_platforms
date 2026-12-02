@@ -90,8 +90,8 @@ class TravelBookingController extends Controller
             $currency = $row->package?->currency ?? '';
             $amount = $currency.' '.number_format($row->total_price, 2);
 
-            $departure = $row->package?->departure_date ? admin_tz(Carbon::parse($row->package->departure_date))->format('d M Y') : '—';
-            $returnDate = $row->package?->return_date ? admin_tz(Carbon::parse($row->package->return_date))->format('d M Y') : '—';
+            $departure = $row->package?->departure_date ? admin_tz(Carbon::parse($row->package->departure_date))->translatedFormat('d M Y') : '—';
+            $returnDate = $row->package?->return_date ? admin_tz(Carbon::parse($row->package->return_date))->translatedFormat('d M Y') : '—';
             $dateRange = $departure.' – '.$returnDate;
 
             $showUrl = route('admin.travel.bookings.show', $row->id);
@@ -103,7 +103,7 @@ class TravelBookingController extends Controller
                 'travel_dates' => $dateRange,
                 'amount' => e($amount),
                 'status' => $statusBadge,
-                'actions' => "<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">View</a>",
+                'actions' => "<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">".e(__('admin.view')).'</a>',
                 'DT_RowData' => ['id' => $row->id],
             ];
         });
@@ -141,13 +141,14 @@ class TravelBookingController extends Controller
             $booking->status?->value,
             number_format($booking->total_price, 2),
             $booking->package?->currency,
-            optional(admin_tz($booking->created_at))->format('d M Y H:i'),
+            optional(admin_tz($booking->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('travel_bookings', $headers, $rows),
             'csv' => $this->exportCsv('travel_bookings', $headers, $rows),
             'word' => $this->exportWord('travel_bookings', 'Travel Bookings', $rows),
+            'pdf' => $this->exportPdf('travel_bookings', 'Travel Bookings', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }

@@ -14,10 +14,13 @@ import '../../../core/utils/html_text.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/translated.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../ai/ui/try_on.dart';
 import '../../cart/data/cart_actions.dart';
 import '../../wishlist/data/wishlist_repository.dart';
 import '../data/pdp.dart';
 import '../data/product_repository.dart';
+import 'custom_measurements.dart';
+import 'pdp_promos.dart';
 import 'pdp_sheets.dart';
 import 'product_actions.dart';
 import 'shop_product_card.dart';
@@ -66,12 +69,47 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
         raw: const {},
       );
 
+  /// Made-to-measure values (M2-34); one controller per product, kept across
+  /// variant switches of the same product.
+  MeasurementsController? _measure;
+
+  MeasurementsController? _measureFor(ProductDetail d) {
+    if (!d.needsMeasurements) return null;
+    if (_measure?.productId != d.product.id) {
+      _measure?.dispose();
+      _measure = MeasurementsController(productId: d.product.id, attributes: d.customAttributes);
+    }
+    return _measure;
+  }
+
+  @override
+  void dispose() {
+    _measure?.dispose();
+    super.dispose();
+  }
+
   Future<void> _addToCart(ProductDetail d) async {
+    var custom = const <Map<String, String>>[];
+    final m = _measureFor(d);
+    if (m != null) {
+      final values = m.collect(context);
+      if (values == null) {
+        NawyToast.show(context, m.error ?? context.l10n.pdpMeasureTitle, type: ToastType.error);
+        return;
+      }
+      custom = values;
+    }
     setState(() => _adding = true);
     await ProductActions.addToCart(
       context,
       ref,
-      CartLine(listingId: d.listing.listingId, listingType: d.listing.listingType, quantity: _qty, warrantyPlanId: _warrantyId),
+      CartLine(
+        listingId: d.listing.listingId,
+        listingType: d.listing.listingType,
+        quantity: _qty,
+        warrantyPlanId: _warrantyId,
+        customAttributeValues: custom,
+      ),
       fallbackName: d.title,
       fallbackImage: d.product.images.firstOrNull,
     );
@@ -99,6 +137,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           warrantyId: _warrantyId,
           onWarranty: (w) => setState(() => _warrantyId = w),
           onSwitch: _switchTo,
+          measurements: _measureFor(d),
         ),
         if (async.isLoading) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
       ]);
@@ -300,6 +339,7 @@ class _PdpBody extends ConsumerStatefulWidget {
     required this.warrantyId,
     required this.onWarranty,
     required this.onSwitch,
+    this.measurements,
   });
 
   final ProductDetail detail;
@@ -307,6 +347,9 @@ class _PdpBody extends ConsumerStatefulWidget {
   final String? warrantyId;
   final ValueChanged<String?> onWarranty;
   final ValueChanged<String?> onSwitch;
+
+  /// Set for made-to-measure products (renders the measurements card).
+  final MeasurementsController? measurements;
 
   @override
   ConsumerState<_PdpBody> createState() => _PdpBodyState();
@@ -337,13 +380,28 @@ class _PdpBodyState extends ConsumerState<_PdpBody> {
     return ListView(
       padding: const EdgeInsets.only(bottom: NawySpace.s24),
       children: [
+        if (d.crossSellAd != null) CrossSellAdBar(ad: d.crossSellAd!),
         _gallery(context),
+        if (d.topBanner != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(NawySpace.gutter, 0, NawySpace.gutter, NawySpace.s8),
+            child: PlacementBannerView(banner: d.topBanner!, id: 'pdp.banner.top'),
+          ),
+        TryOnEntry(listingType: d.listing.listingType, listingId: d.listing.listingId), // WP3: hidden unless available
         _card(id: 'pdp.header', child: _header(context)),
         if (d.primaryDelivery != null || d.listing.lowStock != null || d.listing.isOutOfStock) _card(id: 'pdp.delivery', child: _delivery(context)),
+        if (d.paymentOptions.isNotEmpty)
+          _card(id: 'pdp.payoffers', child: PaymentOffersCarousel(offers: d.paymentOptions, currency: d.listing.currency)),
         if (d.pickers.isNotEmpty || d.product.hasSizeGuide) _card(id: 'pdp.variants', child: _variants(context)),
+        if (widget.measurements != null) _card(id: 'pdp.measurements', child: MeasurementsCard(controller: widget.measurements!, detail: d)),
         if (_assurances(context).isNotEmpty) _card(id: 'pdp.assurance', child: _hassleFree(context)),
         if (d.seller != null) _card(id: 'pdp.seller', child: _seller(context)),
         if (d.warrantyPlans.isNotEmpty) _card(id: 'pdp.warranty', child: _warranty(context)),
+        for (final (i, b) in d.inlineBanners.indexed)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(NawySpace.gutter, 0, NawySpace.gutter, NawySpace.s8),
+            child: PlacementBannerView(banner: b, id: 'pdp.banner.inline.$i'),
+          ),
         if (_hasOverview) _card(id: 'pdp.overview', child: _overview(context)),
         if (d.boughtTogether != null) _card(id: 'pdp.fbt', child: _boughtTogether(context)),
         if (d.reviews.count > 0) _card(id: 'pdp.reviews', child: _reviews(context)),
@@ -478,22 +536,9 @@ class _PdpBodyState extends ConsumerState<_PdpBody> {
                   ),
           ),
         ],
-        if (d.paymentOptions.isNotEmpty) ...[
+        if (d.listing.quantityOffers.isNotEmpty || d.listing.campaignName.isNotEmpty) ...[
           const SizedBox(height: NawySpace.s12),
-          for (final p in d.paymentOptions)
-            Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(border: Border.all(color: c.borderDefault), borderRadius: BorderRadius.circular(NawyRadius.lg)),
-              child: Row(children: [
-                Icon(LucideIcons.creditCard, size: NawySize.iconMd, color: c.iconBrand),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(p.label.isNotEmpty ? context.tr(p.label) : l10n.installmentsTitle,
-                      style: NawyText.bodyMd.copyWith(color: c.textPrimary)),
-                ),
-              ]),
-            ),
+          QuantityOfferChips(listing: d.listing),
         ],
         if (d.coupons.isNotEmpty) ...[
           const SizedBox(height: NawySpace.s12),

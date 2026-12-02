@@ -5,8 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/d_card.dart';
+import '../../shared/widgets/empty_view.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/status_chip.dart';
@@ -30,7 +33,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       await ref.read(profileRepositoryProvider).reuploadDocument(type, File(picked.path));
       ref.invalidate(documentsProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Document submitted for review.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.documentSubmitted)));
       }
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
@@ -42,13 +45,16 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     final documentsAsync = ref.watch(documentsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents')),
+      appBar: AppBar(title: Text(l10n.documents)),
       body: documentsAsync.when(
         loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(message: e is ApiException ? e.message : 'Failed to load documents.'),
-        data: (documents) => ListView.separated(
+        error: (e, _) => ErrorView(message: e is ApiException ? e.message : l10n.documentsLoadFailed),
+        data: (documents) => documents.isEmpty
+            ? EmptyView(message: l10n.noDocuments, icon: Icons.badge_outlined)
+            : ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: documents.length,
           separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -62,7 +68,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(d.documentType?.replaceAll('_', ' ') ?? '-',
+                        child: Text(d.documentType == null ? '-' : documentTypeLabel(l10n, d.documentType!),
                             style: const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                       StatusChip(status: d.status ?? ''),
@@ -80,7 +86,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                       icon: busy
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.upload_outlined),
-                      label: const Text('Re-upload'),
+                      label: Text(l10n.reupload),
                     ),
                   ),
                 ],

@@ -102,7 +102,7 @@ class TravelPackageController extends Controller
 
             $price = e($row->currency).' '.number_format($row->price, 2);
 
-            $departure = admin_tz(Carbon::parse($row->departure_date))->format('d M Y');
+            $departure = admin_tz(Carbon::parse($row->departure_date))->translatedFormat('d M Y');
 
             $seatsAvail = $row->available_seats;
             $seatsBooked = $row->seats_booked;
@@ -117,7 +117,7 @@ class TravelPackageController extends Controller
             $rejectUrl = route('admin.travel.packages.reject', $row->id);
 
             $actions = '<div class="flex items-center gap-1">';
-            $actions .= "<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">View</a>";
+            $actions .= "<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">".e(__('admin.view')).'</a>';
             if ($canEdit && $row->status === TravelPackageStatus::PendingReview) {
                 $actions .= "<button type=\"button\" class=\"btn btn-xs btn-success js-approve-btn\" data-url=\"{$approveUrl}\" data-name=\"".e($row->title_en).'">Approve</button>';
                 $actions .= "<button type=\"button\" class=\"btn btn-xs btn-danger js-reject-btn\" data-url=\"{$rejectUrl}\" data-name=\"".e($row->title_en).'">Reject</button>';
@@ -170,13 +170,14 @@ class TravelPackageController extends Controller
             number_format($pkg->price, 2),
             $pkg->currency,
             $pkg->status?->value,
-            optional(admin_tz($pkg->departure_date))->format('d M Y'),
+            optional(admin_tz($pkg->departure_date))->translatedFormat('d M Y'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('travel_packages', $headers, $rows),
             'csv' => $this->exportCsv('travel_packages', $headers, $rows),
             'word' => $this->exportWord('travel_packages', 'Travel Packages', $rows),
+            'pdf' => $this->exportPdf('travel_packages', 'Travel Packages', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }

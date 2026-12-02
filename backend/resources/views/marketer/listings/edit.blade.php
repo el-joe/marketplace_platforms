@@ -16,6 +16,15 @@
 
 @section('content')
 
+    {{-- Promotions engine: lock banner (M2-15), Nawy promotions opt-in (M2-12), quantity offers (M2-03) --}}
+    @if(($listing->listing_category?->value ?? $listing->listing_category) === 'product')
+        @include('shared.promotions.listing-card', [
+            'promoListing' => $listing,
+            'consentUrl' => route('marketer.listings.promo-consent.update', $listing),
+            'offersUrl' => route('marketer.listings.quantity-offers.update', $listing),
+        ])
+    @endif
+
     <div class="mb-4">
         <a href="{{ route('marketer.listings.show', $listing) }}"
             class="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1 w-fit">
@@ -95,7 +104,7 @@
 
                 @if ($errors->any())
                     <div class="text-sm text-red-600 bg-red-50 rounded-lg p-4">
-                        <ul class="list-disc pr-5">
+                        <ul class="list-disc ps-5">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -112,14 +121,19 @@
                             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_edit.price') }} <span class="text-red-500">*</span></label>
                             <input type="number" step="0.01" name="price" value="{{ old('price', $listing->price) }}" min="1" required
                                    @disabled($isLocked)
-                                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 disabled:bg-gray-50 disabled:text-gray-400 @error('price') border-red-500 @enderror">
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400 @error('price') border-red-500 @enderror">
                             @error('price') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            @include('marketer.listings._fbn-min-accept', ['checked' => (bool) $listing->fbn_below_min])
+                            {{-- M2-35 C: AI smart price suggestion (advisory, similar listings in this country) --}}
+                            @unless($isLocked)
+                                <x-ai.price-suggest panel="marketer" :product-id="$listing->productVariant?->product_id" :country-id="$listing->country_id" />
+                            @endunless
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_edit.compare_at_price') }}</label>
                             <input type="number" step="0.01" name="compare_at_price" value="{{ old('compare_at_price', $listing->compare_at_price) }}" min="1"
                                    @disabled($isLocked)
-                                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 disabled:bg-gray-50 disabled:text-gray-400">
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400">
                         </div>
                     </div>
 
@@ -127,7 +141,7 @@
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_edit.product_condition') }} <span class="text-red-500">*</span></label>
                         <select name="condition" required @disabled($isLocked)
-                                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 disabled:bg-gray-50 disabled:text-gray-400">
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400">
                             @foreach($conditions as $value => $label)
                                 <option value="{{ $value }}" {{ old('condition', $listing->condition) === $value ? 'selected' : '' }}>
                                     {{ $label }}
@@ -140,7 +154,7 @@
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_edit.condition_notes') }}</label>
                         <textarea name="condition_notes" rows="3" @disabled($isLocked)
-                                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 disabled:bg-gray-50 disabled:text-gray-400">{{ old('condition_notes', $listing->condition_notes) }}</textarea>
+                                  class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400">{{ old('condition_notes', $listing->condition_notes) }}</textarea>
                         @error('condition_notes') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
 
@@ -149,7 +163,7 @@
                         <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_edit.your_sku') }}</label>
                         <input type="text" name="vendor_sku" value="{{ old('vendor_sku', $listing->vendor_sku) }}" maxlength="100"
                                @disabled($isLocked)
-                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 disabled:bg-gray-50 disabled:text-gray-400">
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400">
                     </div>
 
                     {{-- Low Stock Threshold --}}
@@ -157,14 +171,14 @@
                         <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_edit.stock_alert_threshold') }}</label>
                         <input type="number" name="low_stock_threshold" value="{{ old('low_stock_threshold', $listing->low_stock_threshold ?? 5) }}"
                                min="0" max="9999" @disabled($isLocked)
-                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 disabled:bg-gray-50 disabled:text-gray-400">
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400">
                         <p class="text-xs text-gray-400 mt-1">{{ __('marketer.static_text.marketer_listings_edit.you_will_be_notified_when_stock') }}</p>
                     </div>
                 </div>
 
                 @unless($isLocked)
                     <button type="submit"
-                            class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 rounded-xl text-sm transition-colors">
+                            class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm transition-colors">
                         {{ __('marketer.static_text.marketer_listings_edit.save_changes') }}
                     </button>
                 @endunless

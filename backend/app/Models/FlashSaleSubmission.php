@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use App\Enums\FlashSaleSubmissionStatus;
+use App\Services\FakeDiscountDetectionService;
+use App\Support\Money;
 use App\Traits\HasStateMachine;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FlashSaleSubmission extends Model
 {
-    use HasUuids, HasStateMachine;
+    use HasStateMachine, HasUuids;
 
     // ── State machine ─────────────────────────────────────────────────────────
 
@@ -23,6 +26,7 @@ class FlashSaleSubmission extends Model
         'under_review' => ['approved', 'rejected'],
         'approved' => ['live', 'rejected'],
         'live' => ['sold_out', 'ended'],
+        'active' => ['sold_out', 'ended'],
         'sold_out' => [],
         'rejected' => ['submitted'],  // resubmit allowed (max 2x)
         'withdrawn' => [],
@@ -35,6 +39,7 @@ class FlashSaleSubmission extends Model
         'under_review' => 'Under Review',
         'approved' => 'Approved',
         'live' => 'Live',
+        'active' => 'Live',
         'sold_out' => 'Sold Out',
         'rejected' => 'Rejected',
         'withdrawn' => 'Withdrawn',
@@ -45,6 +50,12 @@ class FlashSaleSubmission extends Model
     // quantity_remaining is intentionally ABSENT — it is a MySQL GENERATED VIRTUAL column
 
     protected $fillable = [
+        'source',
+        'applied_discount_type',
+        'applied_discount_value',
+        'quantity_offer_snapshot',
+        'listing_type',
+        'marketer_listing_id',
         'flash_sale_id',
         'vendor_listing_id',
         'admin_listing_id',
@@ -74,10 +85,11 @@ class FlashSaleSubmission extends Model
     protected function casts(): array
     {
         return [
-            'flash_price' => \App\Casts\DecimalMoney::class,
-            'original_price' => \App\Casts\DecimalMoney::class,
-            'reference_price_30d' => \App\Casts\DecimalMoney::class,
+            'flash_price' => DecimalMoney::class,
+            'original_price' => DecimalMoney::class,
+            'reference_price_30d' => DecimalMoney::class,
             'calculated_discount_pct' => 'decimal:2',
+            'quantity_offer_snapshot' => 'array',
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'approved_at' => 'datetime',
@@ -96,6 +108,11 @@ class FlashSaleSubmission extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function marketerListing(): BelongsTo
+    {
+        return $this->belongsTo(MarketerListing::class);
     }
 
     public function vendorListing(): BelongsTo
@@ -132,35 +149,37 @@ class FlashSaleSubmission extends Model
 
     public function getFlashPriceFormattedAttribute(): string
     {
-        return number_format($this->flash_price, 2) . ' ' . ($this->flash_price_currency ?? '');
+        return number_format($this->flash_price, 2).' '.($this->flash_price_currency ?? '');
     }
 
     public function getOriginalPriceFormattedAttribute(): string
     {
-        return number_format($this->original_price, 2) . ' ' . ($this->flash_price_currency ?? '');
+        return number_format($this->original_price, 2).' '.($this->flash_price_currency ?? '');
     }
 
     public function getDiscountSavingsAttribute(): int|float
     {
-        return \App\Support\Money::number(max(0, round((float) $this->original_price - (float) $this->flash_price, 2)));
+        return Money::number(max(0, round((float) $this->original_price - (float) $this->flash_price, 2)));
     }
 
     public function getRevenueAttribute(): int|float
     {
-        return \App\Support\Money::number(round((float) $this->flash_price * (int) $this->quantity_sold, 2));
+        return Money::number(round((float) $this->flash_price * (int) $this->quantity_sold, 2));
     }
 
     public function getRevenueFormattedAttribute(): string
     {
-        return number_format($this->getRevenueAttribute(), 2) . ' ' . ($this->flash_price_currency ?? '');
+        return number_format($this->getRevenueAttribute(), 2).' '.($this->flash_price_currency ?? '');
     }
 
     /** Returns whichever listing FK is set (vendor_listing_id XOR admin_listing_id). */
-    public function listing(): VendorListing|AdminListing|null
+    public function listing(): VendorListing|AdminListing|MarketerListing|null
     {
-        return $this->vendor_listing_id !== null
-            ? $this->vendorListing
-            : $this->adminListing;
+        return match (true) {
+            $this->vendor_listing_id !== null => $this->vendorListing,
+            $this->marketer_listing_id !== null => $this->marketerListing,
+            default => $this->adminListing,
+        };
     }
 
     public function getProductNameAttribute(): string
@@ -171,7 +190,7 @@ class FlashSaleSubmission extends Model
     public function getPrimaryImageUrlAttribute(): ?string
     {
         return $this->listing()?->productVariant?->product?->images
-                ?->where('is_primary', true)->first()?->url;
+            ?->where('is_primary', true)->first()?->url;
     }
 
     public function isFakeDiscountSuspected(): bool
@@ -179,7 +198,7 @@ class FlashSaleSubmission extends Model
         return (bool) cache()->remember(
             "flash_sale_submission_suspect_{$this->id}",
             now()->addMinutes(15),
-            fn() => app(\App\Services\FakeDiscountDetectionService::class)->analyze($this)['is_suspect'] ?? false
+            fn () => app(FakeDiscountDetectionService::class)->analyze($this)['is_suspect'] ?? false
         );
     }
 }

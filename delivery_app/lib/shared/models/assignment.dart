@@ -1,3 +1,5 @@
+import '../../core/utils/json_num.dart';
+
 class DeliveryAddress {
   final String? recipientName;
   final String? recipientPhone;
@@ -37,8 +39,8 @@ class DeliveryAddress {
         apartment: json['apartment'] as String?,
         landmark: json['landmark'] as String?,
         city: json['city'] as String?,
-        latitude: (json['latitude'] as num?)?.toDouble(),
-        longitude: (json['longitude'] as num?)?.toDouble(),
+        latitude: asDouble(json['latitude']),
+        longitude: asDouble(json['longitude']),
       );
 
   String get formatted => [apartment, building, floor, streetAddress ?? area, city]
@@ -55,7 +57,7 @@ class AssignmentItem {
 
   factory AssignmentItem.fromJson(Map<String, dynamic> json) => AssignmentItem(
         name: json['name'] as String? ?? '',
-        quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+        quantity: asInt(json['quantity']) ?? 1,
         image: json['image'] as String?,
       );
 }
@@ -77,13 +79,13 @@ class AssignmentShipment {
 /// Used for both list (masked contact) and detail (full contact) responses —
 /// detail-only fields are null when parsed from the list endpoint.
 class Assignment {
-  final int id;
+  final String id;
   final String? subOrderNumber;
   final String status;
   final bool isCod;
-  final int? codAmount;
-  final int? codAmountDue;
-  final int? codAmountCollected;
+  final num? codAmount;
+  final num? codAmountDue;
+  final num? codAmountCollected;
   final String? currency;
   final bool otpVerified;
   final int otpAttempts;
@@ -134,16 +136,16 @@ class Assignment {
   });
 
   factory Assignment.fromJson(Map<String, dynamic> json) => Assignment(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         subOrderNumber: json['sub_order_number'] as String?,
         status: json['status'] as String? ?? '',
         isCod: json['is_cod'] as bool? ?? false,
-        codAmount: (json['cod_amount'] as num?)?.toInt(),
-        codAmountDue: (json['cod_amount_due'] as num?)?.toInt(),
-        codAmountCollected: (json['cod_amount_collected'] as num?)?.toInt(),
+        codAmount: asNum(json['cod_amount']),
+        codAmountDue: asNum(json['cod_amount_due']),
+        codAmountCollected: asNum(json['cod_amount_collected']),
         currency: json['currency'] as String?,
         otpVerified: json['otp_verified'] as bool? ?? false,
-        otpAttempts: (json['otp_attempts'] as num?)?.toInt() ?? 0,
+        otpAttempts: asInt(json['otp_attempts']) ?? 0,
         otpLocked: json['otp_locked'] as bool? ?? false,
         assignedAt: json['assigned_at'] != null ? DateTime.tryParse(json['assigned_at']) : null,
         acceptedAt: json['accepted_at'] != null ? DateTime.tryParse(json['accepted_at']) : null,
@@ -153,8 +155,8 @@ class Assignment {
         recipientName: json['recipient_name'] as String?,
         recipientPhoneMasked: json['recipient_phone_masked'] as String?,
         deliveryAddressLine: json['delivery_address'] is String ? json['delivery_address'] as String : null,
-        latitude: (json['latitude'] as num?)?.toDouble(),
-        longitude: (json['longitude'] as num?)?.toDouble(),
+        latitude: asDouble(json['latitude']),
+        longitude: asDouble(json['longitude']),
         fullAddress: json['delivery_address'] is Map
             ? DeliveryAddress.fromJson(json['delivery_address'] as Map<String, dynamic>)
             : null,
@@ -168,7 +170,7 @@ class Assignment {
         failureNotes: json['failure_notes'] as String?,
       );
 
-  int? get effectiveCodAmount => codAmountDue ?? codAmount;
+  num? get effectiveCodAmount => codAmountDue ?? codAmount;
 
   bool get isActive => ['assigned', 'accepted', 'picked_up'].contains(status);
 }
@@ -198,21 +200,4 @@ const failureReasons = <String>[
   'other',
 ];
 
-String failureReasonLabel(String value) {
-  switch (value) {
-    case 'customer_not_available':
-      return 'Customer not available';
-    case 'customer_rejected':
-      return 'Customer rejected the order';
-    case 'incorrect_address':
-      return 'Incorrect address';
-    case 'customer_unreachable':
-      return 'Customer unreachable';
-    case 'unable_to_locate':
-      return 'Unable to locate address';
-    case 'other':
-      return 'Other';
-    default:
-      return value;
-  }
-}
+// Labels: core/i18n/status_labels.dart → failureReasonLabel(l10n, value).

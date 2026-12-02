@@ -235,6 +235,7 @@ class PackagingSupplyController extends Controller
             'excel' => $this->exportExcel('packaging-supply-requests', $headers, $rows),
             'csv' => $this->exportCsv('packaging-supply-requests', $headers, $rows),
             'word' => $this->exportWord('packaging-supply-requests', 'Packaging Supply Requests', $rows),
+            'pdf' => $this->exportPdf('packaging-supply-requests', 'Packaging Supply Requests', $rows, $headers ?? []),
             default => abort(400, __('common.invalid_export_format')),
         };
     }

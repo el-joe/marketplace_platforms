@@ -56,8 +56,11 @@ export default function FloatingProductSummary({ product }: Props) {
           size="lg"
           currentPrice={product.listing.price}
           currency={product.listing.currency}
-          // oldPrice={product.oldPrice}
-          // discountPercent={product.discount}
+          oldPrice={
+            product.listing.compare_at_price != null
+              ? Number(product.listing.compare_at_price)
+              : undefined
+          }
         />
       </div>
       <div className="w-58">

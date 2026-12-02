@@ -132,11 +132,11 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 text-xs text-gray-500">
                     <tr>
-                        <th class="px-4 py-3 text-right">{{ __('partner.subscriptions.invoice_number') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.subscriptions.amount') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('common.status') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.subscriptions.period') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.subscriptions.payment_date') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.subscriptions.invoice_number') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.subscriptions.amount') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('common.status') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.subscriptions.period') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.subscriptions.payment_date') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">

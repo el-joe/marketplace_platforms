@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -94,11 +95,9 @@ class ShippingMethodController extends Controller
 
         $file = $request->file('image');
         $ext = $file->getClientOriginalExtension() ?: $file->guessExtension();
-        $path = $file->storeAs(
-            'shipping-methods/'.$shippingMethod->id,
-            'badge_'.Str::random(8).'.'.$ext,
-            'public'
-        );
+        $stored = app(ImageOptimizer::class)->storeUpload($file, 'shipping-methods/'.$shippingMethod->id, 'icon', 'public', 'badge_'.Str::random(8));
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         $shippingMethod->update(['badge_image_path' => $path]);
 

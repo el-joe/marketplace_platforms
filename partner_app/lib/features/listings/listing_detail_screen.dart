@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/error_view.dart';
@@ -11,6 +12,7 @@ import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'listings_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class ListingDetailScreen extends ConsumerWidget {
   final String id;
@@ -20,13 +22,14 @@ class ListingDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final listingAsync = ref.watch(listingDetailProvider(id));
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Listing')),
+      appBar: AppBar(title: Text(l10n.listing)),
       body: listingAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load listing.',
+          message: e is ApiException ? e.message : l10n.listingLoadFailed,
           onRetry: () => ref.invalidate(listingDetailProvider(id)),
         ),
         data: (l) {
@@ -56,14 +59,14 @@ class ListingDetailScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                              child: Text('${l['product_name_en'] ?? l['vendor_sku'] ?? 'Listing'}',
+                              child: Text(context.field(l, 'product_name') ?? '${l['vendor_sku'] ?? l10n.listing}',
                                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
                           if (l['status'] != null) StatusChip(status: '${l['status']}'),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text('SKU: ${l['sku'] ?? l['vendor_sku'] ?? '-'}', style: const TextStyle(color: AppTheme.textSecondary)),
-                      Text('Condition: ${l['condition'] ?? '-'}', style: const TextStyle(color: AppTheme.textSecondary)),
+                      Text(l10n.skuValue('${l['sku'] ?? l['vendor_sku'] ?? '-'}'), style: const TextStyle(color: AppTheme.textSecondary)),
+                      Text(l10n.conditionValue(l['condition'] != null ? statusLabel(l10n, '${l['condition']}') : '-'), style: const TextStyle(color: AppTheme.textSecondary)),
                       const SizedBox(height: 12),
                       Row(
                         children: [
@@ -79,18 +82,18 @@ class ListingDetailScreen extends ConsumerWidget {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.star, color: AppTheme.primary, size: 16),
+                          const Icon(Icons.star, color: AppTheme.rating, size: 16),
                           const SizedBox(width: 4),
                           Text('${l['rating_avg'] ?? '-'}'),
                           const SizedBox(width: 16),
                           const Icon(Icons.sell_outlined, color: AppTheme.textSecondary, size: 16),
                           const SizedBox(width: 4),
-                          Text('${l['total_sold'] ?? 0} sold'),
+                          Text(l10n.soldCount(l['total_sold'] ?? 0)),
                         ],
                       ),
                       if (l['rejection_reason'] != null) ...[
                         const SizedBox(height: 12),
-                        Text('Rejection reason: ${l['rejection_reason']}', style: const TextStyle(color: AppTheme.error)),
+                        Text(l10n.rejectionReason('${l['rejection_reason']}'), style: const TextStyle(color: AppTheme.error)),
                       ],
                     ],
                   ),
@@ -101,7 +104,7 @@ class ListingDetailScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Product QR Code', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        Text(l10n.productQrCode, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                         const SizedBox(height: 12),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,20 +124,20 @@ class ListingDetailScreen extends ConsumerWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('Share this product with customers.', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                                  Text(l10n.productQrHint, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                                   const SizedBox(height: 8),
                                   SizedBox(
                                     width: double.infinity,
                                     child: OutlinedButton.icon(
                                       icon: const Icon(Icons.copy, size: 14),
-                                      label: const Text('Copy product link', style: TextStyle(fontSize: 12)),
+                                      label: Text(l10n.copyProductLink, style: const TextStyle(fontSize: 12)),
                                       style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 8)),
                                       onPressed: () {
                                         final slug = l['product_slug'] ?? '';
                                         final link = 'https://app.nawi.com/products/$slug';
                                         Clipboard.setData(ClipboardData(text: link));
                                         ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Link copied'), duration: Duration(seconds: 2)),
+                                          SnackBar(content: Text(l10n.linkCopied), duration: const Duration(seconds: 2)),
                                         );
                                       },
                                     ),
@@ -153,10 +156,10 @@ class ListingDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Fulfillment', style: Theme.of(context).textTheme.titleMedium),
+                      Text(l10n.fulfillment, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 8),
-                      Text('Model: ${l['fulfillment_model'] ?? '-'}'),
-                      Text('Vendor covers delivery: ${l['vendor_covers_delivery'] == true ? 'Yes' : 'No'}'),
+                      Text(l10n.fulfillmentModel(l['fulfillment_model'] != null ? statusLabel(l10n, '${l['fulfillment_model']}') : '-')),
+                      Text(l10n.vendorCoversDelivery(l['vendor_covers_delivery'] == true ? l10n.yes : l10n.no)),
                     ],
                   ),
                 ),

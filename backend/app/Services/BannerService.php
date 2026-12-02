@@ -6,6 +6,7 @@ use App\Enums\BannerDeviceTarget;
 use App\Models\Banner;
 use App\Models\File;
 use App\Models\Marketer;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -29,9 +30,10 @@ class BannerService
         // Remove existing image for this slot
         $this->deleteImageBySlot($banner, $slot);
 
-        $ext = $file->getClientOriginalExtension() ?: $file->guessExtension();
+        $stored = app(ImageOptimizer::class)->storeUpload($file, 'banners/'.$banner->id, 'banner', self::DISK, $slot.'_'.Str::random(8));
+        $ext = $stored->extension;
         $key = 'banners/'.$banner->id.'/'.$slot.'_'.Str::random(8).'.'.$ext;
-        $path = $file->storeAs('banners/'.$banner->id, $slot.'_'.Str::random(8).'.'.$ext, self::DISK);
+        $path = $stored->path;
         $isDesktop = str_starts_with($slot, 'desktop');
 
         return File::create([
@@ -39,9 +41,9 @@ class BannerService
             'path' => $path,
             'storage_type' => self::DISK,
             'file_type' => 'banner_'.$slot,
-            'mime_type' => $file->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $ext,
-            'size' => $file->getSize(),
+            'size' => $stored->size,
             'model_type' => Banner::class,
             'model_id' => $banner->id,
             'is_primary' => $isDesktop ? 1 : 0,

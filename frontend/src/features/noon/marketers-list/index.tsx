@@ -4,6 +4,8 @@ import GenderTabs from "./gender-tabs";
 import MarketersList from "./marketers-list";
 import { IMarketerItem } from "./helpers/types";
 import { getLocale } from "next-intl/server";
+import MarketersDirectory from "./components/marketers-directory";
+import DirectoryIntro from "./components/directory-intro";
 import { redirect } from "next/navigation";
 import HeroBanner from "./hero-banner";
 import StripBanners from "./strip-banners";
@@ -30,14 +32,17 @@ export default async function MarketersListView({ gender, type, page }: Props) {
     getMarketersList(searchParams),
     getLocale().then((locale) => getMarketersBanners(gender, locale)),
   ]);
+  const items = marketersList.data.items;
   return (
-    <div className="container">
+    <div className="container flex flex-col gap-4 pb-8">
       <HeroBanner banners={bannersRes.data.banners.hero} />
       <StripBanners banners={bannersRes.data.banners.strip} />
+      <DirectoryIntro total={marketersList.data.meta.total} />
       <GenderTabs active={gender ?? ""} />
-      {!marketersList.data.items.length && <EmptyState />}
+      {!items.length && <EmptyState />}
+      <MarketersDirectory items={items}>
       {Object.entries(
-        marketersList.data.items.reduce<Record<string, IMarketerItem[]>>(
+        items.reduce<Record<string, IMarketerItem[]>>(
           (acc, m) => {
             (acc[m.type] ??= []).push(m);
             return acc;
@@ -47,6 +52,7 @@ export default async function MarketersListView({ gender, type, page }: Props) {
       ).map(([key, value]) => (
         <MarketersList key={key} list={value} type={key} />
       ))}
+      </MarketersDirectory>
       {!!type && <Pagination totalPages={marketersList.data.meta.last_page} />}
     </div>
   );

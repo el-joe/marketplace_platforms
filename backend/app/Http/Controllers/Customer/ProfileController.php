@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Customer\Profile\UpdateAvatarRequest;
 use App\Http\Requests\Customer\Profile\UpdatePasswordRequest;
 use App\Http\Requests\Customer\Profile\UpdateProfileRequest;
 use App\Http\Resources\Customer\CustomerResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Customer;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -36,6 +40,26 @@ class ProfileController extends Controller
         $customer->update($data);
 
         return ApiResponse::success(new CustomerResource($customer->fresh()), __('common.exceptions.profile.updated'));
+    }
+
+    /**
+     * Profile photo: stored through the AVIF image pipeline (icon size box); the previous photo is removed.
+     */
+    public function updateAvatar(UpdateAvatarRequest $request, ImageOptimizer $imageOptimizer, $country): JsonResponse
+    {
+        /** @var Customer $customer */
+        $customer = auth('customer')->user();
+
+        $previousPath = $customer->avatar_path;
+        $stored = $imageOptimizer->storeUpload($request->file('avatar'), 'customers/'.$customer->id.'/avatar', 'icon', 'public', 'avatar_'.Str::lower(Str::random(10)));
+
+        $customer->update(['avatar_path' => $stored->path]);
+
+        if ($previousPath && $previousPath !== $stored->path) {
+            Storage::disk('public')->delete($previousPath);
+        }
+
+        return ApiResponse::success(new CustomerResource($customer->fresh()), __('common.exceptions.profile.avatar_updated'));
     }
 
     public function updatePassword(UpdatePasswordRequest $request, $country): JsonResponse

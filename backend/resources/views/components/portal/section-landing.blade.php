@@ -37,7 +37,7 @@
         <div class="absolute inset-0 flex items-center">
             <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
                 <div class="max-w-[560px] {{ $isAr ? 'text-right' : 'text-left' }}">
-                    <p class="text-[#feee00] font-black text-xs sm:text-sm uppercase tracking-wider mb-3">
+                    <p class="text-primary-300 font-black text-xs sm:text-sm uppercase tracking-wider mb-3">
                         {{ $hero['eyebrow'] ?? '' }}
                     </p>
                     <h1 class="text-white font-extrabold leading-[1.15] text-3xl sm:text-4xl lg:text-[46px]">
@@ -48,7 +48,7 @@
                     </p>
                     @if (!empty($hero['cta']['url']))
                         <a href="{{ $hero['cta']['url'] }}"
-                            class="mt-7 inline-flex items-center justify-center gap-3 bg-[#0F807E] hover:bg-[#0c6665] text-white font-bold text-base min-w-[240px] py-3 rounded-full transition-colors">
+                            class="mt-7 inline-flex items-center justify-center gap-3 bg-primary-600 hover:bg-primary-700 text-white font-bold text-base min-w-[240px] py-3 rounded-full transition-colors">
                             {{ $hero['cta']['label'] ?? '' }}
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" width="20" height="20" class="{{ $isAr ? '-scale-x-100' : '' }}">
@@ -69,7 +69,7 @@
     @if (!empty($benefits))
         <section data-portal-section="benefits" id="benefits" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-[72px]">
             @if ($benefitsTitle)
-                <h2 class="text-[#0F807E] font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
+                <h2 class="text-primary-500 font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
                     {{ $benefitsTitle }}
                 </h2>
             @endif
@@ -77,7 +77,7 @@
             <div class="grid gap-4 md:grid-cols-3 lg:gap-6">
                 @foreach ($benefits as $benefit)
                     <div class="rounded-2xl border border-white/10 bg-[#151515] p-6">
-                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#0F807E]/20 text-[#0F807E]">
+                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600/20 text-primary-500">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" width="24" height="24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $benefit['icon'] }}" />
@@ -98,7 +98,7 @@
     @if (!empty($steps))
         <section data-portal-section="steps" id="steps" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-[72px]">
             @if ($stepsTitle)
-                <h2 class="text-[#0F807E] font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
+                <h2 class="text-primary-500 font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
                     {{ $stepsTitle }}
                 </h2>
             @endif
@@ -106,7 +106,7 @@
             <div class="grid gap-5 md:grid-cols-3">
                 @foreach ($steps as $step)
                     <div class="relative rounded-2xl border border-white/10 bg-[#151515] p-6">
-                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#feee00] text-gray-950 font-black">
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white font-black">
                             {{ $step['number'] }}
                         </span>
                         <h3 class="mt-4 text-white font-black text-lg">{{ $step['title'] }}</h3>
@@ -129,7 +129,7 @@
                 </p>
                 @if (!empty($cta['button']['url']))
                     <a href="{{ $cta['button']['url'] }}"
-                        class="mt-7 inline-flex items-center justify-center gap-3 bg-[#0F807E] hover:bg-[#0c6665] text-white font-bold text-base min-w-[240px] py-3 rounded-full transition-colors">
+                        class="mt-7 inline-flex items-center justify-center gap-3 bg-primary-600 hover:bg-primary-700 text-white font-bold text-base min-w-[240px] py-3 rounded-full transition-colors">
                         {{ $cta['button']['label'] ?? '' }}
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" width="20" height="20" class="{{ $isAr ? '-scale-x-100' : '' }}">

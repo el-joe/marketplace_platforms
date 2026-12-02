@@ -12,6 +12,7 @@ use App\Models\Refund;
 use App\Models\SubOrder;
 use App\Notifications\Customer\WalletCredited;
 use App\Services\Customer\CheckoutWalletService;
+use App\Services\Promotions\QuantityOfferRefundCalculator;
 use App\Support\Money;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
@@ -195,6 +196,8 @@ class RefundService
             if ($scope->kind === RefundScope::KIND_ITEMS) {
                 $returnedItemIds = array_keys(array_filter($scope->itemQuantities, fn ($qty) => $qty > 0));
                 $this->marketerConversionReversalService->reverseForOrderItemIds($returnedItemIds);
+                // M2-16: returned flash-priced units go back to the campaign's stock (capped per line).
+                app(FlashSaleService::class)->releaseForOrderItems($returnedItemIds, $scope->itemQuantities);
             }
 
             return $refund->fresh();
@@ -435,6 +438,12 @@ class RefundService
     {
         if ((int) $item->quantity <= 0) {
             return 0;
+        }
+
+        // M2-03: a partly returned quantity-offer line is re-priced on the units kept (never refund more than paid).
+        $quantityOfferShare = app(QuantityOfferRefundCalculator::class)->refundShare($item, $qty);
+        if ($quantityOfferShare !== null) {
+            return $quantityOfferShare;
         }
 
         if ($qty >= (int) $item->quantity) {

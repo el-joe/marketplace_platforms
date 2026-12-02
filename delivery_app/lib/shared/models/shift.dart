@@ -1,13 +1,15 @@
+import '../../core/utils/json_num.dart';
+
 class Shift {
-  final int id;
+  final String id;
   final String? shiftDate;
-  final int? zoneId;
+  final String? zoneId;
   final String status;
   final DateTime? actualStart;
   final DateTime? actualEnd;
   final int? durationMinutes;
   final int totalDeliveries;
-  final int totalEarnings;
+  final num totalEarnings;
 
   Shift({
     required this.id,
@@ -22,14 +24,14 @@ class Shift {
   });
 
   factory Shift.fromJson(Map<String, dynamic> json) => Shift(
-        id: (json['id'] as num).toInt(),
+        id: '${json['id']}',
         shiftDate: json['shift_date'] as String?,
-        zoneId: (json['zone_id'] as num?)?.toInt(),
+        zoneId: json['zone_id']?.toString(),
         status: json['status'] as String? ?? '',
         actualStart: json['actual_start'] != null ? DateTime.tryParse(json['actual_start']) : null,
         actualEnd: json['actual_end'] != null ? DateTime.tryParse(json['actual_end']) : null,
-        durationMinutes: (json['duration_minutes'] as num?)?.toInt(),
-        totalDeliveries: (json['total_deliveries'] as num?)?.toInt() ?? 0,
-        totalEarnings: (json['total_earnings'] as num?)?.toInt() ?? 0,
+        durationMinutes: asInt(json['duration_minutes']),
+        totalDeliveries: asInt(json['total_deliveries']) ?? 0,
+        totalEarnings: asNum(json['total_earnings']) ?? 0,
       );
 }

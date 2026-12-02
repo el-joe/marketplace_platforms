@@ -108,6 +108,11 @@ return [
             'driver' => 'jwt',
             'provider' => 'shipping_supervisors',
         ],
+        // M1-02: in-store cashier panel (pos. subdomain)
+        'store_staff' => [
+            'driver' => 'session',
+            'provider' => 'store_staff',
+        ],
     ],
 
     /*
@@ -165,6 +170,10 @@ return [
         'marketer_admins' => [
             'driver' => 'eloquent',
             'model' => MarketerAdmin::class,
+        ],
+        'store_staff' => [
+            'driver' => 'eloquent',
+            'model' => \App\Models\StoreStaff::class,
         ],
 
         // 'users' => [

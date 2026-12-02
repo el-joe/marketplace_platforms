@@ -8,6 +8,7 @@ import useCountDown from "@/src/hooks/useCountDown";
 import AnimatedBadge from "@/src/components/shared/animated-badge";
 import { mapPromoBadges } from "@/src/lib/promo-badges";
 import useLocale from "@/src/hooks/use-locale";
+import QuantityOfferChips from "./quantity-offer-chips";
 
 type Props = { product: IProductDetails };
 export default function SmallScreenPrice({ product }: Props) {
@@ -23,8 +24,11 @@ export default function SmallScreenPrice({ product }: Props) {
           size="xl"
           currentPrice={product.listing.price}
           currency={product.listing.currency}
-          // oldPrice={product.oldPrice}
-          // discountPercent={product.discount}
+          oldPrice={
+            product.listing.compare_at_price != null
+              ? Number(product.listing.compare_at_price)
+              : undefined
+          }
           className="flex-col"
         />
         <p className="text-sm text-gray">{t("inclusiveOfVat")}</p>
@@ -51,6 +55,7 @@ export default function SmallScreenPrice({ product }: Props) {
           containerClasses="px-2! bg-gray-2! rounded-md!"
         />
       )}
+      <QuantityOfferChips product={product} />
     </div>
   );
 }

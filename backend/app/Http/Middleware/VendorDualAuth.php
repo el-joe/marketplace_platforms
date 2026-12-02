@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\VendorApiToken;
+use App\Support\ApiLocale;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,7 +37,7 @@ class VendorDualAuth
                 if (! $vendor?->external_api_enabled) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'External API access is not enabled for this account. Contact support.',
+                        'message' => ApiLocale::trans('api.external_api_disabled'),
                     ], 403);
                 }
 
@@ -50,6 +51,6 @@ class VendorDualAuth
             }
         }
 
-        return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+        return response()->json(['success' => false, 'message' => ApiLocale::trans('api.unauthenticated')], 401);
     }
 }

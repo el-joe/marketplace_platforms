@@ -104,6 +104,7 @@ class PayoutController extends Controller
             'excel' => $this->exportExcel('payouts', $headers, $rows),
             'csv' => $this->exportCsv('payouts', $headers, $rows),
             'word' => $this->exportWord('payouts', 'Payouts', $rows),
+            'pdf' => $this->exportPdf('payouts', 'Payouts', $rows, $headers ?? []),
             default => abort(400, __('common.invalid_export_format')),
         };
     }

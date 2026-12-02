@@ -66,7 +66,7 @@
                         <input type="text" name="phone" placeholder="{{ __('marketer.samples.phone_placeholder') }}" required class="border rounded-lg px-3 py-2 text-sm col-span-2">
                         <textarea name="notes" placeholder="{{ __('marketer.samples.notes_placeholder') }}" rows="2" class="border rounded-lg px-3 py-2 text-sm col-span-2"></textarea>
                     </div>
-                    <button type="submit" class="px-5 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm hover:bg-yellow-500">
+                    <button type="submit" class="px-5 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">
                         {{ __('marketer.samples.save_address_button') }}
                     </button>
                 </form>

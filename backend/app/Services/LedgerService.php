@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Support\Money;
 use App\Models\LedgerEntry;
 use App\Models\Order;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -111,6 +111,7 @@ class LedgerService
         $marketerCommissionPayable = 0;
         $gatewayFee = 0;
         $commissionVat = 0;
+        $platformPromotionFee = 0;
         foreach ($order->subOrders as $subOrder) {
             if ($subOrder->vendor_id !== null) {
                 $sellerPayableByVendor[$subOrder->vendor_id] = ($sellerPayableByVendor[$subOrder->vendor_id] ?? 0) + (float) $subOrder->vendor_payout;
@@ -123,7 +124,10 @@ class LedgerService
             $marketerCommissionPayable += (float) $subOrder->marketer_commission;
             $gatewayFee += (float) $subOrder->gateway_fee;
             $commissionVat += (float) $subOrder->commission_vat;
+            // M2-20: Nawy promotion fee, already taken out of vendor_payout (PlatformPromotionFeeService).
+            $platformPromotionFee += (float) ($subOrder->platform_promotion_fee ?? 0);
         }
+        $platformPromotionFee = Money::number($platformPromotionFee);
 
         // Customer VAT plus VAT billed to sellers on the platform commission: both are owed to the tax authority.
         $taxPayable = Money::number((float) $order->tax + $commissionVat);
@@ -140,7 +144,7 @@ class LedgerService
 
         // Residual: whatever's left of the captured amount once every other
         // account has taken its share. See the docblock above.
-        $shippingRevenue = Money::number($amountCapturedCents - $sellerPayableTotal - $platformCommission - $taxPayable - $gatewayFee - $marketerCommissionPayable - $warrantyRevenue);
+        $shippingRevenue = Money::number($amountCapturedCents - $sellerPayableTotal - $platformCommission - $taxPayable - $gatewayFee - $marketerCommissionPayable - $warrantyRevenue - $platformPromotionFee);
 
         $entries = [[
             'account_type' => 'customer_payment',
@@ -196,6 +200,7 @@ class LedgerService
             ['gateway_fee', $gatewayFee],
             ['marketer_commission_payable', $marketerCommissionPayable],
             ['warranty_revenue', $warrantyRevenue],
+            ['platform_promotion_fee', $platformPromotionFee],
             ['shipping_revenue', $shippingRevenue],
         ] as [$accountType, $amount]) {
             if ($amount == 0) {

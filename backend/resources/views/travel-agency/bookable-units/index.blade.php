@@ -7,7 +7,7 @@
         <div class="flex items-center justify-between">
             <h1 class="text-2xl font-black text-gray-900">{{ __('travel.bookable_units.title') }}</h1>
             <a href="{{ route('travel-agency.bookable-units.create') }}"
-                class="px-5 py-2.5 bg-blue-500 text-white rounded-xl font-bold hover:bg-blue-400 transition-colors">
+                class="px-5 py-2.5 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-colors">
                 + {{ __('travel.bookable_units.create_unit') }}
             </a>
         </div>
@@ -34,7 +34,7 @@
                             <td class="px-4 py-3">{{ $unit->booking_days_count }}</td>
                             <td class="px-4 py-3">
                                 @if($unit->travelPackage)
-                                    <a href="{{ route('travel-agency.packages.show', $unit->travel_package_id) }}" class="text-blue-600 hover:underline">{{ $unit->travelPackage->title_ar ?: $unit->travelPackage->title_en }}</a>
+                                    <a href="{{ route('travel-agency.packages.show', $unit->travel_package_id) }}" class="text-primary-700 hover:underline">{{ $unit->travelPackage->title_ar ?: $unit->travelPackage->title_en }}</a>
                                 @else
                                     —
                                 @endif
@@ -46,7 +46,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-end">
-                                <a href="{{ route('travel-agency.bookable-units.show', $unit) }}" class="text-blue-600 font-medium">{{ __('travel.bookable_units.manage_calendar') }}</a>
+                                <a href="{{ route('travel-agency.bookable-units.show', $unit) }}" class="text-primary-700 font-medium">{{ __('travel.bookable_units.manage_calendar') }}</a>
                             </td>
                         </tr>
                     @empty

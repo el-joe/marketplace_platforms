@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../shared/widgets/d_card.dart';
@@ -16,29 +17,30 @@ class NotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationsAsync = ref.watch(notificationsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(l10n.notificationsTitle),
         actions: [
           TextButton(
             onPressed: () => ref.read(notificationsProvider.notifier).markAllRead(),
-            child: const Text('Mark all read'),
+            child: Text(l10n.markAllRead),
           ),
         ],
       ),
       body: notificationsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load notifications.',
+          message: e is ApiException ? e.message : l10n.notificationsLoadFailed,
           onRetry: () => ref.read(notificationsProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyView(message: 'No notifications yet.', icon: Icons.notifications_none),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyView(message: l10n.noNotifications, icon: Icons.notifications_none),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -46,6 +48,9 @@ class NotificationsScreen extends ConsumerWidget {
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final n = paginated.items[index];
+                    // Bilingual payloads (`title_ar`/`title_en`) win; plain `title`/`message` otherwise.
+                    final title = context.field(n.data, 'title') ?? n.title;
+                    final body = context.field(n.data, 'message') ?? context.field(n.data, 'body') ?? n.body;
                     return DCard(
                       onTap: n.isRead ? null : () => ref.read(notificationsProvider.notifier).markRead(n.id),
                       child: Row(
@@ -54,18 +59,18 @@ class NotificationsScreen extends ConsumerWidget {
                             Container(
                               width: 8,
                               height: 8,
-                              margin: const EdgeInsets.only(right: 10),
+                              margin: const EdgeInsetsDirectional.only(end: 10),
                               decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
                             ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(n.title,
+                                Text(title,
                                     style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold)),
-                                if (n.body.isNotEmpty) ...[
+                                if (body.isNotEmpty) ...[
                                   const SizedBox(height: 4),
-                                  Text(n.body, style: const TextStyle(color: AppTheme.textSecondary)),
+                                  Text(body, style: const TextStyle(color: AppTheme.textSecondary)),
                                 ],
                                 const SizedBox(height: 4),
                                 Text(DateFormatter.relative(n.createdAt),

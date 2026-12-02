@@ -195,7 +195,7 @@ class PromoBadgePartnerMarketerTest extends TestCase
     {
         $l = $this->s->vendorListingFbp;
         $admin = $this->vendorAdmin($this->s->vendor);
-        $url = "/api/vendor/v1/listings/{$l->id}/promo-badges";
+        $url = "/api/partner/v1/listings/{$l->id}/promo-badges";
 
         $this->actingAs($admin, 'vendor')->putJson($url, $this->payload())->assertOk()
             ->assertJsonPath('data.0.label.ar', 'ساخن')->assertJsonPath('data.0.is_active', true);
@@ -209,7 +209,7 @@ class PromoBadgePartnerMarketerTest extends TestCase
     public function test_vendor_api_authorization(): void
     {
         $l = $this->s->vendorListingFbp;
-        $url = "/api/vendor/v1/listings/{$l->id}/promo-badges";
+        $url = "/api/partner/v1/listings/{$l->id}/promo-badges";
 
         $this->actingAs($this->vendorAdmin($this->otherVendor()), 'vendor')->putJson($url, $this->payload())->assertForbidden();
         $this->actingAs($this->vendorAdmin($this->s->vendor, ['listings.view']), 'vendor')->putJson($url, $this->payload())->assertForbidden();

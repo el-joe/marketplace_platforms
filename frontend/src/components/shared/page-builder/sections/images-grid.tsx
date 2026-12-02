@@ -4,12 +4,16 @@ import { Block } from "../types";
 import Image from "next/image";
 import useLocale from "@/src/hooks/use-locale";
 import { SponsoredLink } from "@/src/components/shared/sponsored-link";
+import { pickLocalized } from "../helpers/pick-localized";
 
 export default function ImagesGrid({ data }: { data: Block }) {
   const locale = useLocale();
   const isPromoTiles = data?.block_type === "promo_tiles";
   const gridCols = Number(data?.config?.grid_cols) || 2;
   const items = data.items ?? data.images;
+
+  // No tiles / images configured: hide the block instead of a bare heading.
+  if (!(isPromoTiles ? data.tiles?.length : items?.length)) return null;
   return (
     <div
       className="flex-1 p-3"
@@ -26,8 +30,7 @@ export default function ImagesGrid({ data }: { data: Block }) {
         {isPromoTiles
           ? data.tiles?.map((item, i) => {
               const imgSrc =
-                item?.image_url?.[locale] ||
-                item?.image_url?.en ||
+                pickLocalized(item?.image_url, locale) ||
                 "/images/no-image-available-icon.jpg";
 
               return (
@@ -72,7 +75,7 @@ export default function ImagesGrid({ data }: { data: Block }) {
                 key={i}
               >
                 <Image
-                  src={item?.url?.[locale] || item?.url?.en || "/images/no-image-available-icon.jpg"}
+                  src={pickLocalized(item?.url, locale) || "/images/no-image-available-icon.jpg"}
                   alt={locale === "ar" ? item?.alt_text?.ar || "" : item?.alt_text?.en || ""}
                   width={1200}
                   height={800}

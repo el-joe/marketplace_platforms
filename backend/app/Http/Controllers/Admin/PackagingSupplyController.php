@@ -13,6 +13,7 @@ use App\Notifications\Vendor\PackagingOrderApproved;
 use App\Notifications\Vendor\PackagingOrderDelivered;
 use App\Notifications\Vendor\PackagingOrderRejected;
 use App\Notifications\Vendor\PackagingOrderShipped;
+use App\Services\Media\ImageOptimizer;
 use App\Support\Money;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
@@ -300,10 +301,7 @@ class PackagingSupplyController extends Controller
 
     private function storeImage($file): string
     {
-        $filename = (string) Str::uuid().'.'.$file->getClientOriginalExtension();
-        $file->storeAs('packaging', $filename, 'public');
-
-        return 'packaging/'.$filename;
+        return app(ImageOptimizer::class)->storeUpload($file, 'packaging', 'content', 'public', (string) Str::uuid())->path;
     }
 
     public function destroyCatalogItem(PackagingSupply $supply): JsonResponse
@@ -368,7 +366,7 @@ class PackagingSupplyController extends Controller
 
     public function datatableRequests(Request $request): JsonResponse
     {
-        $query = $this->buildRequestsQuery($request);
+        $query = $this->buildRequestsQuery($request)->with('items.supply');
 
         $columns = [
             ['searchable_columns' => [], 'orderable_column' => 'request_number'], // searched below together with the vendor name
@@ -400,21 +398,39 @@ class PackagingSupplyController extends Controller
             $statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium '.$row->statusBadgeClass().'">'.e($row->status->label()).'</span>';
 
             $viewUrl = route('admin.packaging.requests.show', $row->id);
-            $actionsHtml = '<a href="'.$viewUrl.'" class="text-primary-600 hover:underline text-xs font-medium">View</a>';
+            $actionsHtml = '<a href="'.$viewUrl.'" class="text-primary-600 hover:underline text-xs font-medium">'.e(__('admin.view')).'</a>';
 
             return [
                 'request_number' => e($row->request_number),
                 'vendor' => e($row->vendor->store_name ?? '—'),
                 'status' => $statusBadge,
-                'items_count' => $row->items()->count(),
+                'items_count' => $this->requestItemsThumbnails($row),
                 'total_cost' => Money::format($row->total_cost),
                 'delivery_fee' => Money::format($row->delivery_fee),
                 'grand_total' => Money::format($row->grand_total),
                 'currency' => $row->currency,
-                'created_at' => admin_tz($row->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($row->created_at)?->translatedFormat('d M Y'),
                 'actions' => $actionsHtml,
             ];
         });
+    }
+
+    /**
+     * Supply thumbnails (first three) next to the item count, so the queue shows
+     * what was requested and not only the numbers.
+     */
+    private function requestItemsThumbnails(PackagingSupplyRequest $row): string
+    {
+        $thumbs = $row->items->take(3)->map(function ($item) {
+            $supply = $item->supply;
+            $name = e(localized($supply) ?: '—');
+
+            return $supply?->image_path
+                ? '<img src="'.e(Storage::disk('public')->url($supply->image_path)).'" alt="'.$name.'" title="'.$name.'" class="w-8 h-8 object-cover rounded border border-gray-100">'
+                : '<span title="'.$name.'" class="w-8 h-8 rounded border border-gray-100 bg-gray-50 inline-flex items-center justify-center text-gray-300 text-xs">—</span>';
+        })->implode('');
+
+        return '<div class="flex items-center gap-1">'.$thumbs.'<span class="ms-1 text-xs text-gray-600">'.$row->items->count().'</span></div>';
     }
 
     private function buildRequestsQuery(Request $request): Builder
@@ -454,13 +470,14 @@ class PackagingSupplyController extends Controller
             Money::format($req->grand_total),
             $req->currency,
             $req->status?->value,
-            optional(admin_tz($req->created_at))->format('d M Y H:i'),
+            optional(admin_tz($req->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('packaging_requests', $headers, $rows),
             'csv' => $this->exportCsv('packaging_requests', $headers, $rows),
             'word' => $this->exportWord('packaging_requests', 'Packaging Supply Requests', $rows),
+            'pdf' => $this->exportPdf('packaging_requests', 'Packaging Supply Requests', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }

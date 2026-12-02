@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/primary_button.dart';
 import 'auth_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -42,7 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'Login failed. Please try again.');
+      setState(() => _error = context.l10n.loginFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -64,26 +65,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const Icon(Icons.storefront_outlined, size: 64, color: AppTheme.primary),
                   const SizedBox(height: 16),
                   Text(
-                    'Partner Portal',
+                    context.l10n.appTitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Sign in to monitor your store',
+                  Text(
+                    context.l10n.loginSubtitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.textSecondary),
+                    style: const TextStyle(color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 40),
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     style: const TextStyle(color: AppTheme.textPrimary),
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.email,
+                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.required : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -91,14 +92,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     obscureText: _obscurePassword,
                     style: const TextStyle(color: AppTheme.textPrimary),
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: context.l10n.password,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
                         onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                       ),
                     ),
-                    validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                    validator: (v) => (v == null || v.isEmpty) ? context.l10n.required : null,
                     onFieldSubmitted: (_) => _submit(),
                   ),
                   if (_error != null) ...[
@@ -106,7 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(_error!, style: const TextStyle(color: AppTheme.error)),
                   ],
                   const SizedBox(height: 24),
-                  PrimaryButton(label: 'Sign in', onPressed: _submit, loading: _loading),
+                  PrimaryButton(label: context.l10n.signIn, onPressed: _submit, loading: _loading),
                 ],
               ),
             ),

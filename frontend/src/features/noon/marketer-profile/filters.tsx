@@ -147,7 +147,7 @@ const ListingFilter = ({
                 className={[
                   "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors",
                   isSelected
-                    ? "bg-primary/10 font-semibold text-primary"
+                    ? "bg-brand-50 font-semibold text-brand-800"
                     : "text-primary hover:bg-gray-2",
                 ].join(" ")}
               >

@@ -38,7 +38,7 @@
         </ol>
     </nav>
 
-    <div class="{{ app()->getLocale() == 'ar' ? 'mr' : 'ml' }}-auto flex items-center gap-2">
+    <div class="ms-auto flex items-center gap-2">
         {{-- Global search trigger --}}
         {{--<button type="button" id="global-search-btn" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg
                        border border-gray-200 text-sm text-gray-500 hover:bg-gray-50">
@@ -85,7 +85,7 @@
                        text-gray-700 bg-white border border-gray-200 shadow-sm hover:shadow hover:bg-gray-50 hover:border-gray-300
                        transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 :class="{ 'bg-gray-50 shadow-md ring-2 ring-primary-500/20 border-gray-300': open }">
-                <span class="text-base sm:text-lg leading-none drop-shadow-sm">{{ app()->getLocale() === 'en' ? '🇺🇸' : '🇸🇦' }}</span>
+                <x-heroicon name="globe-alt" class="w-4 h-4 text-gray-500" />
                 <span class="hidden sm:inline">{{ app()->getLocale() === 'en' ? 'English' : 'العربية' }}</span>
                 <x-heroicon name="chevron-down" class="w-3.5 h-3.5 text-gray-400 transition-transform duration-300" x-bind:class="open ? 'rotate-180' : ''" />
             </button>
@@ -105,7 +105,7 @@
                     <button type="submit" class="w-full group text-start px-3 py-2.5 rounded-xl text-sm transition-all duration-200
                                flex items-center justify-between {{ app()->getLocale() === 'en' ? 'bg-primary-50/80 text-primary-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-lg leading-none drop-shadow-sm">🇺🇸</span>
+                            <span class="inline-flex h-6 w-7 items-center justify-center rounded-md bg-gray-100 text-[11px] font-bold text-gray-600" aria-hidden="true">EN</span>
                             <span class="{{ app()->getLocale() === 'en' ? 'font-semibold' : 'font-medium' }}">English</span>
                         </div>
                         @if(app()->getLocale() === 'en')
@@ -126,7 +126,7 @@
                     <button type="submit" class="w-full group text-start px-3 py-2.5 rounded-xl text-sm transition-all duration-200
                                flex items-center justify-between {{ app()->getLocale() === 'ar' ? 'bg-primary-50/80 text-primary-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-lg leading-none drop-shadow-sm">🇸🇦</span>
+                            <span class="inline-flex h-6 w-7 items-center justify-center rounded-md bg-gray-100 text-xs font-bold text-gray-600 font-cairo" aria-hidden="true">ع</span>
                             <span class="font-cairo {{ app()->getLocale() === 'ar' ? 'font-semibold' : 'font-medium' }}">العربية</span>
                         </div>
                         @if(app()->getLocale() === 'ar')

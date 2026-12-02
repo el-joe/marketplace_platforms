@@ -10,6 +10,10 @@ use App\Models\FlashSalePriceHistory;
 use App\Models\FlashSaleSubmission;
 use App\Models\FlashSaleVendorInvitition;
 use App\Models\VendorListing;
+use App\Services\Promotions\CampaignDiscountFloor;
+use App\Services\Promotions\CampaignEnrolmentService;
+use App\Services\Promotions\CampaignScopeService;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -64,16 +68,16 @@ class FlashSaleController extends Controller
 
         $grouped = [
             'upcoming' => $invitations->filter(
-                fn($i) => in_array($i->flashSale?->status, [FlashSaleStatus::Approved, FlashSaleStatus::SubmissionClosed, FlashSaleStatus::UnderReview])
+                fn ($i) => in_array($i->flashSale?->status, [FlashSaleStatus::Approved, FlashSaleStatus::SubmissionClosed, FlashSaleStatus::UnderReview])
             )->values(),
             'open' => $invitations->filter(
-                fn($i) => $i->flashSale?->status === FlashSaleStatus::SubmissionOpen
+                fn ($i) => $i->flashSale?->status === FlashSaleStatus::SubmissionOpen
             )->values(),
             'live' => $invitations->filter(
-                fn($i) => $i->flashSale?->status === FlashSaleStatus::Live
+                fn ($i) => $i->flashSale?->status === FlashSaleStatus::Live
             )->values(),
             'ended' => $invitations->filter(
-                fn($i) => in_array($i->flashSale?->status, [FlashSaleStatus::Ended, FlashSaleStatus::Cancelled])
+                fn ($i) => in_array($i->flashSale?->status, [FlashSaleStatus::Ended, FlashSaleStatus::Cancelled])
             )->values(),
         ];
 
@@ -111,20 +115,12 @@ class FlashSaleController extends Controller
             ->where('status', 'active')
             ->with(['productVariant.product']);
 
-        // Scope to flash sale's country if set (null = all countries)
-        if ($flashSale->country_id) {
-            $query->where('country_id', $flashSale->country_id);
-        }
-
-        // Scope to eligible categories if set (null = all categories)
-        if ($flashSale->eligible_categories) {
-            $eligible = $flashSale->eligible_categories;
-            $query->whereHas('productVariant.product', function ($q) use ($eligible) {
-                $q->whereIn('category_id', $eligible);
-            });
-        }
+        // M2-16: country, category (all / selected / all except), fulfillment and vendor scope.
+        app(CampaignScopeService::class)->constrainListingQuery($query, $flashSale);
 
         $listings = $query->get();
+        $floor = app(CampaignDiscountFloor::class);
+        $enrolment = app(CampaignEnrolmentService::class);
 
         // Exclude listings already actively submitted for this flash sale
         $submittedIds = FlashSaleSubmission::where('flash_sale_id', $flashSaleId)
@@ -136,8 +132,10 @@ class FlashSaleController extends Controller
         $cutoff = now()->subDays(30);
 
         $result = $listings
-            ->reject(fn($l) => in_array($l->id, $submittedIds))
-            ->map(function (VendorListing $listing) use ($cutoff) {
+            ->reject(fn ($l) => in_array($l->id, $submittedIds) || $enrolment->busyElsewhere($flashSale, $l))
+            ->map(function (VendorListing $listing) use ($cutoff, $flashSale, $floor) {
+                // M2-13: the minimum discount for this listing's category, and the highest price that meets it.
+                $minimum = $floor->minimumFor($flashSale, $listing->productVariant?->product?->category_id, (float) $listing->price);
                 $avg30d = FlashSalePriceHistory::where('vendor_listing_id', $listing->id)
                     ->where('recorded_at', '>=', $cutoff)
                     ->avg('price');
@@ -153,6 +151,9 @@ class FlashSaleController extends Controller
                     'current_price_display' => round($listing->price, 2),
                     'avg_price_30d' => $avg30d ? round((float) $avg30d, 2) : null,
                     'avg_price_30d_display' => $avg30d ? round($avg30d, 2) : null,
+                    'min_discount_label' => $minimum['label'],
+                    'min_discount_category' => $minimum['category_name'],
+                    'max_flash_price' => round((float) $listing->price - $minimum['amount'], 2),
                 ];
             })
             ->values();
@@ -207,11 +208,17 @@ class FlashSaleController extends Controller
 
         $discountPct = (($originalPrice - $flashPrice) / $originalPrice) * 100;
 
-        if ($discountPct < (float) $flashSale->min_discount_pct) {
-            return response()->json([
-                'message' => 'الخصم المطلوب ' . number_format($flashSale->min_discount_pct, 0) . '% على الأقل.',
-            ], 422);
+        // M2-16: the listing must be inside the campaign scope and not in another campaign at the same time.
+        if (! app(CampaignScopeService::class)->listingInScope($flashSale, $listing)) {
+            return response()->json(['message' => __('promotions.partner.out_of_scope')], 422);
         }
+        if (app(CampaignEnrolmentService::class)->busyElsewhere($flashSale, $listing)) {
+            return response()->json(['message' => __('promotions.partner.busy_elsewhere')], 422);
+        }
+
+        // M2-13: per-category minimum (% or amount), else the campaign-wide minimum. Discount is measured against
+        // the live listing price, which the vendor cannot lower during the campaign (M2-15).
+        app(CampaignDiscountFloor::class)->assertMeets($flashSale, $listing, $flashPrice);
 
         // 30-day reference price
         $avg30d = FlashSalePriceHistory::where('vendor_listing_id', $listing->id)
@@ -267,7 +274,7 @@ class FlashSaleController extends Controller
     {
         $flashSale = FlashSale::findOrFail($flashSaleId);
 
-        if (!$flashSale->isLive()) {
+        if (! $flashSale->isLive()) {
             return response()->json(['message' => 'البيع الفوري غير نشط حالياً.'], 422);
         }
 
@@ -296,7 +303,7 @@ class FlashSaleController extends Controller
                 'quantity_sold' => (int) $sub->quantity_sold,
                 'quantity_remaining' => (int) $sub->quantity_remaining,
                 'max_quantity_total' => (int) $sub->max_quantity_total,
-                'revenue' => \App\Support\Money::number((float) $sub->flash_price * (int) $sub->quantity_sold),
+                'revenue' => Money::number((float) $sub->flash_price * (int) $sub->quantity_sold),
                 'revenue_display' => round((float) $sub->flash_price * (int) $sub->quantity_sold, 2),
                 'currency' => $sub->flash_price_currency,
             ];

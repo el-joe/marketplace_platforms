@@ -20,6 +20,7 @@ use App\Models\Wallet;
 use App\Models\WalletTransaction as WalletTransactionModel;
 use App\Models\WalletWithdrawalRequest;
 use App\Notifications\Admin\WithdrawalRequested;
+use App\Services\CodeBarcodeService;
 use App\Services\GiftCardService;
 use App\Services\VoucherService;
 use App\Services\WalletService;
@@ -356,6 +357,8 @@ class WalletController extends Controller
                 'title' => $result['title'],
                 'amount_credited' => $result['amount_credited'],
                 'currency_code' => $result['currency_code'],
+                'image_url' => $voucher->image_url,
+                'barcode' => app(CodeBarcodeService::class)->svgDataUri($voucher->code),
             ],
             'wallet' => [
                 'currency_code' => $result['currency_code'],

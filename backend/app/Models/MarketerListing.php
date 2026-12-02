@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use App\Enums\FulfillmentModel;
 use App\Enums\MarketerListingStatus;
+use App\Models\Concerns\GuardsCampaignLock;
 use App\Services\Customer\MarketerProfileCache;
 use App\Services\Marketer\MarketerListingAvailabilityService;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -14,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MarketerListing extends Model
 {
-    use HasUuids, SoftDeletes;
+    use GuardsCampaignLock, HasUuids, SoftDeletes;
 
     /**
      * MarketerListing fulfillment rules:
@@ -69,6 +71,12 @@ class MarketerListing extends Model
         'total_sold',
         'rating_avg',
         'rating_count',
+        // M2-07: FBN minimum price (owner pays delivery when accepted)
+        'vendor_covers_delivery',
+        'fbn_below_min',
+        'fbn_min_price_snapshot',
+        'fbn_min_rule_id',
+        'fbn_below_min_accepted_at',
     ];
 
     protected function casts(): array
@@ -76,8 +84,12 @@ class MarketerListing extends Model
         return [
             'status' => MarketerListingStatus::class,
             'fulfillment_model' => FulfillmentModel::class,
-            'price' => \App\Casts\DecimalMoney::class,
-            'compare_at_price' => \App\Casts\DecimalMoney::class,
+            'vendor_covers_delivery' => 'boolean',
+            'fbn_below_min' => 'boolean',
+            'fbn_min_price_snapshot' => DecimalMoney::class,
+            'fbn_below_min_accepted_at' => 'datetime',
+            'price' => DecimalMoney::class,
+            'compare_at_price' => DecimalMoney::class,
             'approved_at' => 'datetime',
             'low_stock_threshold' => 'integer',
             'declared_weight_grams' => 'integer',

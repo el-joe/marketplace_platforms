@@ -80,7 +80,7 @@ const PriceFilter = ({ priceRange }: PriceFilterProps) => {
           />
           <button
             type="submit"
-            className="shrink-0 rounded bg-primary px-3 py-1.5 text-xs font-bold text-white"
+            className="shrink-0 rounded-md bg-main px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700"
           >
             {t("apply")}
           </button>

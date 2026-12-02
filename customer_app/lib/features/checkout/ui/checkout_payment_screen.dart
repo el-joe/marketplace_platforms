@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -6,7 +9,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/i18n/locale_controller.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/json.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../loyalty/data/loyalty_models.dart';
+import '../../loyalty/providers/loyalty_providers.dart';
+import '../../loyalty/ui/nawy_card_screen.dart' show pointsStr;
 import '../data/checkout_models.dart';
 import '../data/checkout_repository.dart';
 import '../providers/checkout_controller.dart';
@@ -20,6 +27,31 @@ IconData gatewayIcon(PaymentGateway g) => switch (g.code) {
       'bank_transfer' => LucideIcons.landmark,
       _ when g.isBnpl => LucideIcons.calendarClock,
       _ => LucideIcons.creditCard,
+    };
+
+/// Points redemption for [p]: the redeem rules come from `/loyalty/summary`
+/// (what the Nawy card screen shows), falling back to `prepare.loyalty`; the
+/// balance is the one `prepare` reports for this order. Null when the
+/// program is off for this order.
+PointsRedemption? pointsRedemption(CheckoutPreview p, LoyaltySummary? rules) {
+  final l = p.loyalty;
+  if (l == null || !l.enabled) return null;
+  final r = rules != null && rules.enabled ? rules : null;
+  final base = (asNum(p.summary['subtotal']) ?? 0) - (asNum(p.summary['discount']) ?? 0);
+  return PointsRedemption(
+    balance: l.balance,
+    minRedeem: r?.minRedeem ?? l.minRedeem,
+    maxPct: r?.maxRedeemPct ?? l.maxRedeemPct,
+    pointValue: (r != null && r.pointValue > 0) ? r.pointValue : l.redeemRate,
+    base: base < 0 ? 0 : base,
+  );
+}
+
+String? pointsErrorText(AppLocalizations l10n, PointsRedemption plan, PointsError? e) => switch (e) {
+      null => null,
+      PointsError.belowMin => l10n.checkoutPointsMin(pointsStr(plan.minRedeem)),
+      PointsError.aboveBalance => l10n.checkoutPointsMaxBalance,
+      PointsError.aboveCap => l10n.checkoutPointsMaxOrder(pointsStr(plan.maxPoints)),
     };
 
 String gatewayHint(AppLocalizations l10n, PaymentGateway g) => switch (g.code) {
@@ -100,6 +132,10 @@ class CheckoutPaymentScreen extends ConsumerWidget {
               ),
               const SizedBox(height: NawySpace.s16),
             ],
+            if (pointsRedemption(p, ref.watch(loyaltySummaryProvider).value) case final plan?) ...[
+              _PointsCard(plan: plan, currency: p.currency, previewKey: key),
+              const SizedBox(height: NawySpace.s16),
+            ],
             Text(l10n.checkoutPayWith, style: NawyText.titleSm.copyWith(color: c.textPrimary)),
             const SizedBox(height: NawySpace.s8),
             if (gateways.isEmpty)
@@ -153,9 +189,19 @@ class CheckoutPaymentScreen extends ConsumerWidget {
       bar: StickyActionBar(
         id: 'checkout.payment.continue',
         label: l10n.checkoutReviewOrder,
-        onPressed: st.gateway == null || preview?.value == null ? null : () => context.push(Routes.checkoutReview),
+        onPressed: st.gateway == null || preview?.value == null || !_pointsValid(ref, preview!.value!, st.loyaltyPoints)
+            ? null
+            : () => context.push(Routes.checkoutReview),
       ),
     );
+  }
+
+  /// Points pass the redeem rules (the review step prices them with
+  /// `prepare` and shows any server rejection).
+  bool _pointsValid(WidgetRef ref, CheckoutPreview p, num points) {
+    if (points <= 0) return true;
+    final plan = pointsRedemption(p, ref.watch(loyaltySummaryProvider).value);
+    return plan != null && plan.usable && plan.check(points) == null;
   }
 
   Future<void> _redeemGiftCard(BuildContext context, WidgetRef ref, PreviewKey key) async {
@@ -227,5 +273,143 @@ class _GatewayRow extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// "Use Nawy points" (M1-02): switch + points field, shown when the program
+/// is on for this order. Validates against the API's redeem rules, then
+/// shows the exact discount `prepare` returns for those points (the same
+/// calculation place-order applies).
+class _PointsCard extends ConsumerStatefulWidget {
+  const _PointsCard({required this.plan, required this.currency, required this.previewKey});
+  final PointsRedemption plan;
+  final String currency;
+  final PreviewKey previewKey;
+
+  @override
+  ConsumerState<_PointsCard> createState() => _PointsCardState();
+}
+
+class _PointsCardState extends ConsumerState<_PointsCard> {
+  late final _points = TextEditingController(text: _initial());
+  late bool _on = ref.read(checkoutProvider).loyaltyPoints > 0;
+
+  /// Points last sent to `prepare` (debounced while typing).
+  late num _quoted = ref.read(checkoutProvider).loyaltyPoints;
+  Timer? _debounce;
+
+  void _setPoints(num n, {bool now = false}) {
+    ref.read(checkoutProvider.notifier).setLoyaltyPoints(n);
+    _debounce?.cancel();
+    if (now) {
+      setState(() => _quoted = n);
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 450), () {
+        if (mounted) setState(() => _quoted = n);
+      });
+    }
+  }
+
+  String _initial() {
+    final v = ref.read(checkoutProvider).loyaltyPoints;
+    return v > 0 ? pointsStr(v).replaceAll(',', '') : '';
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _points.dispose();
+    super.dispose();
+  }
+
+  void _toggle(bool on) {
+    final plan = widget.plan;
+    setState(() => _on = on);
+    if (!on) {
+      _setPoints(0, now: true);
+      _points.clear();
+      return;
+    }
+    final n = plan.maxPoints;
+    _points.text = '$n';
+    _setPoints(n, now: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final plan = widget.plan;
+    final cur = widget.currency;
+    final points = ref.watch(checkoutProvider.select((s) => s.loyaltyPoints));
+    final on = _on;
+    final error = on ? pointsErrorText(l10n, plan, plan.check(points)) : null;
+    final worth = (plan.balance * plan.pointValue * 100).floor() / 100;
+    final String? blocked = !plan.usable
+        ? (plan.balance < plan.minRedeem ? l10n.checkoutPointsNeedMin(pointsStr(plan.minRedeem)) : l10n.checkoutPointsOrderTooSmall)
+        : null;
+
+    return SurfaceCard(
+      id: 'checkout.points',
+      padding: const EdgeInsets.symmetric(horizontal: NawySpace.s16, vertical: NawySpace.s12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(LucideIcons.gift, color: c.iconBrand),
+          const SizedBox(width: NawySpace.s12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.checkoutUsePoints, style: NawyText.bodyMdStrong.copyWith(color: c.textPrimary)),
+              Text(l10n.checkoutPointsBalance(pointsStr(plan.balance), moneyStr(context, worth, cur)),
+                  style: NawyText.bodySm.copyWith(color: c.textSecondary)),
+            ]),
+          ),
+          NawySwitch(id: 'checkout.points.toggle', value: on && blocked == null, onChanged: blocked != null ? null : _toggle),
+        ]),
+        if (blocked != null) ...[
+          const SizedBox(height: NawySpace.s8),
+          Text(blocked, style: NawyText.bodySm.copyWith(color: c.textTertiary)),
+        ] else if (on) ...[
+          const SizedBox(height: NawySpace.s12),
+          NawyTextField(
+            id: 'checkout.points.amount',
+            label: l10n.checkoutPointsToUse,
+            controller: _points,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            clearable: false,
+            errorText: error,
+            onChanged: (v) => _setPoints(int.tryParse(v) ?? 0),
+          ),
+          const SizedBox(height: NawySpace.s4),
+          Text(
+            l10n.ncRedeemRule(moneyStr(context, plan.pointValue * 100, cur), pointsStr(plan.minRedeem), pointsStr(plan.maxPct)),
+            style: NawyText.bodySm.copyWith(color: c.textTertiary),
+          ),
+          if (error == null && points > 0) ...[
+            const SizedBox(height: NawySpace.s8),
+            _quote(context, points),
+          ],
+        ],
+      ]),
+    );
+  }
+
+  /// The server's discount for [points] (`prepare` with the points).
+  Widget _quote(BuildContext context, num points) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    if (_quoted != points) {
+      return Text(l10n.checkoutPointsChecking, style: NawyText.bodySm.copyWith(color: c.textTertiary));
+    }
+    final q = ref.watch(checkoutPointsPreviewProvider((base: widget.previewKey, points: points)));
+    return switch (q) {
+      AsyncData(:final value) => TestId(
+          id: 'checkout.points.saving',
+          child: Text(l10n.checkoutPointsSave(moneyStr(context, value.loyaltyDiscount, widget.currency)),
+              style: NawyText.bodyMdStrong.copyWith(color: c.textPositive)),
+        ),
+      AsyncError(:final error) => Text(apiErrorText(l10n, error), style: NawyText.bodySm.copyWith(color: c.statusError)),
+      _ => Text(l10n.checkoutPointsChecking, style: NawyText.bodySm.copyWith(color: c.textTertiary)),
+    };
   }
 }

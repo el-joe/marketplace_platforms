@@ -44,14 +44,14 @@
         <table id="ad-bookings-table" class="w-full text-sm" style="width:100%">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-500">
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('partner.ad_bookings.reference') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('partner.ad_bookings.slot') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('partner.ad_bookings.dates') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('partner.ad_bookings.amount') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('partner.ad_bookings.payment') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('common.status') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold">{{ __('partner.ad_bookings.creative_status') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold"></th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('partner.ad_bookings.reference') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('partner.ad_bookings.slot') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('partner.ad_bookings.dates') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('partner.ad_bookings.amount') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('partner.ad_bookings.payment') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('common.status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold">{{ __('partner.ad_bookings.creative_status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100"></tbody>

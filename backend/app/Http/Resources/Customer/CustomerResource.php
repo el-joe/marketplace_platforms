@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Customer;
 
-use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class CustomerResource extends JsonResource
 {
@@ -24,13 +24,16 @@ class CustomerResource extends JsonResource
             'total_orders' => $this->total_orders,
             'total_spent' => (float) $this->total_spent,
             'loyalty_points' => (float) $this->loyalty_points,
-            'loyalty_tier'   => $this->resolveLoyaltyTier(),
+            'loyalty_tier' => $this->resolveLoyaltyTier(),
             'referral_code' => $this->referral_code,
             'referral_link' => $this->referral_code
-                ? rtrim(config('app.url'), '/') . '/r/' . $this->referral_code
+                ? rtrim(config('app.url'), '/').'/r/'.$this->referral_code
                 : null,
-            'qr_code_url'   => $this->qr_code_path
-                ? asset('storage/' . $this->qr_code_path)
+            'qr_code_url' => $this->qr_code_path
+                ? asset('storage/'.$this->qr_code_path)
+                : null,
+            'avatar_url' => $this->avatar_path
+                ? Storage::disk('public')->url($this->avatar_path)
                 : null,
             'email_verified' => $this->email_verified_at !== null,
             'phone_verified' => $this->phone_verified_at !== null,
@@ -41,6 +44,7 @@ class CustomerResource extends JsonResource
                 'sms' => $this->marketing_sms_enabled,
                 'whatsapp' => $this->marketing_whatsapp_enabled,
             ],
+            'push_notifications' => $this->push_notifications_enabled ?? true,
         ];
     }
 
@@ -64,22 +68,13 @@ class CustomerResource extends JsonResource
             'percentage' => (int) round(($completed / $total) * 100),
             'completed' => $completed,
             'total' => $total,
-            'missing' => array_keys(array_filter($fields, fn ($v) => !$v)),
+            'missing' => array_keys(array_filter($fields, fn ($v) => ! $v)),
         ];
     }
 
+    /** M1-02: the stored tier (12-month qualifying points); spending points never lowers it. */
     private function resolveLoyaltyTier(): string
     {
-        $points   = (float) $this->loyalty_points;
-        $platinum = (int) Setting::get('loyalty_tier_platinum_points', 5000);
-        $gold     = (int) Setting::get('loyalty_tier_gold_points', 2000);
-        $silver   = (int) Setting::get('loyalty_tier_silver_points', 500);
-
-        return match (true) {
-            $points >= $platinum => 'platinum',
-            $points >= $gold     => 'gold',
-            $points >= $silver   => 'silver',
-            default              => 'standard',
-        };
+        return $this->loyaltyTier?->code ?? 'standard';
     }
 }

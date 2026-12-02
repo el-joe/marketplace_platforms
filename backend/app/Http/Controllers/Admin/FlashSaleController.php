@@ -129,8 +129,8 @@ class FlashSaleController extends Controller
         $rows = $sales->map(fn ($row) => [
             $row->name_en,
             $row->status?->value,
-            optional(admin_tz($row->sale_starts_at))->format('d M Y H:i'),
-            optional(admin_tz($row->sale_ends_at))->format('d M Y H:i'),
+            optional(admin_tz($row->sale_starts_at))->translatedFormat('d M Y H:i'),
+            optional(admin_tz($row->sale_ends_at))->translatedFormat('d M Y H:i'),
             (int) ($submissionCounts[$row->id] ?? 0),
             (int) $row->approved_slots_count,
         ]);
@@ -139,6 +139,7 @@ class FlashSaleController extends Controller
             'excel' => $this->exportExcel('flash-sales', $headers, $rows),
             'csv' => $this->exportCsv('flash-sales', $headers, $rows),
             'word' => $this->exportWord('flash-sales', 'Flash Sales', $rows),
+            'pdf' => $this->exportPdf('flash-sales', 'Flash Sales', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -285,8 +286,9 @@ class FlashSaleController extends Controller
 
     public function destroy(FlashSale $flashSale): JsonResponse
     {
-        if ($flashSale->status?->value !== 'draft') {
-            return response()->json(['message' => __('admin.flash_sales.only_draft_deletable')], 422);
+        // M2-25: draft or ended sales can be deleted (they go to the trash bin); running ones cannot.
+        if (! in_array($flashSale->status?->value, ['draft', 'ended'], true)) {
+            return response()->json(['message' => __('admin.trash.guard_flash_sale')], 422);
         }
         $flashSale->delete();
 
@@ -458,6 +460,8 @@ class FlashSaleController extends Controller
             ->with([
                 'vendorListing.productVariant.product.images',
                 'adminListing.productVariant.product.images',
+                'marketerListing.productVariant.product.images',
+                'marketerListing.marketer',
             ])
             ->leftJoin('vendors', 'vendors.id', '=', 'flash_sale_submissions.vendor_id')
             ->select('flash_sale_submissions.*', 'vendors.store_name as vendor_store_name');
@@ -472,7 +476,8 @@ class FlashSaleController extends Controller
         return $this->dataTableResponse($request, $query, [], function ($row) use ($flashSale) {
             $analysis = $this->fakeDiscountService->analyze($row);
             $isAdminListing = $row->admin_listing_id !== null;
-            $listing = $isAdminListing ? $row->adminListing : $row->vendorListing;
+            $isMarketerListing = $row->marketer_listing_id !== null;
+            $listing = $isAdminListing ? $row->adminListing : ($isMarketerListing ? $row->marketerListing : $row->vendorListing);
             $variant = $listing?->productVariant;
             $product = $variant?->product;
             $productImage = $product?->images?->where('is_primary', true)->first();
@@ -485,11 +490,13 @@ class FlashSaleController extends Controller
                 'vendor_listing_id' => $row->vendor_listing_id,
                 'admin_listing_id' => $row->admin_listing_id,
                 'type' => $isAdminListing ? 'admin' : 'vendor',
-                'product_name' => e($product?->name_en ?? 'Unknown'),
+                // PROMO-ENGINE A5: the submission source (manual / auto opt-in / quantity offer / proposal) is shown with the product.
+                'product_name' => e(($product?->name_en ?? 'Unknown').(($row->source ?? 'manual') !== 'manual' ? ' · '.__('promotions.partner.source_'.$row->source) : '')),
+                'source' => $row->source ?? 'manual',
                 'variant_name' => e($variant?->name_en ?? ''),
                 'platform_sku' => $isAdminListing ? e($listing?->platform_sku ?? '') : null,
                 'product_image_url' => $productImage?->url ?? null,
-                'vendor_store_name' => $isAdminListing ? null : e($row->vendor_store_name),
+                'vendor_store_name' => $isAdminListing ? null : e($isMarketerListing ? ($row->marketerListing?->marketer?->name ?? '') : $row->vendor_store_name),
                 'vendor_id' => $row->vendor_id,
                 'original_price_formatted' => number_format($row->original_price, 2).' '.$row->flash_price_currency,
                 'flash_price_formatted' => number_format($row->flash_price, 2).' '.$row->flash_price_currency,
@@ -849,7 +856,9 @@ class FlashSaleController extends Controller
                 'id' => $submission->id,
                 'status' => $submission->status?->value,
                 'type' => $isAdminListing ? 'admin' : 'vendor',
-                'product_name' => e($product?->name_en ?? 'Unknown'),
+                // PROMO-ENGINE A5: the submission source (manual / auto opt-in / quantity offer / proposal) is shown with the product.
+                'product_name' => e(($product?->name_en ?? 'Unknown').(($row->source ?? 'manual') !== 'manual' ? ' · '.__('promotions.partner.source_'.$row->source) : '')),
+                'source' => $row->source ?? 'manual',
                 'product_image_url' => $image?->url ?? null,
                 'vendor_listing_id' => $submission->vendor_listing_id,
                 'admin_listing_id' => $submission->admin_listing_id,

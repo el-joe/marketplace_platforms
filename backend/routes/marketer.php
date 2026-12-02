@@ -3,6 +3,7 @@
 use App\Http\Controllers\Marketer\AdPackageController;
 use App\Http\Controllers\Marketer\AuthController;
 use App\Http\Controllers\Marketer\CampaignController;
+use App\Http\Controllers\Marketer\ChallengeController as MarketerChallengeController;
 use App\Http\Controllers\Marketer\ClassifiedInquiryController;
 use App\Http\Controllers\Marketer\ClassifiedListingController;
 use App\Http\Controllers\Marketer\ContractController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Marketer\InventoryController;
 use App\Http\Controllers\Marketer\InvitationController;
 use App\Http\Controllers\Marketer\InvitationWhatsAppController;
 use App\Http\Controllers\Marketer\ListingController;
+use App\Http\Controllers\Marketer\OffersMarketController;
 use App\Http\Controllers\Marketer\OnboardingController;
 use App\Http\Controllers\Marketer\OrderController;
 use App\Http\Controllers\Marketer\ProductRequestController;
@@ -183,6 +185,19 @@ Route::middleware('web')->group(function () {
         });
 
         // Active campaigns (accepted invitations)
+        // M2-02 challenges (tiered rewards)
+        Route::get('/challenges', [MarketerChallengeController::class, 'index'])->name('challenges.index');
+
+        // M2-01 offers market (open affiliate pool) + M2-05 classified opportunities
+        Route::prefix('offers')->name('offers.')->group(function () {
+            Route::get('/', [OffersMarketController::class, 'index'])->name('index');
+            Route::get('/classifieds', [OffersMarketController::class, 'classifieds'])->name('classifieds');
+            Route::get('/claimed/{invitation}', [OffersMarketController::class, 'claimed'])->whereUuid('invitation')->name('claimed');
+            Route::get('/{campaign}', [OffersMarketController::class, 'show'])->whereUuid('campaign')->name('show');
+            Route::post('/{campaign}/claim', [OffersMarketController::class, 'claim'])->whereUuid('campaign')->middleware('throttle:20,1')->name('claim');
+            Route::get('/{campaign}/materials/{material}', [OffersMarketController::class, 'downloadMaterial'])->whereUuid('campaign')->name('materials.download');
+        });
+
         Route::get('/campaigns/active', [CampaignController::class, 'active'])->name('campaigns.active');
 
         // Finished campaigns
@@ -210,6 +225,10 @@ Route::middleware('web')->group(function () {
         // Reports
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 
+        // Promotions engine: dashboard campaign popup (M2-17)
+        Route::get('/campaign-popups', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'marketerIndex'])->name('campaign-popups.index');
+        Route::get('/campaign-popups/{flashSale}/click', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'marketerClick'])->name('campaign-popups.click');
+
         // Listings management
         Route::prefix('listings')->name('listings.')->group(function () {
             Route::get('/', [ListingController::class, 'index'])->name('index');
@@ -220,12 +239,27 @@ Route::middleware('web')->group(function () {
             Route::get('/{listing}/edit', [ListingController::class, 'edit'])->name('edit');
             Route::put('/{listing}', [ListingController::class, 'update'])->name('update');
             Route::post('/{listing}/adjust-stock', [ListingController::class, 'adjustStock'])->name('adjust-stock');
+            // Promotions engine: Nawy promotions opt-in (M2-12) + quantity offers (M2-03)
+            Route::put('/{listing}/promo-consent', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateMarketerConsent'])->name('promo-consent.update');
+            Route::put('/{listing}/quantity-offers', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateMarketerOffers'])->name('quantity-offers.update');
             Route::post('/{listing}/resubmit', [ListingController::class, 'resubmit'])->name('resubmit');
             Route::post('/{listing}/toggle-status', [ListingController::class, 'toggleStatus'])->name('toggle-status');
             Route::patch('/{listing}/price', [ListingController::class, 'updatePrice'])->name('update-price');
             Route::get('/{listing}/promo-badges', [ListingController::class, 'promoBadges'])->name('promo-badges.edit');
             Route::put('/{listing}/promo-badges', [ListingController::class, 'updatePromoBadges'])->name('promo-badges.update');
             Route::delete('/{listing}', [ListingController::class, 'destroy'])->name('destroy');
+        });
+
+        // AI assist in forms (M2-09 writing/translation, M2-35 category/price suggestions, insights)
+        Route::prefix('ai-assist')->name('ai-assist.')->middleware('throttle:60,60')->controller(\App\Http\Controllers\Ai\AiAssistController::class)->group(function () {
+            Route::get('/status', 'status')->name('status');
+            Route::post('/write', 'write')->name('write');
+            Route::post('/translate', 'translate')->name('translate');
+            Route::post('/improve', 'improve')->name('improve');
+            Route::post('/categorise', 'categorise')->name('categorise');
+            Route::post('/pricing', 'pricing')->name('pricing');
+            Route::post('/suggestions/{suggestion}/resolve', 'resolve')->whereUuid('suggestion')->name('resolve');
+            Route::match(['get', 'post'], '/insights', 'insights')->name('insights');
         });
 
         // Product requests (ask for a catalog product missing when adding a listing)

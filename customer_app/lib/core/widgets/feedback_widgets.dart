@@ -128,7 +128,7 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Semantics(
-      label: 'Loading',
+      label: context.l10n.loadingLabel,
       child: AnimatedBuilder(
         animation: _c,
         builder: (context, child) => _ShimmerColor(

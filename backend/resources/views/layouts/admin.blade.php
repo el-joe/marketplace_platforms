@@ -13,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="display-timezone" content="{{ \App\Support\Timezones::admin() }}">
-    <meta name="theme-color" content="#0284c7">
+    <meta name="theme-color" content="#0d3d45">
 
     <title>@hasSection('title')@yield('title')@else{{ $title ?? config('app.name', 'Marketplace Admin') }}@endif —
         {{ config('app.name') }}
@@ -46,7 +46,7 @@
     @stack('head')
 </head>
 
-<body class="bg-gray-50 font-figtree text-gray-900 antialiased">
+<body class="nawy-admin bg-gray-50 font-figtree text-gray-900 antialiased">
 
     <div id="app-layout">
         @include('layouts.partials.sidebar', ['navGroups' => $navGroups])
@@ -59,6 +59,10 @@
             <main id="content" class="flex-1">
                 @if(session('success'))
                     <x-flash-message type="success" :message="session('success')" />
+                @endif
+                @if(session('trash_notice'))
+                    {{-- M2-25: "Moved to trash, restorable for N days" after a whitelisted delete --}}
+                    <x-flash-message type="info" :message="session('trash_notice')" />
                 @endif
                 @if(session('error'))
                     <x-flash-message type="error" :message="session('error')" />

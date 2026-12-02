@@ -12,6 +12,15 @@
     </div>
 </div>
 
+{{-- Provider credentials (PayTabs, Tabby, Noon Payments, Stripe) — moved here from Settings → Integrations. --}}
+@include('admin.settings.partials._service-group-card', [
+    'serviceSettings' => $providerSettings,
+    'saveUrl' => route('admin.payment-gateways.provider-credentials'),
+    'title' => __('admin.payment_gateways.provider_credentials_title'),
+    'description' => __('admin.payment_gateways.provider_credentials_desc'),
+    'formId' => 'provider-credentials-form',
+])
+
 {{-- Global Gateway Registry --}}
 <div class="mb-8">
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">{{ __('admin.static_text.admin_payment_gateways_index.available_gateways') }}</h2>
@@ -174,6 +183,8 @@
                                 'fee_fixed'       => $cpg->fee_fixed,
                                 'min_order'       => $cpg->min_order,
                                 'max_order'       => $cpg->max_order,
+                                'cod_min_wallet_balance' => $cpg->cod_min_wallet_balance,
+                                'cod_non_receipt_fee'    => $cpg->cod_non_receipt_fee,
                                 'sort_order'      => $cpg->sort_order,
                             ]) }}">
                             <x-heroicon name="pencil-square" class="w-4 h-4" />
@@ -267,6 +278,26 @@
                 </div>
             </div>
 
+            {{-- Cash on delivery wallet guarantee (client note M1-3) — COD gateway only --}}
+            <div id="gw-cod-settings" class="hidden pt-3 border-t border-gray-100">
+                <label class="block text-sm font-semibold text-gray-700 mb-1 flex items-center gap-1">
+                    <x-heroicon name="banknotes" class="w-4 h-4 text-gray-400" /> {{ __('admin.static_text.admin_payment_gateways_index.cod_wallet_guarantee') }}
+                </label>
+                <p class="text-xs text-gray-400 mb-3">{{ __('admin.static_text.admin_payment_gateways_index.cod_wallet_guarantee_hint') }}</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="gw-cod-min-wallet-balance">{{ __('admin.static_text.admin_payment_gateways_index.cod_min_wallet_balance') }}</label>
+                        <input type="number" name="cod_min_wallet_balance" id="gw-cod-min-wallet-balance" min="0" step="0.01" placeholder="0"
+                            class="block w-full rounded-lg border border-gray-300 py-2 px-3 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="gw-cod-non-receipt-fee">{{ __('admin.static_text.admin_payment_gateways_index.cod_non_receipt_fee') }}</label>
+                        <input type="number" name="cod_non_receipt_fee" id="gw-cod-non-receipt-fee" min="0" step="0.01" placeholder="0"
+                            class="block w-full rounded-lg border border-gray-300 py-2 px-3 text-sm">
+                    </div>
+                </div>
+            </div>
+
             {{-- API Credentials (dynamic — built from required_fields) --}}
             <div id="gw-credentials-section" class="pt-3 border-t border-gray-100">
                 <label class="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1">
@@ -317,6 +348,7 @@
 </x-modal>
 
 @push('scripts')
+
 <script>
 window.PAYMENT_GATEWAYS_I18N = @js([
     'active' => __('common.active'),

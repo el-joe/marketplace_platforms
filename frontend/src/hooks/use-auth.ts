@@ -22,7 +22,7 @@ import {
 import { ApiRequestError } from "../lib/utils";
 
 const PROFILE_QUERY_KEY = ["profile"];
-export const useAuth = () => {
+export const useAuth = (initialIsLogged = false) => {
   const queryClient = useQueryClient();
 
   const t = useTranslations("authDialog");
@@ -36,7 +36,8 @@ export const useAuth = () => {
     [setAuthDialogParam],
   );
   const [isLogged, setIsLogged] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
+    // Server: trust the cookie check done in the root layout (initialIsLogged).
+    if (typeof window === "undefined") return initialIsLogged;
     const token = getCookie("access_token");
     const refreshToken = getCookie("refresh_token");
     return !!token || !!refreshToken;

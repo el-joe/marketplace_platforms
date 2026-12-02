@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../shared/widgets/primary_button.dart';
 import 'profile_provider.dart';
 
@@ -36,7 +37,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             password: _newController.text,
           );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password updated.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.passwordUpdated)));
         Navigator.of(context).pop();
       }
     } on ApiException catch (e) {
@@ -48,8 +49,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Change Password')),
+      appBar: AppBar(title: Text(l10n.changePassword)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -59,25 +61,25 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               TextFormField(
                 controller: _currentController,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Current password'),
-                validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                decoration: InputDecoration(labelText: l10n.currentPassword),
+                validator: (v) => (v == null || v.isEmpty) ? l10n.required : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _newController,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'New password'),
-                validator: (v) => (v == null || v.length < 8) ? 'Minimum 8 characters' : null,
+                decoration: InputDecoration(labelText: l10n.newPassword),
+                validator: (v) => (v == null || v.length < 8) ? l10n.minChars(8) : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _confirmController,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Confirm new password'),
-                validator: (v) => v != _newController.text ? 'Passwords do not match' : null,
+                decoration: InputDecoration(labelText: l10n.confirmNewPassword),
+                validator: (v) => v != _newController.text ? l10n.passwordsDoNotMatch : null,
               ),
               const SizedBox(height: 24),
-              PrimaryButton(label: 'Update Password', onPressed: _submit, loading: _loading),
+              PrimaryButton(label: l10n.updatePassword, onPressed: _submit, loading: _loading),
             ],
           ),
         ),

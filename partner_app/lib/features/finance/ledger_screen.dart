@@ -10,6 +10,7 @@ import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import 'finance_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class LedgerScreen extends ConsumerWidget {
   const LedgerScreen({super.key});
@@ -19,19 +20,19 @@ class LedgerScreen extends ConsumerWidget {
     final ledgerAsync = ref.watch(ledgerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ledger')),
+      appBar: AppBar(title: Text(context.l10n.ledger)),
       body: ledgerAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load ledger.',
+          message: e is ApiException ? e.message : context.l10n.ledgerLoadFailed,
           onRetry: () => ref.invalidate(ledgerProvider),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(ledgerProvider),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No ledger entries.', icon: Icons.list_alt_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noLedgerEntries, icon: Icons.list_alt_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),

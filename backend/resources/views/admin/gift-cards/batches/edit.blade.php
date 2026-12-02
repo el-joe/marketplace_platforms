@@ -3,7 +3,7 @@
 @section('title', __('admin.gift_cards_section.edit_batch'))
 
 @section('content')
-    <form method="POST" action="{{ route('admin.gift-cards.batches.update', $batch->id) }}" novalidate
+    <form method="POST" enctype="multipart/form-data" action="{{ route('admin.gift-cards.batches.update', $batch->id) }}" novalidate
           x-data="{
               isPurchasable: {{ old('is_purchasable', $batch->is_purchasable) ? 'true' : 'false' }},
               imageUrl: '{{ old('image_url', $batch->image_url) }}',
@@ -34,6 +34,24 @@
                 <div>
                     <label for="description" class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.gift_cards_section.description') }}</label>
                     <textarea id="description" name="description" rows="3" class="form-textarea">{{ old('description', $batch->description) }}</textarea>
+                </div>
+
+                {{-- M2-19: promotional image (shared by every card in the batch) --}}
+                <div>
+                    <label for="image" class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.gift_cards_section.promo_image') }}</label>
+                    @if($batch->image_path)
+                        <div class="flex items-center gap-3 mb-2">
+                            <img src="{{ $batch->display_image_url }}" alt="" class="h-20 rounded-lg border border-gray-200 object-cover">
+                            <label class="inline-flex items-center gap-2 text-xs text-gray-600">
+                                <input type="hidden" name="remove_image" value="0">
+                                <input type="checkbox" name="remove_image" value="1" class="form-checkbox">
+                                {{ __('admin.gift_cards_section.remove_image') }}
+                            </label>
+                        </div>
+                    @endif
+                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="form-input">
+                    <p class="text-xs text-gray-500 mt-1">{{ __('admin.gift_cards_section.promo_image_hint') }}</p>
+                    @error('image') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">

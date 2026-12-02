@@ -23,9 +23,57 @@ html {
   user-select: none;
 }
 
+/* Typeface per direction: Inter for Latin UI, Cairo for Arabic (Cairo also
+   covers Latin glyphs inside Arabic pages). Both come from next/font. */
 :root {
+  --font-app: var(--font-inter), var(--font-cairo), system-ui, sans-serif;
+}
+:root[dir="rtl"] {
+  --font-app: var(--font-cairo), system-ui, sans-serif;
+}
+body {
+  font-family: var(--font-app);
+}
+
+/* Visible keyboard focus in the brand colour (mouse clicks are unaffected). */
+:where(a, button, [role="button"], [role="tab"], [role="radio"], summary):focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+}
+
+:root {
+  /* ------------------------------------------------------------------
+   * Brand scale (Nawy teal) — single primary for the storefront.
+   * Same values as the panels' `primary-*` (docs/design-refactor/04 §4):
+   * 600 = brand #06807F, 800 = brand deep #11535F.
+   * ------------------------------------------------------------------ */
+  --brand-50: #eef8f7;
+  --brand-100: #d5eeec;
+  --brand-200: #abdcd9;
+  --brand-300: #77c4c0;
+  --brand-400: #3fa5a2;
+  --brand-500: #12908e;
+  --brand-600: #06807f;
+  --brand-700: #086b6b;
+  --brand-800: #11535f;
+  --brand-900: #0d3d45;
+  --brand-950: #082a30;
+  /* semantic action colours (CTAs, links, focus) */
+  --action: var(--brand-600);
+  --action-hover: var(--brand-700);
+  --action-subtle: var(--brand-50);
+  /* elevation (04-design-direction §4: e1 cards, e2 popovers, e3 modals) */
+  --shadow-e1: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-e2: 0 8px 24px rgba(16, 24, 40, 0.08);
+  --shadow-e3: 0 20px 48px rgba(16, 24, 40, 0.16);
+  /* z-index scale for the shell (sticky bars < floating pills < header < overlays) */
+  --z-sticky: 10;
+  --z-floating: 30;
+  --z-header: 40;
+  --z-overlay: 50;
+
   /* colors */
-  --main-color: #06807f;
+  --main-color: var(--brand-600);
   --color-text-primary: #0e0e0e;
   --color-text-secondary: #212121;
   --color-text-light: #404553;
@@ -34,17 +82,26 @@ html {
   --color-gray-borders: #e5e5e5;
   --color-green: #38ae04;
   --color-light-green: #effdf2;
-  --color-green-2: #11535f;
+  --color-green-2: var(--brand-800);
   --color-green-3: #006300;
   --color-green-4: #05af25;
   --color-red: #e12413;
   --color-light-red: #fff7ed;
   --color-fg-red: #973414;
   --color-white: #fff;
-  --color-text-blue: #3e72f7;
-  --color-blue: #0057ff;
-  --color-blue-2: #2b4cd7;
-  --color-light-blue: #f6f6fd;
+  /*
+   * Legacy noon blues. The names stay (≈250 class uses) but they now resolve to
+   * the brand action colour so every CTA/link is teal. Original hexes are kept
+   * as `--legacy-*` in case a screen ever needs the old value back.
+   */
+  --legacy-blue: #0057ff;
+  --legacy-blue-light: #3e72f7;
+  --legacy-blue-dark: #2b4cd7;
+  --legacy-light-blue: #f6f6fd;
+  --color-text-blue: var(--action);
+  --color-blue: var(--action);
+  --color-blue-2: var(--action-hover);
+  --color-light-blue: var(--action-subtle);
   --color-yellow: #f8b200;
   --color-orange: #f36302;
   --color-badge-1: #460173;
@@ -58,8 +115,9 @@ html {
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  /* shadcn semantic layer: branded (was near-black / grey) */
+  --primary: var(--brand-600);
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: #0e0e0e0a;
@@ -69,7 +127,7 @@ html {
   --destructive: #e7000b;
   --border: #e5e5e5;
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: color-mix(in srgb, var(--brand-600) 45%, transparent);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -78,7 +136,7 @@ html {
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary: var(--brand-600);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
@@ -93,11 +151,30 @@ html {
 } */
 
 @theme inline {
+  /* brand scale utilities: bg-brand-600, text-brand-700, ring-brand-200 … */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-subtle: var(--action-subtle);
+  --shadow-e1: var(--shadow-e1);
+  --shadow-e2: var(--shadow-e2);
+  --shadow-e3: var(--shadow-e3);
   /* colors */
   --color-main: var(--main-color);
   --color-background: var(--background);
   --color-primary: var(--color-text-primary);
   --color-secondary: var(--color-text-secondary);
+  /* `blue-2` utility = links/secondary CTA, `blue-3` = travel CTA (deep teal) */
   --color-blue-2: var(--color-text-blue);
   --color-badge-1: var(--color-badge-1);
   --color-light: var(--color-text-light);
@@ -109,7 +186,6 @@ html {
   --color-green-3: var(--color-green-3);
   --color-green-4: var(--color-green-4);
   --color-light-green: var(--color-light-green);
-  --color-green-2: var(--color-green-2);
   --color-red: var(--color-red);
   --color-light-red: var(--color-light-red);
   --color-fg-red: var(--color-fg-red);
@@ -160,9 +236,10 @@ html {
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   /* fonts */
-  --font-sans: var(--font-sans);
+  /* Cairo for Arabic, Inter for English (see `--font-app` below) */
+  --font-sans: var(--font-app);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-app);
   /* animation */
   --animate-inf-y-scroll: horizontal-scroll 20s linear infinite;
   --animate-help-pulse: help-pulse 1.2s ease-in-out infinite;
@@ -202,6 +279,25 @@ html {
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 } */
+
+/*
+ * Shared product-card surface (style-level unification only): the shared
+ * ProductCard, the page-builder SpecialProductCard and the wishlist card all
+ * use it, so radius / border / hover elevation match everywhere.
+ */
+@utility card-product {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-gray-borders);
+  background-color: var(--color-white);
+  overflow: hidden;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+  &:hover {
+    box-shadow: var(--shadow-e2);
+    border-color: var(--brand-200);
+  }
+}
 
 @utility container {
   max-width: 1800px;
@@ -299,7 +395,7 @@ html {
 
 .productSwiperThumbs .swiper-slide-thumb-active {
   opacity: 1;
-  border: 2px solid black;
+  border: 2px solid var(--brand-600);
 }
 
 @layer utilities {

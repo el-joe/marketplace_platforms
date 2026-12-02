@@ -43,7 +43,7 @@ export default function ClassifiedDescription({
       <div className="flex items-center justify-between mt-3">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors"
+          className="text-xs sm:text-sm font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors"
         >
           <span>{isExpanded ? "View Less" : "View More"}</span>
           {isExpanded ? (

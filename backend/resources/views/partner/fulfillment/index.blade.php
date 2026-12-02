@@ -174,13 +174,13 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-xs text-gray-500">
                         <tr>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.product') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.warehouse') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.on_hand') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.available') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.reserved') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.location') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.reorder_point') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.product') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.warehouse') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.on_hand') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.available') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.reserved') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.location') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.reorder_point') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -241,13 +241,13 @@
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 text-xs text-gray-500">
                             <tr>
-                                <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.product') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.warehouse') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.on_hand') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.available') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.reserved') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.location') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.inventory_table.reorder_point') }}</th>
+                                <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.product') }}</th>
+                                <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.warehouse') }}</th>
+                                <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.on_hand') }}</th>
+                                <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.available') }}</th>
+                                <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.reserved') }}</th>
+                                <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.location') }}</th>
+                                <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.inventory_table.reorder_point') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -361,10 +361,10 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-xs text-gray-500">
                         <tr>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.storage_fees_table.month') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.storage_fees_table.units') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.storage_fees_table.amount') }}</th>
-                            <th class="px-4 py-3 text-right">{{ __('partner.fulfillment.storage_fees_table.status') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.storage_fees_table.month') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.storage_fees_table.units') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.storage_fees_table.amount') }}</th>
+                            <th class="px-4 py-3 text-start">{{ __('partner.fulfillment.storage_fees_table.status') }}</th>
                         </tr>
                     </thead>
                     <tbody id="fees-tbody">
@@ -400,8 +400,9 @@
                         <option value="">{{ __('partner.fulfillment.select_listing') }}</option>
                         @foreach($fbnListings as $listing)
                             <option value="{{ $listing->id }}">
-                                {{ $listing->productVariant?->product?->name_ar ?? $listing->productVariant?->product?->name_en }}
-                                ({{ $listing->vendor_sku ?? substr($listing->id, 0, 8) }})
+                                {{-- QA C-05: show the variant (e.g. size) so each size of a product is distinguishable --}}
+                                {{ $listing->productVariant?->displayName() ?: ($listing->productVariant?->product?->name_ar ?? $listing->productVariant?->product?->name_en) }}
+                                ({{ $listing->vendor_sku ?? $listing->productVariant?->sku ?? substr($listing->id, 0, 8) }})
                             </option>
                         @endforeach
                     </select>
@@ -424,6 +425,21 @@
                     <input type="text" id="fbn-notes" class="form-input w-full text-sm" placeholder="{{ __('partner.fulfillment.notes_placeholder') }}">
                 </div>
             </div>
+            {{-- M1-04: processing fee notice for the chosen warehouse (rule + next free window) --}}
+            @if($inboundFeeNotices->isNotEmpty())
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" x-data="{ wh: '' }" x-init="$nextTick(() => { const sel = document.getElementById('fbn-warehouse'); sel.addEventListener('change', () => wh = sel.value); wh = sel.value; })">
+                    <p class="font-semibold">{{ __('partner.fbn_inbound_fee.notice_title') }}</p>
+                    @foreach($inboundFeeNotices as $warehouseId => $notice)
+                        <div x-show="wh === '' || wh === @js($warehouseId)" class="mt-1">
+                            <p>@if($inboundFeeNotices->count() > 1)<span class="font-medium">{{ $warehouses->firstWhere('id', $warehouseId)?->name }}:</span> @endif{{ $notice['rule'] }}</p>
+                            @if($notice['next_window'])
+                                <p class="text-emerald-700">{{ $notice['next_window'] }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+                    <p class="mt-1 text-amber-700">{{ __('partner.fbn_inbound_fee.notice_footer') }}</p>
+                </div>
+            @endif
             <div class="flex gap-3 justify-end mt-5">
                 <button type="button" @click="showFbnForm=false" class="btn btn-ghost btn-sm">{{ __('partner.fulfillment.cancel') }}</button>
                 <button type="button" @click="submitFbnRequest()" class="btn btn-primary btn-sm">{{ __('partner.fulfillment.submit_request') }}</button>
@@ -448,6 +464,7 @@ Object.assign(window.PARTNER_TRANSLATIONS, {
             status: @json(__('partner.fulfillment.requests_table.status')),
             tracking: @json(__('partner.fulfillment.requests_table.tracking')),
             expectedArrival: @json(__('partner.fulfillment.requests_table.expected_arrival')),
+            processingFee: @json(__('partner.fbn_inbound_fee.column')),
         },
         cancelRequest: @json(__('partner.fulfillment.cancel_request')),
         fillAllFields: @json(__('partner.fulfillment.fill_all_fields')),
@@ -489,13 +506,14 @@ function fulfillmentApp() {
             let html = `<table class="w-full text-xs">
                 <thead class="bg-gray-50 text-gray-500">
                     <tr>
-                        <th class="px-3 py-2 text-right">${t.requestNumber}</th>
-                        <th class="px-3 py-2 text-right">${t.product}</th>
-                        <th class="px-3 py-2 text-right">${t.warehouse}</th>
+                        <th class="px-3 py-2 text-start">${t.requestNumber}</th>
+                        <th class="px-3 py-2 text-start">${t.product}</th>
+                        <th class="px-3 py-2 text-start">${t.warehouse}</th>
                         <th class="px-3 py-2 text-center">${t.quantity}</th>
-                        <th class="px-3 py-2 text-right">${t.status}</th>
-                        <th class="px-3 py-2 text-right">${t.tracking}</th>
-                        <th class="px-3 py-2 text-right">${t.expectedArrival}</th>
+                        <th class="px-3 py-2 text-start">${t.status}</th>
+                        <th class="px-3 py-2 text-start">${t.tracking}</th>
+                        <th class="px-3 py-2 text-start">${t.expectedArrival}</th>
+                        <th class="px-3 py-2 text-start">${t.processingFee}</th>
                         <th class="px-3 py-2"></th>
                     </tr>
                 </thead><tbody>`;
@@ -512,6 +530,7 @@ function fulfillmentApp() {
                     <td class="px-3 py-2 text-right"><span class="badge badge-${r.status_color} text-xs">${r.status_label}</span></td>
                     <td class="px-3 py-2 text-right text-gray-400">${renderTrackingCell(r)}</td>
                     <td class="px-3 py-2 text-right text-gray-500">${r.expected_arrival ?? '—'}</td>
+                    <td class="px-3 py-2 text-right">${r.fee_label === null ? '—' : (r.fee_waived ? `<span class="badge badge-success text-xs">${r.fee_label}</span>` : `<span class="font-semibold text-gray-800" dir="ltr">${r.fee_label}</span>`)}</td>
                     <td class="px-3 py-2">${cancelBtn}</td>
                 </tr>`;
             });

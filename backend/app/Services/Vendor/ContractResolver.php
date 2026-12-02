@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,7 +29,8 @@ use Illuminate\Support\Collection;
  *
  * Country-agnostic ("legacy") templates have country_id = NULL. They are the global default: they serve a
  * country that has no template of its own for the same purpose, so existing contracts keep working until an
- * admin configures a country-specific one. Resolution NEVER falls back from one country to another: a template
+ * admin configures a country-specific one. For the platform agreement the legacy lineage applies to every
+ * country: whichever of the country's own and the legacy lineage was published most recently serves it. Resolution NEVER falls back from one country to another: a template
  * of country A is never used for a seller of country B. A required individual contract with no template for
  * the seller's country throws {@see ContractNotConfiguredException}; it is never replaced by the global agreement.
  */
@@ -45,39 +47,70 @@ class ContractResolver
     // ── Platform (global) agreement ───────────────────────────────────────────
 
     /**
-     * Published, active platform agreements that serve a country: its own versions, otherwise the legacy
-     * country-agnostic ones. Never another country's.
+     * Published, active platform agreements that serve a country: the versions of the lineage that serves it (see
+     * {@see platformLineageCountryId()}). Never another country's.
      *
+     * @param  bool  $inForceOnly  choose the serving lineage among versions already in force (not scheduled ones)
      * @return Builder<ClassifiedContractTemplate>
      */
-    public function platformQuery(?string $countryId): Builder
+    public function platformQuery(?string $countryId, bool $inForceOnly = false): Builder
     {
-        $base = fn (): Builder => ClassifiedContractTemplate::query()
-            ->where('category_scope', ClassifiedContractTemplate::SCOPE_PLATFORM)
-            ->where('is_published', true)
-            ->where('is_active', true);
+        $lineageCountryId = $this->platformLineageCountryId($countryId, $inForceOnly);
 
-        if ($countryId && $base()->where('country_id', $countryId)->exists()) {
-            return $base()->where('country_id', $countryId);
-        }
-
-        return $base()->whereNull('country_id');
+        return $this->publishedPlatform()
+            ->when($lineageCountryId, fn (Builder $query) => $query->where('country_id', $lineageCountryId), fn (Builder $query) => $query->whereNull('country_id'));
     }
 
     /**
-     * The country lineage that serves a country: the country itself when it has a published agreement of its own,
-     * otherwise null (the legacy country-agnostic lineage).
+     * The agreement lineage that serves a country: the country's own lineage, or the legacy country-agnostic
+     * (all countries) lineage, whichever has the most recently published version. The legacy lineage applies to
+     * every country, so publishing a new legacy version supersedes an older country-specific one; publishing a
+     * newer country version takes the country back. On a tie the country's own lineage wins.
+     *
+     * Returns the country id for its own lineage, null for the legacy lineage.
+     *
+     * @param  bool  $inForceOnly  only versions already in force count (a scheduled version does not take over yet)
      */
-    public function platformLineageCountryId(?string $countryId): ?string
+    public function platformLineageCountryId(?string $countryId, bool $inForceOnly = false): ?string
     {
-        if ($countryId && ClassifiedContractTemplate::query()
-            ->where('category_scope', ClassifiedContractTemplate::SCOPE_PLATFORM)
-            ->where('is_published', true)->where('is_active', true)
-            ->where('country_id', $countryId)->exists()) {
-            return $countryId;
+        if (! $countryId) {
+            return null;
         }
 
-        return null;
+        $own = $this->lastPublishedAt($countryId, $inForceOnly);
+
+        if ($own === null) {
+            return null;
+        }
+
+        $legacy = $this->lastPublishedAt(null, $inForceOnly);
+
+        return $legacy !== null && $legacy->gt($own) ? null : $countryId;
+    }
+
+    /**
+     * When the newest version of one lineage (country, or null = legacy) was published.
+     */
+    private function lastPublishedAt(?string $countryId, bool $inForceOnly): ?Carbon
+    {
+        $value = $this->publishedPlatform()
+            ->when($countryId, fn (Builder $query) => $query->where('country_id', $countryId), fn (Builder $query) => $query->whereNull('country_id'))
+            ->when($inForceOnly, fn (Builder $query) => $query->where(fn (Builder $q) => $q->whereNull('effective_at')->orWhere('effective_at', '<=', now())))
+            ->selectRaw('MAX(COALESCE(published_at, effective_at, created_at)) as last_published_at')
+            ->value('last_published_at');
+
+        return $value ? Carbon::parse($value) : null;
+    }
+
+    /**
+     * @return Builder<ClassifiedContractTemplate>
+     */
+    private function publishedPlatform(): Builder
+    {
+        return ClassifiedContractTemplate::query()
+            ->where('category_scope', ClassifiedContractTemplate::SCOPE_PLATFORM)
+            ->where('is_published', true)
+            ->where('is_active', true);
     }
 
     /**

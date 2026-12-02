@@ -14,7 +14,7 @@ class ProfileNotifier extends AsyncNotifier<Agent> {
   @override
   Future<Agent> build() => _repository.getProfile();
 
-  Future<void> update({String? vehicleType, String? vehiclePlate}) async {
+  Future<void> updateVehicle({String? vehicleType, String? vehiclePlate}) async {
     final updated = await _repository.updateProfile(vehicleType: vehicleType, vehiclePlate: vehiclePlate);
     state = AsyncValue.data(updated);
   }

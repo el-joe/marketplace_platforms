@@ -72,7 +72,7 @@
             {{ __('travel.bookings.filter') }}
         </button>
         <a href="{{ route('travel-agency.reports.bookings.export', request()->query()) }}"
-           class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500">
+           class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
             {{ __('travel.reports.export_csv') }}
         </a>
         <a href="{{ route('travel-agency.reports.bookings.export', array_merge(request()->query(), ['format' => 'excel'])) }}"
@@ -130,7 +130,7 @@
                         </span>
                     </td>
                     <td class="px-4 py-3">
-                        <a href="{{ route('travel-agency.bookings.show', $bk) }}" class="text-blue-600 text-xs hover:underline">{{ __('travel.reports.details') }}</a>
+                        <a href="{{ route('travel-agency.bookings.show', $bk) }}" class="text-primary-700 text-xs hover:underline">{{ __('travel.reports.details') }}</a>
                     </td>
                 </tr>
                 @empty

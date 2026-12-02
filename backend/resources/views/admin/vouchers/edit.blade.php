@@ -7,7 +7,7 @@
 @endpush
 
 @section('content')
-    <form id="voucher-form" method="POST" action="{{ route('admin.vouchers.update', $voucher->id) }}" novalidate>
+    <form id="voucher-form" method="POST" enctype="multipart/form-data" action="{{ route('admin.vouchers.update', $voucher->id) }}" novalidate>
         @csrf
         @method('PUT')
         @include('admin.vouchers._form', ['mode' => 'edit', 'voucher' => $voucher, 'countries' => $countries])

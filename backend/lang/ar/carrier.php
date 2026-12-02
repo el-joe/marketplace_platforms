@@ -67,6 +67,10 @@ return [
     ],
 
     'nav' => [
+        // Redesign 2026-12 sidebar group headings
+        'group_operations' => 'العمليات',
+        'group_team' => 'الفريق',
+        'group_reports' => 'التقارير',
         'home' => 'الرئيسية',
         'assignments' => 'الطلبات',
         'agents' => 'المناديب',

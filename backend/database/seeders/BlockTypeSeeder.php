@@ -131,6 +131,14 @@ class BlockTypeSeeder extends Seeder
                 'default_config' => ['max_items' => 12, 'show_product_count' => true],
             ],
             [
+                // M1-07: homepage entry tiles (celebrity stores, Global categories, classifieds).
+                'code' => 'quick_entries', 'group' => 'discovery',
+                'label_en' => 'Quick entries', 'label_ar' => 'مداخل سريعة',
+                'icon' => 'squares-plus', 'max_per_page' => 1,
+                'config_schema' => ['title_en', 'title_ar', 'items'],
+                'default_config' => \App\Services\PageBuilder\QuickEntriesBlock::defaultConfig(),
+            ],
+            [
                 'code' => 'brand_strip', 'group' => 'discovery',
                 'label_en' => 'Brand Strip', 'label_ar' => 'شريط العلامات التجارية',
                 'icon' => 'building-storefront', 'max_per_page' => null,

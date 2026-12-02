@@ -2,27 +2,22 @@
 
 namespace App\Services;
 
+use App\Services\Ai\Contracts\AiPlatformProvider;
 use App\Services\Ai\MockAiProvider;
+use App\Services\Ai\OpenAiProvider;
 
 class AiProviderFactory
 {
     /**
-     * Return the configured AI provider.
-     *
-     * To plug in a real provider:
-     *   1. Set AI_PROVIDER=openai (or replicate / falai / etc.) in .env
-     *   2. Add the matching case below, e.g.:
-     *        'openai'    => new \App\Services\Ai\OpenAiProvider(),
-     *        'replicate' => new \App\Services\Ai\ReplicateProvider(),
-     *        'falai'     => new \App\Services\Ai\FalAiProvider(),
+     * The provider chosen in Admin → Settings → Integrations → AI (`ai_provider`: mock | openai).
+     * Both implement the legacy image/video interface and the AI-00 platform contract; feature code should go
+     * through App\Services\Ai\AiGateway (switches, budgets, metering) instead of calling a provider directly.
      */
-    public static function make(): AiProviderInterface
+    public static function make(): AiProviderInterface&AiPlatformProvider
     {
         return match (config('services.ai_provider', 'mock')) {
-            // 'openai'    => new \App\Services\Ai\OpenAiProvider(),
-            // 'replicate' => new \App\Services\Ai\ReplicateProvider(),
-            // 'falai'     => new \App\Services\Ai\FalAiProvider(),
-            default => new MockAiProvider(),
+            'openai' => new OpenAiProvider,
+            default => new MockAiProvider,
         };
     }
 }

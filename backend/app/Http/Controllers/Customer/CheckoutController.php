@@ -32,6 +32,7 @@ use App\Models\Address;
 use App\Models\AdminListing;
 use App\Models\AffiliatePromoCode;
 use App\Models\CartItem;
+use App\Models\Country;
 use App\Models\CountryPaymentGateway;
 use App\Models\Coupon;
 use App\Models\Customer;
@@ -64,10 +65,13 @@ use App\Services\Customer\CartService;
 use App\Services\Customer\CheckoutCalculationService;
 use App\Services\Customer\CheckoutWalletService;
 use App\Services\Customer\CityShippingSurchargeService;
+use App\Services\Customer\CodPaymentPolicyService;
 use App\Services\Customer\CodValidationService;
 use App\Services\Customer\ListingIdentifierService;
 use App\Services\Customer\LoyaltyService;
 use App\Services\Customer\WarehouseShippingSurchargeService;
+use App\Services\Fbn\FbnMinimumPriceService;
+use App\Services\FlashSaleService;
 use App\Services\Inventory\InventoryService;
 use App\Services\LastClickAttributionService;
 use App\Services\LedgerService;
@@ -76,6 +80,7 @@ use App\Services\Media\ListingImageResolver;
 use App\Services\Payments\PaymentMethodMapper;
 use App\Services\PaymentService;
 use App\Services\ProductLink\ProductLinkAttributionService;
+use App\Services\Promotions\ListingRef;
 use App\Services\Shipping\CurrencyConversionService;
 use App\Services\Shipping\InternationalShippingRateService;
 use App\Services\ShippingSubsidyService;
@@ -119,6 +124,7 @@ class CheckoutController extends Controller
         private readonly InventoryService $inventoryService = new InventoryService,
         private readonly InternationalShippingRateService $internationalShippingRateService = new InternationalShippingRateService,
         private readonly CurrencyConversionService $currencyConversionService = new CurrencyConversionService,
+        private readonly CodPaymentPolicyService $codPaymentPolicy = new CodPaymentPolicyService,
     ) {}
 
     /**
@@ -341,6 +347,8 @@ class CheckoutController extends Controller
         $validated = $request->validated();
 
         $cart = $this->cartService->getOrCreateCart($customer, $country->id, $country->currency_code);
+        // M2-16: re-price lines whose flash sale started, ended or sold out since they were added.
+        $this->cartService->refreshFlashPricing($cart);
         $cart->load([
             'items.vendorListing.vendor',
             'items.vendorListing.productVariant.product.category',
@@ -545,6 +553,43 @@ class CheckoutController extends Controller
             now()->addMinutes(30),
         );
 
+        // Optional loyalty preview: the exact calculation placeOrder() runs (same cap base, same
+        // country rules, same validation errors). The signature above stays loyalty-free because
+        // placeOrder compares its loyalty-free priced cart against it.
+        $loyaltyDiscount = 0;
+        $loyaltyPointsToUse = 0.0;
+        if (! empty($validated['loyalty_points_to_use'])) {
+            $loyaltyPointsToUse = (float) $validated['loyalty_points_to_use'];
+            try {
+                $loyaltyDiscount = $this->loyaltyService->calculateRedemptionDiscount(
+                    $customer,
+                    $loyaltyPointsToUse,
+                    max(0, $subtotal - $discountCents),
+                    $country instanceof Country ? $country : null,
+                );
+            } catch (ValidationException $e) {
+                return ApiResponse::error($e->getMessage(), $e->errors(), 422);
+            }
+
+            if ($loyaltyDiscount > 0) {
+                $weights = collect($cartItems)->mapWithKeys(fn ($i) => [$i->id => round($i->unit_price * $i->quantity, 2)])->all();
+                $summary = $this->pricingEngine->priceCart(
+                    $cartItems,
+                    $country,
+                    $vendorShipping['total'],
+                    $codFeeCents,
+                    $discountCents,
+                    $discountAllocations,
+                    $loyaltyDiscount,
+                    $this->pricingEngine->allocateProRata($loyaltyDiscount, $weights),
+                    0,
+                    $warrantyResult['selections'],
+                    collect($vendorShipping['per_vendor'])->map(fn ($v) => $v['shipping'])->all(),
+                    $customsDutyCents,
+                )->toArray();
+            }
+        }
+
         // docs/plans/international_product_shipping.md Phase 3 / design
         // decision #4: COD is prepaid-only for international lines. Beyond
         // rejecting a COD placeOrder attempt (codValidationService->validate()
@@ -554,12 +599,18 @@ class CheckoutController extends Controller
         $hasInternationalLine = collect($cartLineSources)
             ->contains(fn (CartLineSource $source) => $source->isInternational($country->id));
 
+        // Client notes M1-12 / M1-3: a cart holding a COD-only product offers COD alone (every other
+        // gateway is dropped server-side), and COD stays listed but unavailable — with the reason —
+        // while the customer's wallet is below the country's COD minimum balance.
+        $cartIsCodOnly = $this->codPaymentPolicy->cartRequiresCodOnly($cart->items);
+
         $availableGateways = CountryPaymentGateway::where('country_id', $country->id)
             ->where('is_active', true)
             ->with('gateway')
             ->orderBy('sort_order')
             ->get()
             ->reject(fn ($cpg) => $hasInternationalLine && $cpg->gateway?->code === 'cod')
+            ->reject(fn ($cpg) => $cartIsCodOnly && $cpg->gateway?->code !== 'cod')
             // A gateway missing its required credentials cannot take a payment — never offer it.
             ->filter(fn ($cpg) => $cpg->is_configured)
             ->filter(fn ($cpg) => $this->gatewayAllowedByFbm($cpg->gateway_id, $cart->items))
@@ -576,7 +627,7 @@ class CheckoutController extends Controller
                 'image_url' => $cpg->gateway?->image
                     ? Storage::disk('public')->url($cpg->gateway->image)
                     : null,
-            ])->values()->all();
+            ] + $this->codGatewayAvailability($cpg, $customer, $country->currency_code))->values()->all();
 
         $shipmentGroupsForItems = $this->cartService->buildShippingGroups($cart, $country->id, $address);
 
@@ -640,12 +691,16 @@ class CheckoutController extends Controller
             'gateway_code' => $gatewayCode,
             'gateway_type' => $selectedGateway?->gateway?->type,
             'available_payment_gateways' => $availableGateways,
+            'cod_only' => $cartIsCodOnly,
+            'cod_only_message' => $cartIsCodOnly ? __('common.exceptions.checkout.cod_only_cart') : null,
             'coupon' => $couponResponse,
             'wallet_balance' => $walletBalance,
             'wallet_currency' => $walletCurrency,
             'wallet_applicable' => $walletApplicable,
             'wallet' => $walletInfo,
             'loyalty' => $this->loyaltyService->previewInfo($customer, $orderCurrency),
+            'loyalty_points_to_use' => $loyaltyPointsToUse,
+            'loyalty_discount' => $loyaltyDiscount,
             'delivery_instructions' => collect(DeliveryInstruction::cases())->map(fn (DeliveryInstruction $case) => [
                 'key' => $case->value,
                 'value' => $case->labelBilingual(),
@@ -699,6 +754,17 @@ class CheckoutController extends Controller
         }
 
         $cart = $this->cartService->getOrCreateCart($customer, $country->id, $country->currency_code);
+
+        // M2-16: a flash sale that ended or sold out (or started) since checkout was prepared
+        // re-prices the cart; the customer must review the new total before paying.
+        if ($this->cartService->refreshFlashPricing($cart)) {
+            return ApiResponse::error(
+                __('common.exceptions.checkout.price_changed', [], 'Prices have changed since you last viewed this order.'),
+                ['error_code' => 'price_changed'],
+                409
+            );
+        }
+
         $cart->load([
             'items.vendorListing.vendor',
             'items.vendorListing.productVariant.product.category',
@@ -820,6 +886,11 @@ class CheckoutController extends Controller
         $isWallet = $gatewayCode === 'wallet';
         if ($isCod && ! $this->codAvailable($address, $country)) {
             return ApiResponse::error(__('common.exceptions.checkout.cod_unavailable'), [], 422);
+        }
+
+        // Client note M1-12: a cart holding a COD-only product can only be paid cash on delivery.
+        if (! $isCod && $this->codPaymentPolicy->cartRequiresCodOnly($cart->items)) {
+            return ApiResponse::error(__('common.exceptions.checkout.cod_only_cart_gateway_not_allowed'), [], 422);
         }
 
         $cartItems = $cart->items->all();
@@ -973,6 +1044,8 @@ class CheckoutController extends Controller
                     // Pass a temporary total estimate (subtotal - coupon) for the cap check.
                     // The real cap is re-applied inside debitPointsForOrder after order creation.
                     max(0, $subtotal - $discountCents),
+                    // M1-02: the order's storefront country (per-country loyalty rules).
+                    $country instanceof Country ? $country : null,
                 );
             } catch (ValidationException $e) {
                 return ApiResponse::error($e->getMessage(), $e->errors(), 422);
@@ -1034,6 +1107,16 @@ class CheckoutController extends Controller
                 ->value('balance')
             : 0;
         $walletAmountForGatewayCents = $this->checkoutWalletService->resolveAmountToUse($requestedWalletAmount, $pricedCart->total, $checkoutWalletBalance);
+
+        // Client note M1-3: COD needs the country's minimum wallet balance as a guarantee against
+        // non-receipt — unless the wallet pays the whole order, leaving nothing to collect at the door.
+        if ($isCod && $walletAmountForGatewayCents < $pricedCart->total) {
+            $walletGuaranteeError = $this->codPaymentPolicy->walletGuaranteeError($customer, $methodConfig, $summary['currency']);
+            if ($walletGuaranteeError !== null) {
+                return ApiResponse::error($walletGuaranteeError, ['error_code' => 'cod_wallet_minimum_required'], 422);
+            }
+        }
+
         $amountDueGatewayCents = ($isCod || $isWallet) ? 0 : Money::number(max(0, $pricedCart->total - $walletAmountForGatewayCents));
 
         // WS12 #24: lines bought after a click on the vendor's own product link / QR code (same session id the
@@ -1115,6 +1198,26 @@ class CheckoutController extends Controller
                 $hasAffiliatePromo, $productLinkAttributions, $distanceSnapshotsByMethod
             ) {
                 $vendorShippingMap = $vendorShipping['per_vendor'];
+
+                // M2-16: lock every flash-sale submission pricing a line and re-check it is
+                // still live, still at the charged price and has stock for this customer.
+                $flashSales = app(FlashSaleService::class);
+                $lockedFlashSubmissions = [];
+                foreach ($cartItems as $flashCartItem) {
+                    if ($flashCartItem->flash_sale_submission_id === null) {
+                        continue;
+                    }
+
+                    // M2-12/M2-03: a marketer's own listing can be in a campaign too, and a `both` campaign line
+                    // is charged the flash price lowered by its quantity offer (pre_offer_unit_price = flash price).
+                    $lockedFlashSubmissions[$flashCartItem->id] = $flashSales->lockForCheckout(
+                        $flashCartItem->flash_sale_submission_id,
+                        $cartLineSources[$flashCartItem->id]->sellable,
+                        $flashCartItem->pre_offer_unit_price ?? $flashCartItem->unit_price,
+                        (int) $flashCartItem->quantity,
+                        $customer->id,
+                    );
+                }
 
                 // Server-side marketer contract gate: every required marketer
                 // in the cart needs an unlinked acceptance owned by this
@@ -1319,6 +1422,13 @@ class CheckoutController extends Controller
                         $commission['marketer_commission'] = $lineSplit['marketer_commission'] ?? 0;
                         $commission['platform_commission_after_discount'] = $lineSplit['platform_commission_after_discount'] ?? 0;
                         $commission['source_link_discount'] = $lineSplit['source_link_discount'] ?? 0;
+                        // M2-16: the rate snapshot shows a flash sale's commission override when one priced the line.
+                        $flashOverridePct = isset($lockedFlashSubmissions[$cartItem->id])
+                            ? $lockedFlashSubmissions[$cartItem->id]->flashSale?->commission_override_pct
+                            : null;
+                        if ($flashOverridePct !== null) {
+                            $commission['commission_rate_pct'] = $flashOverridePct;
+                        }
                         $itemCommissions[$cartItem->id] = $commission;
 
                         // enhancement.md P-13 task 1/3: reserve through the
@@ -1463,6 +1573,10 @@ class CheckoutController extends Controller
                             'vendor_listing_id' => $itemSource->vendorListingIdForOrderItem,
                             'admin_listing_id' => $itemSource->adminListingIdForOrderItem,
                             'marketer_listing_id' => $itemSource->marketerListingIdForOrderItem,
+                            'flash_sale_id' => isset($lockedFlashSubmissions[$cartItem->id]) ? $lockedFlashSubmissions[$cartItem->id]->flash_sale_id : $cartItem->campaign_flash_sale_id,
+                            'flash_sale_submission_id' => isset($lockedFlashSubmissions[$cartItem->id]) ? $lockedFlashSubmissions[$cartItem->id]->id : null,
+                            // M2-15 / M2-03: statement labels — regular price, campaign (flash) discount and quantity-offer saving of the line.
+                            ...$this->campaignLineColumns($cartItem, $itemSource->sellable, isset($lockedFlashSubmissions[$cartItem->id])),
                             'product_snapshot' => $productSnapshot,
                             'vendor_id' => ($isPlatformSubOrder || $isMarketerSubOrder) ? null : $listing->vendor_id,
                             'sku' => $listing->productVariant->sku,
@@ -1490,6 +1604,15 @@ class CheckoutController extends Controller
                             'fulfillment_status' => 'pending',
                             'return_eligible_until' => null,
                         ]);
+
+                        if (isset($lockedFlashSubmissions[$cartItem->id])) {
+                            $flashSales->recordSale(
+                                $lockedFlashSubmissions[$cartItem->id],
+                                $orderItem,
+                                $country->currency_code,
+                                ListingRef::regularPrice($itemSource->sellable),
+                            );
+                        }
 
                         // enhancement.md P-13 task 2: persist exactly which
                         // warehouse_inventory row(s) were reserved for this
@@ -1971,9 +2094,31 @@ class CheckoutController extends Controller
                 // until a business decision sets FBN_BASE_SHIPPING_FEE.
                 $vendorBaseShippingCents = Money::number(config('checkout.fbn_base_shipping_fee', 0));
 
+                // M2-07: lines below the FBN minimum (owner pays delivery) are free for the customer — no base fee
+                // share and no warehouse surcharge for them.
+                $isBelowMinimum = fn ($cartItem) => (bool) ($cartLineSources[$cartItem->id]->sellable->fbn_below_min ?? false);
+                if ($items->every($isBelowMinimum)) {
+                    $vendorBaseShippingCents = 0;
+                }
+
                 foreach ($items as $cartItem) {
+                    if ($isBelowMinimum($cartItem)) {
+                        continue;
+                    }
                     $warehouseId = $this->resolveCartItemWarehouseId($cartLineSources[$cartItem->id]);
                     $surchargeCents = Money::number($surchargeCents + $this->warehouseShippingSurchargeService->resolveSurcharge($warehouseId));
+                }
+
+                // M2-07: lines priced below the FBN minimum (the seller accepted to pay delivery) — the customer
+                // keeps free FBN delivery and the seller is charged the delivery fee through vendor_contribution
+                // (deducted from the payout; FbnMinimumPriceOrderItemObserver labels the sub-order fbn_below_min).
+                if (! $isPlatform) {
+                    $groupMethod = $method
+                        ?? ShippingMethod::find($items->first()->selected_shipping_method_id ?? $firstListing?->primary_shipping_method_id);
+                    $belowMinimumCharge = Money::number(app(FbnMinimumPriceService::class)->deliveryChargeForBelowMinimum($items, $zone, $groupMethod));
+                    if ($belowMinimumCharge > 0) {
+                        $subsidyBreakdown = ['vendor_contribution' => $belowMinimumCharge];
+                    }
                 }
             }
 
@@ -2261,6 +2406,51 @@ class CheckoutController extends Controller
         }
 
         return $date->addDays($method->min_delivery_days)->toDateString();
+    }
+
+    /**
+     * Campaign columns of an order item (PROMO-ENGINE §5.4): original unit price, campaign discount (regular −
+     * flash price, whole line) and the quantity-offer saving. Zero / null for a regular line.
+     *
+     * @return array{original_unit_price: int|float|null, campaign_discount_amount: int|float, quantity_offer_discount_amount: int|float, quantity_offer_id: ?string}
+     */
+    private function campaignLineColumns(CartItem $cartItem, mixed $sellable, bool $isFlashLine): array
+    {
+        $hasCampaignLayer = $isFlashLine || $cartItem->quantity_offer_id !== null;
+        if (! $hasCampaignLayer || $sellable === null) {
+            return ['original_unit_price' => null, 'campaign_discount_amount' => 0, 'quantity_offer_discount_amount' => 0, 'quantity_offer_id' => null];
+        }
+
+        $regular = ListingRef::regularPrice($sellable);
+        $preOffer = (float) ($cartItem->pre_offer_unit_price ?? $cartItem->unit_price);
+
+        return [
+            'original_unit_price' => Money::number($regular),
+            'campaign_discount_amount' => $isFlashLine ? Money::number(round(max(0, $regular - $preOffer) * (int) $cartItem->quantity, 2)) : 0,
+            'quantity_offer_discount_amount' => Money::number($cartItem->quantity_offer_discount ?? 0),
+            'quantity_offer_id' => $cartItem->quantity_offer_id,
+        ];
+    }
+
+    /**
+     * COD-only availability flags for one entry of prepare()'s available_payment_gateways (client note
+     * M1-3): COD stays listed, but unavailable with a reason, while the wallet is below the minimum.
+     *
+     * @return array{is_available: bool, unavailable_reason: string|null, cod_min_wallet_balance?: int|float}
+     */
+    private function codGatewayAvailability(CountryPaymentGateway $cpg, $customer, string $currency): array
+    {
+        if ($cpg->gateway?->code !== 'cod') {
+            return ['is_available' => true, 'unavailable_reason' => null];
+        }
+
+        $reason = $this->codPaymentPolicy->walletGuaranteeError($customer, $cpg, $currency);
+
+        return [
+            'is_available' => $reason === null,
+            'unavailable_reason' => $reason,
+            'cod_min_wallet_balance' => Money::number($this->codPaymentPolicy->minimumWalletBalance($cpg)),
+        ];
     }
 
     /**

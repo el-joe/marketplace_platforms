@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../core/i18n/locale_controller.dart';
 import 'dashboard_repository.dart';
 
 /// Location updates are rate-limited server-side to 1 per 30s — this
@@ -22,16 +23,16 @@ class LocationTrackingNotifier extends StateNotifier<String?> {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.deniedForever) {
-      state = 'Location permission permanently denied. Enable it from app settings to go on shift.';
+      state = AppLanguage.strings.locationDeniedForever;
       return false;
     }
     if (permission == LocationPermission.denied) {
-      state = 'Location permission is required to go on shift.';
+      state = AppLanguage.strings.locationRequired;
       return false;
     }
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      state = 'Location services are disabled. Please enable GPS.';
+      state = AppLanguage.strings.locationServicesDisabled;
       return false;
     }
     return true;
@@ -46,7 +47,7 @@ class LocationTrackingNotifier extends StateNotifier<String?> {
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 25),
     ).listen((position) => _onPosition(position), onError: (_) {
-      state = 'Unable to read device location.';
+      state = AppLanguage.strings.locationUnavailable;
     });
   }
 

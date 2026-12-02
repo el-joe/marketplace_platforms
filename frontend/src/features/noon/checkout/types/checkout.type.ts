@@ -128,6 +128,9 @@ export interface IPrepareCheckout {
   gateway_code: string;
   gateway_type: string;
   available_payment_gateways: AvailablePaymentGateway[];
+  /** The cart holds a cash-on-delivery-only product: COD is the only gateway returned. */
+  cod_only?: boolean;
+  cod_only_message?: string | null;
   coupon: null | Coupon;
   wallet_balance: number;
   wallet_currency: string;
@@ -172,6 +175,11 @@ export interface AvailablePaymentGateway {
   is_configured: boolean;
   environment: string;
   image_url: string;
+  /** False when the gateway is listed but cannot be chosen (e.g. COD below the wallet minimum). */
+  is_available?: boolean;
+  unavailable_reason?: string | null;
+  /** COD only: minimum wallet balance required to pay cash on delivery (0 = none). */
+  cod_min_wallet_balance?: number;
 }
 
 export interface DisplayName {

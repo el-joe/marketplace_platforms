@@ -31,7 +31,7 @@
                         <td class="py-2 pr-4">{{ $row['sales_processed_month'] }}</td>
                         <td class="py-2 pr-4">{{ \App\Support\Money::format($row['earned_processed_month']) }} {{ $row['currency'] }}</td>
                         <td class="py-2 pr-4">{{ \App\Support\Money::format($row['total_earned']) }} {{ $row['currency'] }}</td>
-                        <td class="py-2 pr-4">{{ \Illuminate\Support\Carbon::parse($row['expires_on'])->format('d M Y') }}</td>
+                        <td class="py-2 pr-4">{{ \Illuminate\Support\Carbon::parse($row['expires_on'])->translatedFormat('d M Y') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="py-4 text-center text-gray-400">{{ __('common.no_results') ?? 'No active commissions' }}</td></tr>

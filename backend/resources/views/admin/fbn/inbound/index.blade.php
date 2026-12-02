@@ -8,6 +8,10 @@
 
 @section('content')
 
+<div class="mb-6 flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold text-gray-900">{{ __('admin.fbn_section.inbound_requests_title') }}</h1>
+    <x-export-dropdown />
+</div>
 
 {{-- ─── Stats ───────────────────────────────────────────────────────────────── --}}
 <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3 mb-6">
@@ -72,6 +76,7 @@
                     <th class="px-4 py-3 text-start">{{ __('admin.fbn_section.expected') }}</th>
                     <th class="px-4 py-3 text-start">{{ __('admin.fbn_section.tracking') }}</th>
                     <th class="px-4 py-3 text-start">{{ __('admin.fbn_section.created') }}</th>
+                    <th class="px-4 py-3 text-start">{{ __('admin.fbn_inbound_fees.processing_fee') }}</th>
                     <th class="px-4 py-3 text-start">{{ __('admin.fbn_section.actions') }}</th>
                 </tr>
             </thead>
@@ -144,8 +149,10 @@
         <div>
             <label class="label-sm">{{ __('admin.fbn_section.quantity_received') }} <span class="text-red-500">*</span></label>
             <input type="number" id="receive-qty" class="form-input w-full text-sm" min="1">
-            <p class="text-xs text-gray-400 mt-1">{{ str_replace(':max', '<span id="receive-max"></span>', __('admin.fbn_section.max_units_requested')) }}</p>
+            <p class="text-xs text-gray-400 mt-1">{!! str_replace(':max', '<span id="receive-max"></span>', e(__('admin.fbn_section.max_units_requested'))) !!}</p>
         </div>
+        {{-- M1-04: the processing fee this receipt will charge (or "free window") before confirming --}}
+        <div id="receive-fee-preview" class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800" role="status" aria-live="polite"></div>
         <div class="flex gap-3 justify-end mt-5 pt-4 border-t">
             <button type="button" id="receive-close" class="btn btn-ghost btn-sm">{{ __('admin.fbn_section.cancel') }}</button>
             <button type="button" id="receive-confirm" class="btn btn-success btn-sm">{{ __('admin.fbn_section.confirm_receipt') }}</button>
@@ -195,6 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { data: 'expected',       orderable: false },
             { data: 'tracking',       orderable: false },
             { data: 'created_at',     orderable: true  },
+            { data: 'processing_fee', orderable: false },
             { data: 'actions',        orderable: false },
         ],
         language: { processing: T.loading },
@@ -270,7 +278,19 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#receive-qty').val(max).attr('max', max);
         $('#receive-max').text(max);
         $('#receive-modal').show();
+        loadFeePreview();
     });
+    let feePreviewTimer;
+    function loadFeePreview() {
+        const id = $('#receive-id').val();
+        const qty = parseInt($('#receive-qty').val()) || 1;
+        $('#receive-fee-preview').text(T.loading);
+        fetch(`/fbn/inbound/${id}/fee-preview?qty=${qty}`, { headers: { 'Accept': 'application/json' } })
+            .then(r => r.json())
+            .then(d => $('#receive-fee-preview').text(d.text ?? ''))
+            .catch(() => $('#receive-fee-preview').text(''));
+    }
+    $('#receive-qty').on('input', () => { clearTimeout(feePreviewTimer); feePreviewTimer = setTimeout(loadFeePreview, 300); });
     $('#receive-close').on('click', () => $('#receive-modal').hide());
     $('#receive-confirm').on('click', () => {
         const id = $('#receive-id').val();

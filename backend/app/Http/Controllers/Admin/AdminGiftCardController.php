@@ -12,13 +12,17 @@ use App\Models\GiftCard;
 use App\Models\GiftCardBatch;
 use App\Models\GiftCardPurchase;
 use App\Models\GiftCardTransaction;
+use App\Services\CodeBarcodeService;
 use App\Services\GiftCardService;
+use App\Services\Media\ImageOptimizer;
 use App\Support\Money;
 use App\Traits\HasDataTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -103,6 +107,7 @@ class AdminGiftCardController extends Controller
                 'expires_at' => $row->expires_at,
                 'created_at' => $row->created_at,
                 'show_url' => route('admin.gift-cards.show', $row->id),
+                'barcode_url' => route('admin.gift-cards.barcode', $row->id),
                 'batch_url' => $row->gift_card_batch_id
                     ? route('admin.gift-cards.batches.show', $row->gift_card_batch_id)
                     : null,
@@ -203,6 +208,10 @@ class AdminGiftCardController extends Controller
 
         $result = $this->giftCardService->generateBatch($request->validated(), $admin);
         $batch = $result['batch'];
+
+        if ($request->hasFile('image')) {
+            $batch->update(['image_path' => app(ImageOptimizer::class)->storeUpload($request->file('image'), 'gift-cards', 'content')->path]);
+        }
         $pins = $result['plain_pins'];
 
         // Flash plain PINs as CSV for one-time download — never stored anywhere.
@@ -222,6 +231,20 @@ class AdminGiftCardController extends Controller
     // ─────────────────────────────────────────────────────────────────────────
     // Batch show
     // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * M2-25: delete a gift-card batch (soft delete → admin trash bin). Refused once any card was issued from it.
+     */
+    public function batchDestroy(GiftCardBatch $batch): RedirectResponse
+    {
+        try {
+            $batch->delete();
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        }
+
+        return redirect()->route('admin.gift-cards.index');
+    }
 
     public function batchShow(GiftCardBatch $batch): View
     {
@@ -270,7 +293,19 @@ class AdminGiftCardController extends Controller
 
     public function batchUpdate(UpdateBatchRequest $request, GiftCardBatch $batch): RedirectResponse
     {
-        $batch->update($request->validated());
+        $data = collect($request->validated())->except(['image', 'remove_image'])->all();
+
+        if ($request->hasFile('image')) {
+            if ($batch->image_path) {
+                Storage::disk('public')->delete($batch->image_path);
+            }
+            $data['image_path'] = app(ImageOptimizer::class)->storeUpload($request->file('image'), 'gift-cards', 'content')->path;
+        } elseif ($request->boolean('remove_image') && $batch->image_path) {
+            Storage::disk('public')->delete($batch->image_path);
+            $data['image_path'] = null;
+        }
+
+        $batch->update($data);
 
         return redirect()
             ->route('admin.gift-cards.batches.show', $batch->id)
@@ -386,6 +421,21 @@ class AdminGiftCardController extends Controller
                 ['label' => $card->masked_code],
             ],
         ]);
+    }
+
+    /**
+     * M2-19: scannable code image for a gift card code. `?download=1`
+     * returns it as an attachment. The PIN is never encoded.
+     */
+    public function cardBarcode(Request $request, GiftCard $card, CodeBarcodeService $barcodes): Response
+    {
+        $headers = ['Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=3600'];
+
+        if ($request->boolean('download')) {
+            $headers['Content-Disposition'] = 'attachment; filename="gift-card-'.$card->code.'.png"';
+        }
+
+        return response($barcodes->png($card->code), 200, $headers);
     }
 
     public function activateCard(GiftCard $card): JsonResponse

@@ -5,24 +5,29 @@
     $vendorTypeLabel = $vendor?->business_type ? __('partner.profile.business_type_' . $vendor->business_type->value) : null;
 @endphp
 
-<header class="h-16 bg-white border-b border-gray-200 flex items-center px-6 gap-4 shrink-0">
+{{-- Redesign 2026-12: sticky top bar (64px) — drawer button, title/breadcrumb, search slot, language, notifications, account. --}}
+<header id="topbar" class="pn-topbar">
 
-    {{-- Mobile sidebar toggle (placeholder) --}}
-    <button class="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>
+    {{-- Mobile drawer toggle (layout.js opens body.sidebar-open) --}}
+    <button type="button" id="mobile-menu-btn" class="pn-icon-btn md:hidden" aria-label="{{ __('admin.nav.open_menu') }}">
+        <x-heroicon name="bars-3" class="w-5 h-5" />
     </button>
 
-    {{-- Page title slot --}}
-    <div class="flex-1">
-        <h2 class="text-sm font-bold text-gray-700">@yield('page-title', __('partner.dashboard.title'))</h2>
+    {{-- Page title + optional breadcrumb --}}
+    <div class="pn-topbar-title">
+        @hasSection('breadcrumb')
+            <nav class="pn-breadcrumb" aria-label="breadcrumb">@yield('breadcrumb')</nav>
+        @endif
+        <h2 class="pn-page-title">@yield('page-title', __('partner.dashboard.title'))</h2>
     </div>
 
-    {{-- Right actions --}}
-    <div class="flex items-center gap-3">
+    {{-- Search slot (pages may @section('topbar-search')) --}}
+    @hasSection('topbar-search')
+        <div class="pn-topbar-search hidden md:block">@yield('topbar-search')</div>
+    @endif
+
+    {{-- End actions --}}
+    <div class="pn-topbar-actions">
 
         {{-- Language switcher --}}
         <div class="flex items-center">
@@ -38,24 +43,22 @@
             </form>
 
             {{-- Pill toggle --}}
-            <div class="flex items-center bg-gray-100 rounded-xl p-0.5 gap-0.5">
+            <div class="pn-lang" role="group">
                 <button
                     type="button"
                     onclick="document.getElementById('form-locale-ar').submit()"
                     id="lang-btn-ar"
-                    class="px-3 py-1 rounded-lg text-xs font-bold transition-all duration-200
-                           {{ $isAr
-                                ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200/60'
-                                : 'text-gray-400 hover:text-gray-600' }}"
+                    lang="ar"
+                    @class(['pn-lang-btn', 'is-active' => $isAr])
+                    @if($isAr) aria-pressed="true" @endif
                 >ع</button>
                 <button
                     type="button"
                     onclick="document.getElementById('form-locale-en').submit()"
                     id="lang-btn-en"
-                    class="px-3 py-1 rounded-lg text-xs font-bold transition-all duration-200
-                           {{ !$isAr
-                                ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200/60'
-                                : 'text-gray-400 hover:text-gray-600' }}"
+                    lang="en"
+                    @class(['pn-lang-btn', 'is-active' => ! $isAr])
+                    @if(! $isAr) aria-pressed="true" @endif
                 >EN</button>
             </div>
         </div>
@@ -64,51 +67,30 @@
         <x-notification-bell guard="vendor" />
 
         {{-- User dropdown --}}
-        <div x-data="{ open: false }" @click.outside="open = false" class="relative">
-            <button @click="open = !open"
-                class="flex items-center gap-2 py-1.5 px-3 rounded-xl hover:bg-gray-100 transition-colors">
-                <div class="w-7 h-7 rounded-full bg-yellow-400/20 flex items-center justify-center
-                            text-yellow-600 font-bold text-xs shrink-0">
-                    {{ mb_substr($vendorAdmin?->name ?? 'V', 0, 1) }}
-                </div>
-                <div class="{{ $isAr ? 'text-right' : 'text-left' }} hidden sm:block">
-                    <div class="text-xs font-bold text-gray-800">{{ $vendorAdmin?->name }}</div>
-                    <div class="text-xs text-gray-400 capitalize">{{ $vendorTypeLabel }}</div>
-                </div>
-                <svg class="w-3.5 h-3.5 text-gray-400 transition-transform" :class="open ? 'rotate-180' : ''"
-                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m6 9 6 6 6-6" />
-                </svg>
+        <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false" class="relative">
+            <button type="button" @click="open = !open" class="pn-account-btn" :aria-expanded="open.toString()">
+                <span class="pn-avatar">{{ mb_substr($vendorAdmin?->name ?? 'V', 0, 1) }}</span>
+                <span class="text-start hidden sm:block min-w-0">
+                    <span class="block text-xs font-bold text-gray-800 truncate max-w-40">{{ $vendorAdmin?->name }}</span>
+                    <span class="block text-xs text-gray-500 truncate max-w-40">{{ $vendorTypeLabel }}</span>
+                </span>
+                <x-heroicon name="chevron-down" class="w-3.5 h-3.5 text-gray-400 transition-transform" x-bind:class="open ? 'rotate-180' : ''" />
             </button>
 
-            <div x-show="open" x-transition class="absolute end-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-2xl
-                        shadow-xl overflow-hidden z-50 py-1">
-                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
-                    <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                    </svg>
+            <div x-show="open" x-transition x-cloak class="pn-menu">
+                <a href="#" class="pn-menu-item">
+                    <x-heroicon name="user-circle" class="w-4 h-4 text-gray-400" />
                     {{ __('partner.nav.my_profile') }}
                 </a>
-                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">
-                    <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2">
-                        <circle cx="12" cy="12" r="3" />
-                        <path d="M19.07 4.93l-1.41 1.41M12 2v2" />
-                    </svg>
+                <a href="#" class="pn-menu-item">
+                    <x-heroicon name="cog-6-tooth" class="w-4 h-4 text-gray-400" />
                     {{ __('partner.nav.settings') }}
                 </a>
                 <div class="border-t border-gray-100 my-1"></div>
                 <form method="POST" action="{{ route('partner.logout') }}">
                     @csrf
-                    <button type="submit"
-                        class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 {{ $isAr ? 'flex-row-reverse text-right' : '' }}">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16,17 21,12 16,7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
+                    <button type="submit" class="pn-menu-item w-full text-red-600 hover:bg-red-50">
+                        <x-heroicon name="arrow-right-on-rectangle" class="w-4 h-4 rtl:-scale-x-100" />
                         {{ __('partner.nav.logout') }}
                     </button>
                 </form>

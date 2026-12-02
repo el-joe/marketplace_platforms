@@ -160,6 +160,8 @@ class OrderCancellationService
             $this->releaseStock($order, $items, $reason, $actor, $changedByAdminId);
             $this->cancelWarrantyPurchases($items);
             $this->voidMarketerConversions($items);
+            // M2-16: cancelled flash-priced lines give their campaign stock back (once).
+            app(FlashSaleService::class)->releaseForOrderItems($items->pluck('id')->all());
 
             $cancelledAmount = Money::number(round((float) $items->sum('line_total'), 4));
             $orderTotal = max(0.01, (float) $order->total);
@@ -603,14 +605,9 @@ class OrderCancellationService
         }
 
         try {
-            // Pro-rata restore — LoyaltyService::creditPointsBackForOrder()
-            // always restores the FULL loyalty_points_used, which is only
-            // correct for a whole-order cancellation. For a partial scope we
-            // credit the pro-rated share directly here instead.
-            Customer::where('id', $order->customer_id)
-                ->lockForUpdate()
-                ->first()
-                ?->increment('loyalty_points', $pointsToRestore);
+            // Pro-rata restore of the cancelled share. M1-02: through the points ledger, which gives back the
+            // consumed lots with their original expiry and never restores more than the order redeemed.
+            $this->loyaltyService->restoreForOrder($order, $pointsToRestore, 'cancel');
         } catch (\Throwable $e) {
             Log::error('OrderCancellationService: failed to restore loyalty points.', [
                 'order_id' => $order->id,

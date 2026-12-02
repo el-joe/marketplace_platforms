@@ -59,7 +59,7 @@
                 @error('travel_package_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" class="px-5 py-2.5 bg-blue-500 text-white rounded-xl font-bold hover:bg-blue-400 transition-colors">
+            <button type="submit" class="px-5 py-2.5 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-colors">
                 {{ __('common.save') }}
             </button>
         </form>
@@ -96,7 +96,7 @@
                        class="block w-full text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                 @error('photos') <p class="text-red-500 text-xs">{{ $message }}</p> @enderror
                 @error('photos.*') <p class="text-red-500 text-xs">{{ $message }}</p> @enderror
-                <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm font-medium hover:bg-blue-400 transition-colors">
+                <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors">
                     {{ __('travel.bookable_units.add_photos') }}
                 </button>
             </form>

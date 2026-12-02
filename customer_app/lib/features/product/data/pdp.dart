@@ -3,6 +3,7 @@ import '../../../core/utils/brand_guard.dart';
 import '../../../core/utils/json.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/translated.dart';
+import 'placement_banner.dart';
 
 /// `GET /{site}/l/{identifier}` → `data` (API_CONTRACT §5).
 ///
@@ -29,6 +30,11 @@ class ProductDetail {
     this.previouslyBrowsed = const [],
     this.topPicks = const [],
     this.warrantyPlans = const [],
+    this.customAttributes = const [],
+    this.hasCustomAttributes = false,
+    this.crossSellAd,
+    this.topBanner,
+    this.inlineBanners = const [],
   });
 
   final PdpListing listing;
@@ -53,6 +59,20 @@ class ProductDetail {
   final List<ProductSummary> previouslyBrowsed;
   final List<ProductSummary> topPicks;
   final List<WarrantyPlan> warrantyPlans;
+
+  /// Made-to-measure fields the customer fills before add-to-cart (M2-34).
+  final List<CustomAttributeDef> customAttributes;
+  final bool hasCustomAttributes;
+
+  /// Sponsored product shown in a bar at the top (`cross_sell_ad`).
+  final CrossSellAd? crossSellAd;
+
+  /// `top_banner` (under the gallery) and `inline_banner_1/2` (after warranty).
+  final PlacementBanner? topBanner;
+  final List<PlacementBanner> inlineBanners;
+
+  /// The measurement card shows (and add-to-cart validates it) only with fields to fill.
+  bool get needsMeasurements => hasCustomAttributes && customAttributes.isNotEmpty;
 
   /// Title: the variant's name (includes the selected options), else the product's.
   Translated get title => variantName.isNotEmpty ? variantName : product.name;
@@ -92,6 +112,117 @@ class ProductDetail {
       previouslyBrowsed: cards('previously_browsed'),
       topPicks: cards('top_picks'),
       warrantyPlans: asMapList(j['warranty_plans']).map(WarrantyPlan.fromJson).where((w) => w.id.isNotEmpty).toList(),
+      customAttributes: (asMapList(asMap(j['product'])?['custom_attributes']).map(CustomAttributeDef.fromJson).where((a) => a.id.isNotEmpty).toList()
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder))),
+      hasCustomAttributes: asBool(asMap(j['product'])?['has_custom_attributes']),
+      crossSellAd: CrossSellAd.tryParse(j['cross_sell_ad']),
+      topBanner: PlacementBanner.tryParse(j['top_banner']),
+      inlineBanners: [
+        for (final k in const ['inline_banner_1', 'inline_banner_2']) ?PlacementBanner.tryParse(j[k]),
+      ],
+    );
+  }
+}
+
+/// `product.custom_attributes[]` (`ProductCustomAttribute::toCustomerArray`).
+class CustomAttributeDef {
+  const CustomAttributeDef({
+    required this.id,
+    required this.label,
+    this.unit,
+    this.type = 'text',
+    this.options = const [],
+    this.isRequired = false,
+    this.sortOrder = 0,
+  });
+
+  final String id;
+
+  /// `label_en` / `label_ar` (Arabic falls back to English).
+  final Translated label;
+  final String? unit;
+
+  /// text | number | select | checkbox | notes.
+  final String type;
+  final List<String> options;
+  final bool isRequired;
+  final int sortOrder;
+
+  factory CustomAttributeDef.fromJson(Map<String, dynamic> j) {
+    final en = asString(j['label_en']) ?? asString(j['label']);
+    final ar = asString(j['label_ar']);
+    return CustomAttributeDef(
+      id: asString(j['id']) ?? '',
+      label: Translated(en: en, ar: (ar == null || ar.trim().isEmpty) ? en : ar),
+      unit: asString(j['unit']),
+      type: asString(j['type']) ?? 'text',
+      options: (j['options'] is List ? j['options'] as List : const []).map((e) => '$e').toList(),
+      isRequired: asBool(j['is_required']),
+      sortOrder: asInt(j['sort_order']) ?? 0,
+    );
+  }
+}
+
+/// `listing.quantity_offers[]`: "Buy 2, save 15%" (server-localized `label`).
+class QuantityOffer {
+  const QuantityOffer({required this.id, required this.label, this.minQty = 0, this.campaignOnly = false});
+  final String id;
+  final String label;
+  final int minQty;
+
+  /// `availability: campaigns_only` (only while a campaign runs).
+  final bool campaignOnly;
+
+  factory QuantityOffer.fromJson(Map<String, dynamic> j) => QuantityOffer(
+        id: asString(j['id']) ?? '',
+        label: asString(j['label']) ?? '',
+        minQty: asInt(j['min_qty']) ?? 0,
+        campaignOnly: asString(j['availability']) == 'campaigns_only',
+      );
+}
+
+/// `cross_sell_ad`: a sponsored product of the same category.
+class CrossSellAd {
+  const CrossSellAd({
+    required this.impressionId,
+    required this.listingId,
+    required this.urlParam,
+    required this.name,
+    required this.price,
+    required this.currency,
+    this.thumbnail,
+    this.badge = Translated.empty,
+    this.badgeColor,
+    this.badgeTextColor,
+  });
+
+  final String impressionId;
+  final String listingId;
+  final String urlParam;
+  final Translated name;
+  final num price;
+  final String currency;
+  final String? thumbnail;
+  final Translated badge;
+  final String? badgeColor;
+  final String? badgeTextColor;
+
+  static CrossSellAd? tryParse(Object? v) {
+    final j = asMap(v);
+    final listingId = asString(j?['listing_id']);
+    if (j == null || listingId == null) return null;
+    final badge = asMap(j['shipping_badge']);
+    return CrossSellAd(
+      impressionId: asString(j['impression_id']) ?? '',
+      listingId: listingId,
+      urlParam: asString(j['url_param']) ?? listingId,
+      name: Translated.parse(j['name']),
+      price: asNum(j['price']) ?? 0,
+      currency: asString(j['currency']) ?? '',
+      thumbnail: asString(j['thumbnail']),
+      badge: badge == null ? Translated.empty : Translated.parse(badge['label']),
+      badgeColor: asString(badge?['color_hex']),
+      badgeTextColor: asString(badge?['text_color_hex']),
     );
   }
 }
@@ -113,6 +244,8 @@ class PdpListing {
     this.isWishlisted = false,
     this.condition,
     this.isExpress = false,
+    this.quantityOffers = const [],
+    this.campaignName = Translated.empty,
   });
 
   final String listingId;
@@ -134,6 +267,10 @@ class PdpListing {
   final bool isWishlisted;
   final String? condition;
   final bool isExpress;
+  final List<QuantityOffer> quantityOffers;
+
+  /// Live campaign (`listing.campaign.name_en/ar`), empty when none.
+  final Translated campaignName;
 
   bool get isOutOfStock => inStock == false || (availableQuantity != null && availableQuantity! <= 0 && inStock != true);
 
@@ -165,6 +302,8 @@ class PdpListing {
         isWishlisted: asBool(j['is_wishlisted']),
         condition: asString(j['condition']),
         isExpress: asBool(j['is_express_fbn']),
+        quantityOffers: asMapList(j['quantity_offers']).map(QuantityOffer.fromJson).where((o) => o.label.isNotEmpty).toList(),
+        campaignName: Translated.field(asMap(j['campaign']) ?? const {}, 'name'),
       );
 }
 
@@ -343,12 +482,33 @@ class PdpCoupon {
   }
 }
 
+/// `payment_options[]`: BNPL (`method_type: bnpl`) and wallet offers
+/// (`ProductDetailEnrichmentService::getPaymentOptions`).
 class PaymentOffer {
-  const PaymentOffer({required this.label});
+  const PaymentOffer({required this.label, this.methodType, this.provider, this.logoUrl, this.balance, this.learnMoreUrl});
+
+  /// `display_name {ar,en}` (older payloads: `label` / `title`).
   final Translated label;
 
-  factory PaymentOffer.fromJson(Map<String, dynamic> j) =>
-      PaymentOffer(label: Translated.firstOf(j, ['label', 'title', 'description', 'name', 'provider']));
+  /// bnpl | wallet.
+  final String? methodType;
+  final String? provider;
+  final String? logoUrl;
+
+  /// Wallet balance (wallet offers, signed-in customers).
+  final num? balance;
+  final String? learnMoreUrl;
+
+  bool get isWallet => methodType == 'wallet';
+
+  factory PaymentOffer.fromJson(Map<String, dynamic> j) => PaymentOffer(
+        label: Translated.firstOf(j, ['display_name', 'label', 'title', 'description', 'name', 'provider']),
+        methodType: asString(j['method_type']),
+        provider: asString(j['provider']),
+        logoUrl: asString(j['provider_logo_path']),
+        balance: asNum(j['balance']),
+        learnMoreUrl: asString(j['learn_more_url']),
+      );
 }
 
 /// `best_seller_badge` = `{rank, category_name_en, category_name_ar, category_slug}`.

@@ -111,6 +111,34 @@
             </div>
         </div>
 
+        {{-- M2-19: promotional image + scannable code --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+                <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-gray-900">{{ __('admin.vouchers_section.promo_image') }}</h2>
+                    @if($voucher->image_url)
+                        <a href="{{ $voucher->image_url }}" download class="btn btn-secondary btn-sm">{{ __('admin.vouchers_section.download_image') }}</a>
+                    @endif
+                </div>
+                <div class="px-5 py-5 flex justify-center">
+                    @if($voucher->image_url)
+                        <img src="{{ $voucher->image_url }}" alt="{{ $voucher->name }}" class="max-h-56 rounded-lg border border-gray-200 object-contain">
+                    @else
+                        <p class="text-sm text-gray-400">{{ __('admin.vouchers_section.no_promo_image') }}</p>
+                    @endif
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+                <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-gray-900">{{ __('admin.vouchers_section.barcode') }}</h2>
+                    <a href="{{ route('admin.vouchers.barcode', ['voucher' => $voucher->id, 'download' => 1]) }}" class="btn btn-secondary btn-sm">{{ __('admin.vouchers_section.download_barcode') }}</a>
+                </div>
+                <div class="px-5 py-5 flex justify-center">
+                    <img src="{{ route('admin.vouchers.barcode', $voucher->id) }}" alt="{{ $voucher->code }}" class="h-48 w-auto">
+                </div>
+            </div>
+        </div>
+
         {{-- Stats row --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4">

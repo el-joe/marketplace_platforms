@@ -13,18 +13,20 @@ class MarketingFeeCategorySetting extends Model
     use HasUuids;
 
     protected $fillable = [
-        'country_id', 'category_id', 'fulfillment_type', 'fixed_amount', 'percentage', 'updated_by_admin_id',
+        'country_id', 'category_id', 'fulfillment_type', 'fixed_amount', 'percentage', 'is_excluded', 'updated_by_admin_id',
     ];
 
     protected $casts = [
         'fulfillment_type' => MarketingFeeType::class,
         'fixed_amount' => DecimalMoney::class,
         'percentage' => 'decimal:4',
+        'is_excluded' => 'boolean',
     ];
 
     /**
      * Setting for the category and type, else the nearest ancestor category that has one
-     * (a rule on a parent category also covers its sub-categories).
+     * (a rule on a parent category also covers its sub-categories). An excluded row (M2-06 "all except") is returned
+     * too: it stops the fallback and the service charges no variable fee for it.
      */
     public static function forCategory(?string $countryId, ?string $categoryId, MarketingFeeType $type): ?self
     {

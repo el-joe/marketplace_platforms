@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_theme.dart';
+
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -16,7 +18,7 @@ class PrimaryButton extends StatelessWidget {
           ? const SizedBox(
               height: 22,
               width: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFF1A1F2E)),
+              child: CircularProgressIndicator(strokeWidth: 2.4, color: AppTheme.onBrand),
             )
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,

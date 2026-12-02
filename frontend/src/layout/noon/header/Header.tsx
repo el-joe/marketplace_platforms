@@ -17,6 +17,7 @@ import {
   UserCircleIcon,
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { countryDisplayName } from "@/src/helpers/country-display-name";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
@@ -105,10 +106,10 @@ const Header = () => {
 
   const { cart } = useCartContext();
   return (
-    <header className="md:fixed top-0 inset-x-0 z-20 bg-white">
+    <header className="sticky md:fixed top-0 inset-x-0 z-20 bg-white border-b border-border-color md:border-b-0 md:shadow-e1">
       {/* main header */}
       <div className="flex items-center justify-center pt-2 md:pb-2 md:h-15 md:bg-main">
-        <div className="flex items-center gap-x-2 container flex-wrap h-full md:text-white">
+        <div className="flex items-center gap-x-1 sm:gap-x-2 container flex-wrap h-full md:text-white">
           {/* side categories list for small screens */}
           <SideCategoriesList />
           {/* logo */}
@@ -139,9 +140,12 @@ const Header = () => {
                     (!isLoadingCountries &&
                     isSuccess &&
                     countriesData?.data?.length
-                      ? countriesData?.data?.find(
-                          (c) => c.site_code === countryCode,
-                        )?.name
+                      ? countryDisplayName(
+                          countriesData?.data?.find(
+                            (c) => c.site_code === countryCode,
+                          ),
+                          locale,
+                        )
                       : countryCode)}
                 </span>
                 <ChevronDownIcon />
@@ -186,7 +190,7 @@ const Header = () => {
               <DropdownMenuContent className={"w-auto min-w-3xs"}>
                 <Link href={"/profile"}>
                   <DropdownMenuItem className={"py-3 px-4"}>
-                    <div className="size-9 rounded-full bg-[#101628]! flex items-center justify-center text-sm text-white font-semibold shrink-0 whitespace-nowrap uppercase py-3 px-4">
+                    <div className="size-9 rounded-full bg-brand-800! flex items-center justify-center text-sm text-white font-semibold shrink-0 whitespace-nowrap uppercase py-3 px-4">
                       {splittedName && splittedName.length > 0 ? (
                         `${splittedName?.[0]?.[0]} ${splittedName?.[1]?.[0] || ""}`
                       ) : (
@@ -323,9 +327,12 @@ const Header = () => {
                     (!isLoadingCountries &&
                     isSuccess &&
                     countriesData?.data?.length
-                      ? countriesData?.data?.find(
-                          (c) => c.site_code === countryCode,
-                        )?.name
+                      ? countryDisplayName(
+                          countriesData?.data?.find(
+                            (c) => c.site_code === countryCode,
+                          ),
+                          locale,
+                        )
                       : countryCode)}
                 </span>
                 <ChevronDownIcon />
@@ -375,7 +382,7 @@ const HeaderButton = ({
           <span className="relative">
             <Icon className="me-1 size-6" />
             {!!label && (
-              <span className="absolute -top-2.5 -right-2 text-sm rounded-full w-4.5 h-4.5 bg-red text-white leading-[125%]">
+              <span className="absolute -top-2.5 -end-2 text-xs font-bold text-center rounded-full min-w-4.5 h-4.5 px-1 bg-red text-white leading-4.5">
                 {label}
               </span>
             )}
@@ -397,7 +404,7 @@ const HeaderButton = ({
         <span className="relative">
           <Icon className="me-1 size-6" />
           {!!label && (
-            <span className="absolute -top-2.5 -right-2 text-sm rounded-full w-4.5 h-4.5 bg-red text-white leading-[125%]">
+            <span className="absolute -top-2.5 -end-2 text-xs font-bold text-center rounded-full min-w-4.5 h-4.5 px-1 bg-red text-white leading-4.5">
               {label}
             </span>
           )}

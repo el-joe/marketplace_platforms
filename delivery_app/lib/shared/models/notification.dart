@@ -26,6 +26,7 @@ class AppNotification {
         createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at']) : null,
       );
 
-  String get title => data['title'] as String? ?? typeShort ?? 'Notification';
+  /// Null when the payload has no title; the UI shows a localized fallback.
+  String? get title => data['title'] as String? ?? typeShort;
   String get body => data['message'] as String? ?? data['body'] as String? ?? '';
 }

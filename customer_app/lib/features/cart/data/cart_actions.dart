@@ -33,7 +33,14 @@ class AddToCartResult {
 
 /// One line for `POST /cart/items` / `/cart/items/bulk`.
 class CartLine {
-  const CartLine({required this.listingId, required this.listingType, this.quantity = 1, this.warrantyPlanId, this.shippingMethodId});
+  const CartLine({
+    required this.listingId,
+    required this.listingType,
+    this.quantity = 1,
+    this.warrantyPlanId,
+    this.shippingMethodId,
+    this.customAttributeValues = const [],
+  });
 
   final String listingId;
 
@@ -42,6 +49,9 @@ class CartLine {
   final int quantity;
   final String? warrantyPlanId;
   final String? shippingMethodId;
+
+  /// Made-to-measure values: `{product_custom_attribute_id, value}` (M2-34).
+  final List<Map<String, String>> customAttributeValues;
 
   /// API_CONTRACT §6.1: admin → `admin_listing_id`; vendor and marketer → `vendor_listing_id`.
   Map<String, dynamic> toJson({bool bulk = false}) {
@@ -57,6 +67,7 @@ class CartLine {
       'quantity': quantity,
       'warranty_plan_id': ?warrantyPlanId,
       'shipping_method_id': ?shippingMethodId,
+      if (customAttributeValues.isNotEmpty) 'custom_attribute_values': customAttributeValues,
     };
   }
 }

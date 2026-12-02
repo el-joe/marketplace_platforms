@@ -56,7 +56,7 @@ export default function ClassifiedRecommended({
               {/* Details */}
               <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-1">
+                  <h3 className="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-brand-600 transition-colors line-clamp-1">
                     {item.title}
                   </h3>
 

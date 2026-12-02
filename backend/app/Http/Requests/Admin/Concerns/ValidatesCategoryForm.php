@@ -49,6 +49,12 @@ trait ValidatesCategoryForm
             'is_visible' => ['boolean'],
             'is_featured' => ['boolean'],
             'has_filters' => ['boolean'],
+            'supports_virtual_tryon' => ['boolean'],
+            'tryon_type' => ['nullable', 'in:'.implode(',', \App\Services\Ai\TryOnPrompt::TYPES)],
+            'in_general' => ['boolean'],
+            'in_global' => ['boolean'],
+            'in_nawy_options' => ['boolean'],
+            'scopes_apply_to_children' => ['nullable', 'boolean'],
             'seo_title_en' => ['nullable', 'string', 'max:70'],
             'seo_title_ar' => ['nullable', 'string', 'max:70'],
             'seo_description_en' => ['nullable', 'string', 'max:160'],
@@ -58,7 +64,9 @@ trait ValidatesCategoryForm
             'platform_sample_qty' => ['nullable', 'integer', 'min:0'],
             'min_stock_for_campaign' => ['nullable', 'integer', 'min:0'],
 
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            // Floor only (storefront shows the image object-contain in a 1:1 tile);
+            // the recommended 800×800 is a hint, not a rule. Existing images are untouched.
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096', 'dimensions:min_width=300,min_height=300'],
             'remove_image' => ['nullable', 'boolean'],
 
             'attributes' => ['nullable', 'array'],
@@ -109,7 +117,33 @@ trait ValidatesCategoryForm
                 $this->validateSingleDefaultShippingMethod($validator);
                 $this->validateTierRangesDoNotOverlap($validator);
                 $this->validateAvailabilitySelection($validator);
+                $this->validateAtLeastOneScope($validator);
             },
+        ];
+    }
+
+    /**
+     * M1-11: a category must appear somewhere (General, Global and/or Nawy Options).
+     */
+    private function validateAtLeastOneScope(Validator $validator): void
+    {
+        $sent = array_filter(array_values(Category::SCOPE_COLUMNS), fn (string $column) => $this->has($column));
+        if ($sent === []) {
+            return;
+        }
+
+        if (! collect(Category::SCOPE_COLUMNS)->contains(fn (string $column) => $this->boolean($column))) {
+            $validator->errors()->add('in_general', __('admin.categories.scopes.at_least_one'));
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'image.dimensions' => __('admin.categories.image_too_small'),
         ];
     }
 

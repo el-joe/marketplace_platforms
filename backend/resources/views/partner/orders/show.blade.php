@@ -377,7 +377,7 @@
 
                     @if($subOrder->status->value === 'placed')
                         <button id="btn-confirm"
-                            class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2">
+                            class="w-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2">
                             <x-heroicon name="check-circle" class="w-4 h-4" />
                             {{ __('partner.orders.confirm_order') }}
                         </button>
@@ -399,7 +399,7 @@
 
                     @if($subOrder->status->value === 'shipped')
                         <button id="btn-out-for-delivery"
-                            class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2">
+                            class="w-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2">
                             <x-heroicon name="truck" class="w-4 h-4" />
                             {{ __('partner.orders.update_out_for_delivery') }}
                         </button>
@@ -487,7 +487,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.orders.tracking_number') }}</label>
                     <input type="text" name="tracking_number" required
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                         placeholder="{{ __('partner.orders.tracking_number_placeholder') }}">
                 </div>
                 <div id="ship-delivery-estimate" class="hidden bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3">

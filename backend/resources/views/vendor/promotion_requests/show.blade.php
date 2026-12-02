@@ -53,10 +53,10 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
                     <tr>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_show.influencer') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_show.status') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_show.response_date') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('partner.static_text.vendor_promotion_requests_show.reassigned') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_show.influencer') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_show.status') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_show.response_date') }}</th>
+                        <th class="px-4 py-3 text-start">{{ __('partner.static_text.vendor_promotion_requests_show.reassigned') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

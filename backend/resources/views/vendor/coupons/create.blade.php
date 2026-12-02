@@ -212,7 +212,7 @@
                 <a href="{{ route('partner.coupons.index') }}"
                    class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900">{{ __('partner.coupons.create.cancel') }}</a>
                 <button type="submit"
-                        class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 text-sm font-semibold px-5 py-2 rounded-lg transition-colors">
+                        class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors">
                     {{ $isEdit ? __('partner.coupons.create.save_changes') : __('partner.coupons.create.create_coupon') }}
                 </button>
             </div>

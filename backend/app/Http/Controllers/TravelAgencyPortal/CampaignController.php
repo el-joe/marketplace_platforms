@@ -121,6 +121,7 @@ class CampaignController extends Controller
         return match ($request->input('format', 'csv')) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, __('travel.campaigns.export.sheet_title'), $rows),
+            'pdf' => $this->exportPdf($filename, __('travel.campaigns.export.sheet_title'), $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('travel.export.invalid_format')),
         };

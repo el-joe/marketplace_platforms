@@ -90,6 +90,7 @@ class ReturnController extends Controller
             'excel' => $this->exportExcel('returns', $headers, $rows),
             'csv' => $this->exportCsv('returns', $headers, $rows),
             'word' => $this->exportWord('returns', 'Returns', $rows),
+            'pdf' => $this->exportPdf('returns', 'Returns', $rows, $headers ?? []),
             default => abort(400, __('partner.returns.messages.invalid_export_format')),
         };
     }

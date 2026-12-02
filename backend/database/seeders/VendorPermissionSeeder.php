@@ -65,6 +65,7 @@ class VendorPermissionSeeder extends Seeder
             'ad_slots.view',
             'ad_slots.book',
             'ad_slots.pay',
+            'campaigns.manage',
         ];
 
         foreach ($permissions as $name) {

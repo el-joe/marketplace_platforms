@@ -9,21 +9,50 @@ import '../../account/data/account_repository.dart' show UploadFile;
 import 'vertical_models.dart';
 
 /// Filters for a classifieds list (`/browse/classified/{section}` or `/classified`).
+/// With a search text [q] the list comes from `/search?source_type=classified`
+/// instead, which filters by section id ([sectionId]) and price only.
 class AdQuery {
-  const AdQuery({this.section, this.purpose, this.cityId, this.minPrice, this.maxPrice});
+  const AdQuery({this.section, this.purpose, this.cityId, this.minPrice, this.maxPrice, this.q, this.sectionId});
   final String? section;
   final String? purpose;
   final String? cityId;
   final num? minPrice;
   final num? maxPrice;
+  final String? q;
 
-  AdQuery copyWith({String? purpose, String? cityId, num? minPrice, num? maxPrice, bool clearPurpose = false, bool clearCity = false, bool clearPrice = false}) => AdQuery(
+  /// Section UUID for the search endpoint's `category` filter.
+  final String? sectionId;
+
+  bool get isSearch => q != null && q!.trim().isNotEmpty;
+
+  AdQuery copyWith({
+    String? purpose,
+    String? cityId,
+    num? minPrice,
+    num? maxPrice,
+    String? q,
+    String? sectionId,
+    bool clearPurpose = false,
+    bool clearCity = false,
+    bool clearPrice = false,
+    bool clearSearch = false,
+  }) => AdQuery(
     section: section,
     purpose: clearPurpose ? null : (purpose ?? this.purpose),
     cityId: clearCity ? null : (cityId ?? this.cityId),
     minPrice: clearPrice ? null : (minPrice ?? this.minPrice),
     maxPrice: clearPrice ? null : (maxPrice ?? this.maxPrice),
+    q: clearSearch ? null : (q ?? this.q),
+    sectionId: clearSearch ? null : (sectionId ?? this.sectionId),
   );
+
+  Map<String, dynamic> get searchParams => {
+    'source_type': 'classified',
+    'q': q!.trim(),
+    'category': ?sectionId,
+    'price_min': ?minPrice,
+    'price_max': ?maxPrice,
+  };
 
   Map<String, dynamic> get params => {
     'listing_purpose': ?purpose,
@@ -34,10 +63,17 @@ class AdQuery {
 
   @override
   bool operator ==(Object other) =>
-      other is AdQuery && other.section == section && other.purpose == purpose && other.cityId == cityId && other.minPrice == minPrice && other.maxPrice == maxPrice;
+      other is AdQuery &&
+      other.section == section &&
+      other.purpose == purpose &&
+      other.cityId == cityId &&
+      other.minPrice == minPrice &&
+      other.maxPrice == maxPrice &&
+      other.q == q &&
+      other.sectionId == sectionId;
 
   @override
-  int get hashCode => Object.hash(section, purpose, cityId, minPrice, maxPrice);
+  int get hashCode => Object.hash(section, purpose, cityId, minPrice, maxPrice, q, sectionId);
 }
 
 /// Verticals endpoints (API_CONTRACT §10). Reads are public GETs; every write
@@ -64,17 +100,26 @@ class VerticalsRepository {
   // ── Classifieds ──
   Future<List<ClassifiedSection>> sections() => _api.get('/classified/sections', query: {'placement': 'nav'}, parse: (d) => asMapList(d).map(ClassifiedSection.fromJson).toList());
 
-  Future<Paginated<ClassifiedAd>> ads(AdQuery q, {int page = 1}) => _api.getPage(
-    q.section == null ? '/classified' : '/browse/classified/${Uri.encodeComponent(q.section!)}',
-    query: q.params,
-    page: page,
-    item: ClassifiedAd.fromJson,
-  );
+  Future<Paginated<ClassifiedAd>> ads(AdQuery q, {int page = 1}) => q.isSearch
+      ? _api.getPage('/search', query: q.searchParams, page: page, item: ClassifiedAd.fromJson)
+      : _api.getPage(
+          q.section == null ? '/classified' : '/browse/classified/${Uri.encodeComponent(q.section!)}',
+          query: q.params,
+          page: page,
+          item: ClassifiedAd.fromJson,
+        );
 
   Future<List<(String, String)>> adCities() => _api.get('/classified/cities', parse: (d) => [
     for (final m in asMapList(d is Map ? d['data'] ?? d['items'] : d))
       if (asString(m['id']) != null) (asString(m['id'])!, asString(m['name']) ?? ''),
   ]);
+
+  /// Google Maps browser key from the public settings (`google_maps_api_key`,
+  /// Admin → Settings → Integrations). Null when not configured.
+  Future<String?> mapsKey() => _api.get('/settings', scope: ApiScope.public, parse: (d) {
+        final k = asString(asMap(d)?['google_maps_api_key'])?.trim();
+        return k == null || k.isEmpty ? null : k;
+      });
 
   Future<List<ClassifiedPin>> pins({String? section}) => _api.raw('GET', '/classified/map-pins', query: {'category': ?section}).then(ClassifiedPin.parseList);
 
@@ -141,9 +186,17 @@ class VerticalsRepository {
     parse: (_) {},
   );
 
-  Future<TravelBookingResult> bookTravel(String slug, {required int travelers, String? unitId}) => _api.post(
+  /// Month availability of a bookable unit (web `use-unit-booking.ts`). [month] = `YYYY-MM`.
+  Future<UnitCalendar> unitCalendar(String unitId, String month) => _api.get(
+    '/bookable-units/${Uri.encodeComponent(unitId)}/calendar',
+    query: {'month': month},
+    parse: (d) => UnitCalendar.fromJson(asMap(d) ?? const {}),
+  );
+
+  /// [unitDays] = `[{date, includes_overnight}|{date, time_slot_id}]` (optional, like the web).
+  Future<TravelBookingResult> bookTravel(String slug, {required int travelers, String? unitId, List<Map<String, Object>>? unitDays}) => _api.post(
     '/listings/travel/$slug/bookings',
-    body: {'travelers_count': travelers, 'unit_id': ?unitId},
+    body: {'travelers_count': travelers, 'unit_id': ?unitId, if (unitDays != null && unitDays.isNotEmpty) 'unit_days': unitDays},
     parse: (d) => TravelBookingResult.fromJson(asMap(d) ?? const {}),
   );
 
@@ -221,6 +274,8 @@ final similarAdsProvider = FutureProvider.autoDispose.family<List<ClassifiedAd>,
 
 final adContractProvider = FutureProvider.autoDispose.family<AdContractStatus, String>((ref, n) => ref.watch(verticalsRepositoryProvider).adContract(n));
 
+final mapsKeyProvider = FutureProvider<String?>((ref) => ref.watch(verticalsRepositoryProvider).mapsKey());
+
 final adPinsProvider = FutureProvider.autoDispose.family<List<ClassifiedPin>, String?>((ref, s) => ref.watch(verticalsRepositoryProvider).pins(section: s));
 
 final myAdsProvider = FutureProvider.autoDispose<Paginated<MyAd>>((ref) => ref.watch(verticalsRepositoryProvider).myAds());
@@ -238,6 +293,10 @@ final travelCategoriesProvider = FutureProvider.autoDispose<List<TravelCategory>
   final all = await ref.watch(travelListProvider(null).future);
   return asMapList(all.extra['available_categories']).map(TravelCategory.fromJson).toList();
 });
+
+final unitCalendarProvider = FutureProvider.autoDispose.family<UnitCalendar, (String, String)>(
+  (ref, k) => ref.watch(verticalsRepositoryProvider).unitCalendar(k.$1, k.$2),
+);
 
 final travelPackageProvider = FutureProvider.autoDispose.family<TravelPackageDetail, String>((ref, slug) => ref.watch(verticalsRepositoryProvider).travelPackage(slug));
 

@@ -2,6 +2,7 @@
 
 @php
     $isEdit = $guide !== null;
+    $sizesLocked = $sizesLocked ?? false;
     $state = [
         'columns' => old('columns', $initial['columns'] ?? []),
         'rows' => old('rows', $initial['rows'] ?? []),
@@ -28,9 +29,15 @@
         </div>
     @endif
 
+    @if($sizesLocked)
+        <div class="mb-4 p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-sm">
+            {{ __('partner.size_guides.sizes_locked_notice') }}
+        </div>
+    @endif
+
     <form method="POST" enctype="multipart/form-data"
           action="{{ $isEdit ? route('partner.size-guides.update', $guide) : route('partner.size-guides.store') }}"
-          x-data="sizeGuideEditor(@js($state), @js($template))"
+          x-data="sizeGuideEditor(@js($state), @js($template), @js($sizesLocked))"
           x-ref="form"
           class="space-y-4 max-w-5xl">
         @csrf
@@ -79,13 +86,13 @@
                 <div class="flex flex-wrap items-end gap-3">
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">{{ __('partner.size_guides.unit') }}</label>
-                        <select name="unit" x-model="unit" class="rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                        <select name="unit" x-model="unit" :disabled="locked" class="rounded-xl border border-gray-300 px-3 py-2 text-sm disabled:bg-gray-100">
                             @foreach(\App\Models\SizeGuide::UNITS as $unit)
                                 <option value="{{ $unit }}" @selected($field('unit') === $unit)>{{ __('partner.size_guides.units.'.$unit) }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <button type="button" @click="loadTemplate(@js(__('partner.size_guides.load_template_confirm')))"
+                    <button type="button" x-show="!locked" @click="loadTemplate(@js(__('partner.size_guides.load_template_confirm')))"
                             class="border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-semibold px-4 py-2 rounded-xl">
                         {{ __('partner.size_guides.load_template') }}
                     </button>
@@ -103,16 +110,16 @@
                             <template x-for="(column, ci) in columns" :key="column.key">
                                 <th class="px-2 py-2 align-bottom min-w-[150px]">
                                     <div class="space-y-1 bg-gray-50 rounded-xl p-2">
-                                        <input type="text" x-model="column.label_en" placeholder="{{ __('partner.size_guides.column_en') }}" dir="ltr"
+                                        <input type="text" x-model="column.label_en" :readonly="locked" placeholder="{{ __('partner.size_guides.column_en') }}" dir="ltr"
                                                class="w-full rounded-lg border border-gray-200 px-2 py-1 text-xs font-medium">
-                                        <input type="text" x-model="column.label_ar" placeholder="{{ __('partner.size_guides.column_ar') }}" dir="rtl"
+                                        <input type="text" x-model="column.label_ar" :readonly="locked" placeholder="{{ __('partner.size_guides.column_ar') }}" dir="rtl"
                                                class="w-full rounded-lg border border-gray-200 px-2 py-1 text-xs font-medium">
                                         <div class="flex items-center justify-between gap-1">
                                             <label class="flex items-center gap-1 text-[11px] font-normal text-gray-500">
-                                                <input type="checkbox" x-model="column.is_measurement" class="rounded">
+                                                <input type="checkbox" x-model="column.is_measurement" :disabled="locked" class="rounded">
                                                 {{ __('partner.size_guides.is_measurement') }}
                                             </label>
-                                            <div class="flex items-center gap-1 text-gray-400">
+                                            <div x-show="!locked" class="flex items-center gap-1 text-gray-400">
                                                 <button type="button" @click="moveColumn(ci, -1)" :disabled="ci === 0" class="hover:text-gray-700 disabled:opacity-30 px-1">&lsaquo;</button>
                                                 <button type="button" @click="moveColumn(ci, 1)" :disabled="ci === columns.length - 1" class="hover:text-gray-700 disabled:opacity-30 px-1">&rsaquo;</button>
                                                 <button type="button" @click="removeColumn(ci)" class="hover:text-red-500 px-1">&times;</button>
@@ -122,7 +129,7 @@
                                 </th>
                             </template>
                             <th class="px-2 py-2 align-bottom">
-                                <button type="button" @click="addColumn()" class="whitespace-nowrap text-xs text-primary-600 hover:text-primary-700 font-medium">
+                                <button type="button" x-show="!locked" @click="addColumn()" class="whitespace-nowrap text-xs text-primary-600 hover:text-primary-700 font-medium">
                                     + {{ __('partner.size_guides.add_column') }}
                                 </button>
                             </th>
@@ -132,16 +139,16 @@
                         <template x-for="(row, ri) in rows" :key="ri">
                             <tr>
                                 <td class="sticky start-0 bg-white px-2 py-1">
-                                    <input type="text" x-model="row.size_label" maxlength="50" required
+                                    <input type="text" x-model="row.size_label" :readonly="locked" maxlength="50" required
                                            class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-semibold">
                                 </td>
                                 <template x-for="column in columns" :key="column.key">
                                     <td class="px-2 py-1">
-                                        <input type="text" x-model="row.values[column.key]" maxlength="40" dir="ltr"
+                                        <input type="text" x-model="row.values[column.key]" :readonly="locked" maxlength="40" dir="ltr"
                                                class="w-full rounded-lg border border-gray-200 px-2 py-1.5 text-sm">
                                     </td>
                                 </template>
-                                <td class="px-2 py-1 whitespace-nowrap text-gray-400">
+                                <td x-show="!locked" class="px-2 py-1 whitespace-nowrap text-gray-400">
                                     <button type="button" @click="moveRow(ri, -1)" :disabled="ri === 0" class="hover:text-gray-700 disabled:opacity-30 px-1">&uarr;</button>
                                     <button type="button" @click="moveRow(ri, 1)" :disabled="ri === rows.length - 1" class="hover:text-gray-700 disabled:opacity-30 px-1">&darr;</button>
                                     <button type="button" @click="rows.splice(ri, 1)" class="hover:text-red-500 px-1">&times;</button>
@@ -151,7 +158,7 @@
                     </tbody>
                 </table>
             </div>
-            <button type="button" @click="addRow()" class="mt-3 text-sm text-primary-600 hover:text-primary-700 font-medium">
+            <button type="button" x-show="!locked" @click="addRow()" class="mt-3 text-sm text-primary-600 hover:text-primary-700 font-medium">
                 + {{ __('partner.size_guides.add_row') }}
             </button>
         </div>
@@ -185,20 +192,21 @@
         </div>
 
         <div class="flex justify-end">
-            <button type="submit" class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold px-6 py-2.5 rounded-xl text-sm">
+            <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm">
                 {{ __('partner.size_guides.save') }}
             </button>
         </div>
     </form>
 
     <script>
-        function sizeGuideEditor(state, template) {
+        function sizeGuideEditor(state, template, locked = false) {
             const normaliseRow = (row) => ({
                 size_label: row.size_label ?? '',
                 values: Object.assign({}, row.values ?? {}),
             });
 
             return {
+                locked: locked,
                 unit: @js($field('unit') ?: 'cm'),
                 columns: (state.columns ?? []).map((c) => ({ ...c, is_measurement: c.is_measurement !== false })),
                 rows: (state.rows ?? []).map(normaliseRow),

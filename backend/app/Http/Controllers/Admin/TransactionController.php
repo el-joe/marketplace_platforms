@@ -110,13 +110,14 @@ class TransactionController extends Controller
             strtoupper($tx->currency),
             $tx->status?->value,
             $tx->gateway,
-            optional(admin_tz($tx->created_at))->format('d M Y H:i'),
+            optional(admin_tz($tx->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('transactions', $headers, $rows),
             'csv' => $this->exportCsv('transactions', $headers, $rows),
             'word' => $this->exportWord('transactions', 'Transactions', $rows),
+            'pdf' => $this->exportPdf('transactions', 'Transactions', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -179,18 +180,18 @@ class TransactionController extends Controller
                 'gateway_transaction_id' => '<span class="font-mono text-xs cursor-pointer js-copy" data-value="'.e($gwTxId).'" title="Click to copy">'.e($gwShort).'</span>',
                 'order' => $orderLink,
                 'customer' => $customerLink,
-                'type' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$typeBadge.'">'.e($tx->type->value).'</span>',
-                'gateway' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-700">'.e($tx->gateway).'</span>',
+                'type' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$typeBadge.'">'.e($tx->type->label()).'</span>',
+                'gateway' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-700">'.e(PaymentTransaction::gatewayLabel($tx->gateway)).'</span>',
                 'amount' => '<span class="font-semibold tabular-nums text-sm">'.number_format($tx->amount, 2).' '.e($tx->currency).'</span>',
-                'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$statusBadge.'">'.e($tx->status->value).'</span>',
+                'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$statusBadge.'">'.e($tx->status->label()).'</span>',
                 'failure_code' => $tx->failure_code
                     ? '<span class="font-mono text-xs text-red-600" title="'.e($tx->failure_message).'">'.e($tx->failure_code).'</span>'
                     : '<span class="text-gray-300">—</span>',
                 'processed_at' => $tx->processed_at
-                    ? admin_tz($tx->processed_at)?->format('M d, Y H:i')
+                    ? admin_tz($tx->processed_at)?->translatedFormat('M d, Y H:i')
                     : '<span class="text-gray-300">—</span>',
-                'created_at' => admin_tz($tx->created_at)?->format('M d, Y H:i'),
-                'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-secondary">View</a>',
+                'created_at' => admin_tz($tx->created_at)?->translatedFormat('M d, Y H:i'),
+                'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-secondary">'.e(__('admin.view')).'</a>',
             ];
         });
     }

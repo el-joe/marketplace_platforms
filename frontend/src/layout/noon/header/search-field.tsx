@@ -16,6 +16,8 @@ import { getSearchSuggestionsService } from "./api/get";
 import { cn } from "@/src/lib/utils";
 import { getImageURL } from "@/src/helpers/get-image-url";
 import { getListingImage } from "@/src/types/media";
+import ImageSearchButton from "@/src/features/noon/ai/image-search";
+import AssistantButton from "@/src/features/noon/ai/assistant";
 
 const SearchField = () => {
   // const locale = useLocale();
@@ -140,7 +142,7 @@ const SearchField = () => {
       visibleSuggestions.vendors?.length > 0);
 
   return (
-    <div ref={containerRef} className="flex-1 relative min-w-35 text-black">
+    <div ref={containerRef} className="flex-1 relative min-w-28 sm:min-w-35 text-black">
       <InputGroup
         className={cn(
           "h-10 md:h-11 text-base bg-white! shadow-xs focus-within:ring-0! transition-all rounded-lg ",
@@ -193,6 +195,11 @@ const SearchField = () => {
             </button>
           </InputGroupAddon>
         )}
+        {/* Nawy AI: search by photo (M1-09) + shopping assistant (M2-35) */}
+        <InputGroupAddon align="inline-end" className="gap-0.5">
+          <ImageSearchButton />
+          <AssistantButton />
+        </InputGroupAddon>
       </InputGroup>
 
       {/* Dropdown for history and suggestions */}

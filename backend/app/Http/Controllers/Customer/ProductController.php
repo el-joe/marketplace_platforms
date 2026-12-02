@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Support\CategoryPlacementFilter;
 use App\Enums\AdminListingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\ProductListRequest;
@@ -127,7 +128,7 @@ class ProductController extends Controller
         // Apply category filter to admin listings if requested (includes all descendants,
         // or the union of descendants across every category linked to a custom page)
         if ($categoryIds !== null) {
-            $adminBuilder->whereIn('p.category_id', $categoryIds);
+            CategoryPlacementFilter::whereInCategories($adminBuilder, $categoryIds);
         }
         if (! empty($filters['price_min'])) {
             $adminBuilder->where('admin_listings.price', '>=', Money::number($filters['price_min']));
@@ -179,15 +180,16 @@ class ProductController extends Controller
 
         PromoBadgeResolver::instance()->prime(PromoBadgeResolver::tuplesForListings(collect($adminListings)->concat($paginator->items())));
 
-        // ── Admin cards (deduplicated against each other by product_variant_id) ──
-        $seenVariantIds = [];
+        // ── Admin cards: one card per product (a size/colour variant opens on the product
+        // page, where the variant chips switch between them) ──
+        $seenProductIds = [];
         $adminItems = [];
         foreach ($adminListings as $al) {
-            $variantId = $al->product_variant_id;
-            if (isset($seenVariantIds[$variantId])) {
+            $productId = $al->productVariant?->product_id;
+            if ($productId === null || isset($seenProductIds[$productId])) {
                 continue;
             }
-            $seenVariantIds[$variantId] = true;
+            $seenProductIds[$productId] = true;
             $adminItems[] = $this->listings->toAdminCardShape(
                 $al,
                 $al->productVariant->product,
@@ -199,6 +201,11 @@ class ProductController extends Controller
         // ── Vendor cards ──────────────────────────────────────────────────────────
         $vendorItems = [];
         foreach ($paginator as $listing) {
+            $productId = $listing->productVariant?->product_id;
+            if ($productId === null || isset($seenProductIds[$productId])) {
+                continue; // same product already shown (Nawy card or another variant)
+            }
+            $seenProductIds[$productId] = true;
             $vendorItems[] = $this->listings->toCardShape(
                 listing: $listing,
                 product: $listing->productVariant->product,

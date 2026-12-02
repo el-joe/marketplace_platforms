@@ -16,7 +16,7 @@
         @include('travel-agency.packages._form')
 
         <div class="flex gap-3">
-            <button type="submit" class="px-6 py-3 bg-blue-500 text-white rounded-xl font-bold hover:bg-blue-400">
+            <button type="submit" class="px-6 py-3 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700">
                 {{ __('travel.packages.save_draft') }}
             </button>
             <a href="{{ route('travel-agency.packages.index') }}" class="px-6 py-3 border border-gray-300 rounded-xl text-gray-600 hover:bg-gray-50">

@@ -161,7 +161,7 @@
                     </div>
                     <div class="flex justify-between gap-3">
                         <dt class="text-gray-500">{{ __('admin.product_requests.submitted_at') }}</dt>
-                        <dd class="text-gray-900">{{ admin_tz($productRequest->created_at)?->format('d M Y H:i') }}</dd>
+                        <dd class="text-gray-900">{{ admin_tz($productRequest->created_at)?->translatedFormat('d M Y H:i') }}</dd>
                     </div>
                     @if($productRequest->reviewed_at)
                         <div class="flex justify-between gap-3">
@@ -170,7 +170,7 @@
                         </div>
                         <div class="flex justify-between gap-3">
                             <dt class="text-gray-500">{{ __('admin.product_requests.reviewed_at') }}</dt>
-                            <dd class="text-gray-900">{{ admin_tz($productRequest->reviewed_at)?->format('d M Y H:i') }}</dd>
+                            <dd class="text-gray-900">{{ admin_tz($productRequest->reviewed_at)?->translatedFormat('d M Y H:i') }}</dd>
                         </div>
                     @endif
                     @if($productRequest->product)

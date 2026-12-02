@@ -55,7 +55,7 @@
                 <p class="text-sm text-gray-500 mt-0.5">{{ __('partner.static_text.partner_developer_index.use_these_tokens_to_authenticate_externa') }} <code class="text-xs bg-gray-100 rounded px-1">vnd_</code>).</p>
             </div>
             @if(auth()->guard('vendor')->user()->is_owner || auth()->guard('vendor')->user()->isManager())
-            <button @click="showCreate = true" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition">
+            <button @click="showCreate = true" class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 transition">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                 {{ __('partner.static_text.partner_developer_index.generate_token') }}
             </button>
@@ -73,10 +73,10 @@
             <table class="min-w-full divide-y divide-gray-100">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Name</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Prefix</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">{{ __('partner.static_text.partner_developer_index.last_used') }}</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Created</th>
+                        <th class="px-4 py-3 text-start text-xs font-medium uppercase tracking-wide text-gray-500">Name</th>
+                        <th class="px-4 py-3 text-start text-xs font-medium uppercase tracking-wide text-gray-500">Prefix</th>
+                        <th class="px-4 py-3 text-start text-xs font-medium uppercase tracking-wide text-gray-500">{{ __('partner.static_text.partner_developer_index.last_used') }}</th>
+                        <th class="px-4 py-3 text-start text-xs font-medium uppercase tracking-wide text-gray-500">Created</th>
                         @if(auth()->guard('vendor')->user()->is_owner || auth()->guard('vendor')->user()->isManager())
                         <th class="px-4 py-3"></th>
                         @endif
@@ -135,9 +135,9 @@
                 <table class="min-w-full divide-y divide-gray-100 border-t border-gray-100">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500 w-24">Method</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Endpoint</th>
-                            <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Description</th>
+                            <th class="px-4 py-2 text-start text-xs font-medium uppercase tracking-wide text-gray-500 w-24">Method</th>
+                            <th class="px-4 py-2 text-start text-xs font-medium uppercase tracking-wide text-gray-500">Endpoint</th>
+                            <th class="px-4 py-2 text-start text-xs font-medium uppercase tracking-wide text-gray-500">Description</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -183,7 +183,7 @@
                 @enderror
                 <div class="flex justify-end gap-3">
                     <button type="button" @click="showCreate = false" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition">Cancel</button>
-                    <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition">Generate</button>
+                    <button type="submit" class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 transition">Generate</button>
                 </div>
             </form>
         </div>

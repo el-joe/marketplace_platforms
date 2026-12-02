@@ -98,6 +98,294 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @aiErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get aiErrorGeneric;
+
+  /// No description provided for @aiTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get aiTakePhoto;
+
+  /// No description provided for @aiChooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get aiChooseGallery;
+
+  /// No description provided for @aiImageSearchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by photo'**
+  String get aiImageSearchOpen;
+
+  /// No description provided for @aiImageSearchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap or upload a photo of a product and we\'ll find similar items.'**
+  String get aiImageSearchSubtitle;
+
+  /// No description provided for @aiImageSearchPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo is used only for this search and is not stored.'**
+  String get aiImageSearchPrivacy;
+
+  /// No description provided for @aiImageSearchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for similar products…'**
+  String get aiImageSearchSearching;
+
+  /// No description provided for @aiImageSearchResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar to your photo'**
+  String get aiImageSearchResultsTitle;
+
+  /// No description provided for @aiImageSearchResultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String aiImageSearchResultsCount(int count);
+
+  /// No description provided for @aiImageSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find similar products. Try another photo or search by text.'**
+  String get aiImageSearchNoResults;
+
+  /// No description provided for @aiImageSearchRefine.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for “{query}”'**
+  String aiImageSearchRefine(String query);
+
+  /// No description provided for @aiImageSearchTryAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another photo'**
+  String get aiImageSearchTryAnother;
+
+  /// No description provided for @aiAssistantEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy AI'**
+  String get aiAssistantEntry;
+
+  /// No description provided for @aiAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy AI assistant'**
+  String get aiAssistantTitle;
+
+  /// No description provided for @aiAssistantSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what you need — I\'ll find it on Nawy.'**
+  String get aiAssistantSubtitle;
+
+  /// No description provided for @aiAssistantWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! Describe what you\'re looking for, who it\'s for and your budget.'**
+  String get aiAssistantWelcome;
+
+  /// No description provided for @aiAssistantPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. a gift for my mom under 200'**
+  String get aiAssistantPlaceholder;
+
+  /// No description provided for @aiAssistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiAssistantSend;
+
+  /// No description provided for @aiAssistantNewChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get aiAssistantNewChat;
+
+  /// No description provided for @aiAssistantThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the best picks…'**
+  String get aiAssistantThinking;
+
+  /// No description provided for @aiAssistantOverBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing fits the budget exactly — these are the closest options.'**
+  String get aiAssistantOverBudget;
+
+  /// No description provided for @aiAssistantDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggestions. Prices and stock come from the store.'**
+  String get aiAssistantDisclaimer;
+
+  /// No description provided for @aiAssistantStarter1.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift for my mom under 200'**
+  String get aiAssistantStarter1;
+
+  /// No description provided for @aiAssistantStarter2.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireless headphones'**
+  String get aiAssistantStarter2;
+
+  /// No description provided for @aiAssistantStarter3.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen essentials'**
+  String get aiAssistantStarter3;
+
+  /// No description provided for @aiTryOnButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it on'**
+  String get aiTryOnButton;
+
+  /// No description provided for @aiTryOnBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta'**
+  String get aiTryOnBeta;
+
+  /// No description provided for @aiTryOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual try-on'**
+  String get aiTryOnTitle;
+
+  /// No description provided for @aiTryOnConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get aiTryOnConsentTitle;
+
+  /// No description provided for @aiTryOnConsentText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo is processed by AI to create this preview. It is kept for at most {hours} hours, is never used to train AI models, and you can delete it at any time.'**
+  String aiTryOnConsentText(int hours);
+
+  /// No description provided for @aiTryOnConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree, continue'**
+  String get aiTryOnConsentAgree;
+
+  /// No description provided for @aiTryOnTipGlasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a clear, front-facing photo of your face in good light.'**
+  String get aiTryOnTipGlasses;
+
+  /// No description provided for @aiTryOnTipWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a photo of your wrist, in good light, with the wrist visible.'**
+  String get aiTryOnTipWatch;
+
+  /// No description provided for @aiTryOnTipApparel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a full-body photo, standing straight, plain background.'**
+  String get aiTryOnTipApparel;
+
+  /// No description provided for @aiTryOnTipShoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a photo of your feet in good light.'**
+  String get aiTryOnTipShoes;
+
+  /// No description provided for @aiTryOnRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 free try-on left today} other{{count} free try-ons left today}}'**
+  String aiTryOnRemaining(int count);
+
+  /// No description provided for @aiTryOnNoneLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used today\'s free try-ons. Come back tomorrow.'**
+  String get aiTryOnNoneLeft;
+
+  /// No description provided for @aiTryOnProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your preview…'**
+  String get aiTryOnProcessing;
+
+  /// No description provided for @aiTryOnProcessingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This can take up to a minute.'**
+  String get aiTryOnProcessingHint;
+
+  /// No description provided for @aiTryOnResultDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'AI preview — the actual product may differ.'**
+  String get aiTryOnResultDisclaimer;
+
+  /// No description provided for @aiTryOnDeletePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my photo'**
+  String get aiTryOnDeletePhoto;
+
+  /// No description provided for @aiTryOnDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo has been deleted.'**
+  String get aiTryOnDeleted;
+
+  /// No description provided for @aiTryOnTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another photo'**
+  String get aiTryOnTryAgain;
+
+  /// No description provided for @aiTryOnHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful'**
+  String get aiTryOnHelpful;
+
+  /// No description provided for @aiTryOnNotHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Not helpful'**
+  String get aiTryOnNotHelpful;
+
+  /// No description provided for @aiTryOnThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your feedback!'**
+  String get aiTryOnThanks;
+
+  /// No description provided for @aiTryOnLoginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to try this product on with your own photo.'**
+  String get aiTryOnLoginRequired;
+
+  /// No description provided for @aiTryOnLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get aiTryOnLogin;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
@@ -3434,11 +3722,17 @@ abstract class AppLocalizations {
   /// **'Number saved. Verify it to secure your account.'**
   String get profilePhoneChanged;
 
-  /// No description provided for @profileAvatarSoon.
+  /// No description provided for @profileAvatarUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Profile photos are coming soon'**
-  String get profileAvatarSoon;
+  /// **'Profile photo updated'**
+  String get profileAvatarUpdated;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get profileChangePhoto;
 
   /// No description provided for @profileMemberSince.
   ///
@@ -4292,11 +4586,23 @@ abstract class AppLocalizations {
   /// **'Preferences saved'**
   String get prefsSaved;
 
-  /// No description provided for @prefsPushSoon.
+  /// No description provided for @prefsPushTitle.
   ///
   /// In en, this message translates to:
-  /// **'Push notifications will arrive in a future update.'**
-  String get prefsPushSoon;
+  /// **'Push notifications'**
+  String get prefsPushTitle;
+
+  /// No description provided for @prefsPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow push notifications'**
+  String get prefsPush;
+
+  /// No description provided for @prefsPushHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updates and offers sent to your devices. Your in-app notification list is kept either way.'**
+  String get prefsPushHint;
 
   /// No description provided for @securityPassword.
   ///
@@ -5630,11 +5936,17 @@ abstract class AppLocalizations {
   /// **'Waiting for payment confirmation'**
   String get gsPendingPayment;
 
-  /// No description provided for @gsRedirectSoon.
+  /// No description provided for @gsPaid.
   ///
   /// In en, this message translates to:
-  /// **'Card payment for gift cards is coming soon. Pay with your wallet.'**
-  String get gsRedirectSoon;
+  /// **'Payment received for {number}. Your gift card is sent once the payment is confirmed.'**
+  String gsPaid(String number);
+
+  /// No description provided for @gsPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The gift card payment wasn\'t completed. You can try again from the gift card store.'**
+  String get gsPaymentFailed;
 
   /// No description provided for @gsEmailInvalid.
   ///
@@ -5761,6 +6073,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passport uploaded. Your booking is confirmed.'**
   String get bookingPassportSent;
+
+  /// No description provided for @ncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy card & points'**
+  String get ncTitle;
+
+  /// No description provided for @ncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your card at any Nawy store to earn and spend points. Online and in-store points share one balance.'**
+  String get ncSubtitle;
+
+  /// No description provided for @ncBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy'**
+  String get ncBrand;
+
+  /// No description provided for @ncBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Points balance'**
+  String get ncBalance;
+
+  /// No description provided for @ncWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth {value}'**
+  String ncWorth(String value);
+
+  /// No description provided for @ncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} pending (available after the return window)'**
+  String ncPending(String points);
+
+  /// No description provided for @ncQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy membership QR code'**
+  String get ncQrLabel;
+
+  /// No description provided for @ncQrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'QR unavailable'**
+  String get ncQrUnavailable;
+
+  /// No description provided for @ncRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get ncRefresh;
+
+  /// No description provided for @ncQrRefreshIn.
+  ///
+  /// In en, this message translates to:
+  /// **'New code in {seconds}s'**
+  String ncQrRefreshIn(int seconds);
+
+  /// No description provided for @ncShowQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Show member QR'**
+  String get ncShowQr;
+
+  /// No description provided for @ncMemberNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Member no.'**
+  String get ncMemberNumber;
+
+  /// No description provided for @ncMemberCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Member number copied'**
+  String get ncMemberCopied;
+
+  /// No description provided for @ncMemberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Member since {date}'**
+  String ncMemberSince(String date);
+
+  /// No description provided for @ncExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts expire on {date}'**
+  String ncExpiring(String points, String date);
+
+  /// No description provided for @ncToNextTier.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points to {tier}'**
+  String ncToNextTier(String points, String tier);
+
+  /// No description provided for @ncTopTier.
+  ///
+  /// In en, this message translates to:
+  /// **'You are at the top tier'**
+  String get ncTopTier;
+
+  /// No description provided for @ncHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get ncHowItWorks;
+
+  /// No description provided for @ncEarnRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn {rate} point for every 1 {currency} you spend online or in our stores.'**
+  String ncEarnRule(String rate, String currency);
+
+  /// No description provided for @ncRedeemRule.
+  ///
+  /// In en, this message translates to:
+  /// **'100 points = {value}. Use from {min} points, up to {pct}% of a bill.'**
+  String ncRedeemRule(String value, String min, String pct);
+
+  /// No description provided for @ncExpiryRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Points expire {months} months after you earn them (oldest first).'**
+  String ncExpiryRule(String months);
+
+  /// No description provided for @ncInStoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In store: open this screen and let the cashier scan your QR. The code changes every minute, so a screenshot will not work.'**
+  String get ncInStoreHint;
+
+  /// No description provided for @ncDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'The Nawy card is not available in this country yet.'**
+  String get ncDisabled;
+
+  /// No description provided for @ncSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get ncSummary;
+
+  /// No description provided for @ncSummaryAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get ncSummaryAvailable;
+
+  /// No description provided for @ncSummaryPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get ncSummaryPending;
+
+  /// No description provided for @ncSummaryValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get ncSummaryValue;
+
+  /// No description provided for @ncSummaryTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier'**
+  String get ncSummaryTier;
+
+  /// No description provided for @ncHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Points history'**
+  String get ncHistory;
+
+  /// No description provided for @ncEmptyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No points movements yet.'**
+  String get ncEmptyHistory;
+
+  /// No description provided for @ncLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get ncLoadMore;
+
+  /// No description provided for @ncExpiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String ncExpiresOn(String date);
+
+  /// No description provided for @ncFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ncFilterAll;
+
+  /// No description provided for @ncFilterInStore.
+  ///
+  /// In en, this message translates to:
+  /// **'In store'**
+  String get ncFilterInStore;
+
+  /// No description provided for @ncFilterOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get ncFilterOnline;
+
+  /// No description provided for @ncFilterRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed'**
+  String get ncFilterRedeemed;
+
+  /// No description provided for @ncFilterExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get ncFilterExpired;
+
+  /// No description provided for @ncStorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'In-store purchases'**
+  String get ncStorePurchases;
+
+  /// No description provided for @ncEmptyPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'No in-store purchases yet.'**
+  String get ncEmptyPurchases;
+
+  /// No description provided for @ncItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String ncItems(int count);
+
+  /// No description provided for @ncPointsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} pts'**
+  String ncPointsEarned(String points);
+
+  /// No description provided for @ncPointsRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'−{points} pts'**
+  String ncPointsRedeemed(String points);
+
+  /// No description provided for @ncPts.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts'**
+  String ncPts(String points);
+
+  /// No description provided for @ncSaleCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get ncSaleCompleted;
+
+  /// No description provided for @ncSaleVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get ncSaleVoided;
+
+  /// No description provided for @ncSalePartiallyRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly refunded'**
+  String get ncSalePartiallyRefunded;
+
+  /// No description provided for @ncSaleRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get ncSaleRefunded;
+
+  /// No description provided for @ncTypeEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Points earned'**
+  String get ncTypeEarn;
+
+  /// No description provided for @ncTypeRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Points spent'**
+  String get ncTypeRedeem;
+
+  /// No description provided for @ncTypeExpire.
+  ///
+  /// In en, this message translates to:
+  /// **'Points expired'**
+  String get ncTypeExpire;
+
+  /// No description provided for @ncTypeReverseEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Points reversed (refund)'**
+  String get ncTypeReverseEarn;
+
+  /// No description provided for @ncTypeReverseRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Points returned'**
+  String get ncTypeReverseRedeem;
+
+  /// No description provided for @ncTypeAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get ncTypeAdjust;
+
+  /// No description provided for @ncTypeSignupBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome bonus'**
+  String get ncTypeSignupBonus;
+
+  /// No description provided for @ncTypeReferralBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral bonus'**
+  String get ncTypeReferralBonus;
+
+  /// No description provided for @ncTypeMigrationOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get ncTypeMigrationOpening;
+
+  /// No description provided for @ncStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get ncStatusPending;
+
+  /// No description provided for @ncStatusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get ncStatusAvailable;
+
+  /// No description provided for @ncStatusVoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get ncStatusVoid;
+
+  /// No description provided for @ncReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number}'**
+  String ncReceipt(String number);
+
+  /// No description provided for @ncSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get ncSubtotal;
+
+  /// No description provided for @ncDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get ncDiscount;
+
+  /// No description provided for @ncTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get ncTax;
+
+  /// No description provided for @ncTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get ncTotal;
+
+  /// No description provided for @ncPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get ncPayments;
+
+  /// No description provided for @ncRefundedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} refunded'**
+  String ncRefundedQty(String qty);
+
+  /// No description provided for @loadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingLabel;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This page doesn\'t exist or is no longer available.'**
+  String get notFoundBody;
+
+  /// No description provided for @notFoundCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get notFoundCta;
+
+  /// No description provided for @checkoutUsePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Nawy points'**
+  String get checkoutUsePoints;
+
+  /// No description provided for @checkoutPointsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points available (worth {value})'**
+  String checkoutPointsBalance(String points, String value);
+
+  /// No description provided for @checkoutPointsToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Points to use'**
+  String get checkoutPointsToUse;
+
+  /// No description provided for @checkoutPointsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Points discount: {amount}'**
+  String checkoutPointsSave(String amount);
+
+  /// No description provided for @checkoutPointsChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your points discount…'**
+  String get checkoutPointsChecking;
+
+  /// No description provided for @checkoutPointsMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} points.'**
+  String checkoutPointsMin(String min);
+
+  /// No description provided for @checkoutPointsMaxBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have that many points.'**
+  String get checkoutPointsMaxBalance;
+
+  /// No description provided for @checkoutPointsMaxOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use up to {max} points on this order.'**
+  String checkoutPointsMaxOrder(String max);
+
+  /// No description provided for @checkoutPointsNeedMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect at least {min} points to start using them.'**
+  String checkoutPointsNeedMin(String min);
+
+  /// No description provided for @checkoutPointsOrderTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Points can\'t be used on this order because its value is below the redemption minimum.'**
+  String get checkoutPointsOrderTooSmall;
+
+  /// No description provided for @checkoutPointsApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points · {amount} off'**
+  String checkoutPointsApplied(String points, String amount);
+
+  /// No description provided for @sellerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get sellerTitle;
+
+  /// No description provided for @sellerSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling on Nawy since {date}'**
+  String sellerSince(String date);
+
+  /// No description provided for @sellerCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} customers in the last 90 days'**
+  String sellerCustomers(String count);
+
+  /// No description provided for @sellerProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products from this seller ({count})'**
+  String sellerProducts(int count);
+
+  /// No description provided for @sellerNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'This seller has no products available in your country right now.'**
+  String get sellerNoProducts;
+
+  /// No description provided for @sellerRatingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller ratings'**
+  String get sellerRatingsTitle;
+
+  /// No description provided for @walletWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw to bank'**
+  String get walletWithdrawTitle;
+
+  /// No description provided for @walletWithdrawAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to withdraw: {amount}'**
+  String walletWithdrawAvailable(String amount);
+
+  /// No description provided for @walletWithdrawAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get walletWithdrawAmount;
+
+  /// No description provided for @walletWithdrawBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank name'**
+  String get walletWithdrawBank;
+
+  /// No description provided for @walletWithdrawIban.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN'**
+  String get walletWithdrawIban;
+
+  /// No description provided for @walletWithdrawIbanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. AE07 0331 2345 6789 0123 456'**
+  String get walletWithdrawIbanHint;
+
+  /// No description provided for @walletWithdrawNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team reviews each request and transfers the money to your bank account. The amount is held until then.'**
+  String get walletWithdrawNote;
+
+  /// No description provided for @walletWithdrawSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Request withdrawal'**
+  String get walletWithdrawSubmit;
+
+  /// No description provided for @walletWithdrawSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal request sent. We\'ll let you know when it\'s processed.'**
+  String get walletWithdrawSent;
+
+  /// No description provided for @walletWithdrawAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount.'**
+  String get walletWithdrawAmountInvalid;
+
+  /// No description provided for @walletWithdrawAboveBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is more than your wallet balance.'**
+  String get walletWithdrawAboveBalance;
+
+  /// No description provided for @clsSearchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {section}'**
+  String clsSearchIn(String section);
 }
 
 class _AppLocalizationsDelegate

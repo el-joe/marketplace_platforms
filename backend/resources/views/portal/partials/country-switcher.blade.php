@@ -40,7 +40,7 @@
             <div class="{{ $panel }} border rounded-xl py-2 overflow-hidden {{ $variant === 'desktop' ? 'mt-1' : '' }}">
                 @foreach ($countries as $option)
                     <a href="{{ route('portal.country', $option->site_code) }}"
-                        class="flex items-center gap-3 px-4 py-2.5 text-[14px] font-bold transition-colors {{ $currentCountry && $currentCountry->id === $option->id ? 'text-[#0F807E]' : $itemIdle }}">
+                        class="flex items-center gap-3 px-4 py-2.5 text-[14px] font-bold transition-colors {{ $currentCountry && $currentCountry->id === $option->id ? 'text-primary-500' : $itemIdle }}">
                         @if ($flagUrl($option))
                             <img src="{{ $flagUrl($option) }}" alt="{{ $nameOf($option) }}" width="18" height="18"
                                 class="rounded-sm">

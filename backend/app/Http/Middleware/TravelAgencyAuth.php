@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\TravelAgencyStatus;
+use App\Support\ApiLocale;
 use App\Support\GuestRedirect;
 use Closure;
 use Illuminate\Http\Request;
@@ -12,9 +13,9 @@ class TravelAgencyAuth
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->guard('travel_agency')->check()) {
+        if (! auth()->guard('travel_agency')->check()) {
             if ($request->expectsJson() || GuestRedirect::isApiRequest($request)) {
-                return response()->json(['message' => 'Unauthenticated.'], 401);
+                return response()->json(['message' => ApiLocale::trans('api.unauthenticated')], 401);
             }
 
             return redirect()->route('travel-agency.login');
@@ -25,7 +26,7 @@ class TravelAgencyAuth
         $isActive = $user->is_active;
         $agency = $user->travelAgency;
 
-        if (!$isActive) {
+        if (! $isActive) {
             auth()->guard('travel_agency')->logout();
 
             return redirect()->route('travel-agency.login')

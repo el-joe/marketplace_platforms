@@ -6,7 +6,9 @@ use App\Enums\FbnStorageFeeStatus;
 use App\Enums\VendorGlobalStatus;
 use App\Enums\VendorSubscriptionInvoiceStatus;
 use App\Models\Admin;
+use App\Models\CampaignProposalFee;
 use App\Models\FbnDailyOverageFee;
+use App\Models\FbnInboundFee;
 use App\Models\FbnStorageFee;
 use App\Models\MarketerCampaign;
 use App\Models\PackagingSupplyRequest;
@@ -20,6 +22,7 @@ use App\Models\VendorSubscriptionInvoice;
 use App\Notifications\Admin\PayoutBatchReadyForApproval;
 use App\Services\Marketer\CampaignFeeService;
 use App\Services\PayoutCalculationService;
+use App\Services\Promotions\CampaignProposalFeeService;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -126,8 +129,13 @@ class GenerateVendorPayoutsJob implements ShouldQueue
                                 }
                             }
 
+                            // M2-18: vendor campaign-proposal fees — same lock + re-check (still pending, not on a statement).
+                            $proposalFeeLines = CampaignProposalFee::whereIn('id', $calc['proposal_fee_ids'] ?? [])
+                                ->where('status', 'pending')->whereNull('payout_id')->lockForUpdate()->get();
+
                             $skipped = round(
                                 (float) $calc['campaign_fees'] - array_sum(array_column($campaignFeeLines, 'fee'))
+                                - (float) $proposalFeeLines->sum('amount')
                                 + (float) $calc['budget_commissions'] - array_sum(array_column($commissionLines, 'amount')),
                                 2
                             );
@@ -147,6 +155,7 @@ class GenerateVendorPayoutsJob implements ShouldQueue
                                 'refunds_deducted' => $calc['refunds_deducted'],
                                 'chargebacks_deducted' => $calc['chargebacks_deducted'],
                                 'storage_fees' => $calc['storage_fees'],
+                                'inbound_fees' => $calc['inbound_fees'] ?? 0,
                                 'ad_fees' => $calc['ad_fees'],
                                 'other_adjustments' => $calc['other_adjustments'],
                                 'net_amount' => $calc['net_amount'],
@@ -175,6 +184,12 @@ class GenerateVendorPayoutsJob implements ShouldQueue
                             if (! empty($calc['storage_fee_ids'])) {
                                 FbnStorageFee::whereIn('id', $calc['storage_fee_ids'])
                                     ->update(['status' => FbnStorageFeeStatus::Invoiced, 'payout_id' => $payout->id, 'invoiced_at' => now()]);
+                            }
+                            // M1-04: FBN inbound processing fees (and credits) settle on this statement.
+                            if (! empty($calc['inbound_fee_ids'])) {
+                                FbnInboundFee::whereIn('id', $calc['inbound_fee_ids'])
+                                    ->where('status', FbnInboundFee::STATUS_PENDING)
+                                    ->update(['status' => FbnInboundFee::STATUS_INVOICED, 'payout_id' => $payout->id, 'invoiced_at' => now()]);
                             }
                             if (! empty($calc['overage_fee_ids'])) {
                                 FbnDailyOverageFee::whereIn('id', $calc['overage_fee_ids'])
@@ -248,6 +263,21 @@ class GenerateVendorPayoutsJob implements ShouldQueue
                                 ]);
 
                                 app(CampaignFeeService::class)->markPaidViaStatement($campaign);
+                            }
+
+                            // M2-18: campaign-proposal fees, one line each, marked paid (with ledger) in the same transaction.
+                            foreach ($proposalFeeLines as $proposalFee) {
+                                $proposalTitle = $proposalFee->proposal?->title ?? '';
+                                PayoutItem::create([
+                                    'payout_id' => $payout->id,
+                                    'item_type' => PayoutItem::TYPE_CAMPAIGN_FEE,
+                                    'gross' => 0,
+                                    'commission' => 0,
+                                    'marketing_fee_amount' => (float) $proposalFee->amount,
+                                    'net' => -(float) $proposalFee->amount,
+                                    'description' => mb_substr("رسوم مقترح حملة — Campaign proposal fee — {$proposalTitle}", 0, 255),
+                                ]);
+                                app(CampaignProposalFeeService::class)->markPaidViaStatement($proposalFee, $payout->id);
                             }
 
                             // Commissions the campaign budget paid: one line per released conversion / paid influencer.

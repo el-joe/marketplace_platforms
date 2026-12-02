@@ -12,6 +12,7 @@ import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'dashboard_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -22,13 +23,13 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: Text(context.l10n.dashboard),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: dashboardAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load dashboard.',
+          message: e is ApiException ? e.message : context.l10n.dashboardLoadFailed,
           onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
         ),
         data: (dashboard) => RefreshIndicator(
@@ -40,7 +41,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               const _QuickLinks(),
               const SizedBox(height: 20),
-              Text('Revenue — last 7 days', style: Theme.of(context).textTheme.titleMedium),
+              Text(context.l10n.revenueLast7Days, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               _RevenueChart(dashboard: dashboard),
               const SizedBox(height: 20),
@@ -48,9 +49,9 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               Row(
                 children: [
-                  Text('Recent orders', style: Theme.of(context).textTheme.titleMedium),
+                  Text(context.l10n.recentOrders, style: Theme.of(context).textTheme.titleMedium),
                   const Spacer(),
-                  TextButton(onPressed: () => context.go('/orders'), child: const Text('See all')),
+                  TextButton(onPressed: () => context.go('/orders'), child: Text(context.l10n.seeAll)),
                 ],
               ),
               const SizedBox(height: 4),
@@ -82,7 +83,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   )),
               if (_recentOrders(dashboard).isEmpty)
-                const PCard(child: Text('No recent orders.', style: TextStyle(color: AppTheme.textSecondary))),
+                PCard(child: Text(context.l10n.noRecentOrders, style: const TextStyle(color: AppTheme.textSecondary))),
             ],
           ),
         ),
@@ -105,6 +106,7 @@ class _StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = dashboard['currency'] as String?;
+    final l10n = context.l10n;
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -114,38 +116,38 @@ class _StatsGrid extends StatelessWidget {
       childAspectRatio: 1.6,
       children: [
         _StatCard(
-          label: "Today's revenue",
+          label: l10n.todaysRevenue,
           value: MoneyFormatter.format(dashboard['today_revenue'] as num?, currency),
           icon: Icons.payments_outlined,
           color: AppTheme.success,
         ),
         _StatCard(
-          label: 'Pending orders',
+          label: l10n.pendingOrders,
           value: '${dashboard['pending_orders_count'] ?? 0}',
           icon: Icons.pending_actions_outlined,
           color: AppTheme.warning,
         ),
         _StatCard(
-          label: 'Active listings',
+          label: l10n.activeListings,
           value: '${dashboard['active_listings_count'] ?? 0}',
           icon: Icons.inventory_2_outlined,
           color: AppTheme.primary,
         ),
         _StatCard(
-          label: 'Low stock',
+          label: l10n.lowStock,
           value: '${dashboard['low_stock_count'] ?? 0}',
           icon: Icons.warning_amber_outlined,
           color: AppTheme.error,
         ),
         _StatCard(
-          label: 'Open returns',
+          label: l10n.openReturns,
           value: '${dashboard['open_returns_count'] ?? 0}',
           icon: Icons.assignment_return_outlined,
           color: AppTheme.warning,
           onTap: () => context.go('/returns'),
         ),
         _StatCard(
-          label: 'Pending payout',
+          label: l10n.pendingPayout,
           value: MoneyFormatter.format(dashboard['pending_payout'] as num?, currency),
           icon: Icons.account_balance_wallet_outlined,
           color: AppTheme.success,
@@ -161,13 +163,28 @@ class _QuickLinks extends StatelessWidget {
   const _QuickLinks();
 
   static const _links = [
-    (path: '/listings', icon: Icons.storefront_outlined, label: 'Listings'),
-    (path: '/returns', icon: Icons.assignment_return_outlined, label: 'Returns'),
-    (path: '/warranty', icon: Icons.verified_outlined, label: 'Warranty'),
-    (path: '/classifieds', icon: Icons.campaign_outlined, label: 'Classifieds'),
-    (path: '/performance', icon: Icons.insights_outlined, label: 'Performance'),
-    (path: '/warehouses', icon: Icons.warehouse_outlined, label: 'Warehouses'),
+    (path: '/listings', icon: Icons.storefront_outlined, label: 'listings'),
+    (path: '/returns', icon: Icons.assignment_return_outlined, label: 'returns'),
+    (path: '/warranty', icon: Icons.verified_outlined, label: 'warranty'),
+    (path: '/classifieds', icon: Icons.campaign_outlined, label: 'classifieds'),
+    (path: '/performance', icon: Icons.insights_outlined, label: 'performance'),
+    (path: '/warehouses', icon: Icons.warehouse_outlined, label: 'warehouses'),
+    (path: '/campaign-proposals', icon: Icons.local_offer_outlined, label: 'campaigns'),
   ];
+
+  static String _label(BuildContext context, String key) {
+    final l10n = context.l10n;
+    return switch (key) {
+      'listings' => l10n.listings,
+      'returns' => l10n.returns,
+      'warranty' => l10n.warranty,
+      'classifieds' => l10n.classifieds,
+      'performance' => l10n.performance,
+      'warehouses' => l10n.warehouses,
+      'campaigns' => l10n.cpShortTitle,
+      _ => key,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +206,7 @@ class _QuickLinks extends StatelessWidget {
                 children: [
                   Icon(link.icon, color: AppTheme.primary),
                   const SizedBox(height: 8),
-                  Text(link.label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11)),
+                  Text(_label(context, link.label), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11)),
                 ],
               ),
             ),
@@ -238,7 +255,7 @@ class _RevenueChart extends StatelessWidget {
     final days = raw is List ? raw.cast<Map<String, dynamic>>() : <Map<String, dynamic>>[];
 
     if (days.isEmpty) {
-      return const PCard(child: Text('No revenue data yet.', style: TextStyle(color: AppTheme.textSecondary)));
+      return PCard(child: Text(context.l10n.noRevenueData, style: const TextStyle(color: AppTheme.textSecondary)));
     }
 
     final maxAmount = days.map((d) => (d['amount'] as num?)?.toDouble() ?? 0).fold<double>(0, (a, b) => a > b ? a : b);
@@ -293,17 +310,18 @@ class _PerformanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final perf = (dashboard['performance'] as Map?)?.cast<String, dynamic>() ?? {};
     final slaBreaches = (dashboard['sla_breaches'] as Map?)?.cast<String, dynamic>() ?? {};
+    final l10n = context.l10n;
 
     return PCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Performance (30 days)', style: Theme.of(context).textTheme.titleMedium),
+          Text(l10n.performance30Days, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
-          _perfRow('On-time ship rate', perf['on_time_ship_rate'] != null ? '${perf['on_time_ship_rate']}%' : '-'),
-          _perfRow('Cancellation rate', perf['cancellation_rate'] != null ? '${perf['cancellation_rate']}%' : '-'),
-          _perfRow('Average rating', perf['avg_rating'] != null ? '${perf['avg_rating']}' : '-'),
-          _perfRow('SLA breaches', '${slaBreaches['count'] ?? 0}'),
+          _perfRow(l10n.onTimeShipRate, perf['on_time_ship_rate'] != null ? '${perf['on_time_ship_rate']}%' : '-'),
+          _perfRow(l10n.cancellationRate, perf['cancellation_rate'] != null ? '${perf['cancellation_rate']}%' : '-'),
+          _perfRow(l10n.averageRating, perf['avg_rating'] != null ? '${perf['avg_rating']}' : '-'),
+          _perfRow(l10n.slaBreaches, '${slaBreaches['count'] ?? 0}'),
         ],
       ),
     );

@@ -20,7 +20,7 @@ const LowerFooter = async ({
   return (
     <section className={className}>
       <div className="container flex flex-col md:flex-row justify-between gap-2 items-center">
-        <p className="text-[13px] text-light">{t("rights")}</p>
+        <p className="text-[13px] text-light">{t("rights", { year: String(new Date().getFullYear()) })}</p>
         {/* pay methods */}
         {paymentMethods && paymentMethods.length > 0 && (
           <div className="flex items-center gap-4">

@@ -23,6 +23,14 @@
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('admin.warehouses.edit', $warehouse->id) }}" class="btn btn-secondary btn-sm">{{ __('admin.warehouses_section.edit') }}</a>
+            @can('warehouses.manage')
+                {{-- M2-25: delete → trash bin (refused while in use) --}}
+                <form method="POST" action="{{ route('admin.warehouses.destroy', $warehouse->id) }}" onsubmit="return confirm(@js(__('admin.trash.delete_confirm')))">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-ghost btn-sm text-red-600">{{ __('common.delete') }}</button>
+                </form>
+            @endcan
             <button
                 class="btn btn-sm js-toggle-active {{ $warehouse->is_active ? 'btn-ghost text-red-500' : 'btn-primary' }}"
                 data-url="{{ route('admin.warehouses.toggle-active', $warehouse->id) }}"
@@ -334,7 +342,7 @@
                                         </span>
                                     </td>
                                     <td class="py-2.5 pr-4 text-xs text-gray-400">
-                                        {{ admin_tz($tf->created_at)?->format('M d, Y') }}
+                                        {{ admin_tz($tf->created_at)?->translatedFormat('M d, Y') }}
                                     </td>
                                     <td class="py-2.5">
                                         <a href="{{ route('admin.warehouses.transfers.show', $tf->id) }}"

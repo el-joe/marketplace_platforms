@@ -550,7 +550,7 @@ class SellerAgreementLifecycleTest extends TestCase
         $template = $this->platformFileTemplate();
 
         $this->actingAs($owner, 'vendor')
-            ->getJson('/api/vendor/v1/legal/agreement')
+            ->getJson('/api/partner/v1/legal/agreement')
             ->assertOk()
             ->assertJsonPath('data.acceptance_required', true)
             ->assertJsonPath('data.pending.template_id', $template->id)
@@ -558,21 +558,21 @@ class SellerAgreementLifecycleTest extends TestCase
             ->assertJsonPath('data.pending.files.ar.name', 'agreement-ar.pdf');
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/legal/agreement/accept', ['signature_name' => 'Owner'])
+            ->postJson('/api/partner/v1/legal/agreement/accept', ['signature_name' => 'Owner'])
             ->assertStatus(422);
 
         $this->actingAs($owner, 'vendor')
-            ->postJson('/api/vendor/v1/legal/agreement/accept', ['signature_name' => 'Owner', 'language' => 'ar', 'agreed' => true])
+            ->postJson('/api/partner/v1/legal/agreement/accept', ['signature_name' => 'Owner', 'language' => 'ar', 'agreed' => true])
             ->assertOk()
             ->assertJsonPath('data.method', 'click_wrap');
 
         $this->actingAs($owner, 'vendor')
-            ->getJson('/api/vendor/v1/legal/agreement')
+            ->getJson('/api/partner/v1/legal/agreement')
             ->assertJsonPath('data.acceptance_required', false)
             ->assertJsonPath('data.signature.version', 1);
 
         $this->actingAs($owner, 'vendor')
-            ->getJson('/api/vendor/v1/legal/documents')
+            ->getJson('/api/partner/v1/legal/documents')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.category_scope', 'platform');
@@ -580,7 +580,7 @@ class SellerAgreementLifecycleTest extends TestCase
         $contract = VendorContract::sole();
         $this->actingAs($owner, 'vendor')
             ->withHeader('Accept', 'application/json')
-            ->get('/api/vendor/v1/legal/signed/'.$contract->id.'/file')
+            ->get('/api/partner/v1/legal/signed/'.$contract->id.'/file')
             ->assertOk();
     }
 }

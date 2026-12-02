@@ -1,0 +1,15 @@
+/* Redesign 2026-12 — portal panel presentation layer. Visual only: never hide/remove elements or rename selectors JS depends on. */
+@reference "tailwindcss";
+
+/* Body font follows the [dir] rules in app.css (Cairo for Arabic, Inter for English); the old inline
+   Cairo/Figtree body style was removed from layouts/portal.blade.php. */
+.portal-shell #scroll-top:focus-visible {
+    outline: 2px solid #3fa5a2;
+    outline-offset: 2px;
+}
+
+/* RTL: keep the native select chevron on the inline-end side so it doesn't overlap the value. */
+[dir="rtl"] .portal-shell select {
+    background-position: left 0.75rem center;
+    padding-left: 2.5rem;
+}

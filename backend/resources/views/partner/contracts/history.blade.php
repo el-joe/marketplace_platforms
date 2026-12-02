@@ -16,6 +16,7 @@
                 <th class="px-4 py-3">{{ __('partner.contracts.col_status') }}</th>
                 <th class="px-4 py-3">{{ __('partner.contracts.col_accepted_at') }}</th>
                 <th class="px-4 py-3">{{ __('partner.contracts.col_ip') }}</th>
+                <th class="px-4 py-3">{{ __('partner.contracts.col_actions') }}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -37,10 +38,13 @@
                     <td class="px-4 py-3">{{ __('partner.contracts.status_' . $contract->status) }}</td>
                     <td class="px-4 py-3">{{ format_tz(vendor_tz($contract->signed_at)) }}</td>
                     <td class="px-4 py-3 font-mono text-xs">{{ $contract->signed_ip ?? '—' }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <a href="{{ route('partner.contracts.signed', $contract) }}" class="inline-flex items-center rounded-lg border border-gray-200 px-3 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50">{{ __('partner.contracts.view_text') }}</a>
+                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="px-4 py-8 text-center text-gray-500">{{ __('partner.contracts.history_empty') }}</td>
+                    <td colspan="10" class="px-4 py-8 text-center text-gray-500">{{ __('partner.contracts.history_empty') }}</td>
                 </tr>
             @endforelse
         </tbody>

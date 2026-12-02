@@ -19,6 +19,11 @@ class CustomerFCMService
 
     public function sendToCustomer(string $customerId, string $title, string $body, array $data = []): void
     {
+        // The customer turned push notifications off (Notification preferences → push_notifications).
+        if (Customer::whereKey($customerId)->where('push_notifications_enabled', false)->exists()) {
+            return;
+        }
+
         $tokens = DeviceToken::where('tokenable_type', Customer::class)
             ->where('tokenable_id', $customerId)
             ->where('is_active', 1)
@@ -40,30 +45,30 @@ class CustomerFCMService
         }
 
         try {
-            $projectId   = config('services.firebase.project_id');
+            $projectId = config('services.firebase.project_id');
             $accessToken = $this->getGoogleAccessToken();
 
             $response = Http::withToken($accessToken)
                 ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", [
                     'message' => [
-                        'token'        => $token,
+                        'token' => $token,
                         'notification' => ['title' => $title, 'body' => $body],
-                        'data'         => array_map('strval', $data),
-                        'android'      => ['priority' => 'high'],
-                        'apns'         => ['headers' => ['apns-priority' => '10']],
+                        'data' => array_map('strval', $data),
+                        'android' => ['priority' => 'high'],
+                        'apns' => ['headers' => ['apns-priority' => '10']],
                     ],
                 ]);
 
             if ($response->failed()) {
                 Log::warning('FCM send failed', [
-                    'token'  => substr($token, 0, 10) . '...',
+                    'token' => substr($token, 0, 10).'...',
                     'status' => $response->status(),
-                    'body'   => $response->body(),
+                    'body' => $response->body(),
                 ]);
             }
         } catch (\Throwable $e) {
             Log::warning('FCM send failed', [
-                'token' => substr($token, 0, 10) . '...',
+                'token' => substr($token, 0, 10).'...',
                 'error' => $e->getMessage(),
             ]);
         }
@@ -74,24 +79,24 @@ class CustomerFCMService
         return Cache::remember(self::TOKEN_CACHE_KEY, 3300, function (): string {
             $path = config('services.firebase.credentials');
 
-            if (!is_string($path) || !is_file($path)) {
+            if (! is_string($path) || ! is_file($path)) {
                 throw new \RuntimeException("Firebase credentials file not found at [{$path}].");
             }
 
             $credentials = json_decode(file_get_contents($path), true);
 
-            if (!isset($credentials['client_email'], $credentials['private_key'])) {
+            if (! isset($credentials['client_email'], $credentials['private_key'])) {
                 throw new \RuntimeException('Firebase credentials file is missing client_email/private_key.');
             }
 
-            $now    = time();
+            $now = time();
             $header = ['alg' => 'RS256', 'typ' => 'JWT'];
             $claims = [
-                'iss'   => $credentials['client_email'],
+                'iss' => $credentials['client_email'],
                 'scope' => 'https://www.googleapis.com/auth/firebase.messaging',
-                'aud'   => 'https://oauth2.googleapis.com/token',
-                'iat'   => $now,
-                'exp'   => $now + 3600,
+                'aud' => 'https://oauth2.googleapis.com/token',
+                'iat' => $now,
+                'exp' => $now + 3600,
             ];
 
             $segments = [
@@ -107,11 +112,11 @@ class CustomerFCMService
             );
 
             $segments[] = $this->base64UrlEncode($signature);
-            $assertion  = implode('.', $segments);
+            $assertion = implode('.', $segments);
 
             $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
                 'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-                'assertion'  => $assertion,
+                'assertion' => $assertion,
             ])->throw();
 
             return $response->json('access_token');

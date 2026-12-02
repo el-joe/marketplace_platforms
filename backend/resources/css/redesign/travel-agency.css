@@ -1,0 +1,207 @@
+/* Redesign 2026-12 — travel-agency panel presentation layer. Visual only: never hide/remove elements or rename selectors JS depends on. */
+@reference "tailwindcss";
+
+/*
+ * Travel agency shell: white rail + ocean identity accent (#0369A1 = sky-700).
+ * Primary actions stay brand teal. Keeps every hook the layout JS uses:
+ * #ta-sidebar(.open), #ta-content, #ta-topbar, #ta-main, .nav-badge(.rose), .brand, .sidebar-footer.
+ * Replaces the 140-line inline <style> block that lived in layouts/travel-agency.blade.php.
+ */
+@layer components {
+    #ta-sidebar {
+        @apply fixed top-0 bottom-0 z-40 flex flex-col bg-white border-e border-gray-200;
+        inset-inline-start: 0;
+        width: 264px;
+    }
+
+    #ta-sidebar .brand {
+        @apply flex items-center gap-3 px-4 h-16 shrink-0 border-b border-gray-100;
+    }
+
+    #ta-sidebar .brand .brand-icon {
+        @apply inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg text-white;
+        background: #0369a1;
+    }
+
+    #ta-sidebar .brand .brand-name {
+        @apply block text-sm font-bold text-gray-900 leading-tight truncate;
+    }
+
+    .ta-panel-chip {
+        @apply inline-block mt-0.5 px-2 py-px rounded-full text-[11px] font-semibold;
+        background: #f0f9ff;
+        color: #0369a1;
+    }
+
+    #ta-sidebar nav {
+        @apply flex-1 overflow-y-auto px-3 pt-1 pb-4;
+        scrollbar-width: thin;
+    }
+
+    .ta-nav-label {
+        @apply px-3 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400;
+    }
+
+    #ta-sidebar nav a {
+        @apply relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 no-underline transition-colors duration-150;
+    }
+
+    /*
+     * Preservation note: the Bank Accounts link carries class="hidden", but before the redesign the
+     * inline `#ta-sidebar nav a { display:flex }` rule out-ranked Tailwind's .hidden, so the link WAS
+     * visible to users with bank_accounts.view. The ID-scoped display:flex above keeps that exact
+     * behaviour. Hiding it (or removing the class) needs owner approval — see impl/marketer-travel.md.
+     */
+
+    #ta-sidebar nav a:hover {
+        @apply bg-gray-100 text-gray-900;
+    }
+
+    .ta-nav-icon {
+        @apply w-5 h-5 shrink-0 text-gray-400;
+    }
+
+    #ta-sidebar nav a:hover .ta-nav-icon {
+        @apply text-gray-600;
+    }
+
+    #ta-sidebar nav a.active {
+        @apply font-semibold;
+        background: #f0f9ff;
+        color: #075985;
+    }
+
+    #ta-sidebar nav a.active .ta-nav-icon {
+        color: #0369a1;
+    }
+
+    #ta-sidebar nav a.active::before {
+        content: '';
+        @apply absolute top-1.5 bottom-1.5 w-[3px] rounded-full;
+        inset-inline-start: -0.75rem;
+        background: #0369a1;
+    }
+
+    #ta-sidebar .nav-badge {
+        @apply ms-auto inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-semibold text-white tabular-nums;
+        background: #d97706;
+    }
+
+    #ta-sidebar .nav-badge.rose {
+        background: #e11d48;
+    }
+
+    #ta-sidebar .sidebar-footer {
+        @apply shrink-0 px-3 py-3 border-t border-gray-100;
+    }
+
+    .ta-logout {
+        @apply w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors;
+    }
+
+    .ta-logout .ta-nav-icon {
+        @apply text-red-500;
+    }
+
+    .ta-icon-btn {
+        @apply inline-flex items-center justify-center w-10 h-10 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500;
+    }
+
+    #ta-content {
+        @apply min-h-screen flex flex-col min-w-0;
+        margin-inline-start: 264px;
+    }
+
+    #ta-topbar {
+        @apply sticky top-0 z-30 h-16 shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 bg-white/95 border-b border-gray-200;
+        backdrop-filter: saturate(1.2) blur(6px);
+    }
+
+    #ta-main {
+        @apply flex-1 min-w-0 p-4 sm:p-6;
+    }
+
+    #ta-backdrop {
+        @apply fixed inset-0 z-[35] bg-gray-900/40;
+        display: none;
+    }
+
+    #ta-main canvas {
+        max-width: 100%;
+    }
+
+    @media (max-width: 1023.98px) {
+        #ta-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.22s ease;
+            box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+            width: min(300px, 86vw);
+        }
+
+        html[dir='rtl'] #ta-sidebar {
+            transform: translateX(100%);
+        }
+
+        #ta-sidebar.open,
+        html[dir='rtl'] #ta-sidebar.open {
+            transform: translateX(0);
+        }
+
+        #ta-sidebar.open ~ #ta-backdrop {
+            display: block;
+        }
+
+        #ta-content {
+            margin-inline-start: 0;
+        }
+
+        body:has(#ta-sidebar.open) {
+            overflow: hidden;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #ta-sidebar {
+            transition: none;
+        }
+    }
+
+    /* Dashboard KPI tiles */
+    .ta-kpi {
+        @apply relative block bg-white rounded-xl border border-gray-200 p-4 sm:p-5 transition-colors duration-150;
+    }
+
+    a.ta-kpi:hover {
+        @apply border-sky-300 bg-sky-50/40;
+    }
+
+    a.ta-kpi:focus-visible {
+        @apply outline-none ring-2 ring-primary-500;
+    }
+
+    .ta-kpi-icon {
+        @apply inline-flex items-center justify-center w-9 h-9 rounded-lg mb-3;
+    }
+
+    .ta-kpi-label {
+        @apply text-xs font-medium text-gray-500 mb-1;
+    }
+
+    .ta-kpi-value {
+        @apply text-2xl sm:text-3xl font-bold tabular-nums leading-tight text-gray-900;
+    }
+
+    .ta-kpi-go {
+        @apply absolute top-4 end-4 w-4 h-4 text-gray-300 rtl:-scale-x-100;
+    }
+
+    a.ta-kpi:hover .ta-kpi-go {
+        @apply text-sky-600;
+    }
+}
+
+/* Unlayered on purpose (see preservation note above): keeps the pre-redesign rendering of the
+   Bank Accounts nav link, whose class="hidden" was always overridden by the old inline sidebar CSS. */
+#ta-sidebar nav a.hidden {
+    display: flex;
+}

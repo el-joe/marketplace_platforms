@@ -305,9 +305,10 @@ class ProductDetailEnrichmentService
                     'ar' => $coupon->title_ar,
                     'en' => $coupon->title_en,
                 ],
+                // A coupon without terms sends [] (the storefront maps over the list).
                 'terms' => [
-                    'ar' => $coupon->terms_ar,
-                    'en' => $coupon->terms_en,
+                    'ar' => $coupon->terms_ar ?? [],
+                    'en' => $coupon->terms_en ?? [],
                 ],
                 'max_orders_per_customer_per_month' => $coupon->max_orders_per_customer_per_month,
             ];

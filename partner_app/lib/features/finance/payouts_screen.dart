@@ -11,6 +11,7 @@ import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'finance_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class PayoutsScreen extends ConsumerWidget {
   const PayoutsScreen({super.key});
@@ -20,19 +21,19 @@ class PayoutsScreen extends ConsumerWidget {
     final payoutsAsync = ref.watch(payoutsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Payouts')),
+      appBar: AppBar(title: Text(context.l10n.payouts)),
       body: payoutsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load payouts.',
+          message: e is ApiException ? e.message : context.l10n.payoutsLoadFailed,
           onRetry: () => ref.read(payoutsProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(payoutsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No payouts yet.', icon: Icons.payments_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noPayouts, icon: Icons.payments_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -52,7 +53,7 @@ class PayoutsScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text('${p['period_start'] ?? '-'} → ${p['period_end'] ?? '-'}',
+                          Text('${p['period_start'] ?? '-'} ${context.arrow} ${p['period_end'] ?? '-'}',
                               style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                           const SizedBox(height: 6),
                           Text(MoneyFormatter.format(p['net_amount'] as num?, p['currency'] as String?),

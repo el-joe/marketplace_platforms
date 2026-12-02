@@ -52,7 +52,7 @@
                         <td class="py-2 pe-4">{{ $commission->monthly_min_sales }} / {{ $commission->monthly_max_sales }}</td>
                         <td class="py-2 pe-4">{{ \App\Support\Money::format($commission->total_earned) }} {{ $commission->currency }}</td>
                         <td class="py-2 pe-4"><x-badge :color="$commission->status === 'active' ? 'success' : ($commission->status === 'expired' ? 'gray' : 'danger')">{{ __('acquisition.status.'.$commission->status) }}</x-badge></td>
-                        <td class="py-2 pe-4">{{ admin_tz($commission->valid_until)?->format('d M Y') }}</td>
+                        <td class="py-2 pe-4">{{ admin_tz($commission->valid_until)?->translatedFormat('d M Y') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="py-4 text-center text-gray-400">{{ __('acquisition.empty') }}</td></tr>

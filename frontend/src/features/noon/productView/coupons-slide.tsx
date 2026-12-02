@@ -87,7 +87,10 @@ const SmallScreenCouponSlide = ({
     <CouponDetailsDialog
       coupon={coupon}
       trigger={
-        <div className="flex gap-2 items-center bg-[linear-gradient(90deg,#fff_35%,#effdf2_100%)] border border-dashed border-green-2 rounded-md p-2">
+        <button
+          type="button"
+          className="w-full text-start flex gap-2 items-center bg-[linear-gradient(90deg,#fff_35%,#effdf2_100%)] border border-dashed border-green-2 rounded-md p-2"
+        >
           <PercentCircleIcon className="size-5 text-white fill-green-2" />
           <p className="me-2 text-sm line-clamp-1">
             {/* The promo title is customer-facing; `name` is the admin's
@@ -100,7 +103,7 @@ const SmallScreenCouponSlide = ({
           ) : (
             <ChevronRightIcon className="size-4" />
           )}
-        </div>
+        </button>
       }
     />
   </div>

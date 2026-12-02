@@ -61,7 +61,7 @@
             </div>
 
             <button type="button" @click="calculate()" :disabled="loading || !canCalculate"
-                class="bg-blue-600 text-white rounded-xl px-5 py-2 text-sm font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                class="bg-primary-600 text-white rounded-xl px-5 py-2 text-sm font-medium hover:bg-primary-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
                 <span x-show="!loading">{{ __('partner.weight_calculator.calculate') }}</span>
                 <span x-show="loading">{{ __('partner.weight_calculator.calculating') }}</span>
             </button>

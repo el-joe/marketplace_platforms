@@ -9,11 +9,14 @@ import { chunks } from "../helpers/chunks-arr";
 import { Block } from "../types";
 import SectionTitle from "./section-title";
 import useLocale from "@/src/hooks/use-locale";
+import { pickLocalized } from "../helpers/pick-localized";
 
+// Fixed tile height per size preset (used when the block has no aspect ratio).
+// Fixed — not min/max — so every tile in the row is the same size.
 const heights = {
-  small: "min-h-[80px] max-h-[240px]",
-  medium: "min-h-[140px] max-h-[300px]",
-  large: "min-h-[200px] max-h-[480px]",
+  small: "h-[96px] md:h-[120px]",
+  medium: "h-[120px] md:h-[140px]",
+  large: "h-[160px] md:h-[200px]",
 } as const;
 
 const rounded = {
@@ -22,9 +25,29 @@ const rounded = {
   circle: "rounded-full",
 } as const;
 
+/** "4:3" / "4/3" → "4 / 3"; anything else → null. */
+const toCssRatio = (value: unknown): string | null => {
+  const match = String(value ?? "").match(/^\s*(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)\s*$/);
+  return match ? `${match[1]} / ${match[2]}` : null;
+};
+
 export const ImagesSlider = ({ data }: { data: Block }) => {
   const locale = useLocale();
   const chunksRows = chunks(data?.items || [], Number(data?.config?.rows) || 1);
+  if (!data?.items?.length) return null;
+  const ratio = toCssRatio(data?.config?.aspect_ratio);
+  const sizePreset = ((data?.config?.size_preset as string) in heights
+    ? data?.config?.size_preset
+    : "medium") as keyof typeof heights;
+  const shape = ((data?.config?.image_shape as string) in rounded
+    ? data?.config?.image_shape
+    : "rounded") as keyof typeof rounded;
+  const showLabel = !!Number(data?.config?.show_label);
+  const label = (item: NonNullable<Block["items"]>[number]) => {
+    const title = (pickLocalized(item?.title, locale) || "").trim();
+    // A link pasted into the title field ("/gaming") is not a caption.
+    return /^(\/|https?:)/.test(title) ? "" : title;
+  };
   return (
     <div>
       {(data?.config?.title_en || data?.config?.title_ar) && (
@@ -61,35 +84,39 @@ export const ImagesSlider = ({ data }: { data: Block }) => {
                 ad={i?.ad}
                 isPaid={i?.is_paid}
                 key={i?.id ?? `${rowIndex}-${itemIndex}`}
-                className={cn(
-                  "mb-2",
-                  row.length === Number(data?.config?.rows) && "flex-1",
-                )}
+                className="mb-2 block"
               >
-                <Image
-                  src={
-                    i.image_url?.[locale] ||
-                    i.image_url?.en ||
-                    "/images/no-image-available-icon.jpg"
-                  }
-                  alt="category"
-                  width={2400}
-                  height={400}
-                  // Slides are only ~1/columns of the viewport wide; without
-                  // `sizes` next/image requests the 3840px variant for every tile.
-                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                <span
                   className={cn(
-                    "w-full h-full object-fill",
-                    heights[
-                      (data?.config?.size_preset ||
-                        "medium") as keyof typeof heights
-                    ],
-                    rounded[
-                      (data?.config?.image_shape ||
-                        "rounded") as keyof typeof rounded
-                    ],
+                    "relative block w-full overflow-hidden bg-gray-50",
+                    !ratio && heights[sizePreset],
+                    rounded[shape],
                   )}
-                />
+                  style={ratio ? { aspectRatio: ratio } : undefined}
+                >
+                  {/* contain (never fill/cover): tiles of different shapes are
+                      letter-boxed on a neutral background instead of being
+                      stretched or cropped. */}
+                  <Image
+                    src={
+                      pickLocalized(i.image_url, locale) ||
+                      "/images/no-image-available-icon.jpg"
+                    }
+                    alt={label(i)}
+                    fill
+                    // Slides are only ~1/columns of the viewport wide.
+                    sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                    className={cn(
+                      "object-contain",
+                      shape === "circle" && "p-[12%]",
+                    )}
+                  />
+                </span>
+                {showLabel && !!label(i) && (
+                  <span className="mt-1.5 line-clamp-2 block text-center text-xs font-medium text-gray-800 md:text-sm">
+                    {label(i)}
+                  </span>
+                )}
               </SponsoredLink>
             ))}
           </SwiperSlide>

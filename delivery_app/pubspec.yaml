@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   cupertino_icons: ^1.0.8
 
@@ -35,7 +37,7 @@ dependencies:
   permission_handler: ^11.3.1
 
   # UI utilities
-  intl: ^0.19.0
+  intl: ^0.20.2
   pin_code_fields: ^8.0.1
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2
@@ -51,3 +53,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true

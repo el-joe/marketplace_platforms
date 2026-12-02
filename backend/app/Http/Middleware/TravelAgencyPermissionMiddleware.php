@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ApiLocale;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,9 +13,9 @@ class TravelAgencyPermissionMiddleware
     {
         $member = auth()->guard('travel_agency')->user();
 
-        if (!$member) {
+        if (! $member) {
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+                return response()->json(['success' => false, 'message' => ApiLocale::trans('api.unauthenticated')], 401);
             }
 
             return redirect()->route('travel-agency.login');
@@ -24,11 +25,11 @@ class TravelAgencyPermissionMiddleware
             return $next($request);
         }
 
-        if (!$member->can($permission)) {
+        if (! $member->can($permission)) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => "You don't have permission to perform this action.",
+                    'message' => ApiLocale::trans('api.forbidden_action'),
                 ], 403);
             }
 

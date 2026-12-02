@@ -16,6 +16,9 @@ use App\Models\CountryCategory;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Customer;
+use App\Models\FlashSale;
+use App\Models\FlashSaleSubmission;
+use App\Models\ListingQuantityOffer;
 use App\Models\MarketerCampaign;
 use App\Models\Order;
 use App\Models\ProductLinkCommissionRule;
@@ -45,6 +48,9 @@ use Illuminate\Validation\ValidationException;
  */
 class CheckoutPricingEngine
 {
+    /** @var array<string, FlashSale|null> campaign id => coupon switches (per request) */
+    private array $campaignCouponRules = [];
+
     public function __construct(
         private readonly WarrantyPlanService $warrantyPlanService,
     ) {}
@@ -76,6 +82,7 @@ class CheckoutPricingEngine
         ?string $countryId = null,
         bool $stackedWithOtherDiscount = false,
     ): array {
+        $this->campaignCouponRules = [];
         $empty = ['discount' => 0, 'error' => null, 'type' => null, 'allocations' => [], 'free_shipping_seller_parties' => [], 'max_discount' => $coupon->max_discount, 'funded_by' => $coupon->funded_by];
 
         $error = $this->validateCouponEligibility($coupon, $customer, $subtotalCents, $currency, $items, $countryId, $stackedWithOtherDiscount);
@@ -85,10 +92,18 @@ class CheckoutPricingEngine
 
         $lines = $this->normalizeAll($items);
         $applicableLines = array_filter($lines, fn (array $l) => $this->lineMatchesScope($l, $coupon));
+
+        // PROMO-ENGINE §7 step 4: campaign lines take a coupon only when their campaign allows that coupon's
+        // funding (platform → allow_platform_coupons; vendor / shared → allow_vendor_coupons). A BOGO coupon
+        // never applies on a line that already has a "get N free" quantity offer.
+        $scopeMatched = $applicableLines;
+        $applicableLines = array_filter($applicableLines, fn (array $l) => $this->campaignAllowsCoupon($l, $coupon));
         $applicableSubtotal = $this->wholeIfPossible(array_sum(array_map(fn (array $l) => $l['line_subtotal'], $applicableLines)));
 
         if ($applicableSubtotal <= 0) {
-            return array_merge($empty, ['error' => __('common.exceptions.checkout.coupon.no_applicable_items')]);
+            return array_merge($empty, ['error' => $scopeMatched !== [] && $applicableLines === []
+                ? __('common.exceptions.checkout.coupon.not_allowed_on_campaign_items')
+                : __('common.exceptions.checkout.coupon.no_applicable_items')]);
         }
 
         $inScopeSellerParties = array_values(array_unique(array_map(
@@ -515,6 +530,12 @@ class CheckoutPricingEngine
                 $vendor = Vendor::find($l['vendor_id']);
                 $base = $l['commission_base_unit_price'] * $l['quantity']; // D1 + marketer-listing fix: gross, before coupon, vendor listing price
                 [$rawCommission, $commissionCategoryId] = $this->resolveCommission($vendor, $l['category_id'], $l['fulfillment_model'], $country, $base, $l['quantity'], $categoriesWithTiers);
+
+                // M2-16: a flash sale's commission_override_pct replaces the platform rate for its
+                // flash-priced lines (base is still the flash price).
+                if (($l['flash_commission_override_pct'] ?? null) !== null) {
+                    $rawCommission = $this->wholeIfPossible(round($base * (float) $l['flash_commission_override_pct'] / 100, 2));
+                }
             }
 
             // WS12 #24: the customer came through this vendor's own product link / QR code. The discount comes off
@@ -1102,13 +1123,71 @@ class CheckoutPricingEngine
             // vendor's own listing price (fulfilment listing), never the
             // marketer's resale price.
             'fulfillment_model' => $source?->isAdminSeller() ? 'fbn' : (string) ($source?->fulfillmentModel ?? 'fbm'),
-            'commission_base_unit_price' => $this->wholeIfPossible((float) ($listing?->price ?? $item->unit_price)),
+            // M2-16: a line charged at a live flash-sale price pays commission on that
+            // discounted price, not on the listing's regular price.
+            // M2-03: the same holds for a line priced down by a quantity offer (P-3: commission on the price
+            // actually charged after the campaign layer, before coupons).
+            'commission_base_unit_price' => $this->wholeIfPossible((float) (
+                (! $isMarketer && (($item->flash_sale_submission_id ?? null) !== null || ($item->quantity_offer_id ?? null) !== null))
+                    ? $item->unit_price
+                    : ($listing?->price ?? $item->unit_price)
+            )),
+            'campaign_flash_sale_id' => $item->campaign_flash_sale_id ?? null,
+            'quantity_offer_id' => $item->quantity_offer_id ?? null,
+            'flash_commission_override_pct' => $isMarketer ? null : $this->flashCommissionOverridePct($item->flash_sale_submission_id ?? null),
             'is_marketer' => $isMarketer,
             'marketer_id' => ($isMarketer && $item instanceof CartItem) ? $item->marketerListing?->marketer_id : null,
             'marketer_owner' => $marketerOwner,
             'marketer_commission_type' => $marketerCommissionType,
             'marketer_commission_raw' => $marketerCommissionRaw,
         ];
+    }
+
+    /**
+     * The commission_override_pct of the flash sale pricing a cart line, or null (none set / not a flash line).
+     */
+    private function flashCommissionOverridePct(?string $flashSaleSubmissionId): ?float
+    {
+        if ($flashSaleSubmissionId === null) {
+            return null;
+        }
+
+        $override = FlashSaleSubmission::query()
+            ->join('flash_sales', 'flash_sales.id', '=', 'flash_sale_submissions.flash_sale_id')
+            ->where('flash_sale_submissions.id', $flashSaleSubmissionId)
+            ->value('flash_sales.commission_override_pct');
+
+        return $override !== null ? (float) $override : null;
+    }
+
+    /**
+     * Whether the line's live campaign (if any) lets $coupon discount it.
+     *
+     * @param  array<string, mixed>  $line
+     */
+    private function campaignAllowsCoupon(array $line, Coupon $coupon): bool
+    {
+        $type = $coupon->type instanceof CouponType ? $coupon->type->value : (string) $coupon->type;
+
+        if ($type === 'bogo' && ($line['quantity_offer_id'] ?? null) !== null
+            && ListingQuantityOffer::whereKey($line['quantity_offer_id'])->value('offer_type') === ListingQuantityOffer::TYPE_FREE_UNITS) {
+            return false;
+        }
+
+        $campaignId = $line['campaign_flash_sale_id'] ?? null;
+        if ($campaignId === null) {
+            return true;
+        }
+
+        $this->campaignCouponRules[$campaignId] ??= FlashSale::whereKey($campaignId)->first(['id', 'allow_platform_coupons', 'allow_vendor_coupons']);
+        $campaign = $this->campaignCouponRules[$campaignId];
+        if ($campaign === null) {
+            return true;
+        }
+
+        return (string) ($coupon->funded_by ?? 'platform') === 'platform'
+            ? (bool) $campaign->allow_platform_coupons
+            : (bool) $campaign->allow_vendor_coupons;
     }
 
     private function keyForListingId(array $lines, string $listingId): ?string

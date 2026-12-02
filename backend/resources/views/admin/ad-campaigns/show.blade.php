@@ -228,11 +228,11 @@
                             </div>
                             <div>
                                 <dt class="text-gray-500 text-xs uppercase font-medium mb-0.5">{{ __('admin.ad_campaigns.starts_at') }}</dt>
-                                <dd>{{ $campaign->starts_at ? admin_tz($campaign->starts_at)?->format('d M Y H:i') : '—' }}</dd>
+                                <dd>{{ $campaign->starts_at ? admin_tz($campaign->starts_at)?->translatedFormat('d M Y H:i') : '—' }}</dd>
                             </div>
                             <div>
                                 <dt class="text-gray-500 text-xs uppercase font-medium mb-0.5">{{ __('admin.ad_campaigns.ends_at') }}</dt>
-                                <dd>{{ $campaign->ends_at ? admin_tz($campaign->ends_at)?->format('d M Y H:i') : '—' }}</dd>
+                                <dd>{{ $campaign->ends_at ? admin_tz($campaign->ends_at)?->translatedFormat('d M Y H:i') : '—' }}</dd>
                             </div>
                             @if($campaign->approvedByAdmin)
                                 <div>
@@ -478,7 +478,7 @@
                         <tbody class="divide-y divide-gray-50">
                             @forelse($dailyStats as $stat)
                                 <tr class="hover:bg-gray-50">
-                                    <td class="py-2 pr-4 font-medium text-gray-700">{{ \Carbon\Carbon::parse($stat->date)->format('d M Y') }}</td>
+                                    <td class="py-2 pr-4 font-medium text-gray-700">{{ \Carbon\Carbon::parse($stat->date)->translatedFormat('d M Y') }}</td>
                                     <td class="py-2 pr-4">{{ number_format($stat->impressions) }}</td>
                                     <td class="py-2 pr-4">{{ number_format($stat->clicks) }}</td>
                                     <td class="py-2 pr-4">{{ number_format((float)$stat->ctr * 100, 2) }}%</td>
@@ -529,7 +529,7 @@
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">{{ __('admin.ad_campaigns.suspicious') }}</span>
                                             @endif
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ $fp->blocked_at ? admin_tz(\Carbon\Carbon::parse($fp->blocked_at))->format('d M Y H:i') : '—' }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ $fp->blocked_at ? admin_tz(\Carbon\Carbon::parse($fp->blocked_at))->translatedFormat('d M Y H:i') : '—' }}</td>
                                         <td class="py-2 pr-4 text-gray-500">{{ $fp->block_reason ?? '—' }}</td>
                                         <td class="py-2">
                                             @if(!$fp->is_blocked)

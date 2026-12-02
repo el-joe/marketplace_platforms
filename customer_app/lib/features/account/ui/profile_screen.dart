@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/api/api_exception.dart';
@@ -20,7 +21,8 @@ import 'account_widgets.dart';
 /// Account › Profile: view + edit (`GET/PUT /profile`). No Figma frame: built
 /// from the form components of 09b. Email is read-only (no change-email API,
 /// G37); a new phone number clears verification, so the screen offers the OTP
-/// right after saving. Avatar upload has no API (G36).
+/// right after saving. Tapping the avatar picks a photo and uploads it
+/// (`POST /profile/avatar`).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -57,6 +59,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late String? _gender = widget.profile.gender;
   late bool _tourist = widget.profile.isTourist;
   bool _saving = false;
+  bool _uploading = false;
+  late String? _avatarUrl = widget.profile.avatarUrl;
   ApiException? _error;
   String? _nameError;
 
@@ -78,6 +82,24 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       lastDate: now.subtract(const Duration(days: 1)),
     );
     if (d != null) setState(() => _dob = d);
+  }
+
+  Future<void> _pickAvatar() async {
+    final l10n = context.l10n;
+    final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1200, maxHeight: 1200);
+    if (x == null || !mounted) return;
+    setState(() => _uploading = true);
+    try {
+      final saved = await ref.read(accountRepositoryProvider).uploadAvatar((bytes: await x.readAsBytes(), name: x.name));
+      ref.invalidate(hubProfileProvider);
+      if (!mounted) return;
+      setState(() => _avatarUrl = saved.avatarUrl);
+      NawyToast.show(context, l10n.profileAvatarUpdated, type: ToastType.success);
+    } catch (e) {
+      if (mounted) NawyToast.show(context, apiErrorText(l10n, e), type: ToastType.error);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
   }
 
   Future<void> _save() async {
@@ -125,15 +147,21 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             children: [
               TestId(
                 id: 'profile.avatar',
-                child: InkWell(
+                child: Semantics(
+                  button: true,
+                  label: l10n.profileChangePhoto,
+                  child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () => NawyToast.show(context, l10n.profileAvatarSoon),
+                  onTap: _uploading ? null : _pickAvatar,
                   child: Stack(
                     children: [
                       CircleAvatar(
                         radius: 40,
                         backgroundColor: c.brandAccent,
-                        child: Text(p.name.isNotEmpty ? p.name.characters.first.toUpperCase() : '?', style: NawyText.display.copyWith(color: c.textOnAccent)),
+                        foregroundImage: _avatarUrl == null || _uploading ? null : NetworkImage(_avatarUrl!),
+                        child: _uploading
+                            ? CircularProgressIndicator(color: c.textOnAccent)
+                            : Text(p.name.isNotEmpty ? p.name.characters.first.toUpperCase() : '?', style: NawyText.display.copyWith(color: c.textOnAccent)),
                       ),
                       PositionedDirectional(
                         end: 0,
@@ -146,6 +174,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
               const SizedBox(height: NawySpace.s8),

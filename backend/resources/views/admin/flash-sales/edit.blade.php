@@ -36,6 +36,11 @@
                     class="border-b-2 py-3 px-5 text-sm font-medium transition-colors duration-150 focus:outline-none whitespace-nowrap">
                     {{ __('admin.flash_sales.rules_eligibility') }}
                 </button>
+                <button type="button" @click="tab='campaign-engine'" data-testid="campaign-engine-tab"
+                    :class="tab==='campaign-engine' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'"
+                    class="border-b-2 py-3 px-5 text-sm font-medium transition-colors duration-150 focus:outline-none whitespace-nowrap">
+                    {{ __('promotions.admin.tab') }}
+                </button>
                 @if($sale->status->value !== 'draft')
                 <button type="button" @click="tab='invitations'"
                     :class="tab==='invitations' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'"
@@ -85,7 +90,7 @@
                         </div>
                         <x-form-select name="country_id" label="{{ __('admin.country') }}"
                             :options="$countries->mapWithKeys(fn($c) => [$c->id => localized($c)])->toArray()"
-                            :selected="$sale->country_id" :nullable="true" placeholder="{{ __('admin.flash_sales.all_countries') }}" :disabled="!$isEditable" />
+                            :value="$sale->country_id" :nullable="true" placeholder="{{ __('admin.flash_sales.all_countries') }}" :disabled="!$isEditable" />
                         <div class="flex items-end gap-6 pb-1">
                             <x-form-toggle name="is_featured"  label="{{ __('admin.flash_sales.featured') }}"  :value="$sale->is_featured"  :disabled="!$isEditable" />
                             <x-form-toggle name="is_exclusive" label="{{ __('admin.flash_sales.exclusive') }}" :value="$sale->is_exclusive" :disabled="!$isEditable" />
@@ -152,12 +157,8 @@
                     </div>
                 </x-card>
 
-                <x-card title="{{ __('admin.flash_sales.eligible_categories') }}">
-                    <x-form-checkbox-group name="eligible_categories"
-                        label="{{ __('admin.flash_sales.limit_to_categories') }}"
-                        :options="$categories->mapWithKeys(fn($c) => [$c->id => localized($c)])->toArray()"
-                        :values="$sale->eligible_categories ?? []" :disabled="!$isEditable" />
-                </x-card>
+                {{-- M2-16: category / fulfillment / vendor scope (all / selected / all except) moved to the Campaign engine tab. --}}
+                <p class="text-xs text-gray-500">{{ __('promotions.admin.categories_moved') }}</p>
 
                 @if($isEditable)
                 <div class="flex justify-end">
@@ -165,6 +166,11 @@
                 </div>
                 @endif
             </form>
+        </div>
+
+        {{-- ── Tab: campaign engine (M2-03/12/13/15/16/17) ─────────────────── --}}
+        <div x-show="tab==='campaign-engine'" x-cloak>
+            @include('admin.flash-sales.partials.campaign-engine')
         </div>
 
         {{-- ── Tab: invitations ───────────────────────────────────────────── --}}

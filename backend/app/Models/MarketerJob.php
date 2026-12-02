@@ -29,6 +29,11 @@ class MarketerJob extends Model
         return $this->hasMany(MarketerJobCategory::class);
     }
 
+    public function scopes(): HasMany
+    {
+        return $this->hasMany(MarketerJobScope::class);
+    }
+
     public function marketers(): BelongsToMany
     {
         return $this->belongsToMany(Marketer::class, 'marketer_marketer_job');

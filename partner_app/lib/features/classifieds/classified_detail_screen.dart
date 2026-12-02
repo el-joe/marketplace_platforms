@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/error_view.dart';
@@ -10,6 +11,7 @@ import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'classifieds_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class ClassifiedDetailScreen extends ConsumerWidget {
   final String id;
@@ -19,14 +21,15 @@ class ClassifiedDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final classifiedAsync = ref.watch(classifiedDetailProvider(id));
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Classified'),
+        title: Text(l10n.classified),
         actions: [
           IconButton(
             icon: const Icon(Icons.forum_outlined),
-            tooltip: 'Inquiries',
+            tooltip: l10n.inquiries,
             onPressed: () => context.push('/classifieds/$id/inquiries'),
           ),
         ],
@@ -34,7 +37,7 @@ class ClassifiedDetailScreen extends ConsumerWidget {
       body: classifiedAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load classified.',
+          message: e is ApiException ? e.message : l10n.classifiedLoadFailed,
           onRetry: () => ref.invalidate(classifiedDetailProvider(id)),
         ),
         data: (c) {
@@ -59,8 +62,8 @@ class ClassifiedDetailScreen extends ConsumerWidget {
                       Text(MoneyFormatter.format(c['price'] as num?, c['currency'] as String?),
                           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.success)),
                       const SizedBox(height: 8),
-                      Text('Category: ${category['name'] ?? '-'}', style: const TextStyle(color: AppTheme.textSecondary)),
-                      Text('Purpose: ${c['listing_purpose'] ?? '-'} · Seller: ${c['seller_type'] ?? '-'}',
+                      Text(l10n.categoryValue(context.field(category, 'name') ?? '-'), style: const TextStyle(color: AppTheme.textSecondary)),
+                      Text(l10n.purposeSeller(c['listing_purpose'] != null ? statusLabel(l10n, '${c['listing_purpose']}') : '-', c['seller_type'] != null ? statusLabel(l10n, '${c['seller_type']}') : '-'),
                           style: const TextStyle(color: AppTheme.textSecondary)),
                       if (c['description'] != null) ...[
                         const SizedBox(height: 12),
@@ -71,11 +74,11 @@ class ClassifiedDetailScreen extends ConsumerWidget {
                         children: [
                           const Icon(Icons.visibility_outlined, size: 16, color: AppTheme.textSecondary),
                           const SizedBox(width: 4),
-                          Text('${c['views_count'] ?? 0} views'),
+                          Text(l10n.viewsCount(c['views_count'] ?? 0)),
                           const SizedBox(width: 16),
                           const Icon(Icons.forum_outlined, size: 16, color: AppTheme.textSecondary),
                           const SizedBox(width: 4),
-                          Text('${c['inquiries_count'] ?? 0} inquiries'),
+                          Text(l10n.inquiriesCount(c['inquiries_count'] ?? 0)),
                         ],
                       ),
                     ],

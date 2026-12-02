@@ -20,6 +20,7 @@ class PermissionSeeder extends Seeder
             // AI features dashboard — Admin\AiDashboardController
             'ai.view',
             'ai.manage',
+            'ai.assist',
             // Catalog – Products
             'products.view',
             'products.create',
@@ -42,6 +43,7 @@ class PermissionSeeder extends Seeder
             'categories.create',
             'categories.edit',
             'categories.delete',
+            'categories.merge',
             // Catalog – Brands
             'brands.view',
             'brands.create',
@@ -73,6 +75,22 @@ class PermissionSeeder extends Seeder
             // Platform-commission discount for sales through a vendor's own product link / QR — Admin\ProductLinkCommissionRuleController
             'product_link_commission.view',
             'product_link_commission.manage',
+            // M2-20 Nawy promotion links / platform promotion fee — Admin\PlatformPromoLinkController
+            'platform_promo_links.view',
+            'platform_promo_links.manage',
+            'platform_promotion_fees.manage',
+            // M2-02 marketer challenges (tiered gamification) — Admin\MarketerChallengeController
+            'marketer_challenges.view',
+            'marketer_challenges.manage',
+            'marketer_challenges.settle',
+            // M1-02 in-store purchases + loyalty — Admin\StoreController, StoreStaffController, LoyaltyProgramController, PosReportController
+            'stores.view',
+            'stores.manage',
+            'store_staff.manage',
+            'pos_reports.view',
+            'loyalty.view',
+            'loyalty.settings',
+            'loyalty.adjust',
             // Orders
             'orders.view',
             'orders.edit',
@@ -110,6 +128,9 @@ class PermissionSeeder extends Seeder
             'flash_sales.create',
             'flash_sales.edit',
             'flash_sales.review_submissions',
+            'flash_sales.override_lock',
+            'campaign_proposals.view',
+            'campaign_proposals.review',
             'coupons.view',
             'coupons.create',
             'coupons.edit',
@@ -118,6 +139,9 @@ class PermissionSeeder extends Seeder
             'cart_card_offers.create',
             'cart_card_offers.edit',
             'cart_card_offers.delete',
+            // Cart upsell of Nawy Options (M1-01) — Admin\CartUpsellController
+            'cart_upsell.view',
+            'cart_upsell.manage',
             'gift_cards.view',
             'gift_cards.create',
             'gift_cards.edit',
@@ -194,6 +218,19 @@ class PermissionSeeder extends Seeder
             'fbn.manage',
             'fbn_storage_fees.view',
             'fbn_storage_fees.manage',
+            // M1-04 FBN inbound processing fee — Admin\FbnInboundFeeController
+            'fbn_inbound_fees.view',
+            'fbn_inbound_fees.settings',
+            'fbn_inbound_fees.reverse',
+            // M2-07 FBN minimum price rules — Admin\FbnMinimumPriceController
+            'fbn_min_price.view',
+            'fbn_min_price.manage',
+            // M2-25 admin trash bin — Admin\TrashController
+            'trash.view',
+            'trash.restore',
+            'trash.restore_sensitive',
+            'trash.purge',
+            'trash.settings',
             // Delivery riders, zones, assignments — Admin\Delivery*Controller
             'delivery.view',
             'delivery.manage',

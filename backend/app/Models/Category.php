@@ -49,12 +49,25 @@ class Category extends Model
         });
     }
 
-    private static function flushNavCaches(): void
+    public static function flushNavCaches(): void
     {
         CategoryService::flushCache();
         UnifiedCategoryService::flushCache();
         FooterService::flushCache();
     }
+
+    /** M1-11 category scopes (one flag column each: in_general / in_global / in_nawy_options). */
+    public const SCOPE_GENERAL = 'general';
+
+    public const SCOPE_GLOBAL = 'global';
+
+    public const SCOPE_NAWY_OPTIONS = 'nawy_options';
+
+    public const SCOPE_COLUMNS = [
+        self::SCOPE_GENERAL => 'in_general',
+        self::SCOPE_GLOBAL => 'in_global',
+        self::SCOPE_NAWY_OPTIONS => 'in_nawy_options',
+    ];
 
     protected $keyType = 'string';
 
@@ -83,6 +96,8 @@ class Category extends Model
         'is_featured',
         'show_in_footer',
         'has_filters',
+        'supports_virtual_tryon',
+        'tryon_type',
         'influencer_sample_qty',
         'affiliate_sample_qty',
         'platform_sample_qty',
@@ -93,6 +108,9 @@ class Category extends Model
         'seo_title_en',
         'seo_description_ar',
         'seo_description_en',
+        'in_general',
+        'in_global',
+        'in_nawy_options',
     ];
 
     /** @var int Base currency unit (BIGINT) for money fields renamed in this model */
@@ -111,11 +129,16 @@ class Category extends Model
         'is_featured' => 'boolean',
         'show_in_footer' => 'boolean',
         'has_filters' => 'boolean',
+        'supports_virtual_tryon' => 'boolean',
         'is_returnable' => 'boolean',
         'influencer_sample_qty' => 'integer',
         'affiliate_sample_qty' => 'integer',
         'platform_sample_qty' => 'integer',
         'min_stock_for_campaign' => 'integer',
+        'in_general' => 'boolean',
+        'in_global' => 'boolean',
+        'in_nawy_options' => 'boolean',
+        'merged_at' => 'datetime',
     ];
 
     // ── Accessors ────────────────────────────────────────────────────────────
@@ -263,12 +286,60 @@ class Category extends Model
             ->wherePivot('is_default', true);
     }
 
+    public function placements(): HasMany
+    {
+        return $this->hasMany(ProductCategoryPlacement::class);
+    }
+
+    public function mergedInto(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'merged_into_id')->withTrashed();
+    }
+
+    // ── Scopes (M1-11) ───────────────────────────────────────────────────────
+
+    /**
+     * Categories flagged for a storefront scope (general | global | nawy_options).
+     */
+    public function scopeInScope(Builder $query, string $scope): Builder
+    {
+        $column = self::SCOPE_COLUMNS[$scope] ?? null;
+
+        return $column ? $query->where($query->qualifyColumn($column), true) : $query;
+    }
+
+    /**
+     * Nawy-Options-only: not offered to vendors (M1-11 vendor guard).
+     */
+    public function scopeVendorSelectable(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->where($q->qualifyColumn('in_general'), true)
+            ->orWhere($q->qualifyColumn('in_global'), true)
+            ->orWhere($q->qualifyColumn('in_nawy_options'), false));
+    }
+
+    /**
+     * The scopes whose flag is set, e.g. ['general', 'global'].
+     *
+     * @return list<string>
+     */
+    public function storefrontScopes(): array
+    {
+        return array_keys(array_filter(self::SCOPE_COLUMNS, fn (string $column) => (bool) $this->{$column}));
+    }
+
+    public function isNawyOptionsOnly(): bool
+    {
+        return (bool) $this->in_nawy_options && ! $this->in_general && ! $this->in_global;
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     public function breadcrumbPath(): array
     {
         $path = [];
-        foreach ($this->ancestors()->get() as $ancestor) {
+        foreach ($this->ancestors()->defaultOrder()->get() as $ancestor) {
             $path[] = ['id' => $ancestor->id, 'name' => $ancestor->name_en];
         }
         $path[] = ['id' => $this->id, 'name' => $this->name_en];

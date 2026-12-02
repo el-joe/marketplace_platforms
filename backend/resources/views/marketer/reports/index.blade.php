@@ -9,6 +9,9 @@
 @section('content')
 <div class="space-y-6">
 
+    {{-- M2-35 D: AI sales insights (last 30 days, generated on demand) --}}
+    <x-ai.insights :url="route('marketer.ai-assist.insights')" />
+
     {{-- Summary Cards --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-gray-200 p-5">

@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class GiftCardBatch extends Model
 {
-    use HasUuids, HasFactory;
+    use HasFactory, HasUuids;
+    use SoftDeletes; // M2-25: deletes go to the admin trash bin
 
     protected $table = 'gift_card_batches';
 
@@ -26,13 +30,14 @@ class GiftCardBatch extends Model
         'title_ar',
         'title_en',
         'image_url',
+        'image_path',
         'min_quantity',
         'max_quantity',
         'sort_order',
     ];
 
     protected $casts = [
-        'amount' => \App\Casts\DecimalMoney::class,
+        'amount' => DecimalMoney::class,
         'quantity' => 'integer',
         'expires_at' => 'datetime',
         'is_purchasable' => 'boolean',
@@ -40,6 +45,17 @@ class GiftCardBatch extends Model
         'max_quantity' => 'integer',
         'sort_order' => 'integer',
     ];
+
+    /**
+     * M2-19: the image to show for this batch — the admin-uploaded promo
+     * image when present, otherwise the legacy external image_url.
+     */
+    public function getDisplayImageUrlAttribute(): ?string
+    {
+        return $this->image_path
+            ? Storage::disk('public')->url($this->image_path)
+            : $this->image_url;
+    }
 
     public function giftCards(): HasMany
     {

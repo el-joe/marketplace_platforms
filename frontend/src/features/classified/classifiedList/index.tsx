@@ -15,6 +15,8 @@ import toCategoryTrail from "./helpers/to-category-trail";
 import { CLASSIFIED_PLACEMENT, LEGACY_PLACEMENTS } from "./helpers/constants";
 import { IClassifiedBrowseCategory } from "./helpers/types";
 import { MapPin } from "./api/get";
+import Image from "next/image";
+import { findRedesignArt } from "@/src/helpers/redesign-art";
 
 type ClassifiedsListProps = {
   /** Slug of the resolved category; omitted on the all-ads landing page. */
@@ -66,10 +68,26 @@ export default async function ClassifiedsList({
   );
   const trail = toCategoryTrail(category);
   const selectedCategory = trail[trail.length - 1] ?? null;
+  // Optional decorative band on the all-ads landing (art from the redesign stream).
+  const landingArt = category
+    ? null
+    : findRedesignArt(["classified"], locale === "ar" ? "rtl" : "ltr");
 
   return (
-    <div className="bg-[#f8f9fa] min-h-screen py-4 sm:py-6">
+    <div className="min-h-screen bg-gray-5 py-4 sm:py-6">
       <div className="container">
+        {landingArt && (
+          <div className="relative mb-4 h-24 overflow-hidden rounded-xl sm:h-36">
+            <Image
+              src={landingArt}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 1400px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        )}
         {/* Top 4-dropdown filter bar */}
         <TopFilterBar cities={citiesRes?.data ?? []} />
 

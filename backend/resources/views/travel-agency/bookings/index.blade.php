@@ -27,7 +27,7 @@
         @foreach($statuses as $val => $label)
         <a href="{{ route('travel-agency.bookings.index', array_filter(['status' => $val ?: null, 'date_from' => request('date_from'), 'date_to' => request('date_to')])) }}"
            class="px-3 py-1.5 rounded-full text-sm font-medium border transition-colors
-                  {{ $current === $val ? 'bg-blue-500 text-white border-blue-500' : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400' }}">
+                  {{ $current === $val ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-600 border-gray-300 hover:border-primary-400' }}">
             {{ $label }}
         </a>
         @endforeach
@@ -69,9 +69,9 @@
             {{ __('travel.bookings.filter') }}
         </button>
         <div class="ms-auto flex gap-2 text-xs">
-            <a href="{{ route('travel-agency.bookings.export', request()->query()) }}" class="text-blue-600 hover:underline">{{ __('travel.reports.export_csv') }}</a>
-            <a href="{{ route('travel-agency.bookings.export', array_merge(request()->query(), ['format' => 'excel'])) }}" class="text-blue-600 hover:underline">{{ __('common.export_excel') }}</a>
-            <a href="{{ route('travel-agency.bookings.export', array_merge(request()->query(), ['format' => 'word'])) }}" class="text-blue-600 hover:underline">{{ __('common.export_word') }}</a>
+            <a href="{{ route('travel-agency.bookings.export', request()->query()) }}" class="text-primary-700 hover:underline">{{ __('travel.reports.export_csv') }}</a>
+            <a href="{{ route('travel-agency.bookings.export', array_merge(request()->query(), ['format' => 'excel'])) }}" class="text-primary-700 hover:underline">{{ __('common.export_excel') }}</a>
+            <a href="{{ route('travel-agency.bookings.export', array_merge(request()->query(), ['format' => 'word'])) }}" class="text-primary-700 hover:underline">{{ __('common.export_word') }}</a>
         </div>
     </form>
 
@@ -108,7 +108,7 @@
                     </td>
                     <td class="px-4 py-3 text-gray-500 text-xs">{{ $bk->created_at->format('d M Y') }}</td>
                     <td class="px-4 py-3">
-                        <a href="{{ route('travel-agency.bookings.show', $bk) }}" class="text-blue-600 text-xs hover:underline">{{ __('travel.bookings.details') }}</a>
+                        <a href="{{ route('travel-agency.bookings.show', $bk) }}" class="text-primary-700 text-xs hover:underline">{{ __('travel.bookings.details') }}</a>
                     </td>
                 </tr>
                 @empty

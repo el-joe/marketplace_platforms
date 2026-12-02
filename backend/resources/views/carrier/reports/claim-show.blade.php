@@ -3,10 +3,10 @@
 @section('content')
 
 <div class="mb-6">
-    <a href="{{ route('carrier.reports.claims') }}" class="text-indigo-600 hover:underline text-sm">
-        ← {{ __('carrier.reports.claims_title') }}
+    <a href="{{ route('carrier.reports.claims') }}" class="text-primary-700 hover:underline text-sm">
+        <span class="inline-block rtl:rotate-180" aria-hidden="true">←</span> {{ __('carrier.reports.claims_title') }}
     </a>
-    <h1 class="text-2xl font-black text-gray-900 mt-2">{{ $claim->claim_number }}</h1>
+    <h1 class="text-2xl font-bold text-gray-900 mt-2">{{ $claim->claim_number }}</h1>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

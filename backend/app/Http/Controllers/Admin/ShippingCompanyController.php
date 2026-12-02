@@ -10,6 +10,7 @@ use App\Models\ShippingCompany;
 use App\Models\ShippingCompanySupervisor;
 use App\Models\ShippingFallbackRule;
 use App\Models\Vendor;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,7 +78,7 @@ class ShippingCompanyController extends Controller
 
         $logoPath = null;
         if ($request->hasFile('logo')) {
-            $logoPath = $request->file('logo')->store('shipping-companies/logos', 'public');
+            $logoPath = app(ImageOptimizer::class)->storeUpload($request->file('logo'), 'shipping-companies/logos', 'icon')->path;
         }
 
         $company = ShippingCompany::create([
@@ -130,7 +131,7 @@ class ShippingCompanyController extends Controller
             if ($logoPath) {
                 Storage::disk('public')->delete($logoPath);
             }
-            $logoPath = $request->file('logo')->store('shipping-companies/logos', 'public');
+            $logoPath = app(ImageOptimizer::class)->storeUpload($request->file('logo'), 'shipping-companies/logos', 'icon')->path;
         }
 
         $shippingCompany->update([

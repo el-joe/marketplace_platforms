@@ -394,23 +394,23 @@
                             @endif
                             <div>
                                 <p class="text-gray-500 text-xs mb-0.5">{{ __('admin.flash_sales.submission_opens') }}</p>
-                                <p class="text-gray-700">{{ admin_tz($flashSale->submission_opens_at)?->format('M j, Y H:i') ?? '—' }}</p>
+                                <p class="text-gray-700">{{ admin_tz($flashSale->submission_opens_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-500 text-xs mb-0.5">{{ __('admin.flash_sales.submission_closes') }}</p>
-                                <p class="text-gray-700">{{ admin_tz($flashSale->submission_closes_at)?->format('M j, Y H:i') ?? '—' }}</p>
+                                <p class="text-gray-700">{{ admin_tz($flashSale->submission_closes_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-500 text-xs mb-0.5">{{ __('admin.flash_sales.review_deadline') }}</p>
-                                <p class="text-gray-700">{{ admin_tz($flashSale->review_deadline_at)?->format('M j, Y H:i') ?? '—' }}</p>
+                                <p class="text-gray-700">{{ admin_tz($flashSale->review_deadline_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-500 text-xs mb-0.5">{{ __('admin.flash_sales.sale_starts') }}</p>
-                                <p class="text-gray-700">{{ admin_tz($flashSale->sale_starts_at)?->format('M j, Y H:i') ?? '—' }}</p>
+                                <p class="text-gray-700">{{ admin_tz($flashSale->sale_starts_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-500 text-xs mb-0.5">{{ __('admin.flash_sales.sale_ends') }}</p>
-                                <p class="text-gray-700">{{ admin_tz($flashSale->sale_ends_at)?->format('M j, Y H:i') ?? '—' }}</p>
+                                <p class="text-gray-700">{{ admin_tz($flashSale->sale_ends_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-500 text-xs mb-0.5">{{ __('admin.flash_sales.min_discount') }}</p>
@@ -525,7 +525,7 @@
                     ] as $label => $date)
                         <div class="flex justify-between">
                             <span class="text-gray-500">{{ $label }}</span>
-                            <span>{{ $date?->format('M j, Y H:i') ?? '—' }}</span>
+                            <span>{{ admin_tz($date)?->translatedFormat('M j, Y H:i') ?? '—' }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -572,7 +572,7 @@
             {{-- Meta --}}
             @if($flashSale->createdBy)
                 <div class="text-xs text-gray-400 text-center">
-                    {{ __('admin.flash_sales.created_by', ['name' => $flashSale->createdBy->name, 'date' => admin_tz($flashSale->created_at)?->format('M j, Y')]) }}
+                    {{ __('admin.flash_sales.created_by', ['name' => $flashSale->createdBy->name, 'date' => admin_tz($flashSale->created_at)?->translatedFormat('M j, Y')]) }}
                 </div>
             @endif
 

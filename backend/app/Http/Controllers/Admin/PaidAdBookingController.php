@@ -108,7 +108,7 @@ class PaidAdBookingController extends Controller
             $rejectUrl = route('admin.paid-ad-bookings.reject', $row->id);
 
             $actions = '<div class="flex items-center gap-1">';
-            $actions .= "<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">View</a>";
+            $actions .= "<a href=\"{$showUrl}\" class=\"btn btn-xs btn-secondary\">".e(__('admin.view')).'</a>';
             if ($canReview && $row->status === PaidAdBookingStatus::PendingReview) {
                 $actions .= "<button type=\"button\" class=\"btn btn-xs btn-success js-approve-booking-btn\" data-url=\"{$approveUrl}\" data-ref=\"".e($row->booking_reference).'">Approve</button>';
                 $actions .= "<button type=\"button\" class=\"btn btn-xs btn-danger js-reject-booking-btn\" data-url=\"{$rejectUrl}\" data-ref=\"".e($row->booking_reference).'">Reject</button>';
@@ -125,7 +125,7 @@ class PaidAdBookingController extends Controller
                 'reference' => '<span class="font-mono text-xs">'.e($row->booking_reference).'</span><br>'.$creativeStatus,
                 'vendor' => e($row->vendor?->store_name ?? $row->marketer?->company_name ?? '—'),
                 'slot' => e($row->slot?->name ?? '—'),
-                'dates' => admin_tz(Carbon::parse($row->booked_from))->format('d M').' – '.admin_tz(Carbon::parse($row->booked_until))->format('d M Y'),
+                'dates' => admin_tz(Carbon::parse($row->booked_from))->format('d M').' – '.admin_tz(Carbon::parse($row->booked_until))->translatedFormat('d M Y'),
                 'rate' => number_format($row->agreed_rate).' <span class="text-xs text-gray-400">'.strtoupper($row->currency ?? '').'</span>',
                 'status' => $statusBadge,
                 'payment_status' => $payBadge,

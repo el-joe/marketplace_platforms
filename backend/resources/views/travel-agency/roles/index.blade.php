@@ -36,9 +36,9 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('travel.roles.role_name') }}</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('travel.roles.permissions_column') }}</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('travel.roles.members_column') }}</th>
+                        <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('travel.roles.role_name') }}</th>
+                        <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('travel.roles.permissions_column') }}</th>
+                        <th class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('travel.roles.members_column') }}</th>
                         <th class="px-6 py-3"></th>
                     </tr>
                 </thead>
@@ -56,7 +56,7 @@
                             </td>
                             <td class="px-6 py-4 text-sm text-gray-500 font-mono">{{ $role->permissions_count }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500 font-mono">{{ (int) ($memberCounts[$role->id] ?? 0) }}</td>
-                            <td class="px-6 py-4 text-left">
+                            <td class="px-6 py-4 text-end">
                                 @unless ($isSystem)
                                     <div class="flex items-center justify-end gap-2">
                                         <a href="{{ route('travel-agency.roles.edit', $role->id) }}"

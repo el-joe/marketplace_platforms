@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ManagesServiceSettingsGroup;
+use App\Services\SettingsService;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\CountryShippingSetting;
@@ -17,6 +19,8 @@ use Illuminate\Support\Facades\Crypt;
 
 class ShippingSettingController extends Controller
 {
+    use ManagesServiceSettingsGroup;
+
     // ─────────────────────────────────────────────────────────────────────────
     // Index
     // ─────────────────────────────────────────────────────────────────────────
@@ -35,7 +39,10 @@ class ShippingSettingController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.shipping-settings.index', compact('methods', 'carriers', 'shippingCompanies', 'countries', 'zones'));
+        // Carrier API credentials (Aramex, Bosta, DHL, FedEx) — moved here from Settings → Integrations.
+        $carrierCredentials = $this->serviceSettingsGroup('shipping_carriers');
+
+        return view('admin.shipping-settings.index', compact('methods', 'carriers', 'shippingCompanies', 'countries', 'zones', 'carrierCredentials'));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -277,5 +284,10 @@ class ShippingSettingController extends Controller
         );
 
         return response()->json(['success' => true, 'message' => 'Setting saved.', 'data' => $setting]);
+    }
+
+    public function saveCarrierCredentials(Request $request, SettingsService $settingsService): JsonResponse
+    {
+        return $this->saveServiceSettingsGroup($request, $settingsService, 'shipping_carriers');
     }
 }

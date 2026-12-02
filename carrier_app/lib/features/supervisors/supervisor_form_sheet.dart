@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/supervisor.dart';
 import '../../shared/widgets/primary_button.dart';
@@ -43,8 +45,9 @@ class _SupervisorFormSheetState extends ConsumerState<SupervisorFormSheet> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = context.l10n;
     if (_permissions.isEmpty) {
-      setState(() => _error = 'Select at least one permission.');
+      setState(() => _error = l10n.selectPermission);
       return;
     }
     setState(() {
@@ -78,7 +81,7 @@ class _SupervisorFormSheetState extends ConsumerState<SupervisorFormSheet> {
         _error = e.errors == null ? e.message : null;
       });
     } catch (_) {
-      setState(() => _error = 'Failed to save supervisor.');
+      setState(() => _error = l10n.supervisorSaveFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -86,11 +89,12 @@ class _SupervisorFormSheetState extends ConsumerState<SupervisorFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
+        padding: EdgeInsetsDirectional.only(
+          start: 16,
+          end: 16,
           top: 16,
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
@@ -101,13 +105,13 @@ class _SupervisorFormSheetState extends ConsumerState<SupervisorFormSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(widget.isEdit ? 'Edit Supervisor' : 'Invite Supervisor',
+                Text(widget.isEdit ? l10n.editSupervisor : l10n.inviteSupervisor,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _nameController,
-                  decoration: InputDecoration(labelText: 'Name', errorText: _fieldErrors?['name']?.first?.toString()),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  decoration: InputDecoration(labelText: l10n.name, errorText: _fieldErrors?['name']?.first?.toString()),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
                 ),
                 const SizedBox(height: 12),
                 if (!widget.isEdit) ...[
@@ -115,23 +119,23 @@ class _SupervisorFormSheetState extends ConsumerState<SupervisorFormSheet> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration:
-                        InputDecoration(labelText: 'Email', errorText: _fieldErrors?['email']?.first?.toString()),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                        InputDecoration(labelText: l10n.email, errorText: _fieldErrors?['email']?.first?.toString()),
+                    validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
                   ),
                   const SizedBox(height: 12),
                 ],
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'Phone (optional)'),
+                  decoration: InputDecoration(labelText: l10n.phoneOptional),
                 ),
                 const SizedBox(height: 16),
-                const Text('Permissions', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(l10n.permissions, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 ..._allPermissions.map((p) => CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(p.replaceAll('_', ' ')),
+                      title: Text(permissionLabel(l10n, p)),
                       value: _permissions.contains(p),
                       onChanged: (checked) => setState(() {
                         if (checked ?? false) {
@@ -145,7 +149,7 @@ class _SupervisorFormSheetState extends ConsumerState<SupervisorFormSheet> {
                   const SizedBox(height: 8),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Active'),
+                    title: Text(l10n.active),
                     value: _isActive,
                     onChanged: (v) => setState(() => _isActive = v),
                   ),
@@ -156,7 +160,7 @@ class _SupervisorFormSheetState extends ConsumerState<SupervisorFormSheet> {
                 ],
                 const SizedBox(height: 16),
                 PrimaryButton(
-                  label: widget.isEdit ? 'Save Changes' : 'Invite Supervisor',
+                  label: widget.isEdit ? l10n.saveChanges : l10n.inviteSupervisor,
                   onPressed: _submit,
                   loading: _loading,
                 ),

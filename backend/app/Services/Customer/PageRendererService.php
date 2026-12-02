@@ -2,6 +2,7 @@
 
 namespace App\Services\Customer;
 
+use App\Services\PageBuilder\QuickEntriesBlock;
 use App\Enums\VendorGlobalStatus;
 use App\Enums\VendorListingStatus;
 use App\Http\Resources\Customer\FlashSaleItemResource;
@@ -25,6 +26,7 @@ use App\Models\PageSection;
 use App\Models\ProductCountrySetting;
 use App\Models\VendorListing;
 use App\Services\Ads\PaidAdInjector;
+use App\Services\FlashSaleService;
 use App\Services\Media\ListingImageResolver;
 use App\Services\Shared\PageCacheService;
 use App\Support\Bilingual;
@@ -60,6 +62,7 @@ class PageRendererService
         'brand_strip', 'search_trends', 'text_block', 'divider', 'newsletter_signup',
         'mega_deals', 'promo_tiles', 'image_slider',
         'ad_images_3col', 'sponsored_grid', 'app_download_banner',
+        QuickEntriesBlock::CODE,
     ];
 
     public function __construct(
@@ -328,6 +331,7 @@ class PageRendererService
             'ad_images_3col' => $this->hydrateAdImages($block, 3),
             'sponsored_grid' => $this->hydrateSponsoredGrid($block, $country),
             'app_download_banner' => $this->hydrateAppDownloadBanner($block),
+            QuickEntriesBlock::CODE => app(QuickEntriesBlock::class)->resolve($block->config ?? [], $country),
             default => $block->config ?? [],
         };
     }
@@ -580,7 +584,7 @@ class PageRendererService
         }
 
         $submissions = FlashSaleSubmission::where('flash_sale_id', $cfg['flash_sale_id'])
-            ->whereIn('status', ['approved', 'live'])
+            ->whereIn('status', FlashSaleService::SELLING_SUBMISSION_STATUSES)
             ->with([
                 'vendorListing.vendor:id,store_name,store_rating_avg',
                 'vendorListing.primaryShippingMethod:id,badge_label_en,badge_label_ar,badge_color_hex,badge_text_color_hex,badge_icon_color_hex,badge_image_path,min_delivery_days,max_delivery_days,is_express_type,badge_show_delivery_time,badge_delivery_text_en,badge_delivery_text_ar,badge_icon',
@@ -676,8 +680,9 @@ class PageRendererService
 
         // NOTE: flash_sale_submissions has no `position` column in the actual
         // schema (spec assumed one) — ordering falls back to created_at.
+        // Submissions move approved → live (or sold_out) when the sale starts; all of them belong in the block.
         $submissions = FlashSaleSubmission::where('flash_sale_id', $flashSale->id)
-            ->where('status', 'approved')
+            ->whereIn('status', [...FlashSaleService::SELLING_SUBMISSION_STATUSES, 'sold_out'])
             ->with(['vendorListing.productVariant.product.images'])
             ->orderBy('created_at')
             ->limit($maxItems)
@@ -760,9 +765,13 @@ class PageRendererService
         $imageUrl = $variantId
             ? app(ListingImageResolver::class)->primary($variantId)
             : null;
-        $comparePrice = Money::number($listing->compare_at_price ?? 0);
-        $discountPct = $comparePrice > 0
-            ? round((($comparePrice - $listing->price) / $comparePrice) * 100, 2)
+        // M2-16: a live flash sale prices the deal at its flash price, regular price struck through.
+        $pricing = app(FlashSaleService::class)->customerPricing($listing);
+        $comparePrice = Money::number($pricing['compare_at_price'] ?? 0);
+        // A was-price at or below the selling price is not a discount: never strike it through.
+        $hasDiscount = $comparePrice > 0 && $comparePrice > (float) $pricing['price'];
+        $discountPct = $hasDiscount
+            ? round((($comparePrice - $pricing['price']) / $comparePrice) * 100, 2)
             : null;
 
         return [
@@ -770,8 +779,8 @@ class PageRendererService
             'product' => [
                 'name' => Bilingual::pair($product, 'name'),
                 'image' => $imageUrl,
-                'price' => Money::number($listing->price),
-                'compare_at_price' => $listing->compare_at_price !== null ? Money::number($listing->compare_at_price) : null,
+                'price' => Money::number($pricing['price']),
+                'compare_at_price' => $hasDiscount ? $comparePrice : null,
                 'discount_pct' => $discountPct,
                 'slug' => $product->slug,
             ],

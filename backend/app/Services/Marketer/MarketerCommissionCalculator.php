@@ -17,6 +17,7 @@ use App\Models\MarketerCommissionRule;
  *                ancestors, then the vertical rule) -> the platform default (Marketer Settings, country x vertical).
  *   affiliate  : percentage x basis.
  *   broker     : fixed + percentage x basis; either part may be empty. The fixed part is per sold item.
+ *   pool offer : (M2-01) every claimer is paid the vendor's offer rate x basis per sale, whatever his type.
  *
  * basis is passed in by the vertical, already in campaign currency:
  *   product    = item price excluding VAT, after discounts, for the whole line (unit price x quantity);
@@ -35,6 +36,9 @@ class MarketerCommissionCalculator
     public const SOURCE_DEFAULT = 'default';
 
     public const SOURCE_NONE = 'none';
+
+    /** M2-01: the pool offer's commission rate set by the vendor (overrides the profile rule). */
+    public const SOURCE_OFFER = 'offer_rate';
 
     public function __construct(
         private readonly MarketerDefaultCommissionResolver $defaults,
@@ -66,7 +70,14 @@ class MarketerCommissionCalculator
 
         $rule = $this->profileRule($marketer, $vertical, $categoryId);
 
-        [$gross, $source, $mode, $rate, $fixed] = match ($type) {
+        // M2-01: a pool offer pays every claimer (affiliate, broker, or an influencer who claimed it) the vendor's
+        // offer rate per sale. An influencer invited into a fixed-amount slot keeps his fixed amount.
+        $offerRate = $campaign->hasOfferRate() && ! $this->isFixedSlot($invitation);
+        if ($offerRate) {
+            $perSale = true;
+        }
+
+        [$gross, $source, $mode, $rate, $fixed] = $offerRate ? $this->offerRate($campaign, $basis) : match ($type) {
             MarketerType::Influencer => $perSale
                 ? $this->fixedAndPercentage($rule, $basis, $quantity)
                 : $this->influencer($campaign, $invitation, $rule, $vertical, $categoryId),
@@ -188,6 +199,22 @@ class MarketerCommissionCalculator
         }
 
         return [0.0, self::SOURCE_NONE, CommissionResult::MODE_NONE, null, null];
+    }
+
+    private function isFixedSlot(?MarketerCampaignInvitation $invitation): bool
+    {
+        return $invitation !== null
+            && ($invitation->influencer_fixed_status ?? MarketerCampaignInvitation::FIXED_NONE) !== MarketerCampaignInvitation::FIXED_NONE;
+    }
+
+    /**
+     * @return array{0: float, 1: string, 2: string, 3: ?float, 4: ?float}
+     */
+    private function offerRate(MarketerCampaign $campaign, float $basis): array
+    {
+        $rate = max(0.0, (float) $campaign->offer_commission_rate);
+
+        return [round($basis * $rate / 100, 2), self::SOURCE_OFFER, CommissionResult::MODE_PERCENTAGE, $rate, null];
     }
 
     /**

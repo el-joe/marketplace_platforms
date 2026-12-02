@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Enums\MediaContext;
 use App\Models\File;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -25,16 +26,18 @@ class MediaLibraryService
     public function store(UploadedFile $upload, MediaContext $context, ?string $device = null): File
     {
         $extension = $this->safeExtension($upload);
-        $path = $upload->storeAs($context->directory(), $this->safeBasename($upload).'-'.Str::lower(Str::random(10)).'.'.$extension, self::DISK);
+        $stored = app(ImageOptimizer::class)->storeUpload($upload, $context->directory(), in_array($context, [MediaContext::Slides, MediaContext::SectionBackgrounds], true) ? 'banner' : 'content', self::DISK, $this->safeBasename($upload).'-'.Str::lower(Str::random(10)));
+        $path = $stored->path;
+        $extension = $stored->extension;
 
         return File::create([
             'key' => $path,
             'path' => $path,
             'storage_type' => self::DISK,
             'file_type' => $context->fileType($device),
-            'mime_type' => $upload->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $extension,
-            'size' => $upload->getSize(),
+            'size' => $stored->size,
         ]);
     }
 

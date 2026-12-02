@@ -1,0 +1,334 @@
+/* Redesign 2026-12 — shared shell + component layer (owned by the lead).
+ * Visual only: restyles existing selectors; never hides elements or renames anything JS uses.
+ * Spec: docs/design-refactor/04-design-direction.md · Figma "Nawy — UI/UX Redesign 2026". */
+@reference "tailwindcss";
+
+:root {
+    --nawy-rail: #0d3d45;          /* primary-900 */
+    --nawy-rail-hover: #11535f;    /* primary-800 */
+    --nawy-rail-active: #06807f;   /* primary-600 */
+    --nawy-rail-text: #cfe7e4;
+    --nawy-rail-muted: #8fb5b2;
+    --nawy-rail-line: rgb(255 255 255 / 0.08);
+    --nawy-focus: 0 0 0 3px rgb(18 144 142 / 0.25);
+}
+
+/* ── Base ─────────────────────────────────────────────────────── */
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+:where(td, th, .tabular, [data-money]) {
+    font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+    outline: 2px solid #12908e;
+    outline-offset: 2px;
+}
+
+/* ── Admin rail (#sidebar) ─────────────────────────────────────── */
+.nawy-admin #sidebar {
+    background: var(--nawy-rail);
+    color: var(--nawy-rail-text);
+    width: 16.5rem;
+}
+
+body.nawy-admin.sidebar-collapsed #sidebar {
+    width: 4.5rem;
+}
+
+.nawy-admin #sidebar > div:first-child,
+.nawy-admin #sidebar > div:last-child {
+    border-color: var(--nawy-rail-line);
+}
+
+.nawy-admin #sidebar-logo-icon {
+    background: #f8b200;
+    color: #0d3d45;
+    border-radius: 0.625rem;
+    font-weight: 800;
+}
+
+.nawy-admin #sidebar-toggle {
+    color: var(--nawy-rail-muted);
+}
+
+.nawy-admin #sidebar-toggle:hover {
+    background: var(--nawy-rail-hover);
+    color: #fff;
+}
+
+.nawy-admin #sidebar-search {
+    background: rgb(255 255 255 / 0.06);
+    border-color: var(--nawy-rail-line);
+    color: #fff;
+}
+
+.nawy-admin #sidebar-search::placeholder {
+    color: var(--nawy-rail-muted);
+}
+
+.nawy-admin #sidebar-search:focus {
+    border-color: #3fa5a2;
+    box-shadow: none;
+    --tw-ring-color: #3fa5a2;
+}
+
+.nawy-admin #sidebar-search-hint {
+    border-color: var(--nawy-rail-line);
+    color: var(--nawy-rail-muted);
+}
+
+.nawy-admin #sidebar .nav-item {
+    color: var(--nawy-rail-text);
+    min-height: 2.5rem;
+    border-radius: 0.625rem;
+}
+
+.nawy-admin #sidebar .nav-item:hover {
+    background: var(--nawy-rail-hover);
+    color: #fff;
+}
+
+.nawy-admin #sidebar .nav-item.is-active {
+    background: var(--nawy-rail-active);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 #f8b200;
+}
+
+html[dir='rtl'] .nawy-admin #sidebar .nav-item.is-active {
+    box-shadow: inset -3px 0 0 #f8b200;
+}
+
+.nawy-admin #sidebar .nav-group-header {
+    color: var(--nawy-rail-muted);
+    font-weight: 600;
+    min-height: 2.5rem;
+    border-radius: 0.625rem;
+}
+
+.nawy-admin #sidebar .nav-group-header:hover,
+.nawy-admin #sidebar .nav-group-header.is-active {
+    background: transparent;
+    color: #fff;
+}
+
+.nawy-admin #sidebar .nav-group-header:hover {
+    background: rgb(255 255 255 / 0.04);
+}
+
+.nawy-admin #sidebar .nav-group-chevron {
+    color: var(--nawy-rail-muted);
+}
+
+/* Tree line: logical side so Arabic draws it on the right (was border-l). */
+.nawy-admin #sidebar .nav-group-items-inner {
+    border-left: 0;
+    border-inline-start: 1px solid var(--nawy-rail-line);
+    padding-left: 0;
+    padding-inline-start: 0.5rem;
+}
+
+.nawy-admin #sidebar .nav-subitem {
+    font-size: 0.8125rem;
+    min-height: 2.25rem;
+}
+
+.nawy-admin #sidebar .nav-subitem .nav-item-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    opacity: 0.85;
+}
+
+.nawy-admin #sidebar .sidebar-badge {
+    margin-left: 0;
+    margin-inline-start: auto;
+    background: #f36302;
+    font-weight: 700;
+    min-width: 1.375rem;
+}
+
+.nawy-admin #sidebar .nav-group-header .sidebar-badge {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+}
+
+.nawy-admin #sidebar nav::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 0.18);
+}
+
+/* ── Top bar ────────────────────────────────────────────────────── */
+.nawy-admin #topbar {
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: saturate(160%) blur(8px);
+    border-color: #e6e8ee;
+}
+
+.nawy-admin #content {
+    padding: 1.5rem 1.75rem 2.5rem;
+    max-width: 1600px;
+}
+
+@media (max-width: 640px) {
+    .nawy-admin #content {
+        padding: 1rem;
+    }
+}
+
+/* ── Buttons (existing classes, refined; plus variants used in views but never defined) ── */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-success,
+.btn-ghost,
+.btn-warning,
+.btn-outline,
+.btn-danger-outline {
+    font-weight: 600;
+    min-height: 2.5rem;
+    border-radius: 0.625rem;
+    line-height: 1.25rem;
+}
+
+.btn-primary {
+    box-shadow: 0 1px 2px rgb(6 128 127 / 0.25);
+}
+
+.btn-warning,
+.btn-outline,
+.btn-danger-outline {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-warning {
+    @apply bg-warning-500 text-white hover:bg-warning-600 focus:ring-warning-400;
+}
+
+.btn-outline {
+    @apply border border-primary-600 bg-white text-primary-700 hover:bg-primary-50 focus:ring-primary-500;
+}
+
+.btn-danger-outline {
+    @apply border border-danger-300 bg-white text-danger-700 hover:bg-danger-50 focus:ring-danger-500;
+}
+
+.btn-sm {
+    min-height: 2rem;
+}
+
+.btn-xs {
+    @apply px-2 py-1 text-xs rounded-md;
+    min-height: 1.75rem;
+}
+
+/* ── Badges (badge-* variants were used in views but never defined) ── */
+.badge {
+    @apply font-semibold;
+    line-height: 1.125rem;
+}
+
+.badge-success { @apply bg-success-50 text-success-700 ring-1 ring-inset ring-success-600/15; }
+.badge-warning { @apply bg-warning-50 text-warning-700 ring-1 ring-inset ring-warning-600/20; }
+.badge-danger { @apply bg-danger-50 text-danger-700 ring-1 ring-inset ring-danger-600/15; }
+.badge-info { @apply bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/15; }
+.badge-primary { @apply bg-primary-50 text-primary-700 ring-1 ring-inset ring-primary-600/15; }
+.badge-gray,
+.badge-secondary { @apply bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-500/15; }
+
+/* ── Forms ──────────────────────────────────────────────────────── */
+.form-input,
+.form-select,
+.form-textarea {
+    border-radius: 0.625rem;
+    min-height: 2.5rem;
+}
+
+.form-textarea {
+    min-height: 5rem;
+}
+
+.form-label {
+    @apply font-semibold text-gray-800;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────── */
+.table-base thead th {
+    text-align: start;
+    letter-spacing: 0.02em;
+    @apply text-[11px] text-gray-500 bg-gray-50;
+}
+
+.table-base tbody tr:hover {
+    @apply bg-primary-50/40;
+}
+
+.table-base tbody td {
+    @apply text-gray-800;
+}
+
+/* DataTables v2 controls (classes owned by the library) */
+div.dt-container .dt-search input,
+div.dt-container .dt-length select {
+    @apply rounded-lg border-gray-300 text-sm focus:border-primary-500 focus:ring-primary-500;
+}
+
+div.dt-container .dt-paging .dt-paging-button.current,
+div.dt-container .dt-paging .dt-paging-button.current:hover {
+    @apply bg-primary-600 text-white border-primary-600 rounded-lg;
+}
+
+div.dt-container .dt-paging .dt-paging-button:hover {
+    @apply bg-primary-50 text-primary-700 border-primary-100 rounded-lg;
+}
+
+/* ── Modals ─────────────────────────────────────────────────────── */
+.modal-backdrop {
+    background: rgb(11 12 16 / 0.45);
+    backdrop-filter: blur(2px);
+}
+
+.modal-panel,
+.modal-box {
+    border-radius: 1rem;
+    box-shadow: 0 20px 48px rgb(16 24 40 / 0.16);
+}
+
+/* ── Cards inside the content area ─────────────────────────────── */
+.nawy-admin .nawy-admin #content :where(.shadow, .shadow-sm).rounded-lg.bg-white,
+.nawy-admin .nawy-admin #content :where(.shadow, .shadow-sm).rounded-xl.bg-white {
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.05);
+    border: 1px solid #e6e8ee;
+}
+
+/* ── SweetAlert2 (used for confirmations across panels) ───────── */
+.swal2-popup {
+    border-radius: 1rem !important;
+    font-family: inherit !important;
+}
+
+.swal2-styled.swal2-confirm {
+    background-color: #06807f !important;
+    border-radius: 0.625rem !important;
+}
+
+.swal2-styled.swal2-cancel {
+    border-radius: 0.625rem !important;
+}
+
+/* ── Print: never print the shell ──────────────────────────────── */
+@media print {
+    .nawy-admin #sidebar,
+    .nawy-admin #topbar,
+    .nawy-admin #sidebar-backdrop {
+        display: none !important;
+    }
+}
+
+/* RTL: a closed group's chevron points toward the reading direction (left). Open state keeps components.css rotate(-90deg). */
+html[dir='rtl'] .nawy-admin #sidebar .nav-group:not(.is-open) > .nav-group-header .nav-group-chevron {
+    transform: rotate(180deg);
+}

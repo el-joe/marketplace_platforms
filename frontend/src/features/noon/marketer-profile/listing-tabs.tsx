@@ -54,8 +54,8 @@ export default function ListingTabs({ active, kinds }: Props) {
             className={cn(
               "-mb-px flex min-w-max flex-1 items-center justify-center gap-1.5 border-b-2 px-4 py-3 text-sm transition-colors",
               isActive
-                ? "border-primary font-bold text-primary"
-                : "border-transparent text-gray hover:text-primary",
+                ? "border-brand-600 font-bold text-brand-700"
+                : "border-transparent text-gray hover:text-brand-700",
             )}
           >
             <Icon className="size-4" />

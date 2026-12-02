@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ProductLinkTrackingController;
+use App\Http\Controllers\Api\ShareLinkTrackingController;
 use App\Http\Controllers\Api\ReferralTrackingController;
 use App\Models\City;
 use Illuminate\Http\Request;
@@ -45,6 +46,14 @@ Route::get('r/{code}', [ReferralTrackingController::class, 'track'])
 Route::get('s/{token}', [ProductLinkTrackingController::class, 'track'])
     ->middleware('throttle:60,1')
     ->name('api.product-link.track');
+
+// M2-22: tracked classified barcode / link; M2-20: Nawy promotion link (store or product).
+Route::get('cl/{token}', [ShareLinkTrackingController::class, 'classified'])
+    ->middleware('throttle:60,1')
+    ->name('api.classified-link.track');
+Route::get('n/{token}', [ShareLinkTrackingController::class, 'platform'])
+    ->middleware('throttle:60,1')
+    ->name('api.platform-promo-link.track');
 
 // ═══════════════════════════════════════════════════════════════════════
 // Customer / Website / App

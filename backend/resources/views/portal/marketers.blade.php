@@ -62,14 +62,14 @@
         ]">
         {{-- Ways to earn --}}
         <section data-portal-section="types" id="types" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-[72px]">
-            <h2 class="text-[#0F807E] font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
+            <h2 class="text-primary-500 font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
                 {{ portal_content('marketers', 'types', 'title', 'Ways to earn', 'طرق الربح') }}
             </h2>
 
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($types as $type)
                     <a href="{{ route('portal.marketers.type', $type['key']) }}"
-                        class="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#151515] transition-all duration-300 hover:-translate-y-1 hover:border-[#0F807E]">
+                        class="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#151515] transition-all duration-300 hover:-translate-y-1 hover:border-primary-600">
                         <div class="relative h-40 w-full overflow-hidden bg-gray-800">
                             <img src="{{ $type['image']['src'] }}" alt="{{ $type['image']['alt'] }}" loading="lazy"
                                 class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
@@ -77,7 +77,7 @@
                         <div class="flex flex-1 flex-col p-6">
                             <h3 class="text-white font-black text-lg">{{ $type['label'] }}</h3>
                             <p class="mt-2 text-sm text-gray-400 leading-relaxed">{{ $type['description'] }}</p>
-                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#0F807E]">
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary-500">
                                 {{ portal_content('marketers', 'types', 'card_link', 'Learn more', 'اعرف المزيد') }}
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                     stroke="currentColor" width="16" height="16" class="{{ $isAr ? '-scale-x-100' : '' }}">

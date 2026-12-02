@@ -30,7 +30,7 @@
                 <a href="{{ route('portal.sellers', $country) }}"
                     class="relative text-[15px] font-bold text-gray-900 py-2">
                     {{ $navSellers }}
-                    <span class="absolute -bottom-[1px] inset-x-0 h-[2px] bg-[#0F807E] rounded-full"></span>
+                    <span class="absolute -bottom-[1px] inset-x-0 h-[2px] bg-primary-600 rounded-full"></span>
                 </a>
                 <a href="{{ route('portal.advertise.brands', $country) }}"
                     class="text-[15px] font-semibold text-gray-500 hover:text-gray-900 py-2">{{ $navBrands }}</a>
@@ -42,7 +42,7 @@
 
             <div class="hidden lg:flex items-center gap-5">
                 <a href="{{ $navStartNow['url'] }}" target="_blank" rel="noopener"
-                    class="bg-[#0F807E] hover:bg-[#0c6665] text-white font-black text-sm px-5 py-2.5 rounded-full transition-colors">
+                    class="bg-primary-600 hover:bg-primary-700 text-white font-black text-sm px-5 py-2.5 rounded-full transition-colors">
                     {{ $navStartNow['label'] }}
                 </a>
                 <a href="{{ route('portal.advertise.request', $country) }}"
@@ -85,7 +85,7 @@
         <a href="{{ route('portal.advertise.request', $country) }}"
             class="block font-semibold text-gray-600">{{ $navContactUs }}</a>
         <a href="{{ $navStartNow['url'] }}" target="_blank"
-            rel="noopener" class="inline-flex bg-[#0F807E] text-white font-black text-sm px-5 py-2.5 rounded-full mt-1">
+            rel="noopener" class="inline-flex bg-primary-600 text-white font-black text-sm px-5 py-2.5 rounded-full mt-1">
             {{ $navStartNow['label'] }}
         </a>
     </div>

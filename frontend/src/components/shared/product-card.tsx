@@ -69,7 +69,7 @@ const ProductCard = ({ productData, className, sectionBadge }: Props) => {
   return (
     <div
       className={cn(
-        "border border-border-color w-37 md:w-40 lg:w-48 xl:w-72 rounded-lg overflow-hidden h-full flex flex-col gap-2 bg-white group max-w-dvw",
+        "card-product w-37 md:w-40 lg:w-48 xl:w-72 h-full flex flex-col gap-2 group max-w-dvw",
         className,
       )}
       onMouseEnter={() => handleAutoplay("start")}
@@ -197,7 +197,7 @@ const ProductCard = ({ productData, className, sectionBadge }: Props) => {
       )} */}
       {/* {"campaign_context" in productData &&
         productData.campaign_context?.vendor_name && (
-          <span className="px-1 lg:px-2.5 text-[8px] md:text-[10px] text-blue-500 font-medium">
+          <span className="px-1 lg:px-2.5 text-[10px] md:text-[11px] text-main font-medium">
             🛍 {productData.campaign_context.vendor_name}
           </span>
         )} */}

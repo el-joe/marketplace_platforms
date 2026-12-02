@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Api\TravelAgencyPortal;
 
-use App\Support\Money;
 use App\Enums\TravelBookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\TravelBooking;
 use App\Models\TravelPackage;
+use App\Support\ApiLocale;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -55,11 +56,12 @@ class ReportController extends Controller
             ->get()
             ->map(function ($row) use ($rate) {
                 $commission = round($row->total * $rate, 2);
+
                 return [
-                    'currency'   => $row->currency,
-                    'revenue'    => Money::number($row->total),
+                    'currency' => $row->currency,
+                    'revenue' => Money::number($row->total),
                     'commission' => $commission,
-                    'net'        => Money::number($row->total - $commission),
+                    'net' => Money::number($row->total - $commission),
                 ];
             });
 
@@ -79,22 +81,23 @@ class ReportController extends Controller
             ->get()
             ->map(function ($row) use ($rate) {
                 $commission = round($row->revenue * $rate, 2);
+
                 return [
-                    'month'          => $row->month,
+                    'month' => $row->month,
                     'bookings_count' => (int) $row->bookings_count,
-                    'revenue'        => Money::number($row->revenue),
-                    'commission'     => $commission,
-                    'net'            => Money::number($row->revenue - $commission),
-                    'currency'       => $row->currency,
+                    'revenue' => Money::number($row->revenue),
+                    'commission' => $commission,
+                    'net' => Money::number($row->revenue - $commission),
+                    'currency' => $row->currency,
                 ];
             });
 
         return response()->json([
-            'date_from'          => $from->toDateString(),
-            'date_to'            => $to->toDateString(),
-            'revenue_by_currency'=> $revenueByCurrency,
-            'daily_revenue'      => $dailyRevenue,
-            'monthly_breakdown'  => $monthlyBreakdown,
+            'date_from' => $from->toDateString(),
+            'date_to' => $to->toDateString(),
+            'revenue_by_currency' => $revenueByCurrency,
+            'daily_revenue' => $dailyRevenue,
+            'monthly_breakdown' => $monthlyBreakdown,
         ]);
     }
 
@@ -110,11 +113,11 @@ class ReportController extends Controller
             ->whereBetween('travel_bookings.created_at', [$from, $to]);
 
         $summary = [
-            'total'     => (clone $base)->count(),
+            'total' => (clone $base)->count(),
             'confirmed' => (clone $base)->where('travel_bookings.status', TravelBookingStatus::Confirmed)->count(),
             'completed' => (clone $base)->where('travel_bookings.status', TravelBookingStatus::Completed)->count(),
             'cancelled' => (clone $base)->where('travel_bookings.status', TravelBookingStatus::Cancelled)->count(),
-            'pending'   => (clone $base)->where('travel_bookings.status', TravelBookingStatus::PendingDocuments)->count(),
+            'pending' => (clone $base)->where('travel_bookings.status', TravelBookingStatus::PendingDocuments)->count(),
         ];
 
         $byStatus = (clone $base)
@@ -134,18 +137,20 @@ class ReportController extends Controller
             ->orderByDesc('bookings_count')
             ->limit(10)->get()
             ->map(fn ($r) => [
-                'package_id'     => $r->package_id,
-                'title'          => $r->title_ar ?: $r->title_en,
+                'package_id' => $r->package_id,
+                'title' => ApiLocale::pick($r->title_en, $r->title_ar, 'ar'),
+                'title_en' => $r->title_en,
+                'title_ar' => $r->title_ar,
                 'bookings_count' => (int) $r->bookings_count,
             ]);
 
         return response()->json([
-            'date_from'      => $from->toDateString(),
-            'date_to'        => $to->toDateString(),
-            'summary'        => $summary,
-            'by_status'      => $byStatus,
+            'date_from' => $from->toDateString(),
+            'date_to' => $to->toDateString(),
+            'summary' => $summary,
+            'by_status' => $byStatus,
             'daily_bookings' => $dailyBookings,
-            'by_package'     => $byPackage,
+            'by_package' => $byPackage,
         ]);
     }
 
@@ -159,20 +164,22 @@ class ReportController extends Controller
             ->withCount(['bookings as total_bookings',
                 'bookings as completed_bookings' => fn ($q) => $q->where('status', TravelBookingStatus::Completed),
             ])
-            ->with(['destinationCountry:id,name_en', 'destinationCity:id,name_en'])
+            ->with(['destinationCountry:id,name_en,name_ar', 'destinationCity:id,name_en,name_ar'])
             ->latest()->paginate(20);
 
         return response()->json([
             'date_from' => $from->toDateString(),
-            'date_to'   => $to->toDateString(),
-            'packages'  => $packages->map(fn ($p) => [
-                'id'                 => $p->id,
-                'title'              => $p->title_ar ?: $p->title_en,
-                'status'             => $p->status,
-                'price'              => Money::number($p->price),
-                'currency'           => $p->currency,
-                'destination'        => trim(($p->destinationCity?->name_en ?? '') . ' ' . ($p->destinationCountry?->name_en ?? '')),
-                'total_bookings'     => $p->total_bookings,
+            'date_to' => $to->toDateString(),
+            'packages' => $packages->map(fn ($p) => [
+                'id' => $p->id,
+                'title' => ApiLocale::pick($p->title_en, $p->title_ar, 'ar'),
+                'title_en' => $p->title_en,
+                'title_ar' => $p->title_ar,
+                'status' => $p->status,
+                'price' => Money::number($p->price),
+                'currency' => $p->currency,
+                'destination' => trim((ApiLocale::pick($p->destinationCity?->name_en, $p->destinationCity?->name_ar) ?? '').' '.(ApiLocale::pick($p->destinationCountry?->name_en, $p->destinationCountry?->name_ar) ?? '')),
+                'total_bookings' => $p->total_bookings,
                 'completed_bookings' => $p->completed_bookings,
             ]),
             'meta' => ['current_page' => $packages->currentPage(), 'last_page' => $packages->lastPage(), 'total' => $packages->total()],

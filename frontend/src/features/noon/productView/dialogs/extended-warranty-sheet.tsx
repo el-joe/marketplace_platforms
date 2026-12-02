@@ -193,7 +193,7 @@ export default function ExtendedWarrantySheet({
               <Link
                 href="/terms"
                 target="_blank"
-                className="text-blue-600 font-medium underline hover:text-blue-700"
+                className="text-brand-600 font-medium underline hover:text-brand-700"
               >
                 {t("termsAndConditions")}
               </Link>
@@ -216,7 +216,7 @@ export default function ExtendedWarrantySheet({
             className={
               isSelected
                 ? "px-10 py-2.5 text-base font-bold bg-blue-3 text-white border-blue-3 hover:bg-blue-3/90 uppercase rounded-xl min-w-36"
-                : "px-10 py-2.5 text-base font-bold border-blue text-blue hover:bg-blue-50 bg-transparent uppercase rounded-xl min-w-36"
+                : "px-10 py-2.5 text-base font-bold border-blue text-blue hover:bg-brand-50 bg-transparent uppercase rounded-xl min-w-36"
             }
           >
             {isSelected ? t("selected") : t("select")}

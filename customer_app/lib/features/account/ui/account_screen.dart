@@ -189,6 +189,7 @@ class _SignedInHeader extends ConsumerWidget {
                   child: CircleAvatar(
                     radius: 28,
                     backgroundColor: c.brandAccent,
+                    foregroundImage: profile?.avatarUrl == null ? null : NetworkImage(profile!.avatarUrl!),
                     child: Text(name.isNotEmpty ? name.characters.first.toUpperCase() : '?', style: NawyText.titleLg.copyWith(color: c.textOnAccent)),
                   ),
                 ),
@@ -243,7 +244,7 @@ class _SignedInHeader extends ConsumerWidget {
               borderRadius: BorderRadius.circular(NawyRadius.lg),
               child: InkWell(
                 borderRadius: BorderRadius.circular(NawyRadius.lg),
-                onTap: () => context.go(Routes.profile),
+                onTap: () => context.go(Routes.nawyCard),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: NawySpace.s12, vertical: NawySpace.s8),
                   child: Row(
@@ -322,6 +323,7 @@ class _SignedInBody extends ConsumerWidget {
               value: wallet == null ? null : moneyStr(context, wallet.balance, wallet.currency),
               onTap: () => context.go(Routes.wallet),
             ),
+            ListRow(id: 'account.nawycard', icon: LucideIcons.idCard, title: l10n.ncTitle, onTap: () => context.go(Routes.nawyCard)),
             ListRow(id: 'account.giftcards', icon: LucideIcons.gift, title: l10n.acctGiftCards, onTap: () => context.go(Routes.giftCards)),
             ListRow(id: 'account.warranties', icon: LucideIcons.shieldCheck, title: l10n.acctWarranties, onTap: () => context.go(Routes.warranties)),
             ListRow(id: 'account.disputes', icon: LucideIcons.info, title: l10n.acctDisputes, divider: false, onTap: () => context.go(Routes.disputes)),

@@ -9,9 +9,19 @@ import 'cart_models.dart';
 
 /// A recommendation rail (`/cart/recommendations` sections, else bestsellers).
 class RecoSection {
-  const RecoSection({required this.title, required this.products});
+  const RecoSection({required this.title, required this.products, this.type, this.subtitle = Translated.empty, this.badges = const {}});
   final Translated title;
   final List<ProductSummary> products;
+
+  /// `section_type`: nawy_options | best_sellers | ...
+  final String? type;
+  final Translated subtitle;
+
+  /// listing id → `upsell_badge` (Nawy Options).
+  final Map<String, Translated> badges;
+
+  /// M1-01 "Complete your order with Nawy Options" (admin-picked listings).
+  bool get isNawyOptions => type == 'nawy_options';
 }
 
 /// Cart reads and writes (API_CONTRACT §6.1). Guests are identified by the
@@ -40,13 +50,26 @@ class CartRepository {
 
   Future<void> useWallet(bool use) => _api.post('/cart/wallet', body: {'use_wallet': use}, parse: (_) {});
 
+  /// M1-01 report: a Nawy Options listing shown in the cart strip was added to
+  /// the cart (`POST /cart/upsell-events`). Failures are ignored.
+  Future<void> recordUpsellAdd(String adminListingId, {String? sessionId}) => _api
+      .post<void>('/cart/upsell-events', body: {'admin_listing_id': adminListingId, 'session_id': ?sessionId}, parse: (_) {})
+      .catchError((Object _) {});
+
   Future<List<RecoSection>> recommendations() async {
     final sections = await _api.get('/cart/recommendations', parse: (d) {
       return [
         for (final s in asMapList(asMap(d)?['sections']))
           RecoSection(
             title: Translated.firstOf(s, ['title', 'name']),
-            products: asMapList(s['products'] ?? s['items']).map(ProductSummary.fromJson).toList(),
+            products: asMapList(s['listings'] ?? s['products'] ?? s['items']).map(ProductSummary.fromJson).toList(),
+            type: asString(s['section_type']),
+            subtitle: Translated.field(s, 'subtitle'),
+            badges: {
+              for (final l in asMapList(s['listings']))
+                if (asString(l['listing_id']) != null && Translated.parse(l['upsell_badge']).isNotEmpty)
+                  asString(l['listing_id'])!: Translated.parse(l['upsell_badge']),
+            },
           ),
       ].where((s) => s.products.isNotEmpty).toList();
     });

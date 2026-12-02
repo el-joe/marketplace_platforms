@@ -22,7 +22,7 @@
 
             <a href="{{ route('partner.listings.index') }}" @class([
                 'flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
-                'border-yellow-400 text-yellow-600' => !request('status'),
+                'border-primary-600 text-primary-700' => !request('status'),
                 'border-transparent text-gray-500 hover:text-gray-700' => request('status')
             ])>
                 {{ __('common.all') }}
@@ -44,7 +44,7 @@
             @foreach($tabMap as $key => $tab)
                 <a href="{{ route('partner.listings.index', ['status' => $key]) }}" @class([
                     'flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
-                    'border-yellow-400 ' . $tab['color'] => request('status') === $key,
+                    'border-primary-600 ' . $tab['color'] => request('status') === $key,
                     'border-transparent text-gray-500 hover:text-gray-700' => request('status') !== $key
                 ])>
                     {{ $tab['label'] }}
@@ -76,7 +76,7 @@
             <div class="relative">
                 <input type="text" id="listing-search" placeholder="{{ __('partner.listings.search_placeholder') }}"
                     value="{{ request('search') }}"
-                    class="w-64 border border-gray-200 rounded-xl pr-9 pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                    class="w-64 border border-gray-200 rounded-xl pr-9 pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                 <svg class="w-4 h-4 text-gray-400 absolute top-2.5 right-2.5 pointer-events-none" fill="none"
                     stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -102,7 +102,7 @@
                 </a>
             @endif
             <a href="{{ route('partner.listings.create') }}"
-                class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
+                class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
@@ -119,10 +119,10 @@
                     <th class="px-4 py-3 w-10 font-medium">
                         <input type="checkbox" id="select-all-listings" class="rounded border-gray-300">
                     </th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('partner.listings.product') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('partner.listings.variant_sku') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('common.status') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('common.price') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.listings.product') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.listings.variant_sku') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.price') }}</th>
                     <th class="px-4 py-3 font-semibold tracking-wide text-center">{{ __('partner.listings.available') }}</th>
                     <th class="px-4 py-3 font-semibold tracking-wide text-center">{{ __('partner.listings.sold') }}</th>
                     <th class="px-4 py-3 font-semibold tracking-wide text-center">{{ __('partner.listings.rating') }}</th>
@@ -153,13 +153,18 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.new_price') }}</label>
                     <input type="number" id="price-input" name="price" step="0.01" min="1"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                         placeholder="0">
                 </div>
+                {{-- M2-07: acceptance to pay delivery when the new price is below the FBN minimum (vendor-pays policy) --}}
+                <label class="flex items-start gap-2 text-xs text-gray-600">
+                    <input type="checkbox" id="price-fbn-accept-index" value="1" class="mt-0.5 rounded border-gray-300">
+                    <span>{{ __('partner.fbn_min_price.accept_label') }}</span>
+                </label>
                 <div id="price-error" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-3"></div>
                 <div class="flex gap-2">
                     <button type="submit"
-                        class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('common.save') }}</button>
+                        class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('common.save') }}</button>
                     <button type="button" id="price-cancel-btn"
                         class="flex-1 border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition-colors">{{ __('common.cancel') }}</button>
                 </div>

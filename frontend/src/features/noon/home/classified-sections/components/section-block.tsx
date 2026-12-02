@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CategoryImage from "@/src/components/shared/category-image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import getLocale from "@/src/helpers/getLocale";
@@ -20,12 +20,11 @@ export default async function SectionBlock({ section }: Props) {
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {section.image_url && (
-            <Image
+            <CategoryImage
               src={section.image_url}
-              alt=""
-              width={40}
-              height={40}
-              className="size-10 shrink-0 rounded-lg object-cover"
+              name={section.name[locale]}
+              sizes="40px"
+              className="size-10 bg-white"
             />
           )}
           <div className="min-w-0">

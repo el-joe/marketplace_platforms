@@ -1,0 +1,756 @@
+{
+  "@@locale": "en",
+  "appTitle": "Partner Portal",
+  "retry": "Retry",
+  "required": "Required",
+  "cancel": "Cancel",
+  "close": "Close",
+  "seeAll": "See all",
+  "nothingHere": "Nothing here yet.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorTimeout": "Connection timed out.",
+  "errorNetwork": "No internet connection.",
+  "justNow": "Just now",
+  "minutesAgo": "{n}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "hoursAgo": "{n}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "daysAgo": "{n}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "navHome": "Home",
+  "navOrders": "Orders",
+  "navInventory": "Inventory",
+  "navFinance": "Finance",
+  "navProfile": "Profile",
+  "loginSubtitle": "Sign in to monitor your store",
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign in",
+  "loginFailed": "Login failed. Please try again.",
+  "dashboard": "Dashboard",
+  "dashboardLoadFailed": "Failed to load dashboard.",
+  "revenueLast7Days": "Revenue — last 7 days",
+  "recentOrders": "Recent orders",
+  "noRecentOrders": "No recent orders.",
+  "todaysRevenue": "Today's revenue",
+  "pendingOrders": "Pending orders",
+  "activeListings": "Active listings",
+  "lowStock": "Low stock",
+  "openReturns": "Open returns",
+  "pendingPayout": "Pending payout",
+  "listings": "Listings",
+  "returns": "Returns",
+  "warranty": "Warranty",
+  "classifieds": "Classifieds",
+  "performance": "Performance",
+  "warehouses": "Warehouses",
+  "noRevenueData": "No revenue data yet.",
+  "performance30Days": "Performance (30 days)",
+  "onTimeShipRate": "On-time ship rate",
+  "cancellationRate": "Cancellation rate",
+  "averageRating": "Average rating",
+  "slaBreaches": "SLA breaches",
+  "statusPlaced": "Placed",
+  "statusConfirmed": "Confirmed",
+  "statusProcessing": "Processing",
+  "statusShipped": "Shipped",
+  "statusDelivered": "Delivered",
+  "statusCompleted": "Completed",
+  "statusApproved": "Approved",
+  "statusReceived": "Received",
+  "statusResolved": "Resolved",
+  "statusActive": "Active",
+  "statusInStock": "In stock",
+  "statusPaid": "Paid",
+  "statusCancelled": "Cancelled",
+  "statusRejected": "Rejected",
+  "statusFailed": "Failed",
+  "statusDeclined": "Declined",
+  "statusExpired": "Expired",
+  "statusReturned": "Returned",
+  "statusRefunded": "Refunded",
+  "statusReturnRequested": "Return requested",
+  "statusPending": "Pending",
+  "statusRequested": "Requested",
+  "statusAwaitingPickup": "Awaiting pickup",
+  "statusInTransit": "In transit",
+  "statusSubmitted": "Submitted",
+  "statusUnderReview": "Under review",
+  "statusProcessingPayout": "Processing payout",
+  "statusDraft": "Draft",
+  "statusInactive": "Inactive",
+  "statusPaused": "Paused",
+  "statusOutOfStock": "Out of stock",
+  "statusScheduled": "Scheduled",
+  "statusOpen": "Open",
+  "statusClosed": "Closed",
+  "statusSold": "Sold",
+  "statusArchived": "Archived",
+  "statusOnHold": "On hold",
+  "statusReadyToShip": "Ready to ship",
+  "statusPickedUp": "Picked up",
+  "statusOutForDelivery": "Out for delivery",
+  "statusVerified": "Verified",
+  "statusUnverified": "Unverified",
+  "statusPendingReview": "Pending review",
+  "statusPartiallyShipped": "Partially shipped",
+  "statusDeleted": "Deleted",
+  "statusLowStock": "Low stock",
+  "statusSent": "Sent",
+  "statusInspected": "Inspected",
+  "statusReplaced": "Replaced",
+  "statusRepaired": "Repaired",
+  "statusCredit": "Credit",
+  "statusPacked": "Packed",
+  "statusDebit": "Debit",
+  "profileLoadFailed": "Failed to load profile.",
+  "business": "Business",
+  "businessName": "Business name",
+  "businessType": "Business type",
+  "registrationNumber": "Registration #",
+  "taxId": "Tax ID",
+  "status": "Status",
+  "partnerSince": "Partner since",
+  "yearsCount": "{n} years",
+  "@yearsCount": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "monthsCount": "{n} months",
+  "@monthsCount": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "documents": "Documents",
+  "logout": "Logout",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "storeQrCode": "Store QR Code",
+  "storeQrHint": "Share your store QR code with customers.",
+  "copyStoreLink": "Copy store link",
+  "linkCopied": "Link copied",
+  "documentsLoadFailed": "Failed to load documents.",
+  "noDocuments": "No documents on file.",
+  "expiresOn": "Expires: {date}",
+  "@expiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "financeSummaryLoadFailed": "Failed to load finance summary.",
+  "payoutOnHold": "Payout on hold",
+  "nextPayout": "Next payout: {date} ({schedule})",
+  "@nextPayout": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "schedule": {
+        "type": "Object"
+      }
+    }
+  },
+  "lastPayout": "Last payout: {date}",
+  "@lastPayout": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "totalGmv": "Total GMV",
+  "commissionPaid": "Commission paid",
+  "details": "Details",
+  "payouts": "Payouts",
+  "transactions": "Transactions",
+  "ledger": "Ledger",
+  "commissionRates": "Commission rates",
+  "salesReport": "Sales report",
+  "bankAccounts": "Bank accounts",
+  "payoutsLoadFailed": "Failed to load payouts.",
+  "noPayouts": "No payouts yet.",
+  "payout": "Payout",
+  "payoutLoadFailed": "Failed to load payout.",
+  "referenceValue": "Ref: {ref}",
+  "@referenceValue": {
+    "placeholders": {
+      "ref": {
+        "type": "Object"
+      }
+    }
+  },
+  "failedReason": "Failed: {reason}",
+  "@failedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      }
+    }
+  },
+  "deductions": "Deductions",
+  "commission": "Commission",
+  "refunds": "Refunds",
+  "chargebacks": "Chargebacks",
+  "storageFees": "Storage fees",
+  "adFees": "Ad fees",
+  "otherAdjustments": "Other adjustments",
+  "grossSales": "Gross sales",
+  "netAmount": "Net amount",
+  "bankAccount": "Bank account",
+  "subOrders": "Sub-orders",
+  "subOrderNumber": "Sub-order #{id}",
+  "@subOrderNumber": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "transactionsLoadFailed": "Failed to load transactions.",
+  "noTransactions": "No transactions yet.",
+  "ledgerLoadFailed": "Failed to load ledger.",
+  "noLedgerEntries": "No ledger entries.",
+  "commissionRatesLoadFailed": "Failed to load commission rates.",
+  "noCommissionRules": "No commission rules configured.",
+  "allCategories": "All Categories",
+  "scopeValue": "Scope: {scope}",
+  "@scopeValue": {
+    "placeholders": {
+      "scope": {
+        "type": "Object"
+      }
+    }
+  },
+  "salesReportLoadFailed": "Failed to load sales report.",
+  "shippingChargedToCustomers": "Shipping charged to customers",
+  "platformSubsidy": "Platform subsidy",
+  "yourShippingContribution": "Your shipping contribution",
+  "shipments": "Shipments",
+  "noShipmentsInPeriod": "No shipments in this period.",
+  "yourContribution": "Your contribution: {amount}",
+  "@yourContribution": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "bankAccountsLoadFailed": "Failed to load bank accounts.",
+  "noBankAccounts": "No bank accounts on file.",
+  "statusValue": "Status: {status}",
+  "@statusValue": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "searchSubOrder": "Search sub-order #",
+  "allStatuses": "All statuses",
+  "issuesOnly": "Issues only",
+  "ordersLoadFailed": "Failed to load orders.",
+  "noOrdersFound": "No orders found.",
+  "itemsCity": "{count} item(s) · {city}",
+  "@itemsCity": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "city": {
+        "type": "Object"
+      }
+    }
+  },
+  "slaBreached": "SLA breached",
+  "orderLoadFailed": "Failed to load order.",
+  "orderNumber": "Order #{number}",
+  "@orderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "placedAt": "Placed: {date}",
+  "@placedAt": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "trackingValue": "Tracking: {number} ({carrier})",
+  "@trackingValue": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      },
+      "carrier": {
+        "type": "Object"
+      }
+    }
+  },
+  "customer": "Customer",
+  "itemsCount": "Items ({count})",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "item": "Item",
+  "qtySku": "Qty {qty} · SKU {sku}",
+  "@qtySku": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "sku": {
+        "type": "Object"
+      }
+    }
+  },
+  "financials": "Financials",
+  "subtotal": "Subtotal",
+  "shipping": "Shipping",
+  "tax": "Tax",
+  "platformCommission": "Platform commission",
+  "gatewayFee": "Gateway fee",
+  "yourPayout": "Your payout",
+  "tracking": "Tracking",
+  "returnsLoadFailed": "Failed to load returns.",
+  "noReturnRequests": "No return requests.",
+  "returnLoadFailed": "Failed to load return.",
+  "orderLabel": "Order {number}",
+  "@orderLabel": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "reasonValue": "Reason: {reason}",
+  "@reasonValue": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      }
+    }
+  },
+  "typeValue": "Type: {type}",
+  "@typeValue": {
+    "placeholders": {
+      "type": {
+        "type": "Object"
+      }
+    }
+  },
+  "items": "Items",
+  "conditionRestock": "Condition: {condition} · Restock: {restock}",
+  "@conditionRestock": {
+    "placeholders": {
+      "condition": {
+        "type": "Object"
+      },
+      "restock": {
+        "type": "Object"
+      }
+    }
+  },
+  "conversation": "Conversation",
+  "message": "Message",
+  "warrantyClaims": "Warranty Claims",
+  "warrantyClaimsLoadFailed": "Failed to load warranty claims.",
+  "noWarrantyClaims": "No warranty claims.",
+  "warrantyClaim": "Warranty Claim",
+  "claimLoadFailed": "Failed to load claim.",
+  "customerValue": "Customer: {name}",
+  "@customerValue": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "issueValue": "Issue: {issue}",
+  "@issueValue": {
+    "placeholders": {
+      "issue": {
+        "type": "Object"
+      }
+    }
+  },
+  "resolutionValue": "Resolution: {notes}",
+  "@resolutionValue": {
+    "placeholders": {
+      "notes": {
+        "type": "Object"
+      }
+    }
+  },
+  "searchListings": "Search listings",
+  "listingsLoadFailed": "Failed to load listings.",
+  "noListingsFound": "No listings found.",
+  "listing": "Listing",
+  "soldCount": "{count} sold",
+  "@soldCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "listingLoadFailed": "Failed to load listing.",
+  "skuValue": "SKU: {sku}",
+  "@skuValue": {
+    "placeholders": {
+      "sku": {
+        "type": "Object"
+      }
+    }
+  },
+  "conditionValue": "Condition: {condition}",
+  "@conditionValue": {
+    "placeholders": {
+      "condition": {
+        "type": "Object"
+      }
+    }
+  },
+  "rejectionReason": "Rejection reason: {reason}",
+  "@rejectionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      }
+    }
+  },
+  "productQrCode": "Product QR Code",
+  "productQrHint": "Share this product with customers.",
+  "copyProductLink": "Copy product link",
+  "fulfillment": "Fulfillment",
+  "fulfillmentModel": "Model: {model}",
+  "@fulfillmentModel": {
+    "placeholders": {
+      "model": {
+        "type": "Object"
+      }
+    }
+  },
+  "vendorCoversDelivery": "Vendor covers delivery: {answer}",
+  "@vendorCoversDelivery": {
+    "placeholders": {
+      "answer": {
+        "type": "Object"
+      }
+    }
+  },
+  "yes": "Yes",
+  "no": "No",
+  "lowStockOnly": "Low stock only",
+  "transfers": "Transfers",
+  "inventoryLoadFailed": "Failed to load inventory.",
+  "noInventoryRecords": "No inventory records.",
+  "itemNumber": "Item #{id}",
+  "@itemNumber": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "binValue": "{warehouse} · Bin {bin}",
+  "@binValue": {
+    "placeholders": {
+      "warehouse": {
+        "type": "Object"
+      },
+      "bin": {
+        "type": "Object"
+      }
+    }
+  },
+  "availableCount": "{count} available",
+  "@availableCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "reservedCount": "{count} reserved",
+  "@reservedCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "stockMovements": "Stock Movements",
+  "movementsLoadFailed": "Failed to load movements.",
+  "noStockMovements": "No stock movements recorded.",
+  "inventoryTransfers": "Inventory Transfers",
+  "transfersLoadFailed": "Failed to load transfers.",
+  "noInventoryTransfers": "No inventory transfers.",
+  "transferLoadFailed": "Failed to load transfer.",
+  "carrierValue": "Carrier: {carrier}",
+  "@carrierValue": {
+    "placeholders": {
+      "carrier": {
+        "type": "Object"
+      }
+    }
+  },
+  "trackingNumberValue": "Tracking: {number}",
+  "@trackingNumberValue": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "expectedValue": "Expected: {date}",
+  "@expectedValue": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "listingNumber": "Listing #{id}",
+  "@listingNumber": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "warehousesLoadFailed": "Failed to load warehouses.",
+  "noWarehouses": "No warehouses assigned to your store.",
+  "myClassifieds": "My Classifieds",
+  "classifiedsLoadFailed": "Failed to load classifieds.",
+  "noClassifieds": "No classified listings.",
+  "viewsInquiries": "{views} views · {inquiries} inquiries",
+  "@viewsInquiries": {
+    "placeholders": {
+      "views": {
+        "type": "Object"
+      },
+      "inquiries": {
+        "type": "Object"
+      }
+    }
+  },
+  "classified": "Classified",
+  "inquiries": "Inquiries",
+  "classifiedLoadFailed": "Failed to load classified.",
+  "categoryValue": "Category: {name}",
+  "@categoryValue": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "purposeSeller": "Purpose: {purpose} · Seller: {seller}",
+  "@purposeSeller": {
+    "placeholders": {
+      "purpose": {
+        "type": "Object"
+      },
+      "seller": {
+        "type": "Object"
+      }
+    }
+  },
+  "viewsCount": "{count} views",
+  "@viewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "inquiriesCount": "{count} inquiries",
+  "@inquiriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "inquiriesLoadFailed": "Failed to load inquiries.",
+  "noInquiries": "No inquiries yet.",
+  "performanceLoadFailed": "Failed to load performance.",
+  "daysCount": "{count} days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "storeRating": "Store rating",
+  "totalReviews": "Total reviews",
+  "slaCompliance": "SLA compliance",
+  "returnRate": "Return rate",
+  "periodComparison": "Period comparison",
+  "ordersCount": "{count} orders",
+  "@ordersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "cancelRate": "Cancel {rate}%",
+  "@cancelRate": {
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "viewReviews": "View reviews",
+  "reviews": "Reviews",
+  "reviewsLoadFailed": "Failed to load reviews.",
+  "noReviews": "No reviews yet.",
+  "notifications": "Notifications",
+  "markAllRead": "Mark all read",
+  "notificationsLoadFailed": "Failed to load notifications.",
+  "noNotifications": "No notifications yet.",
+  "notification": "Notification",
+  "cpTitle": "Campaign proposals",
+  "cpShortTitle": "Campaigns",
+  "cpNewProposal": "Propose a campaign",
+  "cpEditProposal": "Edit proposal",
+  "cpIntro": "Propose your own campaign to Nawy: choose the products, prices and dates, the fee you offer and whether you need a banner. Nawy reviews it and replies here.",
+  "cpNone": "No proposals yet.",
+  "cpAll": "All",
+  "cpLoadFailed": "Failed to load proposals.",
+  "cpRetry": "Retry",
+  "cpStepType": "Type & dates",
+  "cpStepProducts": "Products & prices",
+  "cpStepFee": "Fee & banner",
+  "cpStepReview": "Review",
+  "cpNext": "Next",
+  "cpBack": "Back",
+  "cpSaveDraft": "Save draft",
+  "cpSubmit": "Submit to Nawy",
+  "cpResubmit": "Edit & resubmit",
+  "cpWithdraw": "Withdraw",
+  "cpWithdrawConfirm": "Withdraw this proposal? Nawy will stop reviewing it.",
+  "cpCancel": "Cancel",
+  "cpFieldTitle": "Campaign title",
+  "cpFieldType": "Campaign type",
+  "cpFieldStart": "Start date",
+  "cpFieldDays": "Duration (days)",
+  "cpDaysShort": "{n} days",
+  "@cpDaysShort": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "cpFieldProducts": "Products",
+  "cpFieldProduct": "Listing",
+  "cpFieldDiscountType": "Discount",
+  "cpFieldDiscountValue": "Value",
+  "cpFieldMaxQty": "Max units",
+  "cpAddProduct": "Add product",
+  "cpRemove": "Remove",
+  "cpNoListings": "You have no active listings in this country.",
+  "cpQuantityOfferIntro": "Listings with a quantity offer (buy more, save more) join with that offer automatically.",
+  "cpFieldFeeModel": "Fee you offer",
+  "cpFeeFixed": "Fixed amount",
+  "cpFeePercentOfSales": "% of campaign sales after discount",
+  "cpFeeBoth": "Both",
+  "cpFieldFeeFixed": "Fixed amount",
+  "cpFieldFeePercent": "% of sales",
+  "cpFieldNeedsBanner": "I need a banner for this campaign",
+  "cpFieldBannerPricing": "Banner pricing model",
+  "cpFieldBannerPeriod": "Banner period",
+  "cpFieldBannerSlot": "Placement",
+  "cpFieldBannerPlacement": "Placement notes",
+  "cpFieldNotes": "Notes for Nawy",
+  "cpRequired": "Required",
+  "cpPickStart": "Pick a start date in the future",
+  "cpCampaignTypePriceDiscount": "Price discount",
+  "cpCampaignTypeQuantityBundle": "Buy more, save more",
+  "cpCampaignTypeBoth": "Both",
+  "cpTypePriceDiscount": "Sellers submit a lower campaign price.",
+  "cpTypeQuantityBundle": "Listings with quantity offers join automatically.",
+  "cpTypeBoth": "Campaign price, then the quantity offer on top.",
+  "cpBannerPricingFixedDaily": "Fixed daily",
+  "cpBannerPricingFixedWeekly": "Fixed weekly",
+  "cpBannerPricingFixedMonthly": "Fixed monthly",
+  "cpBannerPricingCpm": "CPM (per 1,000 views)",
+  "cpBannerPricingCpc": "CPC (per click)",
+  "cpBannerPeriodWeekly": "Weekly",
+  "cpBannerPeriodMonthly": "Monthly",
+  "cpBannerPeriodCampaign": "Whole campaign",
+  "cpStatusDraft": "Draft",
+  "cpStatusSubmitted": "Submitted",
+  "cpStatusUnderReview": "Under review",
+  "cpStatusChangesRequested": "Changes requested",
+  "cpStatusAccepted": "Accepted",
+  "cpStatusRejected": "Rejected",
+  "cpStatusWithdrawn": "Withdrawn",
+  "cpMessages": "Conversation",
+  "cpReply": "Reply",
+  "cpSend": "Send",
+  "cpNawy": "Nawy",
+  "cpYou": "You",
+  "cpNoMessages": "No messages yet.",
+  "cpAdminReply": "Nawy reply",
+  "cpCampaignCreated": "Campaign created from this proposal",
+  "cpFees": "Fees",
+  "cpFeeKindFixed": "Fixed fee",
+  "cpFeeKindPercent": "% of sales",
+  "cpFeeStatusPending": "Pending (next statement)",
+  "cpFeeStatusPaid": "Paid",
+  "cpFeeStatusVoided": "Voided",
+  "cpCreatedAt": "Created",
+  "cpItemsCount": "{n} products",
+  "@cpItemsCount": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "cpSaved": "Proposal saved.",
+  "cpSubmitted": "Proposal sent to Nawy.",
+  "cpWithdrawn": "Proposal withdrawn.",
+  "cpMessageSent": "Message sent.",
+  "cpGenericError": "Something went wrong. Please try again."
+}

@@ -5,11 +5,14 @@ import '../../../core/utils/translated.dart';
 
 /// `/{site}/home` → `data` (API_CONTRACT §2).
 class HomeData {
-  const HomeData({this.pageBuilder, this.currency});
+  const HomeData({this.pageBuilder, this.currency, this.placements = HomePlacements.empty});
 
   /// Null when the site has no page (egy today) → fallback home.
   final PageBuilder? pageBuilder;
   final String? currency;
+
+  /// Admin "Homepage …" placement banners (`placement_banners`).
+  final HomePlacements placements;
 
   factory HomeData.fromJson(Object? data) {
     final j = asMap(data) ?? const {};
@@ -17,6 +20,106 @@ class HomeData {
     return HomeData(
       pageBuilder: pb == null ? null : PageBuilder.fromJson(pb),
       currency: asString(asMap(j['meta'])?['currency']),
+      placements: HomePlacements.fromJson(asMap(j['placement_banners'])),
+    );
+  }
+}
+
+/// `placement_banners.{hero, secondary_left, secondary_right, midpage}`; each
+/// slot is null when nothing is live (web `home-placement-banners.tsx`).
+class HomePlacements {
+  const HomePlacements({this.hero, this.secondaryLeft, this.secondaryRight, this.midpage});
+
+  static const empty = HomePlacements();
+
+  final PlacementBanner? hero;
+  final PlacementBanner? secondaryLeft;
+  final PlacementBanner? secondaryRight;
+  final PlacementBanner? midpage;
+
+  factory HomePlacements.fromJson(Map<String, dynamic>? j) {
+    if (j == null) return empty;
+    return HomePlacements(
+      hero: PlacementBanner.parse(j['hero']),
+      secondaryLeft: PlacementBanner.parse(j['secondary_left']),
+      secondaryRight: PlacementBanner.parse(j['secondary_right']),
+      midpage: PlacementBanner.parse(j['midpage']),
+    );
+  }
+}
+
+/// One placement banner (`PlacementAdService` payload). Device targeting is
+/// applied by the API (null image = hidden on that device); the app is a
+/// phone client, so only the **mobile** image counts — a desktop-only banner
+/// is hidden, like the web below `md`. A different mobile winner arrives as
+/// `mobile_variant`.
+class PlacementBanner {
+  const PlacementBanner({
+    this.id,
+    required this.mobileImage,
+    this.title = Translated.empty,
+    this.subtitle = Translated.empty,
+    this.ctaLabel = Translated.empty,
+    this.ctaUrl,
+    this.linkType,
+    this.linkReferenceId,
+    this.isExternal = false,
+    this.isPaid = false,
+    this.adId,
+    this.adSig,
+    this.advertiserLabel = Translated.empty,
+  });
+
+  final String? id;
+
+  /// Mobile creative per language (`mobile_image_url` / `_ar`, each side
+  /// falling back to the other).
+  final Translated mobileImage;
+  final Translated title;
+  final Translated subtitle;
+  final Translated ctaLabel;
+  final String? ctaUrl;
+  final String? linkType;
+  final String? linkReferenceId;
+  final bool isExternal;
+  final bool isPaid;
+
+  /// Paid ad meta (`ad: {id, sig, advertiser_label}`) for `/ads/*` tracking.
+  final String? adId;
+  final String? adSig;
+  final Translated advertiserLabel;
+
+  bool get hasLink => (ctaUrl != null && ctaUrl!.isNotEmpty) || (linkReferenceId != null && linkReferenceId!.isNotEmpty);
+
+  /// The banner shown on a phone: this one when it has a mobile image, else
+  /// its `mobile_variant`; null when nothing targets mobile.
+  static PlacementBanner? parse(Object? raw) {
+    final j = asMap(raw);
+    if (j == null) return null;
+    final own = _one(j);
+    if (own != null) return own;
+    final variant = asMap(j['mobile_variant']);
+    return variant == null ? null : _one(variant);
+  }
+
+  static PlacementBanner? _one(Map<String, dynamic> j) {
+    final image = Translated(ar: asString(j['mobile_image_url_ar']), en: asString(j['mobile_image_url']));
+    if (image.isEmpty) return null;
+    final ad = asMap(j['ad']);
+    return PlacementBanner(
+      id: asString(j['id']),
+      mobileImage: image,
+      title: BrandGuard.clean(Translated.field(j, 'title')),
+      subtitle: BrandGuard.clean(Translated.field(j, 'subtitle')),
+      ctaLabel: BrandGuard.clean(Translated.field(j, 'cta_label')),
+      ctaUrl: asString(j['cta_url']),
+      linkType: asString(j['link_type']),
+      linkReferenceId: asString(j['link_reference_id']),
+      isExternal: j['is_external'] == true,
+      isPaid: j['is_paid'] == true || ad != null,
+      adId: asString(ad?['id']),
+      adSig: asString(ad?['sig']),
+      advertiserLabel: Translated.parse(ad?['advertiser_label']),
     );
   }
 }

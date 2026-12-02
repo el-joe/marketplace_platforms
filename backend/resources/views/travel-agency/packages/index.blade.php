@@ -7,7 +7,7 @@
         <div class="flex items-center justify-between">
             <h1 class="text-2xl font-black text-gray-900">{{ __('travel.packages.title') }}</h1>
             <a href="{{ route('travel-agency.packages.create') }}"
-                class="px-5 py-2.5 bg-blue-500 text-white rounded-xl font-bold hover:bg-blue-400 transition-colors">
+                class="px-5 py-2.5 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-colors">
                 + {{ __('travel.packages.create_package') }}
             </a>
         </div>
@@ -39,9 +39,9 @@
                 {{ __('travel.bookings.filter') }}
             </button>
             <div class="ms-auto flex gap-2 text-xs">
-                <a href="{{ route('travel-agency.packages.export', request()->query()) }}" class="text-blue-600 hover:underline">{{ __('travel.reports.export_csv') }}</a>
-                <a href="{{ route('travel-agency.packages.export', array_merge(request()->query(), ['format' => 'excel'])) }}" class="text-blue-600 hover:underline">{{ __('common.export_excel') }}</a>
-                <a href="{{ route('travel-agency.packages.export', array_merge(request()->query(), ['format' => 'word'])) }}" class="text-blue-600 hover:underline">{{ __('common.export_word') }}</a>
+                <a href="{{ route('travel-agency.packages.export', request()->query()) }}" class="text-primary-700 hover:underline">{{ __('travel.reports.export_csv') }}</a>
+                <a href="{{ route('travel-agency.packages.export', array_merge(request()->query(), ['format' => 'excel'])) }}" class="text-primary-700 hover:underline">{{ __('common.export_excel') }}</a>
+                <a href="{{ route('travel-agency.packages.export', array_merge(request()->query(), ['format' => 'word'])) }}" class="text-primary-700 hover:underline">{{ __('common.export_word') }}</a>
             </div>
         </form>
 
@@ -94,7 +94,7 @@
                             <td class="px-4 py-3">
                                 <div class="flex gap-2 items-center flex-wrap">
                                     <a href="{{ route('travel-agency.packages.show', $pkg) }}"
-                                        class="text-blue-600 text-xs hover:underline">{{ __('travel.packages.view') }}</a>
+                                        class="text-primary-700 text-xs hover:underline">{{ __('travel.packages.view') }}</a>
 
                                     @if($pkg->status === \App\Enums\TravelPackageStatus::Draft)
                                         <a href="{{ route('travel-agency.packages.edit', $pkg) }}"
@@ -131,7 +131,7 @@
                         <tr>
                             <td colspan="7" class="px-4 py-10 text-center text-gray-400 text-sm">
                                 {{ __('travel.packages.no_packages') }}
-                                <a href="{{ route('travel-agency.packages.create') }}" class="text-blue-600 hover:underline">{{ __('travel.packages.add_first_package') }}</a>
+                                <a href="{{ route('travel-agency.packages.create') }}" class="text-primary-700 hover:underline">{{ __('travel.packages.add_first_package') }}</a>
                             </td>
                         </tr>
                     @endforelse

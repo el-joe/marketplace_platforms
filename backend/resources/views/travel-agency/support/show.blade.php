@@ -57,7 +57,7 @@ $isClosed = in_array($ticket->status->value, ['resolved', 'closed'], true);
             @foreach($message->attachments as $attachment)
                 @foreach($attachment->files as $file)
                 <a href="{{ $file->full_path }}" target="_blank"
-                   class="inline-flex items-center gap-1 mt-2 text-xs text-blue-600 hover:underline">
+                   class="inline-flex items-center gap-1 mt-2 text-xs text-primary-700 hover:underline">
                     📎 {{ __('travel.support.attachment') }}
                 </a>
                 @endforeach
@@ -77,12 +77,12 @@ $isClosed = in_array($ticket->status->value, ['resolved', 'closed'], true);
         <label class="block text-sm font-semibold text-gray-700">{{ __('travel.support.reply') }}</label>
         <textarea name="message" rows="4" required maxlength="10000"
                   placeholder="{{ __('travel.support.reply_placeholder') }}"
-                  class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none"></textarea>
+                  class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none"></textarea>
         <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png"
                class="text-sm text-gray-600 file:me-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
         <div class="flex justify-end">
             <button type="submit"
-                    class="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors">
+                    class="px-5 py-2.5 rounded-lg bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700 transition-colors">
                 {{ __('travel.support.send_reply') }}
             </button>
         </div>

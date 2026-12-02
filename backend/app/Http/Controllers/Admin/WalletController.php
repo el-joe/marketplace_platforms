@@ -146,6 +146,7 @@ class WalletController extends Controller
             'excel' => $this->exportExcel('wallets', $headers, $rows),
             'csv' => $this->exportCsv('wallets', $headers, $rows),
             'word' => $this->exportWord('wallets', 'Wallets', $rows),
+            'pdf' => $this->exportPdf('wallets', 'Wallets', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }

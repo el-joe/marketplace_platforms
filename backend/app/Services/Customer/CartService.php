@@ -11,16 +11,21 @@ use App\Models\AdminListing;
 use App\Models\Cart;
 use App\Models\CartInventoryLock;
 use App\Models\CartItem;
+use App\Models\CartUpsellItem;
 use App\Models\Country;
 use App\Models\CountryShippingSetting;
 use App\Models\Coupon;
 use App\Models\Customer;
+use App\Models\FlashSale;
+use App\Models\ListingQuantityOffer;
 use App\Models\MarketerListing;
 use App\Models\Product;
 use App\Models\ShippingMethod;
 use App\Models\VendorListing;
 use App\Services\AppContextService;
 use App\Services\Media\ListingImageResolver;
+use App\Services\Promotions\CampaignLineResolver;
+use App\Services\Promotions\ListingRef;
 use App\Services\ShippingMethodResolverService;
 use App\Support\Money;
 use Carbon\Carbon;
@@ -305,7 +310,7 @@ class CartService
             $item = $cart->items()->create([
                 'vendor_listing_id' => $vendorListingId,
                 'quantity' => $quantity,
-                'unit_price' => $listing->price,
+                ...$this->linePriceAttributes($listing, $quantity, $cart),
                 'added_at' => now(),
                 'selected_shipping_method_id' => $shippingMethodId,
             ]);
@@ -347,7 +352,14 @@ class CartService
      */
     public function addAdminItem(Cart $cart, string $adminListingId, int $quantity, ?string $shippingMethodId, string $countryId, array $customAttributeValues = []): CartItem
     {
-        if (! $this->appContextService->isNawyNow()) {
+        // M1-01: on the main storefront an admin (Nawy Options) listing may be added only when it is a live
+        // cart-upsell item for the cart's country; every other admin listing stays nawy_now-only.
+        $isLiveUpsell = CartUpsellItem::live()
+            ->where('admin_listing_id', $adminListingId)
+            ->where('country_id', $cart->country_id ?? $countryId)
+            ->exists();
+
+        if (! $this->appContextService->isNawyNow() && ! $isLiveUpsell) {
             throw new \DomainException(__('common.exceptions.cart.admin_listing_not_allowed'));
         }
 
@@ -390,7 +402,7 @@ class CartService
                 'vendor_listing_id' => null,
                 'admin_listing_id' => $adminListingId,
                 'quantity' => $quantity,
-                'unit_price' => Money::number($listing->getRawOriginal('price')),
+                ...$this->linePriceAttributes($listing, $quantity, $cart),
                 'added_at' => now(),
                 'selected_shipping_method_id' => $shippingMethodId,
             ]);
@@ -433,7 +445,7 @@ class CartService
                 'vendor_listing_id' => null,
                 'admin_listing_id' => null,
                 'quantity' => $quantity,
-                'unit_price' => $listing->price,
+                ...$this->linePriceAttributes($listing, $quantity, $cart),
                 'added_at' => now(),
             ]);
         }
@@ -569,6 +581,115 @@ class CartService
         $this->recalculateCart($cart);
     }
 
+    /**
+     * Re-price the cart only when a vendor/admin line's flash-sale price no longer matches
+     * (a sale started, ended or sold out since the line was priced). Returns true when
+     * prices were refreshed; the changed items carry the usual transient `price_changed`.
+     */
+    public function refreshFlashPricing(Cart $cart): bool
+    {
+        $cart->loadMissing(['items.vendorListing', 'items.adminListing']);
+
+        $cart->loadMissing('items.marketerListing');
+        app(CampaignLineResolver::class)->flush();
+
+        $stale = $cart->items->contains(function (CartItem $item) use ($cart): bool {
+            $listing = match (true) {
+                $item->marketer_listing_id !== null => $item->marketerListing,
+                $item->admin_listing_id !== null => $item->adminListing,
+                default => $item->vendorListing,
+            };
+
+            if ($listing === null) {
+                return false;
+            }
+
+            $live = $this->linePriceAttributes($listing, (int) $item->quantity, $cart);
+
+            return $this->linePriceChanged($item, $live);
+        });
+
+        if ($stale) {
+            $this->recalculateCart($cart);
+        }
+
+        return $stale;
+    }
+
+    /**
+     * Price columns of a cart line (M2-16 flash price + M2-03 quantity offer, CampaignLineResolver): the charged
+     * unit price, the flash-sale submission pricing it, the quantity offer applied and the campaign it belongs to.
+     *
+     * @return array{unit_price: int|float, flash_sale_submission_id: ?string, quantity_offer_id: ?string, campaign_flash_sale_id: ?string, pre_offer_unit_price: int|float|null, quantity_offer_discount: int|float}
+     */
+    private function linePriceAttributes(VendorListing|AdminListing|MarketerListing $listing, int $quantity, Cart $cart): array
+    {
+        $line = app(CampaignLineResolver::class)->resolve($listing, $quantity, $cart->user_id);
+
+        return [
+            'unit_price' => Money::number($line['unit_price']),
+            'flash_sale_submission_id' => $line['flash_sale_submission_id'],
+            'quantity_offer_id' => $line['quantity_offer_id'],
+            'campaign_flash_sale_id' => $line['campaign_flash_sale_id'],
+            'pre_offer_unit_price' => $line['quantity_offer_id'] !== null ? Money::number($line['pre_offer_unit_price']) : null,
+            'quantity_offer_discount' => Money::number($line['quantity_offer_discount']),
+        ];
+    }
+
+    /**
+     * The per-unit price before any quantity offer moved (listing price edited, flash sale started / ended):
+     * that is a "price changed" for the customer; reaching or leaving a quantity tier is not.
+     *
+     * @param  array<string, mixed>  $live  linePriceAttributes()
+     */
+    private function basePriceChanged(CartItem $item, array $live): bool
+    {
+        $before = (float) ($item->pre_offer_unit_price ?? $item->unit_price);
+        $after = (float) ($live['pre_offer_unit_price'] ?? $live['unit_price']);
+
+        return abs($before - $after) > 0.00005;
+    }
+
+    /**
+     * Campaign labels of a cart line for the storefront (PROMO-ENGINE §9): campaign name, the campaign discount
+     * (regular − flash price, whole line) and the quantity-offer saving with its tier label.
+     *
+     * @return array{campaign: array{id: string, name_en: string, name_ar: string, type: string, ends_at: ?string}|null, campaign_discount: int|float, quantity_offer: array{id: string, label: string, saving: int|float}|null, quantity_offer_discount: int|float}
+     */
+    public function campaignLinePresentation(CartItem $item, VendorListing|AdminListing|MarketerListing|null $listing): array
+    {
+        $campaign = $item->campaign_flash_sale_id ? FlashSale::find($item->campaign_flash_sale_id) : null;
+        $regular = $listing ? ListingRef::regularPrice($listing) : 0;
+        $preOffer = (float) ($item->pre_offer_unit_price ?? $item->unit_price);
+        $offer = $item->quantity_offer_id ? ListingQuantityOffer::find($item->quantity_offer_id) : null;
+
+        return [
+            'campaign' => $campaign ? [
+                'id' => $campaign->id,
+                'name_en' => $campaign->name_en,
+                'name_ar' => $campaign->name_ar,
+                'type' => $campaign->campaign_type,
+                'ends_at' => $campaign->sale_ends_at?->toIso8601String(),
+            ] : null,
+            'campaign_discount' => $item->flash_sale_submission_id !== null ? Money::number(round(max(0, $regular - $preOffer) * $item->quantity, 2)) : 0,
+            'quantity_offer' => $offer ? [
+                'id' => $offer->id,
+                'label' => $offer->label(null, $listing?->currency),
+                'saving' => Money::number($item->quantity_offer_discount),
+            ] : null,
+            'quantity_offer_discount' => Money::number($item->quantity_offer_discount ?? 0),
+        ];
+    }
+
+    /** @param  array<string, mixed>  $live  linePriceAttributes() */
+    private function linePriceChanged(CartItem $item, array $live): bool
+    {
+        return abs((float) $item->unit_price - (float) $live['unit_price']) > 0.00005
+            || $item->flash_sale_submission_id !== $live['flash_sale_submission_id']
+            || $item->quantity_offer_id !== $live['quantity_offer_id']
+            || $item->campaign_flash_sale_id !== $live['campaign_flash_sale_id'];
+    }
+
     private function recalculateCart(Cart $cart): void
     {
         $cart->load(array_merge(self::itemEagerLoads(), ['coupon', 'customer']));
@@ -585,11 +706,15 @@ class CartService
                     continue;
                 }
 
-                $livePrice = Money::number($listing->price);
+                // M2-03 / M2-12: a marketer's own listing can carry quantity offers and Nawy campaign prices.
+                $live = $this->linePriceAttributes($listing, (int) $item->quantity, $cart);
 
-                if (abs((float) $item->unit_price - (float) $livePrice) > 0.00005) {
+                if ($this->basePriceChanged($item, $live)) {
                     $priceChanges[$item->id] = true;
-                    $item->update(['unit_price' => $livePrice]);
+                }
+
+                if ($this->linePriceChanged($item, $live)) {
+                    $item->update($live);
                 }
 
                 continue;
@@ -604,7 +729,6 @@ class CartService
                     continue;
                 }
 
-                $livePrice = Money::number($listing->getRawOriginal('price'));
             } else {
                 $listing = $item->vendorListing;
 
@@ -613,13 +737,18 @@ class CartService
 
                     continue;
                 }
-
-                $livePrice = Money::number($listing->price);
             }
 
-            if (abs((float) $item->unit_price - (float) $livePrice) > 0.00005) {
+            // M2-16 / M2-03: a live flash sale prices the line at its flash price and a reached quantity
+            // offer lowers it further; when the sale ends or sells out the line goes back (flagged below).
+            $live = $this->linePriceAttributes($listing, (int) $item->quantity, $cart);
+
+            if ($this->basePriceChanged($item, $live)) {
                 $priceChanges[$item->id] = true;
-                $item->update(['unit_price' => $livePrice]);
+            }
+
+            if ($this->linePriceChanged($item, $live)) {
+                $item->update($live);
             }
         }
 
@@ -816,6 +945,12 @@ class CartService
                         'id' => $item->id,
                         'quantity' => $item->quantity,
                         'unit_price' => $item->unit_price,
+                        // M2-16 / M2-03: a flash-priced or quantity-offer line shows its regular price struck through.
+                        'compare_at_price' => (($item->flash_sale_submission_id !== null || $item->quantity_offer_id !== null) && $listing)
+                            ? Money::number(ListingRef::regularPrice($listing))
+                            : null,
+                        'is_flash_price' => $item->flash_sale_submission_id !== null,
+                        ...$this->campaignLinePresentation($item, $listing),
                         'line_total' => Money::number(round($item->unit_price * $item->quantity, 2)),
                         'product_url' => "/products/{$variant?->id}/".($isMarketer ? $item->marketer_listing_id : ($isVendor ? $item->vendor_listing_id : $item->admin_listing_id)),
                         'product_name_en' => $product?->name_en,

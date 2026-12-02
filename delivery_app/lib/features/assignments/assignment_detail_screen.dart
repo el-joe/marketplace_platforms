@@ -6,6 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/money_formatter.dart';
@@ -21,7 +23,7 @@ import 'widgets/fail_reason_sheet.dart';
 import 'widgets/otp_entry_sheet.dart';
 
 class AssignmentDetailScreen extends ConsumerStatefulWidget {
-  final int assignmentId;
+  final String assignmentId;
 
   const AssignmentDetailScreen({super.key, required this.assignmentId});
 
@@ -43,7 +45,7 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(failureFallback ?? 'Something went wrong.')));
+            .showSnackBar(SnackBar(content: Text(failureFallback ?? context.l10n.errorGeneric)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -84,7 +86,7 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
 
     if (!mounted) return;
 
-    int? codAmountCollected;
+    num? codAmountCollected;
     String? discrepancyNote;
 
     if (assignment.isCod) {
@@ -103,7 +105,7 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
     if (picked == null) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('A delivery proof photo is required.')));
+            .showSnackBar(SnackBar(content: Text(context.l10n.proofPhotoRequired)));
       }
       return;
     }
@@ -157,12 +159,13 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
   @override
   Widget build(BuildContext context) {
     final assignmentAsync = ref.watch(assignmentDetailProvider(widget.assignmentId));
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Delivery Details')),
+      appBar: AppBar(title: Text(l10n.deliveryDetailsTitle)),
       body: assignmentAsync.when(
         loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(message: e is ApiException ? e.message : 'Failed to load delivery.'),
+        error: (e, _) => ErrorView(message: e is ApiException ? e.message : l10n.deliveryLoadFailed),
         data: (assignment) => RefreshIndicator(
           onRefresh: () => ref.refresh(assignmentDetailProvider(widget.assignmentId).future),
           child: ListView(
@@ -181,11 +184,11 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
                       ],
                     ),
                     const SizedBox(height: 12),
-                    _timelineRow('Assigned', assignment.assignedAt),
-                    _timelineRow('Accepted', assignment.acceptedAt),
-                    _timelineRow('Picked up', assignment.pickedUpAt),
-                    _timelineRow('Delivered', assignment.deliveredAt),
-                    _timelineRow('Failed', assignment.failedAt),
+                    _timelineRow(l10n.timelineAssigned, assignment.assignedAt),
+                    _timelineRow(l10n.timelineAccepted, assignment.acceptedAt),
+                    _timelineRow(l10n.timelinePickedUp, assignment.pickedUpAt),
+                    _timelineRow(l10n.timelineDelivered, assignment.deliveredAt),
+                    _timelineRow(l10n.timelineFailed, assignment.failedAt),
                   ],
                 ),
               ),
@@ -194,7 +197,7 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Customer', style: Theme.of(context).textTheme.titleMedium),
+                    Text(l10n.customer, style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text(assignment.fullAddress?.recipientName ?? assignment.recipientName ?? '-'),
                     const SizedBox(height: 4),
@@ -203,17 +206,18 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
                         Expanded(child: Text(assignment.fullAddress?.recipientPhone ?? '')),
                         IconButton(
                           icon: const Icon(Icons.call, color: AppTheme.success),
+                          tooltip: l10n.callCustomer,
                           onPressed: () => _call(assignment.fullAddress?.recipientPhone),
                         ),
                       ],
                     ),
                     const Divider(height: 24),
-                    Text('Delivery Address', style: Theme.of(context).textTheme.titleMedium),
+                    Text(l10n.deliveryAddress, style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text(assignment.fullAddress?.formatted ?? assignment.deliveryAddressLine ?? '-'),
                     if (assignment.fullAddress?.landmark != null) ...[
                       const SizedBox(height: 4),
-                      Text('Landmark: ${assignment.fullAddress!.landmark}'),
+                      Text(l10n.landmark('${assignment.fullAddress!.landmark}')),
                     ],
                   ],
                 ),
@@ -224,11 +228,11 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Items', style: Theme.of(context).textTheme.titleMedium),
+                      Text(l10n.items, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 8),
                       ...assignment.items.map((i) => Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text('${i.quantity} x ${i.name}'),
+                            child: Text(l10n.itemQuantity(i.quantity, i.name)),
                           )),
                     ],
                   ),
@@ -241,9 +245,13 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
                     children: [
                       const Icon(Icons.payments_outlined, color: AppTheme.warning),
                       const SizedBox(width: 8),
-                      Text(
-                        'COD to collect: ${assignment.effectiveCodAmount != null && assignment.currency != null ? MoneyFormatter.format(assignment.effectiveCodAmount!, assignment.currency!) : '-'}',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      Expanded(
+                        child: Text(
+                          l10n.codToCollect(assignment.effectiveCodAmount != null && assignment.currency != null
+                              ? MoneyFormatter.format(assignment.effectiveCodAmount, assignment.currency)
+                              : '-'),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
@@ -255,7 +263,7 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Failure reason: ${failureReasonLabel(assignment.failureReason!)}'),
+                      Text(l10n.failureReasonValue(failureReasonLabel(l10n, assignment.failureReason!))),
                       if (assignment.failureNotes != null) Text(assignment.failureNotes!),
                     ],
                   ),
@@ -276,24 +284,25 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          SizedBox(width: 80, child: Text(label, style: TextStyle(color: Colors.grey.shade600))),
-          Text(DateFormatter.dateTime(dt)),
+          SizedBox(width: 96, child: Text(label, style: TextStyle(color: Colors.grey.shade600))),
+          Expanded(child: Text(DateFormatter.dateTime(dt))),
         ],
       ),
     );
   }
 
   Widget _actionButtons(Assignment assignment) {
+    final l10n = context.l10n;
     switch (assignment.status) {
       case 'assigned':
-        return PrimaryButton(label: 'Accept Delivery', onPressed: _busy ? null : _accept, loading: _busy);
+        return PrimaryButton(label: l10n.acceptDelivery, onPressed: _busy ? null : _accept, loading: _busy);
       case 'accepted':
-        return PrimaryButton(label: 'Mark as Picked Up', onPressed: _busy ? null : _pickUp, loading: _busy);
+        return PrimaryButton(label: l10n.markPickedUp, onPressed: _busy ? null : _pickUp, loading: _busy);
       case 'picked_up':
         return Column(
           children: [
             PrimaryButton(
-              label: 'Confirm Delivery',
+              label: l10n.confirmDelivery,
               onPressed: _busy ? null : () => _confirmDelivery(assignment),
               loading: _busy,
             ),
@@ -303,7 +312,7 @@ class _AssignmentDetailScreenState extends ConsumerState<AssignmentDetailScreen>
               child: OutlinedButton(
                 onPressed: _busy ? null : _markFailed,
                 style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger),
-                child: const Text('Mark as Failed'),
+                child: Text(l10n.markFailed),
               ),
             ),
           ],

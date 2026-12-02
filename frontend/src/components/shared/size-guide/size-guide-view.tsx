@@ -4,6 +4,8 @@ import useLocale from "@/src/hooks/use-locale";
 import { cn } from "@/src/lib/utils";
 import { SizeGuide, SizeGuideUnit } from "./types";
 import { useSizeGuideView } from "./use-size-guide-view";
+import MeasureFigure, { measureLineFor } from "./measure-figure";
+import { RulerIcon, SparklesIcon } from "lucide-react";
 
 type Props = {
   guide: SizeGuide;
@@ -38,26 +40,40 @@ export default function SizeGuideView({ guide, compact = false, className }: Pro
     .map((s) => s.trim())
     .filter(Boolean);
 
+  // Measurement columns drive the numbered lines on the how-to-measure figure.
+  const seenLines = new Set<string>();
+  const measureItems = guide.columns
+    .filter((c) => c.is_measurement)
+    .map((c) => ({ key: c.key, label: c.label[locale] || c.label.en, line: measureLineFor(c.key) }))
+    .filter((item) => {
+      if (!item.line || seenLines.has(item.line)) return false;
+      seenLines.add(item.line);
+      return true;
+    });
+  const showHowTo = !compact && (steps.length > 0 || measureItems.length > 0 || !!guide.image_url);
+
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       {!compact && intro && (
-        <p className="text-sm text-gray leading-relaxed whitespace-pre-line">{intro}</p>
+        <p className="text-sm text-light leading-relaxed whitespace-pre-line">{intro}</p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         {heightColumn ? (
           <label className="flex items-center gap-2 text-xs md:text-sm">
-            <span className="font-medium">{t("findMySize")}</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              min={0}
-              value={heightInput}
-              onChange={(e) => setHeightInput(e.target.value)}
-              placeholder={t("yourHeight")}
-              className="w-24 border border-border-color rounded-md px-2 py-1"
-            />
-            <span className="text-gray">{unit}</span>
+            <span className="font-semibold">{t("findMySize")}</span>
+            <span className="flex items-center rounded-lg border border-border-color bg-white focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-100">
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                value={heightInput}
+                onChange={(e) => setHeightInput(e.target.value)}
+                placeholder={t("yourHeight")}
+                className="w-24 bg-transparent px-2.5 py-1.5 outline-none"
+              />
+              <span className="pe-2.5 text-gray">{unit}</span>
+            </span>
           </label>
         ) : (
           <span />
@@ -65,7 +81,7 @@ export default function SizeGuideView({ guide, compact = false, className }: Pro
         <div
           role="radiogroup"
           aria-label={t("unit")}
-          className="inline-flex rounded-full border border-border-color p-0.5 text-xs"
+          className="inline-flex rounded-full bg-gray-2 p-1 text-xs"
         >
           {UNITS.map((u) => (
             <button
@@ -75,8 +91,8 @@ export default function SizeGuideView({ guide, compact = false, className }: Pro
               aria-checked={unit === u}
               onClick={() => setUnit(u)}
               className={cn(
-                "px-3 py-1 rounded-full transition-colors",
-                unit === u ? "bg-blue text-white" : "text-gray",
+                "min-w-12 rounded-full px-3 py-1 font-semibold transition-colors",
+                unit === u ? "bg-white text-brand-700 shadow-e1" : "text-gray hover:text-primary",
               )}
             >
               {t(u)}
@@ -86,69 +102,105 @@ export default function SizeGuideView({ guide, compact = false, className }: Pro
       </div>
 
       {recommendedSize && (
-        <p className="text-xs md:text-sm rounded-md bg-blue/10 text-blue px-3 py-2">
+        <p className="flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-800 md:text-sm">
+          <SparklesIcon aria-hidden className="size-4 shrink-0" />
           {t("recommended", { size: recommendedSize })}
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-border-color">
-        <table className="min-w-full text-xs md:text-sm text-center">
-          <thead className="bg-gray-2">
+      <div className="overflow-x-auto rounded-xl border border-border-color">
+        <table className="min-w-full text-xs md:text-sm text-center tabular-nums">
+          <thead className="bg-brand-50 text-brand-900">
             <tr>
-              <th scope="col" className="px-3 py-2 font-semibold text-start sticky start-0 bg-gray-2">
+              <th scope="col" className="px-3 py-2.5 font-bold text-start sticky start-0 bg-brand-50">
                 {t("size")}
               </th>
               {guide.columns.map((column) => (
-                <th key={column.key} scope="col" className="px-3 py-2 font-semibold whitespace-nowrap">
+                <th key={column.key} scope="col" className="px-3 py-2.5 font-bold whitespace-nowrap">
                   {column.label[locale] || column.label.en}
                   {column.is_measurement && (
-                    <span className="font-normal text-gray"> ({unit})</span>
+                    <span className="font-normal text-brand-700/70"> ({unit})</span>
                   )}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {guide.rows.map((row, index) => (
-              <tr
-                key={row.size}
-                className={cn(
-                  "border-t border-border-color",
-                  index === recommendedIndex && "bg-blue/10 font-semibold",
-                )}
-              >
-                <th scope="row" className="px-3 py-2 text-start sticky start-0 bg-white">
-                  {row.size}
-                </th>
-                {guide.columns.map((column) => (
-                  <td key={column.key} className="px-3 py-2 whitespace-nowrap" dir="ltr">
-                    {cell(row.values[column.key], column.is_measurement)}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {guide.rows.map((row, index) => {
+              const isRecommended = index === recommendedIndex;
+              return (
+                <tr
+                  key={row.size}
+                  className={cn(
+                    "border-t border-border-color even:bg-gray-5",
+                    isRecommended && "bg-brand-50! font-semibold",
+                  )}
+                >
+                  <th scope="row" className={cn("px-3 py-2 text-start sticky start-0", isRecommended ? "bg-brand-50" : "bg-white")}>
+                    <span
+                      className={cn(
+                        "inline-flex min-w-10 items-center justify-center rounded-full border px-2 py-0.5 text-xs font-bold",
+                        isRecommended
+                          ? "border-brand-600 bg-brand-600 text-white"
+                          : "border-border-color bg-white text-primary",
+                      )}
+                    >
+                      {row.size}
+                    </span>
+                  </th>
+                  {guide.columns.map((column) => (
+                    <td key={column.key} className="px-3 py-2 whitespace-nowrap" dir="ltr">
+                      {cell(row.values[column.key], column.is_measurement)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
 
-      {!compact && (steps.length > 0 || guide.image_url) && (
-        <section className="flex flex-col md:flex-row gap-4">
-          {steps.length > 0 && (
-            <div className="flex-1">
-              <h3 className="text-sm md:text-base font-semibold mb-2">{t("howToMeasure")}</h3>
-              <ol className="list-decimal ps-5 space-y-1.5 text-sm text-gray">
-                {steps.map((step) => (
-                  <li key={step}>{step}</li>
+      {showHowTo && (
+        <section className="rounded-xl border border-border-color bg-gray-5 p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-bold md:text-base">
+            <RulerIcon aria-hidden className="size-4 text-brand-600" />
+            {t("howToMeasure")}
+          </h3>
+          <div className="flex items-start gap-4">
+            {measureItems.length > 0 && (
+              <div className="w-32 shrink-0 rounded-lg bg-white p-2 sm:w-40">
+                <MeasureFigure items={measureItems} />
+              </div>
+            )}
+            {measureItems.length > 0 && (
+              <ul className="flex min-w-0 flex-1 flex-col gap-2">
+                {measureItems.map((item, i) => (
+                  <li
+                    key={item.key}
+                    className="inline-flex items-center gap-2 self-start rounded-full bg-white py-1 ps-1 pe-3 text-xs font-semibold"
+                  >
+                    <span className="flex size-5 items-center justify-center rounded-full bg-brand-600 text-[11px] text-white">
+                      {i + 1}
+                    </span>
+                    {item.label}
+                  </li>
                 ))}
-              </ol>
-            </div>
+              </ul>
+            )}
+          </div>
+          {steps.length > 0 && (
+            <ol className="mt-4 list-decimal space-y-1.5 ps-5 text-sm text-light marker:font-bold marker:text-brand-700">
+              {steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
           )}
           {guide.image_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={guide.image_url}
               alt={t("howToMeasure")}
-              className="md:w-64 max-h-80 object-contain rounded-lg border border-border-color bg-white"
+              className="mt-4 max-h-80 rounded-lg border border-border-color bg-white object-contain md:w-64"
             />
           )}
         </section>

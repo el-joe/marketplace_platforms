@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,10 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Voucher extends Model
 {
-    use HasUuids, SoftDeletes, HasFactory;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $table = 'vouchers';
 
@@ -22,6 +24,7 @@ class Voucher extends Model
         'description',
         'title_ar',
         'title_en',
+        'image_path',
         'amount',
         'currency_code',
         'country_id',
@@ -37,12 +40,18 @@ class Voucher extends Model
     ];
 
     protected $casts = [
-        'amount' => \App\Casts\DecimalMoney::class,
+        'amount' => DecimalMoney::class,
         'valid_from' => 'datetime',
         'valid_until' => 'datetime',
         'is_active' => 'boolean',
         'eligible_customer_ids' => 'array',
     ];
+
+    /** M2-19: public URL of the admin-uploaded promotional image. */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+    }
 
     public function redemptions(): HasMany
     {

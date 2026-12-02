@@ -13,6 +13,7 @@ use App\Models\VendorAdmin;
 use App\Models\Warehouse;
 use App\Models\WarehouseInventory;
 use App\Notifications\Vendor\LowStockAlert;
+use App\Services\Promotions\CampaignLockService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -29,25 +30,25 @@ class VendorWarehouseService
             $code = $this->generateUniqueCode('SW-', 'warehouses', 'code');
 
             $warehouse = Warehouse::create([
-                'country_id'       => $vendor->country_id,
-                'name'             => $data['name'],
-                'code'             => $code,
-                'type'             => WarehouseType::SellerOwned->value,
-                'owner_vendor_id'  => $vendor->id,
+                'country_id' => $vendor->country_id,
+                'name' => $data['name'],
+                'code' => $code,
+                'type' => WarehouseType::SellerOwned->value,
+                'owner_vendor_id' => $vendor->id,
                 'total_capacity_m3' => $data['total_capacity_m3'] ?? null,
                 'used_capacity_m3' => 0,
-                'is_active'        => true,
+                'is_active' => true,
             ]);
 
             $address = Address::create([
                 'addressable_type' => Warehouse::class,
-                'addressable_id'   => $warehouse->id,
-                'country_id'       => $vendor->country_id,
-                'city_id'          => $data['city_id'] ?? null,
-                'area'             => $data['area'] ?? null,
-                'street_address'   => $data['street_address'] ?? null,
-                'building'         => $data['building'] ?? null,
-                'address_type'     => 'shipping',
+                'addressable_id' => $warehouse->id,
+                'country_id' => $vendor->country_id,
+                'city_id' => $data['city_id'] ?? null,
+                'area' => $data['area'] ?? null,
+                'street_address' => $data['street_address'] ?? null,
+                'building' => $data['building'] ?? null,
+                'address_type' => 'shipping',
             ]);
 
             $warehouse->update(['address_id' => $address->id]);
@@ -64,17 +65,17 @@ class VendorWarehouseService
 
         DB::transaction(function () use ($warehouse, $data) {
             $warehouse->update(array_filter([
-                'name'              => $data['name'] ?? null,
+                'name' => $data['name'] ?? null,
                 'total_capacity_m3' => $data['total_capacity_m3'] ?? null,
-            ], fn($v) => $v !== null));
+            ], fn ($v) => $v !== null));
 
             if ($warehouse->address) {
                 $warehouse->address->update(array_filter([
-                    'city_id'        => $data['city_id'] ?? null,
-                    'area'           => $data['area'] ?? null,
+                    'city_id' => $data['city_id'] ?? null,
+                    'area' => $data['area'] ?? null,
                     'street_address' => $data['street_address'] ?? null,
-                    'building'       => $data['building'] ?? null,
-                ], fn($v) => $v !== null));
+                    'building' => $data['building'] ?? null,
+                ], fn ($v) => $v !== null));
             }
         });
 
@@ -113,6 +114,9 @@ class VendorWarehouseService
             throw new AuthorizationException(__('common.exceptions.warehouse.not_authorised_inventory_adjustment'));
         }
 
+        // M2-15: a listing locked by a live campaign accepts stock increases only.
+        app(CampaignLockService::class)->assertInventoryChange($inventory, $adjustment);
+
         return DB::transaction(function () use ($inventory, $adjustment, $reason, $movementType, $vendorAdmin) {
             $locked = WarehouseInventory::lockForUpdate()->findOrFail($inventory->id);
 
@@ -129,12 +133,12 @@ class VendorWarehouseService
 
             InventoryMovement::create([
                 'warehouse_inventory_id' => $locked->id,
-                'movement_type'          => $movementType,
-                'quantity_delta'         => $adjustment,
-                'quantity_after'         => $newOnHand,
-                'reference_type'         => 'adjustment',
-                'reason'                 => $reason,
-                'created_by_user_id'     => $vendorAdmin->id,
+                'movement_type' => $movementType,
+                'quantity_delta' => $adjustment,
+                'quantity_after' => $newOnHand,
+                'reference_type' => 'adjustment',
+                'reason' => $reason,
+                'created_by_user_id' => $vendorAdmin->id,
             ]);
 
             $fresh = $locked->fresh();
@@ -154,7 +158,7 @@ class VendorWarehouseService
         int $actualCount,
         VendorAdmin $vendorAdmin
     ): WarehouseInventory {
-        $delta   = $actualCount - $inventory->quantity_on_hand;
+        $delta = $actualCount - $inventory->quantity_on_hand;
         $updated = $this->adjustInventory($inventory, $delta, 'Physical stock count', 'adjustment', $vendorAdmin);
         $updated->update(['last_counted_at' => now()]);
 
@@ -175,21 +179,21 @@ class VendorWarehouseService
             $number = $this->generateUniqueCode('TRF-', 'inventory_transfers', 'transfer_number', 8);
 
             $transfer = InventoryTransfer::create([
-                'transfer_number'          => $number,
-                'source_warehouse_id'      => $data['source_warehouse_id'],
+                'transfer_number' => $number,
+                'source_warehouse_id' => $data['source_warehouse_id'],
                 'destination_warehouse_id' => $data['destination_warehouse_id'],
-                'vendor_id'                => $vendor->id,
-                'status'                   => InventoryTransferStatus::Draft->value,
-                'initiated_by_user_id'     => $vendorAdmin->id,
-                'expected_arrival_date'    => $data['expected_arrival_date'] ?? null,
-                'notes'                    => $data['notes'] ?? null,
+                'vendor_id' => $vendor->id,
+                'status' => InventoryTransferStatus::Draft->value,
+                'initiated_by_user_id' => $vendorAdmin->id,
+                'expected_arrival_date' => $data['expected_arrival_date'] ?? null,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             foreach ($data['items'] as $item) {
                 InventoryTransferItem::create([
                     'inventory_transfer_id' => $transfer->id,
-                    'vendor_listing_id'     => $item['vendor_listing_id'],
-                    'quantity_requested'    => $item['quantity'],
+                    'vendor_listing_id' => $item['vendor_listing_id'],
+                    'quantity_requested' => $item['quantity'],
                 ]);
             }
 
@@ -227,21 +231,21 @@ class VendorWarehouseService
 
                 InventoryMovement::create([
                     'warehouse_inventory_id' => $sourceInv->id,
-                    'movement_type'          => 'transfer',
-                    'quantity_delta'         => -$item->quantity_requested,
-                    'quantity_after'         => $sourceInv->quantity_on_hand,
-                    'reference_type'         => 'transfer',
-                    'reference_id'           => $transfer->id,
-                    'created_by_user_id'     => $transfer->initiated_by_user_id,
-                    'reason'                 => 'Transfer ' . $transfer->transfer_number . ' shipped',
+                    'movement_type' => 'transfer',
+                    'quantity_delta' => -$item->quantity_requested,
+                    'quantity_after' => $sourceInv->quantity_on_hand,
+                    'reference_type' => 'transfer',
+                    'reference_id' => $transfer->id,
+                    'created_by_user_id' => $transfer->initiated_by_user_id,
+                    'reason' => 'Transfer '.$transfer->transfer_number.' shipped',
                 ]);
             }
 
             $transfer->update([
-                'status'           => InventoryTransferStatus::InTransit->value,
-                'carrier'          => $data['carrier'] ?? null,
-                'tracking_number'  => $data['tracking_number'] ?? null,
-                'shipped_at'       => now(),
+                'status' => InventoryTransferStatus::InTransit->value,
+                'carrier' => $data['carrier'] ?? null,
+                'tracking_number' => $data['tracking_number'] ?? null,
+                'shipped_at' => now(),
             ]);
 
             return $transfer->fresh();
@@ -256,7 +260,7 @@ class VendorWarehouseService
             throw new AuthorizationException(__('common.exceptions.warehouse.transfer_not_owned'));
         }
 
-        if (!in_array($transfer->status, [InventoryTransferStatus::Draft, InventoryTransferStatus::InTransit])) {
+        if (! in_array($transfer->status, [InventoryTransferStatus::Draft, InventoryTransferStatus::InTransit])) {
             throw ValidationException::withMessages(['status' => [__('common.exceptions.warehouse.transfer_cannot_be_cancelled')]]);
         }
 
@@ -274,13 +278,13 @@ class VendorWarehouseService
 
                         InventoryMovement::create([
                             'warehouse_inventory_id' => $sourceInv->id,
-                            'movement_type'          => 'return',
-                            'quantity_delta'         => $item->quantity_requested,
-                            'quantity_after'         => $sourceInv->quantity_on_hand + $item->quantity_requested,
-                            'reference_type'         => 'transfer',
-                            'reference_id'           => $transfer->id,
-                            'created_by_user_id'     => $transfer->initiated_by_user_id,
-                            'reason'                 => 'Transfer ' . $transfer->transfer_number . ' cancelled',
+                            'movement_type' => 'return',
+                            'quantity_delta' => $item->quantity_requested,
+                            'quantity_after' => $sourceInv->quantity_on_hand + $item->quantity_requested,
+                            'reference_type' => 'transfer',
+                            'reference_id' => $transfer->id,
+                            'created_by_user_id' => $transfer->initiated_by_user_id,
+                            'reason' => 'Transfer '.$transfer->transfer_number.' cancelled',
                         ]);
                     }
                 }
@@ -298,13 +302,13 @@ class VendorWarehouseService
     {
         $inventories = WarehouseInventory::where('warehouse_id', $warehouse->id)->get();
 
-        $totalUnits     = $inventories->sum('quantity_on_hand');
-        $totalSkus      = $inventories->count();
-        $damagedUnits   = $inventories->sum('quantity_damaged');
-        $inboundUnits   = $inventories->sum('quantity_inbound');
-        $outOfStock     = $inventories->filter(fn($i) => $i->quantity_available <= 0)->count();
-        $lowStock       = $inventories->filter(
-            fn($i) => $i->reorder_point !== null && $i->quantity_on_hand <= $i->reorder_point
+        $totalUnits = $inventories->sum('quantity_on_hand');
+        $totalSkus = $inventories->count();
+        $damagedUnits = $inventories->sum('quantity_damaged');
+        $inboundUnits = $inventories->sum('quantity_inbound');
+        $outOfStock = $inventories->filter(fn ($i) => $i->quantity_available <= 0)->count();
+        $lowStock = $inventories->filter(
+            fn ($i) => $i->reorder_point !== null && $i->quantity_on_hand <= $i->reorder_point
         )->count();
 
         $capacityPct = ($warehouse->total_capacity_m3 && $warehouse->total_capacity_m3 > 0)
@@ -312,13 +316,13 @@ class VendorWarehouseService
             : null;
 
         return [
-            'total_skus'         => $totalSkus,
-            'total_units'        => $totalUnits,
-            'low_stock_count'    => $lowStock,
+            'total_skus' => $totalSkus,
+            'total_units' => $totalUnits,
+            'low_stock_count' => $lowStock,
             'out_of_stock_count' => $outOfStock,
-            'capacity_used_pct'  => $capacityPct,
-            'damaged_units'      => $damagedUnits,
-            'inbound_units'      => $inboundUnits,
+            'capacity_used_pct' => $capacityPct,
+            'damaged_units' => $damagedUnits,
+            'inbound_units' => $inboundUnits,
         ];
     }
 
@@ -334,7 +338,7 @@ class VendorWarehouseService
     private function generateUniqueCode(string $prefix, string $table, string $column, int $length = 6): string
     {
         do {
-            $code = $prefix . strtoupper(Str::random($length));
+            $code = $prefix.strtoupper(Str::random($length));
         } while (DB::table($table)->where($column, $code)->exists());
 
         return $code;

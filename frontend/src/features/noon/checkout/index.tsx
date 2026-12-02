@@ -124,6 +124,7 @@ export default function Checkout() {
                 setPaymentMethod={handleGatewayChange}
                 total={checkoutData?.order_summary?.total ?? 0}
                 walletBalance={checkoutData?.wallet_balance ?? 0}
+                codOnlyMessage={checkoutData?.cod_only_message}
               />
               {isOfflinePaymentMethod && (
                 <OfflinePaymentProofCard

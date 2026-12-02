@@ -766,8 +766,8 @@ $(function () {
                             datasets: [{
                                 label: 'GMV ($)',
                                 data: d.gmv,
-                                borderColor: '#0284c7',
-                                backgroundColor: 'rgba(2,132,199,0.08)',
+                                borderColor: '#06807f',
+                                backgroundColor: 'rgba(6,128,127,0.08)',
                                 fill: true,
                                 tension: 0.35,
                                 pointRadius: 2,

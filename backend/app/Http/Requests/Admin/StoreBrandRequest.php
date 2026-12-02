@@ -27,6 +27,7 @@ class StoreBrandRequest extends FormRequest
             'manufacturer_warranty_months' => ['nullable', 'integer', 'min:0'],
             'authenticity_notes_en' => ['nullable', 'string', 'max:2000'],
             'authenticity_notes_ar' => ['nullable', 'string', 'max:2000'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
         ];
     }
 }

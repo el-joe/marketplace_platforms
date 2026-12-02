@@ -23,7 +23,7 @@
 
     $sections = [
         ['id' => 'general',     'label' => __('category_form.sections.general'),     'icon' => 'information-circle', 'prefixes' => 'name_en,name_ar,slug,parent_id,description_en,description_ar,sort_order'],
-        ['id' => 'status',      'label' => __('category_form.sections.status'),      'icon' => 'eye',                'prefixes' => 'is_active,is_visible,is_featured,has_filters'],
+        ['id' => 'status',      'label' => __('category_form.sections.status'),      'icon' => 'eye',                'prefixes' => 'is_active,is_visible,is_featured,has_filters,in_general,in_global,in_nawy_options'],
         ['id' => 'countries',   'label' => __('category_form.sections.countries'),   'icon' => 'globe-alt',          'prefixes' => 'availability_mode,availability_countries'],
         ['id' => 'attributes',  'label' => __('category_form.sections.attributes'),  'icon' => 'tag',                'prefixes' => 'attributes'],
         ['id' => 'shipping',    'label' => __('category_form.sections.shipping'),    'icon' => 'truck',              'prefixes' => 'shipping_methods'],
@@ -76,6 +76,9 @@
         <section id="sec-general" data-form-section="general" data-error-prefixes="{{ $sections[0]['prefixes'] }}" class="{{ $sectionCard }}">
             @include('admin.categories._section_header', ['title' => $sections[0]['label'], 'icon' => $sections[0]['icon']])
             <div class="space-y-5 p-6">
+                {{-- M2-09: AI writing + Arabic ↔ English translation for names, descriptions and SEO --}}
+                <x-ai.assist panel="admin" subject="category" :subject-id="$isEdit ? $category->id : null"
+                    :fields="['name', 'description', 'seo_title', 'seo_description']" :context-fields="[]" />
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <x-form.input name="name_en" label="{{ __('admin.name_en') }}" :value="$val('name_en')" required maxlength="255" dir="ltr"
                         placeholder="{{ __('admin.categories.name_en_placeholder') }}" />
@@ -131,6 +134,62 @@
                         @endif
                     </div>
                 @endforeach
+            </div>
+
+            {{-- M2-10: virtual try-on per category (type decides the AI prompt; live types: Settings → Integrations → AI) --}}
+            <div class="grid grid-cols-1 gap-4 border-t border-gray-100 px-6 pb-6 pt-5 md:grid-cols-2">
+                <div class="rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+                    <input type="hidden" name="supports_virtual_tryon" value="0">
+                    <x-form.toggle name="supports_virtual_tryon" :label="__('ai.tryon_admin.supports')" :value="$bool('supports_virtual_tryon', false)" />
+                    <p class="mt-2 text-xs leading-relaxed text-gray-500">{{ __('ai.tryon_admin.supports_hint') }}</p>
+                </div>
+                <div>
+                    <label for="tryon_type" class="block text-sm font-medium text-gray-700">{{ __('ai.tryon_admin.type') }}</label>
+                    <select name="tryon_type" id="tryon_type" class="mt-1 block w-full rounded-lg border-gray-300 text-sm">
+                        <option value="">—</option>
+                        @foreach(\App\Services\Ai\TryOnPrompt::TYPES as $tryonType)
+                            <option value="{{ $tryonType }}" @selected($val('tryon_type') === $tryonType)>{{ __('ai.tryon_admin.types.'.$tryonType) }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-gray-500">{{ __('ai.tryon_admin.type_hint') }}</p>
+                </div>
+            </div>
+
+            {{-- M1-11: where the category appears (General / Global / Nawy Options, any combination) --}}
+            <div class="border-t border-gray-100 px-6 pb-6 pt-5" id="category-scopes" data-parent-scopes='@json($parentScopes ?? [])'>
+                <h3 class="text-sm font-semibold text-gray-900">{{ __('admin.categories.scopes.card_title') }}</h3>
+                <p class="mt-1 text-xs leading-relaxed text-gray-500">{{ __('admin.categories.scopes.card_help') }}</p>
+                <div class="mt-3 flex flex-wrap gap-3">
+                    @foreach(\App\Models\Category::SCOPE_COLUMNS as $scopeKey => $scopeColumn)
+                        <label class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50/60 px-3 py-2 text-sm">
+                            <input type="hidden" name="{{ $scopeColumn }}" value="0">
+                            <input type="checkbox" name="{{ $scopeColumn }}" value="1" class="rounded border-gray-300" data-scope-flag="{{ $scopeColumn }}"
+                                @checked($bool($scopeColumn, $scopeColumn === 'in_general'))>
+                            <span>{{ __('admin.categories.scopes.'.$scopeKey) }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @if($isEdit)
+                    <label class="mt-3 inline-flex items-center gap-2 text-xs text-gray-600">
+                        <input type="checkbox" name="scopes_apply_to_children" value="1" class="rounded border-gray-300">
+                        {{ __('admin.categories.scopes.apply_to_children') }}
+                    </label>
+                @else
+                    <script>
+                        // A new sub-category starts with its parent's scopes.
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const card = document.getElementById('category-scopes');
+                            const parentSelect = document.getElementById('parent_id');
+                            if (!card || !parentSelect) return;
+                            const scopes = JSON.parse(card.dataset.parentScopes || '{}');
+                            parentSelect.addEventListener('change', function () {
+                                const flags = scopes[parentSelect.value];
+                                if (!flags) return;
+                                card.querySelectorAll('[data-scope-flag]').forEach(box => { box.checked = !!flags[box.dataset.scopeFlag]; });
+                            });
+                        });
+                    </script>
+                @endif
             </div>
         </section>
 
@@ -258,9 +317,10 @@
              @category-form:saved.window="saved($event.detail)">
             <h3 class="text-sm font-semibold text-gray-900">{{ __('admin.categories.category_image') }}</h3>
 
-            <div class="relative flex min-h-32 items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-100">
+            {{-- Square 1:1 preview, image contained (never cropped) — mirrors the storefront category tiles. --}}
+            <div class="relative mx-auto flex aspect-square w-full max-w-56 items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50">
                 <template x-if="preview">
-                    <img :src="preview" alt="{{ __('admin.static_text.admin_categories_form.category_image') }}" class="max-h-48 max-w-full object-contain" />
+                    <img :src="preview" alt="{{ __('admin.static_text.admin_categories_form.category_image') }}" class="h-full w-full object-contain p-2" />
                 </template>
                 <template x-if="!preview">
                     <span class="text-xs text-gray-400">{{ __('admin.categories.no_image_yet') }}</span>
@@ -281,6 +341,8 @@
             <p x-show="pending" x-cloak class="text-xs text-primary-700">{{ __('category_form.image.pending') }}</p>
             <p x-show="removed" x-cloak class="text-xs text-amber-700">{{ __('category_form.image.will_remove') }}</p>
             <p class="text-xs text-gray-400">{{ __('admin.categories.image_hint') }}</p>
+            {{-- M2-09: AI image suggestion for the category tile (goes into the image input above; saved with the form) --}}
+            <x-ai.image-suggest input="image" />
         </div>
 
         {{-- Contract requirement --}}

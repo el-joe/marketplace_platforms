@@ -137,7 +137,7 @@ export default function PaymentSummary({
       {walletDeduction > 0 && (
         <div className="flex justify-between mb-3">
           <p className=" text-gray">{t("walletUsed")}</p>
-          <p className="text-green-600">
+          <div className="text-green-600">
             -
             <Price
               currentPrice={walletDeduction}
@@ -145,7 +145,7 @@ export default function PaymentSummary({
               currency={currency}
               className="inline text-green-600"
             />
-          </p>
+          </div>
         </div>
       )}
       {/* total */}

@@ -11,6 +11,8 @@ import { SponsoredLink } from "@/src/components/shared/sponsored-link";
 import { useSlideRatio } from "../helpers/use-slide-ratio";
 import { useHeroSlider } from "../helpers/use-hero-slider";
 import { cn } from "@/src/lib/utils";
+import SlideCaption from "./slide-caption";
+import { pickLocalized } from "../helpers/pick-localized";
 
 type Props = {
   data: Block;
@@ -29,10 +31,8 @@ export default function HeroSlider({ data }: Props) {
     if (!slide) return null;
 
     const imageUrl =
-      slide.desktop_url?.[locale] ||
-      slide.desktop_url?.en ||
-      slide.mobile_url?.[locale] ||
-      slide.mobile_url?.en;
+      pickLocalized(slide.desktop_url, locale) ||
+      pickLocalized(slide.mobile_url, locale);
     if (!imageUrl) return null;
 
     const inner = (
@@ -61,6 +61,9 @@ export default function HeroSlider({ data }: Props) {
     );
   }
 
+  // No active slides: render nothing instead of an empty slider box.
+  if (realSlidesCount === 0) return null;
+
   return (
     <div className="relative flex-1 h-full">
       <Swiper
@@ -84,10 +87,14 @@ export default function HeroSlider({ data }: Props) {
       >
       {renderedSlides.map(({ slide: banner, index, copy }) => {
         const desktopUrl =
-          banner?.desktop_url?.[locale] || banner?.desktop_url?.en;
+          pickLocalized(banner?.desktop_url, locale);
         const mobileUrl =
-          banner?.mobile_url?.[locale] || banner?.mobile_url?.en;
-        const alt = banner?.title?.[locale] || banner?.title?.en || "";
+          pickLocalized(banner?.mobile_url, locale);
+        const alt = pickLocalized(banner?.title, locale) || "";
+        const subtitle =
+          pickLocalized(banner?.subtitle, locale) || "";
+        const ctaLabel =
+          pickLocalized(banner?.cta_label, locale) || "";
         return (
           <SwiperSlide key={`${banner.id}-${copy}`} className="h-auto! md:max-h-100">
             <SponsoredLink
@@ -133,14 +140,24 @@ export default function HeroSlider({ data }: Props) {
                   alt={alt}
                   onLoad={index === 0 && copy === 0 ? onFirstSlideLoad : undefined}
                   priority={index === 0 && copy === 0}
-                  // Mobile: contain inside the rounded card. Desktop: fill (not
-                  // cover) so the whole banner — headline and CTA — stays visible
-                  // instead of being cropped to the 400px box.
-                  className="absolute inset-0 w-full h-full object-contain md:static md:max-h-100 md:object-fill"
+                  // Mobile: contain inside the rounded card. Desktop: natural
+                  // ratio (h-auto), capped at 400px and contained, so the whole
+                  // banner stays visible without being stretched or cropped.
+                  className="absolute inset-0 w-full h-full object-contain md:static md:h-auto md:max-h-100"
                   width={2400}
                   height={400}
                 />
               </picture>
+              {(alt || subtitle) && (
+                <SlideCaption
+                  title={alt}
+                  subtitle={subtitle}
+                  ctaLabel={ctaLabel}
+                  color={banner.text_color}
+                  position={banner.text_position}
+                  overlayOpacity={banner.overlay_opacity}
+                />
+              )}
             </SponsoredLink>
           </SwiperSlide>
         );

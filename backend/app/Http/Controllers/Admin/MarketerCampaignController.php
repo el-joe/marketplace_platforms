@@ -48,6 +48,8 @@ class MarketerCampaignController extends Controller
                 'peer' => $q->whereNotNull('marketer_listing_id'),
                 'admin' => $q->whereNotNull('admin_listing_id'),
                 'vendor' => $q->whereNotNull('vendor_listing_id'),
+                // M2-01: offers-market (open affiliate pool) offers
+                'pool' => $q->where('listed_in_pool', true),
                 default => $q,
             })
             ->when($request->country_id, fn ($q) => $q->where('country_id', $request->country_id))

@@ -28,7 +28,7 @@
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('travel.profile.company_name') }}<span class="text-red-500">*</span></label>
             <input type="text" name="name" value="{{ old('name', $agency->name) }}" required
-                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200">
             @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -36,7 +36,7 @@
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('travel.profile.phone') }}<span class="text-red-500">*</span></label>
             <input type="text" name="phone" value="{{ old('phone', $agency->phone) }}"
-                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200">
             @error('phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -44,7 +44,7 @@
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('travel.profile.license_number') }}</label>
             <input type="text" name="license_number" value="{{ old('license_number', $agency->license_number) }}"
-                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200">
             @error('license_number') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -63,7 +63,7 @@
         </div>
 
         <div class="pt-2">
-            <button type="submit" class="px-6 py-2.5 bg-blue-500 text-white rounded-xl font-bold hover:bg-blue-400 transition-colors">
+            <button type="submit" class="px-6 py-2.5 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-colors">
                 {{ __('travel.profile.save') }}
             </button>
         </div>
@@ -78,21 +78,21 @@
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('travel.profile.current_password') }}</label>
             <input type="password" name="current_password" required
-                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200">
             @error('current_password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('travel.profile.new_password') }}</label>
             <input type="password" name="password" required minlength="8"
-                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200">
             @error('password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('travel.profile.confirm_password') }}</label>
             <input type="password" name="password_confirmation" required minlength="8"
-                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                   class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-200">
         </div>
 
         <div class="pt-2">

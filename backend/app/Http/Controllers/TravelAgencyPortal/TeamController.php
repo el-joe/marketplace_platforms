@@ -29,8 +29,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class TeamController extends Controller
 {
     use HasDataTable;
-    use ResolvesTravelAgency;
     use HasExport;
+    use ResolvesTravelAgency;
 
     private const GUARD = 'travel_agency';
 
@@ -80,12 +80,12 @@ class TeamController extends Controller
 
     private function forgetSidebarCache(): void
     {
-        Cache::forget('ta_sidebar_' . $this->agencyId());
+        Cache::forget('ta_sidebar_'.$this->agencyId());
     }
 
     private function roleDisplayLabel(?Role $role): ?string
     {
-        if (!$role) {
+        if (! $role) {
             return null;
         }
 
@@ -157,13 +157,14 @@ class TeamController extends Controller
             $member->last_login_at?->toDateTimeString() ?? '',
         ]);
 
-        $filename = 'team-' . now()->toDateString();
+        $filename = 'team-'.now()->toDateString();
         $format = $request->input('format', 'csv');
 
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
-            'word'  => $this->exportWord($filename, __('travel.team.export.sheet_title'), $rows),
-            'csv'   => $this->exportCsv($filename, $headers, $rows),
+            'word' => $this->exportWord($filename, __('travel.team.export.sheet_title'), $rows),
+            'pdf' => $this->exportPdf($filename, __('travel.team.export.sheet_title'), $rows, $headers ?? []),
+            'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('travel.export.invalid_format')),
         };
     }
@@ -225,7 +226,7 @@ class TeamController extends Controller
         ]);
 
         $role = Role::findOrFail($validated['role_id']);
-        if (!$this->roleBelongsToAgency($role)) {
+        if (! $this->roleBelongsToAgency($role)) {
             abort(403);
         }
 
@@ -285,9 +286,9 @@ class TeamController extends Controller
         ]);
 
         $role = null;
-        if (!empty($validated['role_id'])) {
+        if (! empty($validated['role_id'])) {
             $role = Role::findOrFail($validated['role_id']);
-            if (!$this->roleBelongsToAgency($role)) {
+            if (! $this->roleBelongsToAgency($role)) {
                 abort(403);
             }
         }
@@ -297,7 +298,7 @@ class TeamController extends Controller
             $member->email = $validated['email'];
             $member->phone = $validated['phone'] ?? null;
 
-            if (!empty($validated['password'])) {
+            if (! empty($validated['password'])) {
                 $member->password = Hash::make($validated['password']);
             }
 
@@ -319,7 +320,7 @@ class TeamController extends Controller
     {
         $this->authorizeMemberAccess($member);
 
-        $member->update(['is_active' => !$member->is_active]);
+        $member->update(['is_active' => ! $member->is_active]);
 
         $this->forgetSidebarCache();
 

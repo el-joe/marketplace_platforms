@@ -122,7 +122,11 @@ class CartController extends Controller
     {
         $cart = $this->resolveCart($request);
 
-        $cart->load([
+        // M2-16: a flash sale that started, ended or sold out since the cart was priced
+        // re-prices the affected lines (flagged price_changed). loadMissing keeps those flags.
+        $this->cartService->refreshFlashPricing($cart);
+
+        $cart->loadMissing([
             'items.vendorListing.vendor',
             'items.vendorListing.productVariant.product.category',
             'items.vendorListing.productVariant.product.images',

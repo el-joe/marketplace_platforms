@@ -26,7 +26,7 @@
                             <th class="px-4 py-3 font-semibold tracking-wide">{{ __('partner.packaging_supplies.type') }}</th>
                             <th class="px-4 py-3 font-semibold tracking-wide">{{ __('partner.packaging_supplies.unit_cost') }}</th>
                             <th class="px-4 py-3 font-semibold tracking-wide">{{ __('partner.packaging_supplies.qty') }}</th>
-                            <th class="px-4 py-3 font-semibold tracking-wide text-right">{{ __('partner.packaging_supplies.total') }}</th>
+                            <th class="px-4 py-3 font-semibold tracking-wide text-start">{{ __('partner.packaging_supplies.total') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">

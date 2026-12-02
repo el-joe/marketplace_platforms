@@ -10,6 +10,184 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get aiErrorGeneric => 'حدث خطأ ما. حاول مرة أخرى.';
+
+  @override
+  String get aiTakePhoto => 'التقط صورة';
+
+  @override
+  String get aiChooseGallery => 'اختر من المعرض';
+
+  @override
+  String get aiImageSearchOpen => 'البحث بالصورة';
+
+  @override
+  String get aiImageSearchSubtitle =>
+      'التقط أو ارفع صورة منتج وسنجد لك منتجات مشابهة.';
+
+  @override
+  String get aiImageSearchPrivacy =>
+      'تُستخدم صورتك لهذا البحث فقط ولا يتم حفظها.';
+
+  @override
+  String get aiImageSearchSearching => 'نبحث عن منتجات مشابهة…';
+
+  @override
+  String get aiImageSearchResultsTitle => 'مشابه لصورتك';
+
+  @override
+  String aiImageSearchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiImageSearchNoResults =>
+      'لم نجد منتجات مشابهة. جرّب صورة أخرى أو ابحث بالكلمات.';
+
+  @override
+  String aiImageSearchRefine(String query) {
+    return 'ابحث عن «$query»';
+  }
+
+  @override
+  String get aiImageSearchTryAnother => 'جرّب صورة أخرى';
+
+  @override
+  String get aiAssistantEntry => 'ناوي AI';
+
+  @override
+  String get aiAssistantTitle => 'مساعد ناوي الذكي';
+
+  @override
+  String get aiAssistantSubtitle => 'أخبرني بما تحتاجه — وسأجده لك على ناوي.';
+
+  @override
+  String get aiAssistantWelcome => 'أهلًا! صف ما تبحث عنه، ولمن، وميزانيتك.';
+
+  @override
+  String get aiAssistantPlaceholder => 'مثال: هدية لأمي بميزانية 200';
+
+  @override
+  String get aiAssistantSend => 'إرسال';
+
+  @override
+  String get aiAssistantNewChat => 'محادثة جديدة';
+
+  @override
+  String get aiAssistantThinking => 'نبحث عن أفضل الاختيارات…';
+
+  @override
+  String get aiAssistantOverBudget =>
+      'لا يوجد ما يناسب الميزانية تمامًا — هذه أقرب الخيارات.';
+
+  @override
+  String get aiAssistantDisclaimer =>
+      'اقتراحات بالذكاء الاصطناعي. الأسعار والتوفر من المتجر.';
+
+  @override
+  String get aiAssistantStarter1 => 'هدية لأمي بميزانية 200';
+
+  @override
+  String get aiAssistantStarter2 => 'سماعات لاسلكية';
+
+  @override
+  String get aiAssistantStarter3 => 'أدوات مطبخ';
+
+  @override
+  String get aiTryOnButton => 'جرّبه عليك';
+
+  @override
+  String get aiTryOnBeta => 'تجريبي';
+
+  @override
+  String get aiTryOnTitle => 'التجربة الافتراضية';
+
+  @override
+  String get aiTryOnConsentTitle => 'قبل أن تبدأ';
+
+  @override
+  String aiTryOnConsentText(int hours) {
+    return 'تتم معالجة صورتك بالذكاء الاصطناعي لإنشاء هذه المعاينة. تُحفظ لمدة أقصاها $hours ساعة، ولا تُستخدم أبدًا لتدريب نماذج الذكاء الاصطناعي، ويمكنك حذفها في أي وقت.';
+  }
+
+  @override
+  String get aiTryOnConsentAgree => 'أوافق، متابعة';
+
+  @override
+  String get aiTryOnTipGlasses =>
+      'استخدم صورة واضحة لوجهك من الأمام بإضاءة جيدة.';
+
+  @override
+  String get aiTryOnTipWatch =>
+      'استخدم صورة لمعصمك بإضاءة جيدة مع ظهور المعصم بوضوح.';
+
+  @override
+  String get aiTryOnTipApparel =>
+      'استخدم صورة لكامل الجسم واقفًا بشكل مستقيم وبخلفية سادة.';
+
+  @override
+  String get aiTryOnTipShoes => 'استخدم صورة لقدميك بإضاءة جيدة.';
+
+  @override
+  String aiTryOnRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متبقٍ $count تجربة مجانية اليوم',
+      few: 'متبقٍ $count تجارب مجانية اليوم',
+      two: 'متبقٍ تجربتان مجانيتان اليوم',
+      one: 'متبقٍ تجربة مجانية واحدة اليوم',
+      zero: 'لا توجد تجارب مجانية متبقية اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiTryOnNoneLeft => 'استخدمت التجارب المجانية لليوم. عُد غدًا.';
+
+  @override
+  String get aiTryOnProcessing => 'نُنشئ المعاينة…';
+
+  @override
+  String get aiTryOnProcessingHint => 'قد يستغرق ذلك حتى دقيقة.';
+
+  @override
+  String get aiTryOnResultDisclaimer =>
+      'معاينة بالذكاء الاصطناعي — قد يختلف المنتج الفعلي.';
+
+  @override
+  String get aiTryOnDeletePhoto => 'احذف صورتي';
+
+  @override
+  String get aiTryOnDeleted => 'تم حذف صورتك.';
+
+  @override
+  String get aiTryOnTryAgain => 'جرّب صورة أخرى';
+
+  @override
+  String get aiTryOnHelpful => 'مفيد';
+
+  @override
+  String get aiTryOnNotHelpful => 'غير مفيد';
+
+  @override
+  String get aiTryOnThanks => 'شكرًا لملاحظاتك!';
+
+  @override
+  String get aiTryOnLoginRequired => 'سجّل الدخول لتجربة هذا المنتج على صورتك.';
+
+  @override
+  String get aiTryOnLogin => 'تسجيل الدخول';
+
+  @override
   String get appName => 'ناوي';
 
   @override
@@ -1894,7 +2072,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profilePhoneChanged => 'تم حفظ الرقم. تحقق منه لتأمين حسابك.';
 
   @override
-  String get profileAvatarSoon => 'صور الملف الشخصي قريباً';
+  String get profileAvatarUpdated => 'تم تحديث صورة الملف الشخصي';
+
+  @override
+  String get profileChangePhoto => 'تغيير صورة الملف الشخصي';
 
   @override
   String profileMemberSince(String date) {
@@ -2356,7 +2537,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prefsSaved => 'تم حفظ التفضيلات';
 
   @override
-  String get prefsPushSoon => 'ستتوفر الإشعارات الفورية في تحديث قادم.';
+  String get prefsPushTitle => 'الإشعارات الفورية';
+
+  @override
+  String get prefsPush => 'السماح بالإشعارات الفورية';
+
+  @override
+  String get prefsPushHint =>
+      'تحديثات الطلبات والعروض التي تصل إلى أجهزتك. تبقى قائمة الإشعارات داخل التطبيق متاحة في كل الأحوال.';
 
   @override
   String get securityPassword => 'تغيير كلمة المرور';
@@ -3179,8 +3367,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gsPendingPayment => 'بانتظار تأكيد الدفع';
 
   @override
-  String get gsRedirectSoon =>
-      'الدفع بالبطاقة لبطاقات الهدايا قريبًا. ادفع من محفظتك.';
+  String gsPaid(String number) {
+    return 'تم استلام الدفع للطلب $number. سنرسل بطاقة الهدايا فور تأكيد الدفع.';
+  }
+
+  @override
+  String get gsPaymentFailed =>
+      'لم تكتمل عملية دفع بطاقة الهدايا. يمكنك المحاولة مرة أخرى من متجر بطاقات الهدايا.';
 
   @override
   String get gsEmailInvalid => 'أدخل بريدًا إلكترونيًا صحيحًا';
@@ -3279,4 +3472,367 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bookingPassportSent => 'تم رفع جواز السفر. تم تأكيد حجزك.';
+
+  @override
+  String get ncTitle => 'بطاقة ناوي والنقاط';
+
+  @override
+  String get ncSubtitle =>
+      'اعرض بطاقتك في أي فرع من فروع ناوي لتكسب النقاط وتستخدمها. نقاط الموقع والفروع في رصيد واحد.';
+
+  @override
+  String get ncBrand => 'ناوي';
+
+  @override
+  String get ncBalance => 'رصيد النقاط';
+
+  @override
+  String ncWorth(String value) {
+    return 'قيمتها $value';
+  }
+
+  @override
+  String ncPending(String points) {
+    return '+$points معلّقة (تتاح بعد انتهاء فترة الإرجاع)';
+  }
+
+  @override
+  String get ncQrLabel => 'رمز QR لعضوية ناوي';
+
+  @override
+  String get ncQrUnavailable => 'الرمز غير متاح';
+
+  @override
+  String get ncRefresh => 'تحديث';
+
+  @override
+  String ncQrRefreshIn(int seconds) {
+    return 'رمز جديد خلال $seconds ث';
+  }
+
+  @override
+  String get ncShowQr => 'اعرض رمز العضوية';
+
+  @override
+  String get ncMemberNumber => 'رقم العضوية';
+
+  @override
+  String get ncMemberCopied => 'تم نسخ رقم العضوية';
+
+  @override
+  String ncMemberSince(String date) {
+    return 'عضو منذ $date';
+  }
+
+  @override
+  String ncExpiring(String points, String date) {
+    return 'تنتهي $points نقطة في $date';
+  }
+
+  @override
+  String ncToNextTier(String points, String tier) {
+    return 'باقي $points نقطة للوصول إلى $tier';
+  }
+
+  @override
+  String get ncTopTier => 'أنت في أعلى مستوى';
+
+  @override
+  String get ncHowItWorks => 'كيف تعمل';
+
+  @override
+  String ncEarnRule(String rate, String currency) {
+    return 'اكسب $rate نقطة لكل 1 $currency تنفقه أونلاين أو في فروعنا.';
+  }
+
+  @override
+  String ncRedeemRule(String value, String min, String pct) {
+    return '100 نقطة = $value. تُستخدم من $min نقطة، وحتى $pct% من الفاتورة.';
+  }
+
+  @override
+  String ncExpiryRule(String months) {
+    return 'تنتهي النقاط بعد $months شهرًا من كسبها (الأقدم أولًا).';
+  }
+
+  @override
+  String get ncInStoreHint =>
+      'في الفرع: افتح هذه الشاشة ودع الكاشير يمسح رمز QR. الرمز يتغير كل دقيقة، لذلك لن تعمل لقطة الشاشة.';
+
+  @override
+  String get ncDisabled => 'بطاقة ناوي غير متاحة في هذا البلد بعد.';
+
+  @override
+  String get ncSummary => 'الملخص';
+
+  @override
+  String get ncSummaryAvailable => 'المتاحة';
+
+  @override
+  String get ncSummaryPending => 'المعلّقة';
+
+  @override
+  String get ncSummaryValue => 'القيمة';
+
+  @override
+  String get ncSummaryTier => 'المستوى';
+
+  @override
+  String get ncHistory => 'سجل النقاط';
+
+  @override
+  String get ncEmptyHistory => 'لا توجد حركات نقاط بعد.';
+
+  @override
+  String get ncLoadMore => 'عرض المزيد';
+
+  @override
+  String ncExpiresOn(String date) {
+    return 'تنتهي $date';
+  }
+
+  @override
+  String get ncFilterAll => 'الكل';
+
+  @override
+  String get ncFilterInStore => 'في الفرع';
+
+  @override
+  String get ncFilterOnline => 'أونلاين';
+
+  @override
+  String get ncFilterRedeemed => 'المستخدمة';
+
+  @override
+  String get ncFilterExpired => 'المنتهية';
+
+  @override
+  String get ncStorePurchases => 'المشتريات من الفروع';
+
+  @override
+  String get ncEmptyPurchases => 'لا توجد مشتريات من الفروع بعد.';
+
+  @override
+  String ncItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ncPointsEarned(String points) {
+    return '+$points نقطة';
+  }
+
+  @override
+  String ncPointsRedeemed(String points) {
+    return '−$points نقطة';
+  }
+
+  @override
+  String ncPts(String points) {
+    return '$points نقطة';
+  }
+
+  @override
+  String get ncSaleCompleted => 'مكتملة';
+
+  @override
+  String get ncSaleVoided => 'ملغاة';
+
+  @override
+  String get ncSalePartiallyRefunded => 'مسترجعة جزئيًا';
+
+  @override
+  String get ncSaleRefunded => 'مسترجعة';
+
+  @override
+  String get ncTypeEarn => 'نقاط مكتسبة';
+
+  @override
+  String get ncTypeRedeem => 'نقاط مستخدمة';
+
+  @override
+  String get ncTypeExpire => 'نقاط منتهية';
+
+  @override
+  String get ncTypeReverseEarn => 'نقاط مسحوبة (استرجاع)';
+
+  @override
+  String get ncTypeReverseRedeem => 'نقاط مُعادة';
+
+  @override
+  String get ncTypeAdjust => 'تعديل';
+
+  @override
+  String get ncTypeSignupBonus => 'مكافأة الترحيب';
+
+  @override
+  String get ncTypeReferralBonus => 'مكافأة الإحالة';
+
+  @override
+  String get ncTypeMigrationOpening => 'الرصيد الافتتاحي';
+
+  @override
+  String get ncStatusPending => 'معلّقة';
+
+  @override
+  String get ncStatusAvailable => 'متاحة';
+
+  @override
+  String get ncStatusVoid => 'ملغاة';
+
+  @override
+  String ncReceipt(String number) {
+    return 'الإيصال $number';
+  }
+
+  @override
+  String get ncSubtotal => 'المجموع الفرعي';
+
+  @override
+  String get ncDiscount => 'الخصم';
+
+  @override
+  String get ncTax => 'الضريبة';
+
+  @override
+  String get ncTotal => 'الإجمالي';
+
+  @override
+  String get ncPayments => 'المدفوعات';
+
+  @override
+  String ncRefundedQty(String qty) {
+    return '$qty مسترجعة';
+  }
+
+  @override
+  String get loadingLabel => 'جارٍ التحميل';
+
+  @override
+  String get notFoundTitle => 'الصفحة غير موجودة';
+
+  @override
+  String get notFoundBody => 'هذه الصفحة غير موجودة أو لم تعد متاحة.';
+
+  @override
+  String get notFoundCta => 'العودة إلى الرئيسية';
+
+  @override
+  String get checkoutUsePoints => 'استخدم نقاط ناوي';
+
+  @override
+  String checkoutPointsBalance(String points, String value) {
+    return 'لديك $points نقطة متاحة (بقيمة $value)';
+  }
+
+  @override
+  String get checkoutPointsToUse => 'عدد النقاط المراد استخدامها';
+
+  @override
+  String checkoutPointsSave(String amount) {
+    return 'خصم النقاط: $amount';
+  }
+
+  @override
+  String get checkoutPointsChecking => 'جارٍ احتساب خصم النقاط…';
+
+  @override
+  String checkoutPointsMin(String min) {
+    return 'استخدم $min نقطة على الأقل.';
+  }
+
+  @override
+  String get checkoutPointsMaxBalance => 'رصيد نقاطك لا يكفي لهذا العدد.';
+
+  @override
+  String checkoutPointsMaxOrder(String max) {
+    return 'يمكنك استخدام $max نقطة كحد أقصى في هذا الطلب.';
+  }
+
+  @override
+  String checkoutPointsNeedMin(String min) {
+    return 'اجمع $min نقطة على الأقل لتتمكن من استخدامها.';
+  }
+
+  @override
+  String get checkoutPointsOrderTooSmall =>
+      'لا يمكن استخدام النقاط في هذا الطلب لأن قيمته أقل من الحد الأدنى للاستبدال.';
+
+  @override
+  String checkoutPointsApplied(String points, String amount) {
+    return '$points نقطة · خصم $amount';
+  }
+
+  @override
+  String get sellerTitle => 'البائع';
+
+  @override
+  String sellerSince(String date) {
+    return 'يبيع على ناوي منذ $date';
+  }
+
+  @override
+  String sellerCustomers(String count) {
+    return '$count عميل خلال آخر 90 يومًا';
+  }
+
+  @override
+  String sellerProducts(int count) {
+    return 'منتجات هذا البائع ($count)';
+  }
+
+  @override
+  String get sellerNoProducts => 'لا تتوفر منتجات لهذا البائع في بلدك حاليًا.';
+
+  @override
+  String get sellerRatingsTitle => 'تقييمات البائع';
+
+  @override
+  String get walletWithdrawTitle => 'السحب إلى حساب بنكي';
+
+  @override
+  String walletWithdrawAvailable(String amount) {
+    return 'المبلغ المتاح للسحب: $amount';
+  }
+
+  @override
+  String get walletWithdrawAmount => 'المبلغ';
+
+  @override
+  String get walletWithdrawBank => 'اسم البنك';
+
+  @override
+  String get walletWithdrawIban => 'رقم الآيبان (IBAN)';
+
+  @override
+  String get walletWithdrawIbanHint => 'مثال: AE07 0331 2345 6789 0123 456';
+
+  @override
+  String get walletWithdrawNote =>
+      'يراجع فريقنا كل طلب ثم يحوّل المبلغ إلى حسابك البنكي، ويبقى المبلغ محجوزًا حتى ذلك الحين.';
+
+  @override
+  String get walletWithdrawSubmit => 'طلب السحب';
+
+  @override
+  String get walletWithdrawSent => 'تم إرسال طلب السحب، وسنُعلمك عند تنفيذه.';
+
+  @override
+  String get walletWithdrawAmountInvalid => 'أدخل مبلغًا صحيحًا.';
+
+  @override
+  String get walletWithdrawAboveBalance => 'المبلغ أكبر من رصيد محفظتك.';
+
+  @override
+  String clsSearchIn(String section) {
+    return 'ابحث في $section';
+  }
 }

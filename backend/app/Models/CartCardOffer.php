@@ -2,14 +2,18 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
+use App\Services\SavingsBenefitsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CartCardOffer extends Model
 {
     use HasUuids;
+    use SoftDeletes; // M2-25: deleted card offers go to the admin trash bin (image removed only at purge)
 
     protected $fillable = [
         'country_id', 'card_name_en', 'card_name_ar',
@@ -23,20 +27,20 @@ class CartCardOffer extends Model
     ];
 
     protected $casts = [
-        'is_active'             => 'boolean',
-        'cashback_pct'          => 'decimal:2',
-        'cashback_fixed_amount' => \App\Casts\DecimalMoney::class,
-        'min_order_amount'      => \App\Casts\DecimalMoney::class,
-        'max_cashback_amount'   => \App\Casts\DecimalMoney::class,
-        'sort_order'            => 'integer',
-        'valid_from'            => 'datetime',
-        'valid_until'           => 'datetime',
+        'is_active' => 'boolean',
+        'cashback_pct' => 'decimal:2',
+        'cashback_fixed_amount' => DecimalMoney::class,
+        'min_order_amount' => DecimalMoney::class,
+        'max_cashback_amount' => DecimalMoney::class,
+        'sort_order' => 'integer',
+        'valid_from' => 'datetime',
+        'valid_until' => 'datetime',
     ];
 
     protected static function booted(): void
     {
-        static::saved(fn () => \App\Services\SavingsBenefitsService::flushCache());
-        static::deleted(fn () => \App\Services\SavingsBenefitsService::flushCache());
+        static::saved(fn () => SavingsBenefitsService::flushCache());
+        static::deleted(fn () => SavingsBenefitsService::flushCache());
     }
 
     public function scopeActive(Builder $query): Builder

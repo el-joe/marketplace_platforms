@@ -249,6 +249,10 @@ class CampaignSampleService
             if ($locked->status === 'cancelled') {
                 throw new \RuntimeException('A cancelled sample cannot be dispatched.');
             }
+            // M2-01: a sample a marketer requested from a pool offer leaves only once the vendor approved it.
+            if ($locked->request_status === 'requested') {
+                throw new \RuntimeException('This sample request is waiting for the vendor\'s approval.');
+            }
 
             $data = ['status' => 'dispatched', 'dispatched_at' => $locked->dispatched_at ?? now()];
             $deducted = false;

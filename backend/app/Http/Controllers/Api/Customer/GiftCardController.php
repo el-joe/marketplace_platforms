@@ -38,7 +38,8 @@ class GiftCardController extends Controller
     {
         $customer = auth('customer')->user();
 
-        $giftCards = GiftCard::where('purchased_by_customer_id', $customer->id)
+        $giftCards = GiftCard::with('batch:id,image_path,image_url')
+            ->where('purchased_by_customer_id', $customer->id)
             ->orderByDesc('created_at')
             ->get();
 

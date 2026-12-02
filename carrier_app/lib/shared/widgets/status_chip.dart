@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Renders a colored pill for assignment / agent / claim status values.
@@ -8,68 +10,69 @@ class StatusChip extends StatelessWidget {
 
   const StatusChip({super.key, required this.status});
 
-  ({Color color, String label}) _config() {
+  Color _color() {
     switch (status) {
       // Assignment statuses
       case 'assigned':
-        return (color: AppTheme.warning, label: 'Assigned');
+        return AppTheme.warning;
       case 'accepted':
-        return (color: AppTheme.primary, label: 'Accepted');
+        return AppTheme.primary;
       case 'picked_up':
-        return (color: const Color(0xFF7C3AED), label: 'Picked Up');
+        return const Color(0xFF7C3AED);
       case 'delivered':
-        return (color: AppTheme.success, label: 'Delivered');
+        return AppTheme.success;
       case 'failed':
-        return (color: AppTheme.danger, label: 'Failed');
+        return AppTheme.danger;
 
       // Agent statuses
       case 'active':
-        return (color: AppTheme.success, label: 'Active');
+        return AppTheme.success;
       case 'on_shift':
-        return (color: AppTheme.success, label: 'On Shift');
+        return AppTheme.success;
       case 'inactive':
-        return (color: AppTheme.textSecondary, label: 'Inactive');
+        return AppTheme.textSecondary;
       case 'suspended':
-        return (color: AppTheme.danger, label: 'Suspended');
+        return AppTheme.danger;
 
       // Claim statuses
       case 'submitted':
-        return (color: AppTheme.warning, label: 'Submitted');
+        return AppTheme.warning;
       case 'under_review':
-        return (color: AppTheme.primary, label: 'Under Review');
+        return AppTheme.primary;
       case 'approved':
-        return (color: const Color(0xFF7C3AED), label: 'Approved');
+        return const Color(0xFF7C3AED);
       case 'compensated':
-        return (color: AppTheme.success, label: 'Compensated');
+        return AppTheme.success;
       case 'rejected':
-        return (color: AppTheme.danger, label: 'Rejected');
+        return AppTheme.danger;
 
       // Generic / payout / settlement statuses
       case 'pending':
-        return (color: AppTheme.warning, label: 'Pending');
+        return AppTheme.warning;
       case 'paid':
       case 'settled':
-        return (color: AppTheme.success, label: status == 'paid' ? 'Paid' : 'Settled');
+        return AppTheme.success;
       case 'disputed':
-        return (color: AppTheme.danger, label: 'Disputed');
+        return AppTheme.danger;
       default:
-        return (color: AppTheme.textSecondary, label: status.replaceAll('_', ' '));
+        return AppTheme.textSecondary;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final config = _config();
+    final color = _color();
+    final label = statusLabel(context.l10n, status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: config.color.withValues(alpha: 0.16),
+        color: color.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        config.label,
+        label,
         style: TextStyle(
-          color: config.color,
+          color: color,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),

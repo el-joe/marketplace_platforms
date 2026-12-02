@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
-use App\Support\Money;
 use App\Enums\WalletOwnerType;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\Customer\CouponValidationResource;
@@ -18,8 +17,10 @@ use App\Models\Order;
 use App\Models\Wallet;
 use App\Models\WarehouseInventory;
 use App\Services\CheckoutCalculationService;
+use App\Services\Customer\CodPaymentPolicyService;
 use App\Services\Customer\CodValidationService;
 use App\Services\Media\ListingImageResolver;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -65,13 +66,17 @@ class CheckoutController extends Controller
         // COD limits / international restriction (F11): mirror the server-side
         // check done at place-order so the UI can hide COD up front.
         $codErrors = [];
+        $codPolicy = app(CodPaymentPolicyService::class);
+        $cartIsCodOnly = false;
         if ($customer) {
             $cart = Cart::where('user_id', $customer->id)->where('country_id', $country->id)
-                ->with(['items.adminListing', 'items.vendorListing.productVariant.product', 'items.marketerListing.invitation.campaign.vendorListing.productVariant.product'])
+                ->with(['items.adminListing.productVariant.product', 'items.vendorListing.productVariant.product', 'items.marketerListing.invitation.campaign.vendorListing.productVariant.product'])
                 ->first();
             if ($cart && $cart->items->isNotEmpty()) {
                 $codErrors = app(CodValidationService::class)
                     ->validate($cart->items->all(), $country->id);
+                // Client note M1-12: a COD-only product in the cart leaves COD as the only option.
+                $cartIsCodOnly = $codPolicy->cartRequiresCodOnly($cart->items);
             }
         }
 
@@ -80,7 +85,8 @@ class CheckoutController extends Controller
             ->with('gateway')
             ->orderBy('sort_order')
             ->get()
-            ->map(function ($cpg) use ($orderTotal, $codErrors) {
+            ->reject(fn ($cpg) => $cartIsCodOnly && $cpg->gateway?->code !== 'cod')
+            ->map(function ($cpg) use ($orderTotal, $codErrors, $codPolicy, $customer, $country) {
                 $code = $cpg->gateway?->code;
                 $feePct = (float) $cpg->fee_pct;
                 $feeFixed = Money::number($cpg->fee_fixed);
@@ -101,6 +107,15 @@ class CheckoutController extends Controller
                     $reason = $codErrors[0];
                 }
 
+                // Client note M1-3: COD needs the country's minimum wallet balance as a guarantee.
+                $codWalletError = $code === 'cod'
+                    ? $codPolicy->walletGuaranteeError($customer, $cpg, $country->currency_code)
+                    : null;
+                if ($available && $codWalletError !== null) {
+                    $available = false;
+                    $reason = $codWalletError;
+                }
+
                 return [
                     'id' => $cpg->id,
                     'gateway_code' => $code,
@@ -114,7 +129,7 @@ class CheckoutController extends Controller
                     'is_available' => $available,
                     'unavailable_reason' => $reason,
                     'environment' => $cpg->environment,
-                ];
+                ] + ($code === 'cod' ? ['cod_min_wallet_balance' => Money::number($codPolicy->minimumWalletBalance($cpg))] : []);
             });
 
         $wallet = Wallet::where('owner_type', WalletOwnerType::Customer)
@@ -124,6 +139,8 @@ class CheckoutController extends Controller
 
         return ApiResponse::success([
             'payment_options' => $gateways->values(),
+            'cod_only' => $cartIsCodOnly,
+            'cod_only_message' => $cartIsCodOnly ? __('common.exceptions.checkout.cod_only_cart') : null,
             'wallet' => [
                 'balance' => $wallet?->balance ?? 0,
                 'currency_code' => $wallet?->currency ?? $country->currency_code,

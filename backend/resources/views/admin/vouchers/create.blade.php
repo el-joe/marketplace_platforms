@@ -7,7 +7,7 @@
 @endpush
 
 @section('content')
-    <form id="voucher-form" method="POST" action="{{ route('admin.vouchers.store') }}" novalidate>
+    <form id="voucher-form" method="POST" enctype="multipart/form-data" action="{{ route('admin.vouchers.store') }}" novalidate>
         @csrf
         @include('admin.vouchers._form', ['mode' => 'create', 'countries' => $countries])
     </form>

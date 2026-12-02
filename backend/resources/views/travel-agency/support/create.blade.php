@@ -29,13 +29,13 @@
             <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('travel.support.subject') }}</label>
             <input type="text" name="subject_en" value="{{ old('subject_en') }}" required maxlength="255"
                    placeholder="{{ __('travel.support.subject_placeholder') }}"
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none">
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none">
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('travel.support.priority') }}</label>
             <select name="priority" required
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none bg-white">
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none bg-white">
                 <option value="low" {{ old('priority') === 'low' ? 'selected' : '' }}>{{ __('travel.support.priority_low') }}</option>
                 <option value="medium" {{ old('priority', 'medium') === 'medium' ? 'selected' : '' }}>{{ __('travel.support.priority_medium') }}</option>
                 <option value="high" {{ old('priority') === 'high' ? 'selected' : '' }}>{{ __('travel.support.priority_high') }}</option>
@@ -46,7 +46,7 @@
             <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('travel.support.message') }}</label>
             <textarea name="message" rows="6" required maxlength="5000"
                       placeholder="{{ __('travel.support.message_placeholder') }}"
-                      class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none">{{ old('message') }}</textarea>
+                      class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-200 outline-none">{{ old('message') }}</textarea>
         </div>
 
         <div>
@@ -57,7 +57,7 @@
 
         <div class="flex justify-end">
             <button type="submit"
-                    class="px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors">
+                    class="px-5 py-2.5 rounded-lg bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700 transition-colors">
                 {{ __('travel.support.submit') }}
             </button>
         </div>

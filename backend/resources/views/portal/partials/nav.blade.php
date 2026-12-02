@@ -140,7 +140,7 @@
                                             <a href="{{ $sub['route'] }}" @click="open = false"
                                                 class="relative block px-5 py-3.5 text-[15px] font-bold text-gray-300 hover:text-white transition-all duration-200 flex items-center group/sub hover:bg-white/5">
                                                 <div
-                                                    class="w-[3px] h-0 bg-[#0F807E] absolute {{ $isAr ? 'right-0' : 'left-0' }} top-1/2 -translate-y-1/2 transition-all duration-300 group-hover/sub:h-[70%] {{ $isAr ? 'rounded-l-full' : 'rounded-r-full' }}">
+                                                    class="w-[3px] h-0 bg-primary-600 absolute {{ $isAr ? 'right-0' : 'left-0' }} top-1/2 -translate-y-1/2 transition-all duration-300 group-hover/sub:h-[70%] {{ $isAr ? 'rounded-l-full' : 'rounded-r-full' }}">
                                                 </div>
                                                 <span
                                                     class="transition-transform duration-300 group-hover/sub:{{ $isAr ? '-translate-x-2' : 'translate-x-2' }}">{{ $sub['label'] }}</span>
@@ -242,7 +242,7 @@
                 <div x-data="{ subOpen: false }">
                     <button @click="subOpen = !subOpen"
                         class="w-full flex items-center justify-between py-4 font-bold text-[20px] tracking-wide transition-colors
-                               {{ request()->routeIs($link['route']) ? 'text-[#0F807E]' : 'text-white' }}">
+                               {{ request()->routeIs($link['route']) ? 'text-primary-500' : 'text-white' }}">
                         <span>{{ $link['label'] }}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                             stroke="currentColor" width="18" height="18"
@@ -255,7 +255,7 @@
                         @foreach ($link['submenu'] as $sub)
                             <a href="{{ $sub['route'] }}" @click="mobileOpen = false"
                                 class="flex items-center gap-3 py-3 text-[16px] font-semibold text-gray-300 hover:text-white transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#0F807E] shrink-0"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0"></span>
                                 {{ $sub['label'] }}
                             </a>
                         @endforeach
@@ -264,7 +264,7 @@
             @else
                 <a href="{{ route($link['route']) }}" @click="mobileOpen = false"
                     class="block py-4 font-bold text-[20px] tracking-wide transition-colors
-                           {{ request()->routeIs($link['route']) ? 'text-[#0F807E]' : 'text-white' }}">
+                           {{ request()->routeIs($link['route']) ? 'text-primary-500' : 'text-white' }}">
                     {{ $link['label'] }}
                 </a>
             @endif
@@ -275,7 +275,7 @@
     <div class="mt-auto px-6 pb-10 shrink-0">
         <div class="w-full h-px bg-white/10 mb-6"></div>
         <a href="{{ $navMobileCta['url'] }}"
-            class="flex items-center justify-center w-full bg-[#0F807E] hover:bg-[#0c6665] text-white
+            class="flex items-center justify-center w-full bg-primary-600 hover:bg-primary-700 text-white
                    font-bold text-base py-3 rounded-full transition-colors">
             {{ $navMobileCta['label'] }}
         </a>

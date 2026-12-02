@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/models/supervisor.dart';
 import '../../shared/widgets/d_card.dart';
@@ -19,10 +21,12 @@ class SupervisorsListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final supervisorsAsync = ref.watch(supervisorsProvider);
     final currentSupervisorId = ref.watch(authProvider).supervisor?.id;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Supervisors')),
+      appBar: AppBar(title: Text(l10n.supervisors)),
       floatingActionButton: FloatingActionButton(
+        tooltip: l10n.addSupervisor,
         onPressed: () => showModalBottomSheet(
           context: context,
           isScrollControlled: true,
@@ -33,11 +37,11 @@ class SupervisorsListScreen extends ConsumerWidget {
       body: supervisorsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load supervisors.',
+          message: e is ApiException ? e.message : l10n.supervisorsLoadFailed,
           onRetry: () => ref.read(supervisorsProvider.notifier).refresh(),
         ),
         data: (paginated) => paginated.items.isEmpty
-            ? const EmptyView(message: 'No supervisors found.', icon: Icons.admin_panel_settings_outlined)
+            ? EmptyView(message: l10n.noSupervisors, icon: Icons.admin_panel_settings_outlined)
             : RefreshIndicator(
                 onRefresh: () => ref.read(supervisorsProvider.notifier).refresh(),
                 child: ListView.separated(
@@ -61,14 +65,14 @@ class SupervisorsListScreen extends ConsumerWidget {
                               children: [
                                 Row(
                                   children: [
-                                    Text(supervisor.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                    Flexible(child: Text(supervisor.name, style: const TextStyle(fontWeight: FontWeight.w600))),
                                     if (isSelf) ...[
                                       const SizedBox(width: 6),
-                                      const Text('(you)', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                                      Text(l10n.youTag, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                     ],
                                     if (!supervisor.isActive) ...[
                                       const SizedBox(width: 6),
-                                      const Text('(inactive)', style: TextStyle(color: AppTheme.danger, fontSize: 12)),
+                                      Text(l10n.inactiveTag, style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
                                     ],
                                   ],
                                 ),
@@ -80,12 +84,12 @@ class SupervisorsListScreen extends ConsumerWidget {
                                   runSpacing: 6,
                                   children: supervisor.permissions
                                       .map((p) => Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 3),
                                             decoration: BoxDecoration(
                                               color: AppTheme.primary.withValues(alpha: 0.14),
                                               borderRadius: BorderRadius.circular(12),
                                             ),
-                                            child: Text(p.replaceAll('_', ' '),
+                                            child: Text(permissionLabel(l10n, p),
                                                 style: const TextStyle(color: AppTheme.primary, fontSize: 11)),
                                           ))
                                       .toList(),
@@ -97,7 +101,7 @@ class SupervisorsListScreen extends ConsumerWidget {
                             icon: const Icon(Icons.delete_outline, color: AppTheme.danger),
                             onPressed: isSelf
                                 ? () => ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('You cannot delete your own account.')),
+                                      SnackBar(content: Text(l10n.cannotDeleteSelf)),
                                     )
                                 : () => _confirmDelete(context, ref, supervisor),
                           ),
@@ -112,13 +116,14 @@ class SupervisorsListScreen extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, WidgetRef ref, Supervisor supervisor) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Supervisor'),
-        content: Text('Are you sure you want to delete ${supervisor.name}?'),
+        title: Text(l10n.deleteSupervisor),
+        content: Text(l10n.deleteSupervisorConfirm(supervisor.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () async {
               Navigator.of(dialogContext).pop();
@@ -127,12 +132,12 @@ class SupervisorsListScreen extends ConsumerWidget {
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(e is ApiException ? e.message : 'Failed to delete supervisor.')),
+                    SnackBar(content: Text(e is ApiException ? e.message : l10n.supervisorDeleteFailed)),
                   );
                 }
               }
             },
-            child: const Text('Delete', style: TextStyle(color: AppTheme.danger)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.danger)),
           ),
         ],
       ),

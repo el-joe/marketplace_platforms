@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/theme/app_theme.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -37,8 +38,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        actions: [
+          TextButton(
+            onPressed: () => ref.read(localeProvider.notifier).set(context.lang == 'ar' ? 'en' : 'ar'),
+            child: Text(context.lang == 'ar' ? l10n.languageEnglish : l10n.languageArabic),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -52,7 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const Icon(Icons.flight_takeoff, size: 56, color: AppColors.primary),
                   const SizedBox(height: 12),
                   Text(
-                    'Nawy Travel',
+                    l10n.appTitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
@@ -60,15 +71,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (v) => (v == null || v.isEmpty) ? 'Email is required' : null,
+                    decoration: InputDecoration(labelText: l10n.email),
+                    validator: (v) => (v == null || v.isEmpty) ? l10n.emailRequired : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password'),
-                    validator: (v) => (v == null || v.isEmpty) ? 'Password is required' : null,
+                    decoration: InputDecoration(labelText: l10n.password),
+                    validator: (v) => (v == null || v.isEmpty) ? l10n.passwordRequired : null,
                   ),
                   if (authState.error != null) ...[
                     const SizedBox(height: 12),
@@ -87,7 +98,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Log In'),
+                        : Text(l10n.logIn),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => context.push('/forgot-password'),
+                    child: Text(l10n.forgotPassword),
                   ),
                 ],
               ),

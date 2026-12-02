@@ -32,7 +32,7 @@
                     {{ $statusPostLabels[$post->status->value] ?? $post->status->label() }}
                 </span>
                 @if($post->published_at)
-                    <span class="text-xs text-gray-400">{{ __('admin.blog.published_at') }} {{ admin_tz($post->published_at)?->format('d M Y') }}</span>
+                    <span class="text-xs text-gray-400">{{ __('admin.blog.published_at') }} {{ admin_tz($post->published_at)?->translatedFormat('d M Y') }}</span>
                 @endif
                 <span class="text-xs text-gray-400">{{ number_format($post->views_count) }} {{ __('admin.blog.views') }}</span>
             </div>
@@ -67,6 +67,8 @@
                 {{-- Content --}}
                 <x-card title="{{ __('admin.blog.title') }}">
                     <div class="p-6 space-y-5">
+                        {{-- M2-09 wave 3: AI writing + Arabic ↔ English translation --}}
+                        <x-ai.assist panel="admin" subject="blog_post" :fields="['title', 'excerpt', 'body', 'seo_title', 'seo_description']" :context-fields="[]" />
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
@@ -251,7 +253,7 @@
                         <div class="pt-2 border-t border-gray-100 space-y-1">
                             <div class="text-xs text-gray-500">{{ __('admin.blog.reading_time') }}: <span id="reading-time-display" class="font-medium text-gray-700">~{{ $post->reading_time_minutes ?? 1 }} min read</span></div>
                             @if($post->published_at)
-                                <div class="text-xs text-gray-500">{{ __('admin.blog.published_at') }}: <span class="font-medium text-gray-700">{{ admin_tz($post->published_at)?->format('d M Y H:i') }}</span></div>
+                                <div class="text-xs text-gray-500">{{ __('admin.blog.published_at') }}: <span class="font-medium text-gray-700">{{ admin_tz($post->published_at)?->translatedFormat('d M Y H:i') }}</span></div>
                             @endif
                         </div>
                     </div>

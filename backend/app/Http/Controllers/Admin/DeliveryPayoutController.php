@@ -92,14 +92,14 @@ class DeliveryPayoutController extends Controller
                 'id' => $payout->id,
                 'payout_number' => $payout->payout_number,
                 'agent_name' => e($payout->agent_name),
-                'period' => $payout->period_start->format('d M').' – '.$payout->period_end->format('d M Y'),
+                'period' => $payout->period_start->format('d M').' – '.$payout->period_end->translatedFormat('d M Y'),
                 'total_deliveries' => $payout->total_deliveries,
                 'gross_earnings' => number_format($payout->gross_earnings, 2),
                 'net_amount' => number_format($payout->net_amount, 2),
                 'currency' => $payout->currency,
                 'status' => $payout->status->value,
                 'status_label' => $payout->status->label(),
-                'processed_at' => admin_tz($payout->processed_at)?->format('d M Y H:i') ?? '—',
+                'processed_at' => admin_tz($payout->processed_at)?->translatedFormat('d M Y H:i') ?? '—',
             ];
         });
     }

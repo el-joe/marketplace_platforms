@@ -1,0 +1,319 @@
+{
+  "@@locale": "en",
+  "appTitle": "Nawy Travel",
+  "navDashboard": "Dashboard",
+  "navPackages": "Packages",
+  "navBookings": "Bookings",
+  "navFinance": "Finance",
+  "navProfile": "Profile",
+  "email": "Email",
+  "password": "Password",
+  "emailRequired": "Enter a valid email",
+  "passwordRequired": "Password is required",
+  "logIn": "Log In",
+  "loginFailed": "Login failed",
+  "logout": "Log out",
+  "forgotPassword": "Forgot password?",
+  "forgotPasswordTitle": "Forgot password",
+  "forgotPasswordHint": "Enter your account email and we will send you a password reset link with a reset code.",
+  "sendResetLink": "Send reset link",
+  "resetLinkSent": "If the email is registered, a reset link has been sent.",
+  "haveResetCode": "I already have a reset code",
+  "resetPasswordTitle": "Reset password",
+  "resetPasswordHint": "Enter the reset code from the email and choose a new password.",
+  "resetCode": "Reset code",
+  "resetCodeRequired": "Reset code is required",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm password",
+  "passwordMin8": "At least 8 characters",
+  "passwordsDontMatch": "Passwords do not match",
+  "resetPassword": "Reset password",
+  "passwordResetDone": "Password reset. You can log in now.",
+  "retry": "Retry",
+  "nothingHere": "Nothing here yet",
+  "seeAll": "See all",
+  "filterAll": "All",
+  "yes": "Yes",
+  "no": "No",
+  "status": "Status",
+  "createdAt": "Created",
+  "approvedAt": "Approved",
+  "uploaded": "Uploaded",
+  "notUploaded": "Not uploaded",
+  "name": "Name",
+  "phone": "Phone",
+  "country": "Country",
+  "currency": "Currency",
+  "total": "Total",
+  "selectPeriod": "Select period",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorTimeout": "The request timed out. Please try again.",
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "justNow": "Just now",
+  "minutesAgo": "{count}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activePackages": "Active packages",
+  "totalBookings": "Total bookings",
+  "pendingBookings": "Pending bookings",
+  "confirmedBookings": "Confirmed",
+  "openInquiries": "Open inquiries",
+  "bookingsThisMonth": "Bookings this month",
+  "revenue": "Revenue",
+  "recentBookings": "Recent bookings",
+  "recentPackages": "Recent packages",
+  "recentInquiries": "Recent inquiries",
+  "noRecentBookings": "No recent bookings",
+  "noRecentPackages": "No recent packages",
+  "noRecentInquiries": "No recent inquiries",
+  "allBookings": "All bookings",
+  "inquiries": "Inquiries",
+  "campaigns": "Campaigns",
+  "reports": "Reports",
+  "performance": "Performance",
+  "notifications": "Notifications",
+  "noPackages": "No packages found",
+  "packageDetails": "Package details",
+  "package": "Package",
+  "daysNights": "{days} days / {nights} nights",
+  "@daysNights": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "nights": {
+        "type": "int"
+      }
+    }
+  },
+  "seatsLeft": "{count} seats left",
+  "@seatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rejectionReason": "Rejected: {reason}",
+  "@rejectionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDetails": "Trip details",
+  "destination": "Destination",
+  "duration": "Duration",
+  "departureDate": "Departure",
+  "returnDate": "Return",
+  "price": "Price",
+  "seats": "Seats",
+  "seatsAvailable": "Available seats",
+  "seatsBooked": "Booked",
+  "seatsRemaining": "Remaining",
+  "pricingTiers": "Pricing tiers",
+  "travelersCount": "{count, plural, =1{1 traveler} other{{count} travelers}}",
+  "@travelersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inclusions": "Included",
+  "contract": "Contract",
+  "noBookings": "No bookings found",
+  "bookingDetails": "Booking details",
+  "booking": "Booking",
+  "travelers": "Travelers",
+  "passport": "Passport",
+  "contractSigned": "Contract signed",
+  "customer": "Customer",
+  "noInquiries": "No inquiries found",
+  "markContacted": "Mark contacted",
+  "markedContacted": "Marked as contacted",
+  "closeReason": "Close reason: {reason}",
+  "@closeReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "noCampaigns": "No campaigns yet",
+  "campaignDetails": "Campaign details",
+  "totalCampaigns": "Total",
+  "activeCampaigns": "Active",
+  "commissionSpent": "Commission spent",
+  "budgetSpentOf": "{spent} of {max} spent",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationsAccepted": "{accepted}/{total} accepted",
+  "@invitationsAccepted": {
+    "placeholders": {
+      "accepted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "endsOn": "Ends {date}",
+  "@endsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endsAt": "Ends",
+  "trip": "Trip",
+  "maxBudget": "Max commission budget",
+  "budgetSpent": "Budget spent",
+  "influencerReserved": "Reserved for influencers",
+  "openToAffiliates": "Open to affiliates",
+  "invitations": "Invitations",
+  "noInvitations": "No invitations yet",
+  "conversionsCount": "{count, plural, =1{1 conversion} other{{count} conversions}}",
+  "@conversionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNotifications": "No notifications",
+  "markAllRead": "Mark all read",
+  "wallet": "Wallet",
+  "payouts": "Payouts",
+  "salesReport": "Sales report",
+  "balance": "Balance",
+  "pendingBalance": "Pending balance",
+  "walletFrozen": "This wallet is frozen. Contact support.",
+  "walletUnavailable": "Your wallet is created after your first package is added.",
+  "withdrawalRequests": "Withdrawal requests",
+  "transactions": "Transactions",
+  "noTransactions": "No transactions yet",
+  "commissionRate": "Platform commission: {rate}",
+  "@commissionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "noRevenue": "No completed bookings in this period",
+  "gross": "Gross",
+  "commission": "Commission",
+  "netRevenue": "Net revenue",
+  "net": "Net",
+  "completedBookings": "Completed bookings",
+  "monthlyBreakdown": "Monthly breakdown",
+  "bookingsCount": "{count, plural, =1{1 booking} other{{count} bookings}}",
+  "@bookingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPayouts": "No payouts yet",
+  "payoutsHint": "Net payouts per month from completed bookings.",
+  "noSales": "No bookings in this period",
+  "noCompletedRevenue": "No completed-booking revenue in this period.",
+  "dailyRevenue": "Daily revenue ({currency})",
+  "@dailyRevenue": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "byStatus": "By status",
+  "bookingsOverTime": "Bookings over time",
+  "topPackages": "Top packages",
+  "cancellationRate": "Cancellation rate",
+  "avgResponseTime": "Avg. response time",
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "avgBookingValue": "Avg. booking value",
+  "packagePerformance": "Package performance",
+  "licenseNumber": "License number",
+  "memberSince": "Member since",
+  "bankAccounts": "Bank accounts",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "noBankAccounts": "No bank accounts yet",
+  "primary": "Primary",
+  "accountHolder": "Account holder",
+  "iban": "IBAN",
+  "swift": "SWIFT",
+  "branch": "Branch",
+  "statusPendingDocuments": "Pending documents",
+  "statusConfirmed": "Confirmed",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "statusNoShow": "No show",
+  "statusDraft": "Draft",
+  "statusPendingReview": "Pending review",
+  "statusActive": "Active",
+  "statusInactive": "Inactive",
+  "statusSoldOut": "Sold out",
+  "statusExpired": "Expired",
+  "statusWithdrawn": "Withdrawn",
+  "statusPendingAdmin": "Pending approval",
+  "statusAutoApproved": "Auto-approved",
+  "statusPaused": "Paused",
+  "statusRejected": "Rejected",
+  "statusNew": "New",
+  "statusContacted": "Contacted",
+  "statusConverted": "Converted",
+  "statusClosed": "Closed",
+  "statusPending": "Pending",
+  "statusVerified": "Verified",
+  "statusSuspended": "Suspended",
+  "statusApproved": "Approved",
+  "statusPaid": "Paid",
+  "statusAccepted": "Accepted",
+  "statusDeclined": "Declined",
+  "statusCredit": "Credit",
+  "statusDebit": "Debit"
+}

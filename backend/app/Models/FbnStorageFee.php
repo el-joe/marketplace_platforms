@@ -107,6 +107,6 @@ class FbnStorageFee extends Model
 
     public function monthLabel(): string
     {
-        return $this->month?->format('F Y') ?? '—';
+        return $this->month?->translatedFormat('F Y') ?? '—';
     }
 }

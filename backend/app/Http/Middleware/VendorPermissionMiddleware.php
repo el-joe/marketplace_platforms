@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ApiLocale;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +15,7 @@ class VendorPermissionMiddleware
 
         if (! $vendorAdmin) {
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+                return response()->json(['success' => false, 'message' => ApiLocale::trans('api.unauthenticated')], 401);
             }
 
             return redirect()->route('partner.login');
@@ -24,7 +25,7 @@ class VendorPermissionMiddleware
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => "You don't have permission to perform this action.",
+                    'message' => ApiLocale::trans('api.forbidden_action'),
                 ], 403);
             }
 

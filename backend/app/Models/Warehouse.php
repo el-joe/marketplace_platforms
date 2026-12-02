@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use App\Enums\WarehouseType;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Warehouse extends Model
 {
     use HasUuids;
+    use SoftDeletes; // M2-25: deletes go to the admin trash bin
 
     protected $fillable = [
         'country_id',
@@ -35,7 +38,7 @@ class Warehouse extends Model
     ];
 
     protected $casts = [
-        'storage_rate_per_m3_price' => \App\Casts\DecimalMoney::class,
+        'storage_rate_per_m3_price' => DecimalMoney::class,
         'is_active' => 'boolean',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
@@ -45,13 +48,13 @@ class Warehouse extends Model
         'default_max_capacity_m3' => 'decimal:2',
         'type' => WarehouseType::class,
         'free_storage_days' => 'integer',
-        'daily_fee_per_unit' => \App\Casts\DecimalMoney::class,
+        'daily_fee_per_unit' => DecimalMoney::class,
     ];
 
     protected static function booted(): void
     {
         static::saving(function (Warehouse $warehouse) {
-            if (!self::isValidTypeOwner($warehouse->type, $warehouse->owner_vendor_id)) {
+            if (! self::isValidTypeOwner($warehouse->type, $warehouse->owner_vendor_id)) {
                 throw new \InvalidArgumentException(__('common.exceptions.warehouse.warehouse_type_owner_mismatch'));
             }
         });
@@ -133,13 +136,13 @@ class Warehouse extends Model
     public function getStorageRateFormattedAttribute(): ?string
     {
         return $this->storage_rate_per_m3_price
-            ? number_format($this->storage_rate_per_m3_price, 2) . ' ' . $this->storage_currency
+            ? number_format($this->storage_rate_per_m3_price, 2).' '.$this->storage_currency
             : null;
     }
 
     public function getCapacityUsedPercentAttribute(): float
     {
-        if (!$this->total_capacity_m3 || $this->total_capacity_m3 == 0) {
+        if (! $this->total_capacity_m3 || $this->total_capacity_m3 == 0) {
             return 0;
         }
 
@@ -181,4 +184,3 @@ class Warehouse extends Model
         return $this->type === WarehouseType::PlatformFbn && $this->daily_fee_per_unit > 0;
     }
 }
-

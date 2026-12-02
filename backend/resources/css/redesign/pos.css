@@ -1,0 +1,25 @@
+/* Redesign 2026-12 — pos panel presentation layer. Visual only: never hide/remove elements or rename selectors JS depends on. */
+@reference "tailwindcss";
+
+/* Header nav: on phones it becomes its own horizontally scrollable row (layouts/pos.blade.php). */
+.pos-nav {
+    scrollbar-width: none;
+}
+
+.pos-nav::-webkit-scrollbar {
+    display: none;
+}
+
+/* QA P3 (lead): hint that the phone nav row scrolls — fade the trailing edge (mirrored in Arabic). */
+@media (max-width: 767.98px) {
+    .pos-nav {
+        -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+        mask-image: linear-gradient(to right, #000 85%, transparent);
+        padding-inline-end: 1.5rem;
+    }
+
+    html[dir='rtl'] .pos-nav {
+        -webkit-mask-image: linear-gradient(to left, #000 85%, transparent);
+        mask-image: linear-gradient(to left, #000 85%, transparent);
+    }
+}

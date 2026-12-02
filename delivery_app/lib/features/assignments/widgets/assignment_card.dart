@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/i18n/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/money_formatter.dart';
@@ -15,6 +16,7 @@ class AssignmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return DCard(
       onTap: onTap,
       child: Column(
@@ -36,7 +38,7 @@ class AssignmentCard extends StatelessWidget {
               children: [
                 const Icon(Icons.person_outline, size: 16, color: Colors.grey),
                 const SizedBox(width: 4),
-                Text(assignment.recipientName!),
+                Expanded(child: Text(assignment.recipientName!, maxLines: 1, overflow: TextOverflow.ellipsis)),
               ],
             ),
           if (assignment.deliveryAddressLine != null) ...[
@@ -67,7 +69,9 @@ class AssignmentCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'COD ${assignment.effectiveCodAmount != null && assignment.currency != null ? MoneyFormatter.format(assignment.effectiveCodAmount!, assignment.currency!) : ''}',
+                    assignment.effectiveCodAmount != null && assignment.currency != null
+                        ? l10n.codAmount(MoneyFormatter.format(assignment.effectiveCodAmount, assignment.currency))
+                        : l10n.codLabel,
                     style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w600),
                   ),
                 ),

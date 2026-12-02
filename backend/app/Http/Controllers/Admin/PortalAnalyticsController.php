@@ -61,6 +61,7 @@ class PortalAnalyticsController extends Controller
         return match ($request->input('export')) {
             'excel' => $this->exportExcel($filename, $export['headers'], $rows),
             'word' => $this->exportWord($filename, $title, $rows),
+            'pdf' => $this->exportPdf($filename, $title, $rows, $headers ?? []),
             default => $this->exportCsv($filename, $export['headers'], $rows),
         };
     }

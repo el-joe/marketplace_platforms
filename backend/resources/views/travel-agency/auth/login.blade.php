@@ -15,7 +15,7 @@
         {{-- Logo --}}
         <div class="text-center mb-8">
             <div class="inline-flex items-center gap-2 mb-4">
-                <span class="bg-blue-500 text-white font-black text-2xl px-3 py-1 rounded">✈</span>
+                <span class="bg-sky-700 text-white font-black text-2xl px-3 py-1 rounded-lg">✈</span>
                 <span class="text-white font-bold text-lg">{{ __('travel.portal_title') }}</span>
             </div>
             <h1 class="text-2xl font-black text-white">{{ __('travel.auth.login') }}</h1>
@@ -46,17 +46,17 @@
                     <label class="block text-sm font-medium text-gray-300 mb-1.5">{{ __('travel.auth.password') }}</label>
                     <input type="password" name="password" required
                            dir="ltr"
-                           class="w-full bg-gray-800 border border-gray-700 text-white placeholder-gray-500 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400">
+                           class="w-full bg-gray-800 border border-gray-700 text-white placeholder-gray-500 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
                 </div>
 
                 <div class="flex items-center gap-3 flex-row-reverse justify-end">
                     <input type="checkbox" name="remember" id="remember"
-                           class="w-4 h-4 rounded border-gray-600 bg-gray-800 text-blue-400 focus:ring-blue-400 focus:ring-offset-gray-900">
+                           class="w-4 h-4 rounded border-gray-600 bg-gray-800 text-blue-400 focus:ring-primary-500 focus:ring-offset-gray-900">
                     <label for="remember" class="text-sm text-gray-400">{{ __('travel.auth.remember') }}</label>
                 </div>
 
                 <button type="submit"
-                        class="w-full bg-blue-500 hover:bg-blue-400 text-white font-black py-3.5 rounded-xl transition-colors text-base">
+                        class="w-full bg-primary-600 hover:bg-primary-700 text-white font-black py-3.5 rounded-xl transition-colors text-base">
                     {{ __('travel.auth.login_button') }}
                 </button>
             </form>

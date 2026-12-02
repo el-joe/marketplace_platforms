@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CommissionVertical;
+use App\Enums\MarketerType;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Currency;
 use App\Services\FinancialReportService;
 use App\Support\Money;
 use App\Traits\HasExport;
-use App\Enums\CommissionVertical;
-use App\Enums\MarketerType;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -228,6 +228,7 @@ class FinancialReportController extends Controller
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, 'Financial Report', $rows),
+            'pdf' => $this->exportPdf($filename, 'Financial Report', $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, 'Invalid export format.'),
         };
@@ -271,6 +272,7 @@ class FinancialReportController extends Controller
         return match ($request->input('format', 'csv')) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, 'Campaign Fees and Commissions Report', $rows),
+            'pdf' => $this->exportPdf($filename, 'Campaign Fees and Commissions Report', $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, 'Invalid export format.'),
         };

@@ -53,6 +53,7 @@ class AnalyticsController extends Controller
             'excel' => $this->exportExcel('analytics-overview', $headers, $rows),
             'csv' => $this->exportCsv('analytics-overview', $headers, $rows),
             'word' => $this->exportWord('analytics-overview', 'Analytics Overview', $rows),
+            'pdf' => $this->exportPdf('analytics-overview', 'Analytics Overview', $rows, $headers ?? []),
             default => abort(400, __('admin.common.invalid_export_format')),
         };
     }

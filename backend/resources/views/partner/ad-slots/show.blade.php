@@ -161,7 +161,7 @@
         <button x-show="step > 1" @click="prev()" class="rounded-lg border border-gray-200 px-4 py-2 text-sm">{{ __('common.previous') }}</button>
         <span></span>
         <button x-show="step < 5" @click="next()" :disabled="loading" class="rounded-lg bg-primary-600 text-white px-5 py-2 text-sm font-semibold disabled:opacity-60">{{ __('common.next') }}</button>
-        <button x-show="step === 5" @click="submit()" :disabled="loading || !form.terms" class="rounded-lg bg-emerald-600 text-white px-5 py-2 text-sm font-semibold disabled:opacity-60">{{ __('partner.ad_slots.submit_for_review') }}</button>
+        <button x-show="step === 5" @click="submit()" :disabled="loading || !form.terms" class="rounded-lg bg-primary-600 text-white px-5 py-2 text-sm font-semibold disabled:opacity-60">{{ __('partner.ad_slots.submit_for_review') }}</button>
     </div>
 </div>
 @endsection

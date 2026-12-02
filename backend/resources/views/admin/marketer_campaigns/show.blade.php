@@ -127,13 +127,13 @@
                     __('admin.marketer_campaigns.country')                    => localized($marketerCampaign->country) ?: '—',
                     __('admin.marketer_campaigns.currency')                   => $marketerCampaign->currency ?? '—',
                     __('admin.marketer_campaigns.max_commission_budget')      => $marketerCampaign->budgetLabel(false),
-                    __('marketer_campaigns.cost.ends_at')                     => admin_tz($marketerCampaign->ends_at)?->format('d M Y') ?? __('marketer_campaigns.cost.no_end_date'),
+                    __('marketer_campaigns.cost.ends_at')                     => admin_tz($marketerCampaign->ends_at)?->translatedFormat('d M Y') ?? __('marketer_campaigns.cost.no_end_date'),
                     __('marketer_campaigns.wizard.audience')                  => $marketerCampaign->open_to_affiliates ? __('marketer_campaigns.wizard.audience_open') : __('marketer_campaigns.wizard.audience_picked'),
                     __('admin.marketer_campaigns.platform_sample_qty')        => $marketerCampaign->platform_sample_qty_snapshot ?? 0,
                     __('admin.marketer_campaigns.per_marketer_sample_qty')    => $marketerCampaign->per_marketer_sample_qty_snapshot ?? 0,
-                    __('admin.marketer_campaigns.auto_approve_at')            => admin_tz($marketerCampaign->auto_approve_at)?->format('d M Y H:i') ?? '—',
+                    __('admin.marketer_campaigns.auto_approve_at')            => admin_tz($marketerCampaign->auto_approve_at)?->translatedFormat('d M Y H:i') ?? '—',
                     __('admin.marketer_campaigns.reviewed_by')                => $marketerCampaign->reviewedBy?->name ?? '—',
-                    __('admin.marketer_campaigns.reviewed_at')                => admin_tz($marketerCampaign->reviewed_at)?->format('d M Y H:i') ?? '—',
+                    __('admin.marketer_campaigns.reviewed_at')                => admin_tz($marketerCampaign->reviewed_at)?->translatedFormat('d M Y H:i') ?? '—',
                 ] as $label => $value)
                     <div>
                         <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">{{ $label }}</dt>
@@ -275,7 +275,7 @@
                                 <tr class="border-b border-gray-50">
                                     <td class="py-2 pr-4 font-medium text-gray-900">{{ $invitation->marketer?->name ?? '—' }}</td>
                                     <td class="py-2 pr-4"><x-badge color="gray">{{ $invitation->status }}</x-badge>
-                                        @if($invitation->replaced_at)<span class="block text-[11px] text-gray-500" data-replaced-at>{{ __('admin.marketer_campaigns.replaced_at', ['date' => admin_tz($invitation->replaced_at)?->format('d M Y H:i')]) }}</span>@endif</td>
+                                        @if($invitation->replaced_at)<span class="block text-[11px] text-gray-500" data-replaced-at>{{ __('admin.marketer_campaigns.replaced_at', ['date' => admin_tz($invitation->replaced_at)?->translatedFormat('d M Y H:i')]) }}</span>@endif</td>
                                     <td class="py-2 pr-4 font-mono text-xs">{{ $invitation->referral_code ?? '—' }}</td>
                                     <td class="py-2 pr-4">
                                         @if($invitation->referral_link)
@@ -291,7 +291,7 @@
                                             —
                                         @endif
                                     </td>
-                                    <td class="py-2 pr-4">{{ admin_tz($invitation->created_at)?->format('d M Y H:i') }}</td>
+                                    <td class="py-2 pr-4">{{ admin_tz($invitation->created_at)?->translatedFormat('d M Y H:i') }}</td>
                                     <td class="py-2 pr-4 text-xs" data-testid="whatsapp-status">
                                         @if($invitation->whatsapp_sent)
                                             <span class="text-green-600">{{ __('admin.marketer_campaigns.whatsapp_sent') }} {{ admin_tz($invitation->whatsapp_sent_at)?->format('d M H:i') }}</span>
@@ -312,7 +312,7 @@
                                             @endif
                                         @endif
                                     </td>
-                                    <td class="py-2 pr-4">{{ admin_tz($invitation->responded_at)?->format('d M Y H:i') ?? '—' }}</td>
+                                    <td class="py-2 pr-4">{{ admin_tz($invitation->responded_at)?->translatedFormat('d M Y H:i') ?? '—' }}</td>
                                     <td class="px-4 py-3 text-center text-xs">
                                         @if($invitation->influencer_fixed_status !== \App\Models\MarketerCampaignInvitation::FIXED_NONE)
                                             <span class="font-semibold text-gray-800">{{ \App\Support\Money::format($invitation->influencer_fixed_amount) }} {{ $marketerCampaign->currency }}</span>
@@ -357,7 +357,7 @@
                                     <td class="py-2 pe-4">{{ $old?->marketer?->name ?? '—' }}</td>
                                     <td class="py-2 pe-4">{{ $new->marketer?->name ?? '—' }}</td>
                                     <td class="py-2 pe-4">{{ __('admin.marketer_campaigns.transfer_reason_'.($old?->status ?? 'rejected')) }}</td>
-                                    <td class="py-2 pe-4">{{ admin_tz($new->created_at)?->format('d M Y H:i') }}</td>
+                                    <td class="py-2 pe-4">{{ admin_tz($new->created_at)?->translatedFormat('d M Y H:i') }}</td>
                                 </tr>
                             @endforeach
                             @foreach($unreplaced as $old)
@@ -365,7 +365,7 @@
                                     <td class="py-2 pe-4">{{ $old->marketer?->name ?? '—' }}</td>
                                     <td class="py-2 pe-4 text-red-600">{{ __('admin.marketer_campaigns.transfer_none') }}</td>
                                     <td class="py-2 pe-4">{{ __('admin.marketer_campaigns.transfer_reason_'.$old->status) }}</td>
-                                    <td class="py-2 pe-4">{{ admin_tz($old->responded_at)?->format('d M Y H:i') ?? '—' }}</td>
+                                    <td class="py-2 pe-4">{{ admin_tz($old->responded_at)?->translatedFormat('d M Y H:i') ?? '—' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -407,9 +407,9 @@
                                         </td>
                                         <td class="py-2 pe-4">{{ $inv->marketer?->name ?? '—' }}</td>
                                         <td class="py-2 pe-4">{{ __('admin.marketer_campaigns.transfer_reason_'.$inv->status) }}</td>
-                                        <td class="py-2 pe-4">{{ admin_tz($inv->created_at)?->format('d M Y H:i') }}</td>
-                                        <td class="py-2 pe-4">{{ $step['closed_at']?->format('d M Y H:i') ?? '—' }}</td>
-                                        <td class="py-2 pe-4">{{ __('admin.marketer_campaigns.code_state_'.$step['state'], ['date' => $step['grace_until']?->format('d M Y')]) }}</td>
+                                        <td class="py-2 pe-4">{{ admin_tz($inv->created_at)?->translatedFormat('d M Y H:i') }}</td>
+                                        <td class="py-2 pe-4">{{ $step['closed_at']?->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                                        <td class="py-2 pe-4">{{ __('admin.marketer_campaigns.code_state_'.$step['state'], ['date' => $step['grace_until']?->translatedFormat('d M Y')]) }}</td>
                                         <td class="py-2 pe-4">{{ $inv->conversions_count }}</td>
                                     </tr>
                                 @endforeach
@@ -493,10 +493,10 @@
                                 <tr class="border-b border-gray-50">
                                     <td class="py-2 pr-4">{{ $conversion->order?->order_number ?? $conversion->order_id }}</td>
                                     <td class="py-2 pr-4">{{ \App\Support\Money::format($conversion->commission_amount) }} {{ $conversion->currency }}</td>
-                                    <td class="py-2 pr-4">{{ admin_tz($conversion->referral_clicked_at)?->format('d M Y H:i') ?? '—' }}</td>
+                                    <td class="py-2 pr-4">{{ admin_tz($conversion->referral_clicked_at)?->translatedFormat('d M Y H:i') ?? '—' }}</td>
                                     <td class="py-2 pr-4">
                                         @if($conversion->paid_at)
-                                            {{ admin_tz($conversion->paid_at)?->format('d M Y H:i') }}
+                                            {{ admin_tz($conversion->paid_at)?->translatedFormat('d M Y H:i') }}
                                         @else
                                             <x-badge color="warning">{{ __('admin.marketer_campaigns.conversion_not_paid') }}</x-badge>
                                         @endif
@@ -556,7 +556,7 @@
                                             } }}
                                         </x-badge>
                                     </td>
-                                    <td class="py-2 pr-4 text-xs">{{ admin_tz($sample->stock_deducted_at)?->format('d M Y H:i') ?? '—' }}</td>
+                                    <td class="py-2 pr-4 text-xs">{{ admin_tz($sample->stock_deducted_at)?->translatedFormat('d M Y H:i') ?? '—' }}</td>
                                     <td class="py-2 pr-4 text-xs" dir="ltr">{{ $sample->stock_deducted_at ? \App\Support\Money::format($sample->commission_amount).' '.$sample->commission_currency : '—' }}</td>
                                     <td class="py-2 pr-4 text-xs text-gray-600 max-w-xs">
                                         @if($sample->sample_owner === 'marketer' && $sample->delivery_address_snapshot)
@@ -577,8 +577,8 @@
                                             <span class="text-gray-300">—</span>
                                         @endif
                                     </td>
-                                    <td class="py-2 pr-4">{{ admin_tz($sample->dispatched_at)?->format('d M Y H:i') ?? '—' }}</td>
-                                    <td class="py-2 pr-4">{{ admin_tz($sample->delivered_at)?->format('d M Y H:i') ?? '—' }}</td>
+                                    <td class="py-2 pr-4">{{ admin_tz($sample->dispatched_at)?->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                                    <td class="py-2 pr-4">{{ admin_tz($sample->delivered_at)?->translatedFormat('d M Y H:i') ?? '—' }}</td>
                                     <td class="py-2 pr-4">
                                         @if($sample->status === 'pending' && $sample->invitation && $sample->invitation->status !== 'accepted')
                                             <span class="text-xs text-amber-600">{{ __('admin.marketer_campaigns.sample_awaiting_acceptance') }}</span>

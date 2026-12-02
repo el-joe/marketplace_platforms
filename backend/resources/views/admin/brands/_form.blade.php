@@ -44,6 +44,8 @@
                     <h2 class="text-sm font-semibold text-gray-900">{{ __('admin.brands_section.brand_names_heading') }}</h2>
                 </div>
                 <div class="px-5 py-5 space-y-4">
+                    {{-- M2-09 wave 3: AI writing + Arabic ↔ English translation --}}
+                    <x-ai.assist panel="admin" subject="brand" :fields="['name', 'description']" :context-fields="[]" />
 
                     <div>
                         <label for="name_en" class="block text-xs font-medium text-gray-700 mb-1">
@@ -233,7 +235,16 @@
                         <p x-show="uploading" class="text-xs text-primary-600 animate-pulse">{{ __('admin.brands_section.uploading') }}…</p>
                         <p class="text-xs text-gray-400">{{ __('admin.brands_section.logo_hint') }}</p>
                     @else
-                        <p class="text-xs text-gray-400">{{ __('admin.brands_section.save_first_for_logo') }}</p>
+                        {{-- Create mode: the logo is submitted with the form and saved in one step. --}}
+                        <input
+                            type="file"
+                            name="logo"
+                            accept="image/*"
+                            @change="const f = $event.target.files[0]; logoUrl = f ? URL.createObjectURL(f) : ''"
+                            class="block w-full text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer"
+                        />
+                        @error('logo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        <p class="text-xs text-gray-400">{{ __('admin.brands_section.logo_hint') }}</p>
                     @endif
 
                 </div>

@@ -22,7 +22,7 @@
     <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 lg:pt-16 pb-8 lg:pb-12">
         <div class="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
             <div class="order-2 lg:order-1 {{ $isAr ? 'text-center lg:text-right' : 'text-center lg:text-left' }}">
-                <p class="text-[#0F807E] font-black text-xs sm:text-sm uppercase tracking-wider mb-3">
+                <p class="text-primary-500 font-black text-xs sm:text-sm uppercase tracking-wider mb-3">
                     {{ portal_content('advertise-brands', 'hero', 'eyebrow', 'Brands', 'العلامات التجارية') }}
                 </p>
                 <p class="text-gray-600 font-medium text-base sm:text-lg max-w-[52ch] mx-auto lg:mx-0">
@@ -32,7 +32,7 @@
                     {{ portal_content('advertise-brands', 'hero', 'subtitle_2', 'Video Ads are now available on Nawy ads! Take your advertising to the next level by enhancing user browsing experience with a 6 to 45 second video.', 'الإعلانات الفيديوية متاحة الآن على إعلانات العلامة التجارية! ارتق بإعلاناتك إلى المستوى التالي من خلال تحسين تصفح المستخدمين بفيديو يتراوح مدته بين 6 إلى 45 ثانية.') }}
                 </p>
                 <a href="{{ $brandsHeroCta['url'] }}"
-                    class="mt-6 inline-flex items-center justify-center bg-[#0F807E] hover:bg-[#0c6665] text-white
+                    class="mt-6 inline-flex items-center justify-center bg-primary-600 hover:bg-primary-700 text-white
                           font-black text-sm sm:text-base px-6 sm:px-8 py-3 rounded-full transition-colors">
                     {{ $brandsHeroCta['label'] }}
                 </a>

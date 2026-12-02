@@ -122,7 +122,7 @@ class SupportTicketController extends Controller
                 'subject' => '<span class="text-sm text-gray-800">'.e(Str::limit($t->subject, 60)).'</span>',
                 'assigned_to' => $t->assigned_admin_name ? '<span class="text-xs text-gray-700">'.e($t->assigned_admin_name).'</span>' : '<span class="text-xs text-gray-300 italic">'.e(__('admin.support_tickets.unassigned')).'</span>',
                 'response_time' => '<span class="text-xs tabular-nums '.($t->first_response_at ? 'text-gray-600' : 'text-orange-500').'">'.$responseTime.'</span>',
-                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($t->created_at))->format('M d, Y H:i').'</span>',
+                'created_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($t->created_at))->translatedFormat('M d, Y H:i').'</span>',
                 'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-secondary">'.e(__('admin.view')).'</a>',
             ];
         });
@@ -171,14 +171,15 @@ class SupportTicketController extends Controller
             $t->subject,
             $t->status?->value,
             $t->priority,
-            optional(admin_tz($t->created_at))->format('d M Y H:i'),
-            $t->last_reply_at ? admin_tz(Carbon::parse($t->last_reply_at))->format('d M Y H:i') : '',
+            optional(admin_tz($t->created_at))->translatedFormat('d M Y H:i'),
+            $t->last_reply_at ? admin_tz(Carbon::parse($t->last_reply_at))->translatedFormat('d M Y H:i') : '',
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('support-tickets', $headers, $rows),
             'csv' => $this->exportCsv('support-tickets', $headers, $rows),
             'word' => $this->exportWord('support-tickets', 'Support Tickets', $rows),
+            'pdf' => $this->exportPdf('support-tickets', 'Support Tickets', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }

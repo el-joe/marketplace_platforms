@@ -10,6 +10,7 @@ use App\Models\AttributeValue;
 use App\Models\CategoryAttribute;
 use App\Models\ProductVariant;
 use App\Models\ProductVariantAttribute;
+use App\Services\Media\ImageOptimizer;
 use App\Services\VariantSlugService;
 use App\Support\Bilingual;
 use App\Traits\HasDataTable;
@@ -417,11 +418,9 @@ class AttributeController extends Controller
 
         $file = $request->file('swatch_image');
         $ext = $file->getClientOriginalExtension() ?: $file->guessExtension();
-        $path = $file->storeAs(
-            'attribute-values/'.$attributeValue->id,
-            'swatch_'.Str::random(8).'.'.$ext,
-            'public'
-        );
+        $stored = app(ImageOptimizer::class)->storeUpload($file, 'attribute-values/'.$attributeValue->id, 'icon', 'public', 'swatch_'.Str::random(8));
+        $path = $stored->path;
+        $ext = $stored->extension;
 
         $attributeValue->update(['swatch_image_path' => $path]);
 

@@ -33,6 +33,9 @@
 
 @section('content')
 
+    {{-- M2-35 D: AI insights across the platform (last 30 days, generated on demand) --}}
+    <x-ai.insights :url="route('admin.ai.insights')" class="mb-6" />
+
     {{-- ─── Page Header ──────────────────────────────────────────────────────────── --}}
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

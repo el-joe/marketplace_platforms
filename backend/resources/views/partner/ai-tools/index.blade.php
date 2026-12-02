@@ -45,7 +45,7 @@
                 <div class="p-2 space-y-1">
                     <button
                         onclick="enhanceImage('{{ $image->id }}')"
-                        class="w-full text-xs bg-blue-600 text-white rounded-lg py-1.5 font-medium hover:bg-blue-700 transition enhance-btn"
+                        class="w-full text-xs bg-primary-600 text-white rounded-lg py-1.5 font-medium hover:bg-primary-700 transition enhance-btn"
                         data-image-id="{{ $image->id }}">
                         ✨ {{ __('partner.ai_tools.enhance_with_ai') }}
                     </button>

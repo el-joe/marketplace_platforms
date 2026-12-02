@@ -21,6 +21,13 @@
         </a>
     </div>
 
+    {{-- Promotions engine: lock banner (M2-15), Nawy promotions opt-in (M2-12), quantity offers (M2-03) --}}
+    @include('shared.promotions.listing-card', [
+        'promoListing' => $listing,
+        'consentUrl' => route('partner.listings.promo-consent.update', $listing),
+        'offersUrl' => route('partner.listings.quantity-offers.update', $listing),
+    ])
+
     @if($listing->status->value === 'rejected' && $listing->rejection_reason)
         <div class="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded mb-4">
             <strong>{{ __('partner.listings.edit.rejection_reason_label') }}:</strong> {{ $listing->rejection_reason }}
@@ -106,13 +113,40 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('common.price') }} <span class="text-red-500">*</span></label>
                             <input type="number" name="price" step="0.01" min="0.01" required
                                 value="{{ old('price', $listing->price) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.price_decimal_hint') }}</p>
+                            {{-- M2-35 C: AI smart price suggestion (advisory, similar listings in this country) --}}
+                            <x-ai.price-suggest panel="partner" :product-id="$product->id" :country-id="$listing->country_id" />
+                            {{-- M2-07: FBN minimum price for this listing's category --}}
+                            @php
+                                $fbnMin = app(\App\Services\Fbn\FbnMinimumPriceService::class)->evaluate(
+                                    $listing->country_id,
+                                    $listing->productVariant?->product?->category_id,
+                                    old('fulfillment_model', $listing->fulfillment_model?->value),
+                                    (float) old('price', $listing->price),
+                                );
+                            @endphp
+                            @if($fbnMin['applies'])
+                                @php
+                                    $fbnParams = ['min' => \App\Support\Money::format($fbnMin['min_price']), 'currency' => $fbnMin['currency']];
+                                @endphp
+                                <div class="mt-2 rounded-xl border px-3 py-2 text-xs {{ ! $fbnMin['below'] ? 'border-gray-200 bg-gray-50 text-gray-600' : ($fbnMin['policy'] === 'reject' ? 'border-red-200 bg-red-50 text-red-800' : 'border-amber-200 bg-amber-50 text-amber-900') }}">
+                                    {{ ! $fbnMin['below'] ? __('partner.fbn_min_price.hint_ok', $fbnParams) : ($fbnMin['policy'] === 'reject' ? __('partner.fbn_min_price.rejected', $fbnParams) : __('partner.fbn_min_price.hint_vendor_pays', $fbnParams)) }}
+                                    @if($fbnMin['policy'] !== 'reject')
+                                        <label class="mt-2 flex items-center gap-2 font-medium">
+                                            <input type="checkbox" name="fbn_below_min_accepted" value="1" class="rounded border-gray-300" @checked(old('fbn_below_min_accepted', $listing->fbn_below_min))>
+                                            {{ __('partner.fbn_min_price.accept_label') }}
+                                        </label>
+                                    @endif
+                                </div>
+                            @endif
+                            @error('price')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            @error('fbn_below_min_accepted')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.condition_label') }} <span class="text-red-500">*</span></label>
                             <select name="condition" required
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                                 @foreach($conditions as $key => $label)
                                     <option value="{{ $key }}" {{ old('condition', $listing->condition) === $key ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
@@ -124,7 +158,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.fulfillment_model_label') }} <span class="text-red-500">*</span></label>
                             <select name="fulfillment_model" required
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                                 @foreach($fulfillmentModels as $key => $label)
                                     <option value="{{ $key }}" {{ old('fulfillment_model', $listing->fulfillment_model?->value) === $key ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
@@ -133,7 +167,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.vendor_sku_label') }}</label>
                             <input type="text" name="vendor_sku" maxlength="100" value="{{ old('vendor_sku', $listing->vendor_sku) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                     </div>
 
@@ -141,19 +175,19 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.max_order_qty_label') }}</label>
                             <input type="number" name="max_order_quantity" min="1" max="9999" value="{{ old('max_order_quantity', $listing->max_order_quantity) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.low_stock_threshold_label') }}</label>
                             <input type="number" name="low_stock_threshold" min="0" value="{{ old('low_stock_threshold', $listing->low_stock_threshold) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('common.notes') }}</label>
                         <textarea name="vendor_notes" rows="2" maxlength="1000"
-                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40 resize-none">{{ old('vendor_notes', $listing->vendor_notes) }}</textarea>
+                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 resize-none">{{ old('vendor_notes', $listing->vendor_notes) }}</textarea>
                     </div>
                 </div>
 
@@ -164,7 +198,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.product_weight_label') }} <span class="text-red-500">*</span></label>
                         <input type="number" name="declared_weight_grams" min="1" step="1" required
                             value="{{ old('declared_weight_grams', $listing->declared_weight_grams) }}"
-                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                     </div>
 
                     <div>
@@ -172,20 +206,20 @@
                         <div class="grid grid-cols-3 gap-3">
                             <input type="number" name="declared_length_cm" min="0.1" step="0.1" placeholder="L"
                                 value="{{ old('declared_length_cm', $listing->declared_length_cm) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <input type="number" name="declared_width_cm" min="0.1" step="0.1" placeholder="W"
                                 value="{{ old('declared_width_cm', $listing->declared_width_cm) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <input type="number" name="declared_height_cm" min="0.1" step="0.1" placeholder="H"
                                 value="{{ old('declared_height_cm', $listing->declared_height_cm) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.handling_class_label') }} <span class="text-red-500">*</span></label>
                         <select name="handling_class" required
-                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <option value="standard" {{ old('handling_class', $listing->handling_class) === 'standard' ? 'selected' : '' }}>{{ __('partner.listings.edit.handling_standard') }}</option>
                             <option value="refrigerated" {{ old('handling_class', $listing->handling_class) === 'refrigerated' ? 'selected' : '' }}>{{ __('partner.listings.edit.handling_refrigerated') }}</option>
                             <option value="fragile" {{ old('handling_class', $listing->handling_class) === 'fragile' ? 'selected' : '' }}>{{ __('partner.listings.edit.handling_fragile') }}</option>
@@ -197,7 +231,7 @@
                 <div class="bg-white rounded-2xl border border-gray-200 p-6 space-y-3">
                     <h4 class="font-semibold text-gray-800 text-sm mb-1">{{ __('partner.listings.preferred_shipping_method') ?? 'Primary Shipping Method (optional — overrides category default)' }}</h4>
                     <select name="primary_shipping_method_id"
-                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         <option value="">{{ __('partner.listings.shipping_method_default_option') ?? 'Use category default' }}</option>
                         @foreach($availableShippingMethods as $method)
                             <option value="{{ $method->id }}" {{ old('primary_shipping_method_id', $listing->primary_shipping_method_id) === $method->id ? 'selected' : '' }}>
@@ -216,13 +250,13 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.influencer_commission_label') }}</label>
                             <input type="number" name="influencer_commission_percentage" step="0.01" min="0" max="100"
                                 value="{{ old('influencer_commission_percentage', $listing->influencer_commission_percentage) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.influencer_sample_quota_label') }}</label>
                             <input type="number" name="influencer_sample_quota" min="0" max="9999"
                                 value="{{ old('influencer_sample_quota', $listing->influencer_sample_quota) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                     </div>
 
@@ -231,13 +265,13 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.affiliate_commission_label') }}</label>
                             <input type="number" name="affiliate_commission_percentage" step="0.01" min="0" max="100"
                                 value="{{ old('affiliate_commission_percentage', $listing->affiliate_commission_percentage) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.edit.affiliate_sample_quota_label') }}</label>
                             <input type="number" name="affiliate_sample_quota" min="0" max="9999"
                                 value="{{ old('affiliate_sample_quota', $listing->affiliate_sample_quota) }}"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                         </div>
                     </div>
                 </div>
@@ -249,7 +283,7 @@
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold py-3 rounded-xl transition-colors text-sm">
+                    class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl transition-colors text-sm">
                     {{ __('partner.listings.edit.save_changes_btn') }}
                 </button>
             </form>

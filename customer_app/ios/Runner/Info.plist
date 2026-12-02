@@ -8,6 +8,10 @@
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
 		<string>Nawy</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Nawy uses the camera to search by photo and to try products on.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Nawy uses your photos to search by photo and to try products on.</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>

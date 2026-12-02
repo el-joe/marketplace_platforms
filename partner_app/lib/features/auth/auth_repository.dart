@@ -10,8 +10,11 @@ class AuthRepository {
   /// `POST /auth/login` — response is `{ success, access_token, token_type,
   /// expires_in }` (token fields sit at the top level, not inside `data`).
   Future<VendorAdmin> login({required String email, required String password}) async {
-    final response = await _client.dio.post('/auth/login', data: {'email': email, 'password': password});
-    final accessToken = response.data['access_token'] as String;
+    // requestEnvelope maps a 401/422 to ApiException carrying the server message.
+    final accessToken = await _client.requestEnvelope<String>(
+      (dio) => dio.post('/auth/login', data: {'email': email, 'password': password}),
+      parse: (body) => body['access_token'] as String,
+    );
     await TokenStorage.instance.saveAccessToken(accessToken);
     return me();
   }

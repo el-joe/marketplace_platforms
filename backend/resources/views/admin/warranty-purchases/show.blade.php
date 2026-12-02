@@ -34,15 +34,15 @@
                 </div>
                 <div class="flex justify-between py-2">
                     <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.coverage_starts_col') }}</dt>
-                    <dd class="font-medium">{{ admin_tz($warrantyPurchase->coverage_starts_at)?->format('M d, Y') ?? '—' }}</dd>
+                    <dd class="font-medium">{{ admin_tz($warrantyPurchase->coverage_starts_at)?->translatedFormat('M d, Y') ?? '—' }}</dd>
                 </div>
                 <div class="flex justify-between py-2">
                     <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.coverage_ends_col') }}</dt>
-                    <dd class="font-medium">{{ admin_tz($warrantyPurchase->coverage_ends_at)?->format('M d, Y') ?? '—' }}</dd>
+                    <dd class="font-medium">{{ admin_tz($warrantyPurchase->coverage_ends_at)?->translatedFormat('M d, Y') ?? '—' }}</dd>
                 </div>
                 <div class="flex justify-between py-2">
                     <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.date_col') }}</dt>
-                    <dd class="font-medium">{{ admin_tz($warrantyPurchase->created_at)?->format('M d, Y H:i') }}</dd>
+                    <dd class="font-medium">{{ admin_tz($warrantyPurchase->created_at)?->translatedFormat('M d, Y H:i') }}</dd>
                 </div>
                 @if($warrantyPurchase->order)
                     <div class="flex justify-between py-2">
@@ -118,6 +118,46 @@
                     <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.unit_price') }}</dt>
                     <dd class="font-medium">{{ $warrantyPurchase->orderItem ? number_format($warrantyPurchase->orderItem->unit_price, 2) : '—' }}</dd>
                 </div>
+            </dl>
+        </div>
+
+        {{-- ─── Warranty Provider (M2-23) ───────────────────────────────── --}}
+        @php
+            $providerVendor = $warrantyPurchase->orderItem?->vendor;
+        @endphp
+        <div class="card p-5 lg:col-span-2">
+            <h2 class="text-sm font-semibold text-gray-700 mb-4">{{ __('admin.warranty_purchases_section.provider_info') }}</h2>
+            <dl class="text-sm divide-y divide-gray-100">
+                <div class="flex justify-between py-2">
+                    <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.provider_col') }}</dt>
+                    <dd class="font-medium">
+                        @if($providerVendor)
+                            <a href="{{ route('admin.vendors.show', $providerVendor->id) }}" class="text-primary-600 hover:underline">{{ $providerVendor->store_name ?: $providerVendor->business_name }}</a>
+                        @else
+                            {{ __('admin.warranty_purchases_section.provider_platform') }}
+                        @endif
+                    </dd>
+                </div>
+                @if($providerVendor)
+                    <div class="flex justify-between py-2">
+                        <dt class="text-gray-500">{{ __('common.email') }}</dt>
+                        <dd class="font-medium">{{ $providerVendor->email ?? '—' }}</dd>
+                    </div>
+                    <div class="flex justify-between py-2">
+                        <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.provider_phone') }}</dt>
+                        <dd class="font-medium" dir="ltr">{{ $providerVendor->phone ?? '—' }}</dd>
+                    </div>
+                    <div class="flex justify-between py-2">
+                        <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.seller_warranty') }}</dt>
+                        <dd class="font-medium">{{ $providerVendor->warranty_months ? __('admin.warranty_purchases_section.months_count', ['count' => $providerVendor->warranty_months]) : '—' }}</dd>
+                    </div>
+                @endif
+                @if($warrantyPurchase->orderItem?->subOrder)
+                    <div class="flex justify-between py-2">
+                        <dt class="text-gray-500">{{ __('admin.warranty_purchases_section.sub_order') }}</dt>
+                        <dd class="font-medium font-mono text-xs">{{ $warrantyPurchase->orderItem->subOrder->sub_order_number }}</dd>
+                    </div>
+                @endif
             </dl>
         </div>
 

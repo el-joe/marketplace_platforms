@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class FlashSale extends Model
 {
-    use HasUuids, HasStateMachine;
+    use HasStateMachine, HasUuids;
+    use SoftDeletes; // M2-25: deletes go to the admin trash bin
 
     // ── Status constants ──────────────────────────────────────────────────────
 
@@ -66,7 +68,38 @@ class FlashSale extends Model
         'updated_by_admin_id',
         'cancelled_at',
         'cancellation_reason',
+        // Promotions engine (PROMO-ENGINE.md §5.1)
+        'campaign_type',
+        'origin',
+        'campaign_proposal_id',
+        'category_scope_mode',
+        'fulfillment_scope_mode',
+        'eligible_fulfillment_models',
+        'vendor_scope_mode',
+        'min_discount_type',
+        'min_discount_amount',
+        'auto_enrol_opted_in',
+        'target_discount_type',
+        'target_discount_value',
+        'allow_platform_coupons',
+        'allow_vendor_coupons',
+        'lock_listings',
+        'popup_enabled',
+        'popup_image_en_path',
+        'popup_image_ar_path',
+        'popup_link_url',
+        'popup_vendor_mode',
+        'popup_marketer_mode',
+        'popup_only_in_scope_sellers',
     ];
+
+    public const TYPE_PRICE_DISCOUNT = 'price_discount';
+
+    public const TYPE_QUANTITY_BUNDLE = 'quantity_bundle';
+
+    public const TYPE_BOTH = 'both';
+
+    public const CAMPAIGN_TYPES = [self::TYPE_PRICE_DISCOUNT, self::TYPE_QUANTITY_BUNDLE, self::TYPE_BOTH];
 
     // ── Casts ─────────────────────────────────────────────────────────────────
 
@@ -87,6 +120,15 @@ class FlashSale extends Model
             'min_discount_pct' => 'decimal:2',
             'commission_override_pct' => 'decimal:2',
             'status' => FlashSaleStatus::class,
+            'eligible_fulfillment_models' => 'array',
+            'min_discount_amount' => 'decimal:2',
+            'target_discount_value' => 'decimal:2',
+            'auto_enrol_opted_in' => 'boolean',
+            'allow_platform_coupons' => 'boolean',
+            'allow_vendor_coupons' => 'boolean',
+            'lock_listings' => 'boolean',
+            'popup_enabled' => 'boolean',
+            'popup_only_in_scope_sellers' => 'boolean',
         ];
     }
 
@@ -146,6 +188,33 @@ class FlashSale extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(FlashSaleOrder::class);
+    }
+
+    public function categoryRules(): HasMany
+    {
+        return $this->hasMany(FlashSaleCategoryRule::class);
+    }
+
+    public function targets(): HasMany
+    {
+        return $this->hasMany(FlashSaleTarget::class);
+    }
+
+    public function proposal(): BelongsTo
+    {
+        return $this->belongsTo(CampaignProposal::class, 'campaign_proposal_id');
+    }
+
+    /** Campaign offers price discounts (flash prices). */
+    public function offersPriceDiscount(): bool
+    {
+        return in_array($this->campaign_type ?? self::TYPE_PRICE_DISCOUNT, [self::TYPE_PRICE_DISCOUNT, self::TYPE_BOTH], true);
+    }
+
+    /** Campaign offers quantity / bundle offers (buy more, save more). */
+    public function offersQuantityOffers(): bool
+    {
+        return in_array($this->campaign_type, [self::TYPE_QUANTITY_BUNDLE, self::TYPE_BOTH], true);
     }
 
     // ── Scopes ────────────────────────────────────────────────────────────────
@@ -219,9 +288,11 @@ class FlashSale extends Model
 
     public function getSaleDurationHoursAttribute(): float
     {
-        if (!$this->sale_starts_at || !$this->sale_ends_at)
+        if (! $this->sale_starts_at || ! $this->sale_ends_at) {
             return 0.0;
-        return round($this->sale_ends_at->diffInMinutes($this->sale_starts_at) / 60, 1);
+        }
+
+        return round(abs($this->sale_starts_at->diffInMinutes($this->sale_ends_at)) / 60, 1);
     }
 
     public function getSubmissionsCountAttribute(): int
@@ -236,8 +307,10 @@ class FlashSale extends Model
 
     public function getTimeRemainingSecondsAttribute(): int
     {
-        if (!$this->isLive() || !$this->sale_ends_at)
+        if (! $this->isLive() || ! $this->sale_ends_at) {
             return 0;
+        }
+
         return max(0, now()->diffInSeconds($this->sale_ends_at, false));
     }
 

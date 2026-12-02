@@ -69,6 +69,7 @@
                 @foreach(['vendor', 'admin', 'peer'] as $sourceOption)
                     <option value="{{ $sourceOption }}" {{ request('source') === $sourceOption ? 'selected' : '' }}>{{ __('admin.marketer_campaigns.source_'.$sourceOption) }}</option>
                 @endforeach
+                <option value="pool" {{ request('source') === 'pool' ? 'selected' : '' }}>{{ __('affiliate_pool.partner.pool_badge') }}</option>
             </select>
         </div>
         <button type="submit" class="btn btn-primary btn-sm">{{ __('admin.marketer_campaigns.filter') }}</button>
@@ -122,7 +123,7 @@
                                 {{ __('admin.marketer_campaigns.status_' . $campaign->status) }}
                             </x-badge>
                         </td>
-                        <td class="py-2 pr-4">{{ admin_tz($campaign->created_at)?->format('d M Y') }}</td>
+                        <td class="py-2 pr-4">{{ admin_tz($campaign->created_at)?->translatedFormat('d M Y') }}</td>
                         <td class="py-2 pr-4 text-end">
                             <a href="{{ route('admin.marketer-campaigns.show', $campaign) }}" class="text-primary-600 hover:underline">
                                 {{ __('admin.marketer_campaigns.view') }}

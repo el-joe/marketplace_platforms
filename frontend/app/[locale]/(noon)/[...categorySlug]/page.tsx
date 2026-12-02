@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { formatCategoryName } from "@/src/utils/formatCategoryName";
 import { ApiRequestError, fetchInstance } from "@/src/lib/utils";
 import Shop from "@/src/features/noon/shop";
@@ -16,12 +16,12 @@ import MobileFiltersSheet from "@/src/features/noon/shop/filter/mobile-view";
 const TOTAL_PAGES = 5;
 
 type Props = {
-  params: Promise<{ categorySlug: string[] }>;
+  params: Promise<{ categorySlug: string[]; locale: string }>;
   searchParams: Promise<Record<string, string>>;
 };
 
 export default async function ShopPage({ params, searchParams }: Props) {
-  const { categorySlug } = await params;
+  const { categorySlug, locale: localeSegment } = await params;
   const sp = await searchParams;
   const locale = await getLocale();
 
@@ -40,6 +40,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
   let hasFilters = false;
   let topBanner: ShopResponse["data"]["top_banner"] = null;
   let categoryName = isSearch && sp.q ? sp.q : formatCategoryName(categorySlug);
+  let canonicalSlug: string | null = null;
 
   try {
     const queryParams = new URLSearchParams();
@@ -90,6 +91,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
     // Prefer the resolved entity's own localized name (works identically for a
     // category or a custom page — the API returns the same shape either way)
     // over the slug-guessed fallback set above.
+    canonicalSlug = isSearch ? null : (res.data?.category?.slug ?? null);
     if (!isSearch && res.data?.category?.name) {
       categoryName = res.data.category.name[locale] || categoryName;
     }
@@ -102,6 +104,14 @@ export default async function ShopPage({ params, searchParams }: Props) {
     products = [];
     totalCount = 0;
     totalPages = 1;
+  }
+
+  // A merged (X-04) or renamed category answers with its canonical slug: 301 there.
+  if (slug && canonicalSlug && canonicalSlug !== decodeURIComponent(slug)) {
+    const qs = new URLSearchParams(sp).toString();
+    permanentRedirect(
+      `/${localeSegment}/${encodeURIComponent(canonicalSlug)}${qs ? `?${qs}` : ""}`,
+    );
   }
 
   return (

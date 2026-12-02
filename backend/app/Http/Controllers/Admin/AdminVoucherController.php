@@ -7,6 +7,8 @@ use App\Models\Admin;
 use App\Models\Country;
 use App\Models\Voucher;
 use App\Models\VoucherRedemption;
+use App\Services\CodeBarcodeService;
+use App\Services\Media\ImageOptimizer;
 use App\Services\VoucherService;
 use App\Support\Bilingual;
 use App\Traits\HasDataTable;
@@ -14,7 +16,9 @@ use App\Traits\HasExport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -54,6 +58,8 @@ class AdminVoucherController extends Controller
             [],
             ['orderable_column' => 'vouchers.valid_from'],
             ['orderable_column' => 'vouchers.times_redeemed'],
+            [],
+            [],
             ['orderable_column' => 'vouchers.is_active'],
             [],
         ];
@@ -82,6 +88,8 @@ class AdminVoucherController extends Controller
                 'times_redeemed' => $row->times_redeemed,
                 'usage_limit_total' => $row->usage_limit_total,
                 'is_active' => $row->is_active,
+                'image_url' => $row->image_url,
+                'barcode_url' => route('admin.vouchers.barcode', $row->id),
                 'id' => $row->id,
                 'show_url' => route('admin.vouchers.show', $row->id),
                 'edit_url' => route('admin.vouchers.edit', $row->id),
@@ -107,7 +115,7 @@ class AdminVoucherController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate($this->voucherRules());
+        $validated = $this->withUploadedImage($request, $request->validate($this->voucherRules()));
 
         $voucher = Voucher::create([
             ...$validated,
@@ -126,7 +134,7 @@ class AdminVoucherController extends Controller
         $rules['quantity'] = 'required|integer|min:1|max:50000';
         $rules['code_prefix'] = 'nullable|string|max:10|regex:/^[A-Z0-9\-]*$/i';
 
-        $validated = $request->validate($rules);
+        $validated = $this->withUploadedImage($request, $request->validate($rules));
 
         /** @var Admin $admin */
         $admin = Auth::guard('admin')->user();
@@ -213,6 +221,23 @@ class AdminVoucherController extends Controller
         return $this->exportCsv("voucher_redemptions_{$voucher->code}", $headers, $rows);
     }
 
+    /**
+     * M2-19: scannable code image for the voucher code. `?download=1`
+     * returns it as an attachment.
+     */
+    public function barcode(Request $request, string $voucher, CodeBarcodeService $barcodes): Response
+    {
+        $voucher = Voucher::findOrFail($voucher);
+
+        $headers = ['Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=3600'];
+
+        if ($request->boolean('download')) {
+            $headers['Content-Disposition'] = 'attachment; filename="voucher-'.$voucher->code.'.png"';
+        }
+
+        return response($barcodes->png($voucher->code), 200, $headers);
+    }
+
     public function edit(string $voucher): View
     {
         $voucher = Voucher::findOrFail($voucher);
@@ -236,7 +261,7 @@ class AdminVoucherController extends Controller
         $rules = $this->voucherRules();
         $rules['code'] = 'required|string|max:50|unique:vouchers,code,'.$voucher->id;
 
-        $validated = $request->validate($rules);
+        $validated = $this->withUploadedImage($request, $request->validate($rules), $voucher);
 
         $voucher->update($validated);
 
@@ -289,6 +314,33 @@ class AdminVoucherController extends Controller
             'valid_from' => 'required|date',
             'valid_until' => 'required|date|after:valid_from',
             'is_active' => 'boolean',
+            'image' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'remove_image' => 'nullable|boolean',
         ];
+    }
+
+    /**
+     * M2-19: store an uploaded promo image (replacing the previous one) or
+     * clear it when `remove_image` is set, and map it to `image_path`.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function withUploadedImage(Request $request, array $validated, ?Voucher $existing = null): array
+    {
+        $removeImage = (bool) ($validated['remove_image'] ?? false);
+        unset($validated['image'], $validated['remove_image']);
+
+        if ($request->hasFile('image')) {
+            if ($existing?->image_path) {
+                Storage::disk('public')->delete($existing->image_path);
+            }
+            $validated['image_path'] = app(ImageOptimizer::class)->storeUpload($request->file('image'), 'vouchers', 'content')->path;
+        } elseif ($removeImage && $existing?->image_path) {
+            Storage::disk('public')->delete($existing->image_path);
+            $validated['image_path'] = null;
+        }
+
+        return $validated;
     }
 }

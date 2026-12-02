@@ -2,7 +2,6 @@
 
 namespace App\Services\Marketer;
 
-use App\Enums\MarketerType;
 use App\Models\MarketerCampaign;
 use App\Models\MarketerCampaignConversion;
 use App\Models\MarketerCampaignInvitation;
@@ -71,8 +70,8 @@ class CampaignSaleRecorder
             // A peer promoter (an influencer promoting another influencer's listing) is paid per sale by his profile rule.
             $peer = $campaign->isPeerPromotion();
             $result = $this->calculator->compute($marketer, $campaign, $basis, $quantity, $invitation, $categoryId, null, $peer);
-            if ($result->marketerType === MarketerType::Influencer && ! $peer) {
-                return; // paid once per campaign by InfluencerFixedService, never per sale
+            if ($result->perCampaign) {
+                return; // influencer: paid once per campaign by InfluencerFixedService, never per sale (peer / pool offer: per sale)
             }
 
             $remaining = $campaign->budgetRemaining();
@@ -156,6 +155,9 @@ class CampaignSaleRecorder
                 'commissioned' => false,
                 'paid_at' => null,
             ]);
+
+            // M2-02: a line already counted in a settled challenge gives back its share of the award.
+            app(MarketerChallengeService::class)->onReversal($locked);
 
             return true;
         });

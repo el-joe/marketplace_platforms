@@ -915,13 +915,21 @@ class GiftCardPurchase {
 }
 
 class GiftCardPurchaseResult {
-  const GiftCardPurchaseResult({required this.orderNumber, required this.purchases});
+  const GiftCardPurchaseResult({required this.orderNumber, required this.purchases, this.redirectUrl, this.paymentStatus});
   final String orderNumber;
   final List<GiftCardPurchase> purchases;
+
+  /// Redirect gateways (card): the gateway page where the buyer pays.
+  final String? redirectUrl;
+  final String? paymentStatus;
+
+  bool get needsPayment => redirectUrl != null && redirectUrl!.isNotEmpty;
 
   factory GiftCardPurchaseResult.fromJson(Map<String, dynamic> j) => GiftCardPurchaseResult(
     orderNumber: asString(j['order_number']) ?? '',
     purchases: asMapList(j['purchases']).map(GiftCardPurchase.fromJson).toList(),
+    redirectUrl: asString(j['payment_redirect_url']),
+    paymentStatus: asString(j['payment_status']),
   );
 }
 
@@ -948,4 +956,56 @@ class StoreGateway {
 
 extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;
+}
+
+// ── Bookable unit calendar (`GET /bookable-units/{id}/calendar?month=YYYY-MM`) ──
+
+class UnitDay {
+  const UnitDay({required this.date, required this.available, this.capacity, this.priceDayOnly, this.priceWithOvernight});
+  /// `YYYY-MM-DD` as sent by the API.
+  final String date;
+  final bool available;
+  final int? capacity;
+  final num? priceDayOnly;
+  final num? priceWithOvernight;
+
+  factory UnitDay.fromJson(Map<String, dynamic> j) => UnitDay(
+    date: asString(j['date']) ?? '',
+    available: asBool(j['is_available']),
+    capacity: asInt(j['capacity']),
+    priceDayOnly: asNum(j['price_day_only']),
+    priceWithOvernight: asNum(j['price_with_overnight']),
+  );
+}
+
+class UnitTimeSlot {
+  const UnitTimeSlot({required this.id, required this.type, this.startsAt, this.endsAt, this.price});
+  final String id;
+  /// `morning` | `evening` | `custom`.
+  final String type;
+  /// `HH:mm[:ss]`.
+  final String? startsAt;
+  final String? endsAt;
+  final num? price;
+
+  factory UnitTimeSlot.fromJson(Map<String, dynamic> j) => UnitTimeSlot(
+    id: asString(j['id']) ?? '',
+    type: asString(j['slot_type']) ?? 'custom',
+    startsAt: asString(j['starts_at']),
+    endsAt: asString(j['ends_at']),
+    price: asNum(j['price']),
+  );
+}
+
+class UnitCalendar {
+  const UnitCalendar({required this.month, this.days = const [], this.slots = const []});
+  final String month;
+  final List<UnitDay> days;
+  final List<UnitTimeSlot> slots;
+
+  factory UnitCalendar.fromJson(Map<String, dynamic> j) => UnitCalendar(
+    month: asString(j['month']) ?? '',
+    days: asMapList(j['days']).map(UnitDay.fromJson).toList(),
+    slots: asMapList(j['time_slots']).map(UnitTimeSlot.fromJson).toList(),
+  );
 }

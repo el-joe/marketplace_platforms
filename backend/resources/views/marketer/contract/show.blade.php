@@ -5,7 +5,7 @@
 @section('content')
 @php($version = $contract?->activeVersion)
 <div class="space-y-4 max-w-3xl">
-    <a href="{{ route('marketer.contracts.index') }}" class="text-xs text-blue-600">{{ __('marketer.back') }}</a>
+    <a href="{{ route('marketer.contracts.index') }}" class="text-xs text-primary-700">{{ __('marketer.back') }}</a>
 
     @if (session('success'))
         <div class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">{{ session('success') }}</div>
@@ -21,7 +21,7 @@
             </div>
 
             @if ($version->content_type === 'pdf')
-                <a class="inline-block text-blue-600 text-sm" href="{{ route('marketer.contract.download', $version->id) }}">{{ __('marketer.download_contract') }}</a>
+                <a class="inline-block text-primary-700 text-sm" href="{{ route('marketer.contract.download', $version->id) }}">{{ __('marketer.download_contract') }}</a>
             @else
                 <div class="prose max-w-none text-sm whitespace-pre-line">{{ $version->text_content }}</div>
             @endif
@@ -29,7 +29,7 @@
             @unless ($accepted)
                 <form method="POST" action="{{ route('marketer.contract.accept') }}" onsubmit="return confirm(@js(__('contracts.marketer.accept_confirm')))">
                     @csrf
-                    <button class="px-4 py-2 bg-yellow-500 text-gray-900 font-semibold rounded-lg text-sm">{{ __('contracts.marketer.accept_button') }}</button>
+                    <button class="px-4 py-2 bg-primary-600 text-white font-semibold rounded-lg text-sm hover:bg-primary-700">{{ __('contracts.marketer.accept_button') }}</button>
                 </form>
             @endunless
         @endif

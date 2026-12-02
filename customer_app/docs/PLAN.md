@@ -81,6 +81,7 @@ All raster artwork (illustrations, onboarding, empty states, splash art, categor
 - **Mockup slips to ignore when coding:** PDP price sample "AED 2,799 / 359.00" (inconsistent numbers) and the raw `(order_before_seconds)` text in the delivery line.
 - **Sample photos** in `assets/design_src/` are mockup content and never ship. Only the illustrations P3 picks and finishes go into `assets/images/`.
 - **Search camera** is hidden in v1; BNPL/installment rows show only when `payment-options` returns them.
+  - *Superseded 2026-12-02 (owner: "everything the website has goes in the app"):* the search screen now shows the search-by-photo camera, gated by `GET ai/features` (WP3, `lib/features/ai`).
 - **Arabic:** Flutter mirrors the English layouts with `Directionality`; the 6 AR frames are the visual reference for RTL.
 
 ## 8. PM decisions after P4 (2026-11-26)

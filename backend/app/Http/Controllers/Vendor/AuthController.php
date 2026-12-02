@@ -86,7 +86,7 @@ class AuthController extends Controller
     public function refresh(): JsonResponse
     {
         try {
-            $newToken = auth('vendor')->refresh();
+            $newToken = auth('vendor')->setTTL(self::ACCESS_TTL_MINUTES)->refresh();
         } catch (\Throwable) {
             return ApiResponse::error('Invalid or expired refresh token.', [], 401);
         }
@@ -189,11 +189,13 @@ class AuthController extends Controller
     {
         $accessToken = auth('vendor')->setTTL(self::ACCESS_TTL_MINUTES)->login($admin);
 
+        // config('jwt.ttl') is null (cast to 0 minutes), so every token needs an explicit TTL.
         JWTAuth::factory()->setTTL(self::REFRESH_TTL_MINUTES);
         $refreshToken = JWTAuth::customClaims([
             'type' => 'refresh',
             'guard' => 'vendor',
-        ])->setTTL(self::REFRESH_TTL_MINUTES)->fromUser($admin);
+        ])->fromUser($admin);
+        JWTAuth::factory()->setTTL(self::ACCESS_TTL_MINUTES);
 
         return [
             'access_token' => $accessToken,

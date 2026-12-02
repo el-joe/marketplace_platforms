@@ -174,6 +174,7 @@ class SettingsService
 
             Cache::forget('settings:'.$category);
             Cache::forget('settings:public');
+            Cache::forget('settings:public:v2');
         });
 
         Log::info("Settings [{$category}] saved by admin {$admin->id}: {$count} keys updated.");
@@ -232,6 +233,11 @@ class SettingsService
             } elseif (str_contains($key, 'email')) {
                 if ($value !== '' && ! filter_var($value, FILTER_VALIDATE_EMAIL)) {
                     $errors[$key] = 'Must be a valid email address.';
+                }
+            } elseif ($key === 'storefront_server_ips') {
+                $invalid = array_filter(array_map('trim', explode(',', (string) $value)), fn ($ip) => $ip !== '' && ! filter_var($ip, FILTER_VALIDATE_IP));
+                if ($invalid !== []) {
+                    $errors[$key] = 'Must be IP addresses separated by commas (e.g. 10.0.0.5, 127.0.0.1). Invalid: '.implode(', ', $invalid);
                 }
             } elseif (str_contains($key, 'host')) {
                 // A bare hostname or IP (e.g. smtp.hostinger.com) — no scheme, port or path.

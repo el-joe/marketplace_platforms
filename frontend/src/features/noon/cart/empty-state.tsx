@@ -8,6 +8,7 @@ import { useCartContext } from "@/src/providers/cart-provider";
 import { PlacementBanner } from "@/src/components/shared/placement-banner";
 import { hasPlacementBannerImage } from "@/src/helpers/placement-banner-images";
 import { buttonVariants } from "@/src/components/ui/button";
+import { cn } from "@/src/lib/utils";
 
 /** Where the empty-cart banner leads when the admin banner has no link (no deals page exists yet). */
 const EMPTY_CART_FALLBACK_HREF = "/";
@@ -43,10 +44,11 @@ export default function EmptyState() {
         <p className="text-lg font-semibold">{t("emptyCartTitle")}</p>
         <Link
           href={EMPTY_CART_FALLBACK_HREF}
-          className={buttonVariants({
-            className:
-              "h-11 px-8 rounded-xl bg-blue-3 text-white font-bold hover:bg-blue-3/90",
-          })}
+          // cn() so these colours replace the button's default bg-white (cva alone keeps both and white won).
+          className={cn(
+            buttonVariants(),
+            "h-11 px-8 rounded-xl bg-blue-3 text-white font-bold hover:bg-blue-3/90",
+          )}
         >
           {t("emptyCartCta")}
         </Link>

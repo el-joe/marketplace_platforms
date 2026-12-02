@@ -26,6 +26,11 @@ export const accountNavItems: NavItem[] = [
     icon: "/images/profile/noon-credit-icon.svg",
   },
   {
+    labelKey: "nawyCard",
+    href: "/nawy-card",
+    icon: "/images/profile/nawy-card-icon.svg",
+  },
+  {
     labelKey: "wishlist",
     href: "/wishlist",
     icon: "/images/profile/account-wishlist-v2.svg",

@@ -12,6 +12,7 @@ import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'returns_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class ReturnsListScreen extends ConsumerWidget {
   const ReturnsListScreen({super.key});
@@ -22,21 +23,21 @@ class ReturnsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Returns'),
+        title: Text(context.l10n.returns),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: returnsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load returns.',
+          message: e is ApiException ? e.message : context.l10n.returnsLoadFailed,
           onRetry: () => ref.read(returnsProvider.notifier).refresh(),
         ),
         data: (paginated) => RefreshIndicator(
           onRefresh: () => ref.read(returnsProvider.notifier).refresh(),
           child: paginated.items.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No return requests.', icon: Icons.assignment_return_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noReturnRequests, icon: Icons.assignment_return_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -58,7 +59,7 @@ class ReturnsListScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text('${r['customer_name'] ?? 'Customer'} · ${r['reason'] ?? '-'}',
+                          Text('${r['customer_name'] ?? context.l10n.customer} · ${r['reason'] ?? '-'}',
                               style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                           const SizedBox(height: 4),
                           Text(DateFormatter.relative(DateFormatter.parse(r['created_at'] as String?)),

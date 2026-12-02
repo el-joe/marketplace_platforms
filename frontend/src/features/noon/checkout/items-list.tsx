@@ -21,7 +21,7 @@ export default function ItemsList({
     <div className="flex flex-col gap-4">
       {shipment_groups.map((group, index) => (
         <Shipment
-          key={group.shipping_method.id}
+          key={group.shipping_method?.id ?? `shipment-${index}`}
           group={group}
           index={index + 1}
         />
@@ -63,7 +63,6 @@ const Shipment = ({
       >
         {group.items.map((item) => (
           <SwiperSlide key={item.listing_id}>
-            {" "}
             <div className="flex items-start gap-2 py-5">
               {/* item thumbnail + qtu control */}
               <div className="relative w-21 md:w-24 lg:w-28 xl:w-32 h-fit">
@@ -109,16 +108,19 @@ const Shipment = ({
           // No estimate from the API: hide the line instead of a placeholder.
           <span />
         )}
-        <div className="p-3">
-          <p
-            style={{ backgroundColor: group.shipping_method.badge_color_hex }}
-            className="text-sm font-bold text-white px-3 py-1 rounded-full"
-          >
-            {locale === "ar"
-              ? group.shipping_method.badge_label_ar
-              : group.shipping_method.badge_label_en}
-          </p>
-        </div>
+        {group.shipping_method && (
+          <div className="p-3">
+            <p
+              style={{ backgroundColor: group.shipping_method.badge_color_hex }}
+              className="text-sm font-bold text-white px-3 py-1 rounded-full"
+            >
+              {(locale === "ar"
+                ? group.shipping_method.badge_label_ar
+                : group.shipping_method.badge_label_en) ||
+                group.shipping_method.name}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -26,6 +26,8 @@ use App\Services\Customer\PromoBadgeResolver;
 use App\Services\Customer\ReviewService;
 use App\Services\Customer\UnifiedListingQueryService;
 use App\Services\FlashSaleService;
+use App\Services\Promotions\CampaignLineResolver;
+use App\Services\Promotions\QuantityOfferService;
 use App\Services\Shared\PageBuilderService;
 use App\Services\Shipping\ListingOriginShippingIndicator;
 use App\Services\WarrantyPlanService;
@@ -57,6 +59,12 @@ class ListingDetailController extends Controller
 
     public function show(Request $request, $country, string $identifier): JsonResponse
     {
+        // The storefront product URL /products/{p-uuid|v-uuid} (cards of Nawy platform and
+        // vendor listings) is fetched as /l/{identifier}: accept the type-prefixed shorthand here.
+        if (preg_match('/^(v|p)-[0-9a-f\-]{36}$/i', $identifier)) {
+            return $this->showByTypeId($request, $country, $identifier);
+        }
+
         $country = $request->attributes->get('country');
         $listing = $this->resolveListing($identifier, $country);
 
@@ -176,8 +184,8 @@ class ListingDetailController extends Controller
 
         $bestSellerBadge = $this->enrichment->getBestSellerBadge($product, $country);
         $coupons = $this->enrichment->getApplicableCoupons($product, $country, $customer, $listing instanceof VendorListing ? $listing : null);
-        $paymentOptions = $this->enrichment->getPaymentOptions($country, $listing->price, $customer);
-        $warrantyPlans = $this->warrantyPlanService->getPlansForProduct($product, $country->id, $country->currency_code, Money::number($listing->price));
+        $paymentOptions = $this->enrichment->getPaymentOptions($country, $this->currentPrice($listing), $customer);
+        $warrantyPlans = $this->warrantyPlanService->getPlansForProduct($product, $country->id, $country->currency_code, Money::number($this->currentPrice($listing)));
 
         $reviews = $product->reviews()
             ->where('status', 'published')
@@ -313,8 +321,8 @@ class ListingDetailController extends Controller
                 'listing_ref' => $this->identifiers->buildListingRef($listing),
                 'vendor_sku' => $listing->platform_sku,
                 'sku' => $listing->productVariant->sku,
-                'price' => $listing->price,
-                'price_formatted' => number_format($listing->price, 2),
+                'price' => $this->currentPrice($listing),
+                'price_formatted' => number_format($this->currentPrice($listing), 2),
                 'currency' => $country->currency_code,
                 'condition' => $listing->condition,
                 'condition_notes' => $listing->condition_notes,
@@ -342,8 +350,8 @@ class ListingDetailController extends Controller
                 'listing_ref' => $listing->referral_code ?? $listing->id,
                 'vendor_sku' => null,
                 'sku' => $listing->productVariant->sku,
-                'price' => $listing->price,
-                'price_formatted' => number_format($listing->price, 2),
+                'price' => $this->currentPrice($listing),
+                'price_formatted' => number_format($this->currentPrice($listing), 2),
                 'currency' => $country->currency_code,
                 'condition' => $listing->condition,
                 'condition_notes' => null,
@@ -385,8 +393,8 @@ class ListingDetailController extends Controller
             'listing_ref' => $this->identifiers->buildListingRef($listing),
             'vendor_sku' => $listing->vendor_sku,
             'sku' => $listing->productVariant->sku,
-            'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
+            'price' => $this->currentPrice($listing),
+            'price_formatted' => number_format($this->currentPrice($listing), 2),
             'currency' => $country->currency_code,
             'condition' => $listing->condition,
             'condition_notes' => $listing->condition_notes,
@@ -416,8 +424,11 @@ class ListingDetailController extends Controller
      */
     private function listingPricingAndStockShape(VendorListing|AdminListing|MarketerListing $listing): array
     {
-        $price = (float) $listing->price;
-        $compareAtPrice = $listing->compare_at_price !== null ? (float) $listing->compare_at_price : null;
+        // M2-16: during a live flash sale the regular price is the struck-through was-price.
+        $pricing = $listing instanceof MarketerListing ? null : $this->flashSale->customerPricing($listing);
+        $price = (float) ($pricing['price'] ?? $listing->price);
+        $compareAtPriceRaw = $pricing !== null ? $pricing['compare_at_price'] : $listing->compare_at_price;
+        $compareAtPrice = $compareAtPriceRaw !== null ? (float) $compareAtPriceRaw : null;
         $hasDiscount = $compareAtPrice !== null && $compareAtPrice > $price && $compareAtPrice > 0;
 
         $availableQuantity = null;
@@ -426,11 +437,48 @@ class ListingDetailController extends Controller
         }
 
         return [
-            'compare_at_price' => $hasDiscount ? $listing->compare_at_price : null,
+            'compare_at_price' => $hasDiscount ? $compareAtPriceRaw : null,
+            'is_flash_price' => ($pricing['flash_sale_submission_id'] ?? null) !== null,
             'discount_pct' => $hasDiscount ? (int) round((1 - $price / $compareAtPrice) * 100) : null,
             'in_stock' => $availableQuantity === null ? null : $availableQuantity > 0,
             'available_quantity' => $availableQuantity,
+            ...$this->campaignShape($listing),
         ];
+    }
+
+    /**
+     * PROMO-ENGINE §9 (client notes M2-16, M2-03): the live campaign on the listing and its quantity-offer
+     * chips ("Buy 2, save 15%"); campaigns-only tiers are listed only while a quantity campaign includes it.
+     *
+     * @return array{campaign: array<string, mixed>|null, quantity_offers: list<array<string, mixed>>}
+     */
+    private function campaignShape(VendorListing|AdminListing|MarketerListing $listing): array
+    {
+        $campaign = app(CampaignLineResolver::class)->liveCampaignFor($listing);
+
+        return [
+            'campaign' => $campaign ? [
+                'id' => $campaign->id,
+                'name_en' => $campaign->name_en,
+                'name_ar' => $campaign->name_ar,
+                'type' => $campaign->campaign_type,
+                'ends_at' => $campaign->sale_ends_at?->toIso8601String(),
+            ] : null,
+            'quantity_offers' => app(QuantityOfferService::class)->present($listing, $campaign !== null && $campaign->offersQuantityOffers()),
+        ];
+    }
+
+    /**
+     * The price a customer pays for the listing right now: the live flash-sale price when
+     * one applies (M2-16), otherwise the listing price.
+     */
+    private function currentPrice(VendorListing|AdminListing|MarketerListing $listing): int|float
+    {
+        if ($listing instanceof MarketerListing) {
+            return $listing->price;
+        }
+
+        return $this->flashSale->customerPricing($listing)['price'];
     }
 
     private function sellerShape(VendorListing|AdminListing|MarketerListing $listing): array
@@ -573,7 +621,8 @@ class ListingDetailController extends Controller
     {
         $crumbs = [];
 
-        foreach ($category->ancestors()->get() as $ancestor) {
+        // Root first: ancestors() has no order of its own, so sort by the nested-set lft.
+        foreach ($category->ancestors()->defaultOrder()->get() as $ancestor) {
             $crumbs[] = [
                 'id' => $ancestor->id,
                 'name' => Bilingual::pair($ancestor, 'name'),
@@ -675,8 +724,8 @@ class ListingDetailController extends Controller
             'url' => route('customer.listing.show', [$country->site_code, $listing->product_variant_id.'--'.$listing->id]),
             'seller_name' => $listing->vendor->store_name,
             'seller_rating' => $listing->vendor->store_rating_avg,
-            'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
+            'price' => $this->currentPrice($listing),
+            'price_formatted' => number_format($this->currentPrice($listing), 2),
             'currency' => $country->currency_code,
             'condition' => $listing->condition,
             'is_admin_listing' => $listing->global_system_type === GlobalSystemType::ExpressFbn,
@@ -704,8 +753,8 @@ class ListingDetailController extends Controller
             'listing_ref' => $this->identifiers->buildListingRef($listing),
             'sku' => $listing->productVariant->sku,
             'variant_name' => $listing->productVariant->displayNamePair(),
-            'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
+            'price' => $this->currentPrice($listing),
+            'price_formatted' => number_format($this->currentPrice($listing), 2),
             'currency' => $listing->currency,
             'is_admin_listing' => $listing->global_system_type === GlobalSystemType::ExpressFbn,
             'attributes' => $listing->productVariant->variantAttributes->map(fn ($va) => [
@@ -925,8 +974,8 @@ class ListingDetailController extends Controller
             'listing_ref' => $this->identifiers->buildListingRef($listing),
             'name' => Bilingual::pair($product, 'name'),
             'image_url' => $primaryImage?->url,
-            'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
+            'price' => $this->currentPrice($listing),
+            'price_formatted' => number_format($this->currentPrice($listing), 2),
             'currency' => $country->currency_code,
         ];
     }

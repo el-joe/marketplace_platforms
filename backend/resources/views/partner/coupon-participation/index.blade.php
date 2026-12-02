@@ -74,7 +74,7 @@
     <input type="file" name="bank_transfer_proof" class="w-full text-xs" :required="method === 'bank_transfer'" />
 </div>
                         <input type="number" step="0.01" name="offered_fee_amount" min="{{ $invitation->min_fee_amount }}" value="{{ $invitation->min_fee_amount }}" class="w-full rounded border-gray-300 text-sm" required />
-                        <button type="submit" :disabled="method === \'wallet\' && balance < minFee" :class="method === \'wallet\' && balance < minFee ? \'opacity-50 cursor-not-allowed\' : \'\'" class="px-3 py-2 rounded bg-blue-600 text-white text-sm whitespace-nowrap">{{ __('partner.cp_submit_request') }}</button>
+                        <button type="submit" :disabled="method === \'wallet\' && balance < minFee" :class="method === \'wallet\' && balance < minFee ? \'opacity-50 cursor-not-allowed\' : \'\'" class="px-3 py-2 rounded bg-primary-600 text-white text-sm whitespace-nowrap">{{ __('partner.cp_submit_request') }}</button>
                     </form>
                 @endif
             </div>

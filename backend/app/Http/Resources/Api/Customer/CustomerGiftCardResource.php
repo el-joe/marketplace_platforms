@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\Customer;
 
+use App\Services\CodeBarcodeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,6 +22,9 @@ class CustomerGiftCardResource extends JsonResource
             'redeemed_at' => $this->redeemed_at?->toIso8601String(),
             'expires_at' => $this->expires_at?->toIso8601String(),
             'purchased_at' => $this->created_at?->toIso8601String(),
+            // M2-19: promo image (from the batch) + scannable QR of the code.
+            'image_url' => $this->batch?->display_image_url,
+            'barcode' => app(CodeBarcodeService::class)->svgDataUri($this->code),
         ];
     }
 }

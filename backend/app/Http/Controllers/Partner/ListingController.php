@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Partner;
 
+use App\Enums\FulfillmentModel;
 use App\Enums\GlobalSystemType;
 use App\Enums\InventoryMovementReferenceType;
 use App\Enums\InventoryMovementType;
+use App\Enums\MarketingFeeType;
 use App\Enums\ProductStatus;
 use App\Enums\VendorListingStatus;
 use App\Enums\WarehouseType;
@@ -14,6 +16,7 @@ use App\Exceptions\ContractRequiredException;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Country;
+use App\Models\FbnMinimumPriceRule;
 use App\Models\InventoryMovement;
 use App\Models\Marketer;
 use App\Models\MarketerCampaign;
@@ -23,7 +26,6 @@ use App\Models\Product;
 use App\Models\ProductCountry;
 use App\Models\ProductCustomAttribute;
 use App\Models\ProductImage;
-use App\Models\ProductLinkCommissionRule;
 use App\Models\ProductVariant;
 use App\Models\ShippingRate;
 use App\Models\ShippingZone;
@@ -35,12 +37,15 @@ use App\Models\Warehouse;
 use App\Models\WarehouseInventory;
 use App\Notifications\Admin\ListingResubmittedNotification;
 use App\Services\Campaign\CampaignSampleService;
+use App\Services\Fbn\FbnMinimumPriceService;
 use App\Services\Inventory\InventoryService;
 use App\Services\ListingCertificationGate;
 use App\Services\ListingContractGate;
 use App\Services\ListingShippingResolver;
 use App\Services\MarketerCampaignService;
+use App\Services\ProductLink\ProductLinkAttributionService;
 use App\Services\ProductLink\ProductShareLinkService;
+use App\Services\Promotions\CampaignLockService;
 use App\Services\Shared\PageCacheService;
 use App\Services\Shared\PromoBadgeSyncService;
 use App\Services\ShippingWeightService;
@@ -214,6 +219,7 @@ class ListingController extends Controller
             'excel' => $this->exportExcel('listings', $headers, $rows),
             'csv' => $this->exportCsv('listings', $headers, $rows),
             'word' => $this->exportWord('listings', 'Listings', $rows),
+            'pdf' => $this->exportPdf('listings', 'Listings', $rows, $headers ?? []),
             default => abort(400, __('common.invalid_export_format')),
         };
     }
@@ -362,6 +368,53 @@ class ListingController extends Controller
         ]);
     }
 
+    /**
+     * M2-07: live hint under the price field — the FBN minimum for the chosen product's category and country, the
+     * policy, and whether the typed price is below it.
+     */
+    public function fbnMinPrice(Request $request, FbnMinimumPriceService $minimumPrices): JsonResponse
+    {
+        $request->validate([
+            'country_id' => ['nullable', 'uuid'],
+            'product_id' => ['nullable', 'uuid'],
+            'product_variant_id' => ['nullable', 'uuid'],
+            'fulfillment_model' => ['nullable', 'in:fbm,fbn,cross_dock'],
+            'price' => ['nullable', 'numeric'],
+        ]);
+
+        $categoryId = $request->filled('product_variant_id')
+            ? $minimumPrices->categoryIdForVariant($request->product_variant_id)
+            : ($request->filled('product_id') ? Product::whereKey($request->product_id)->value('category_id') : null);
+
+        $result = $minimumPrices->evaluate(
+            (string) ($request->country_id ?: $this->vendor()->country_id),
+            $categoryId,
+            $request->fulfillment_model ?: FulfillmentModel::Fbn->value,
+            (float) $request->input('price', 0),
+        );
+
+        if (! $result['applies']) {
+            return response()->json(['applies' => false]);
+        }
+
+        $params = ['min' => Money::format($result['min_price']), 'currency' => $result['currency']];
+        $message = match (true) {
+            ! $result['below'] => __('partner.fbn_min_price.hint_ok', $params),
+            $result['policy'] === FbnMinimumPriceRule::POLICY_REJECT => __('partner.fbn_min_price.rejected', $params),
+            default => __('partner.fbn_min_price.hint_vendor_pays', $params),
+        };
+
+        return response()->json([
+            'applies' => true,
+            'below' => $result['below'],
+            'policy' => $result['policy'],
+            'min_price' => $result['min_price'],
+            'currency' => $result['currency'],
+            'message' => $message,
+            'accept_label' => __('partner.fbn_min_price.accept_label'),
+        ]);
+    }
+
     public function slugPreview(string $product, string $variant): JsonResponse
     {
         $productModel = Product::query()->whereNull('deleted_at')->findOrFail($product);
@@ -425,6 +478,42 @@ class ListingController extends Controller
             'cross_dock' => $warehouse->type === WarehouseType::ThirdParty,
             default => false,
         };
+    }
+
+    /**
+     * Fulfillment models a vendor may choose when creating a listing (client note M2-28), labelled with
+     * the platform's billing names (FBN / FBP = fbm / FBM = cross_dock — see MarketingFeeType). FBN is
+     * always offered (the previous fixed default); FBP and FBM only when the vendor has an active
+     * warehouse of the matching type in that country, the same pairing store() enforces.
+     *
+     * @return array<string, string> fulfillment_model value => label, FBN first
+     */
+    private function creatableFulfillmentModels(Vendor $vendor, string $countryId): array
+    {
+        $warehouseTypes = Warehouse::where('is_active', true)
+            ->where('country_id', $countryId)
+            ->where(function ($q) use ($vendor) {
+                $q->whereNull('owner_vendor_id')->orWhere('owner_vendor_id', $vendor->id);
+            })
+            ->get(['type', 'owner_vendor_id']);
+
+        $hasWarehouse = fn (WarehouseType $type, bool $ownedByVendor = false) => $warehouseTypes->contains(
+            fn ($w) => $w->type === $type && (! $ownedByVendor || $w->owner_vendor_id === $vendor->id)
+        );
+
+        $models = [FulfillmentModel::Fbn->value];
+        if ($hasWarehouse(WarehouseType::SellerOwned, true)) {
+            $models[] = FulfillmentModel::Fbm->value;
+        }
+        if ($hasWarehouse(WarehouseType::ThirdParty)) {
+            $models[] = FulfillmentModel::CrossDock->value;
+        }
+
+        return collect($models)
+            ->mapWithKeys(fn (string $model) => [
+                $model => __('enums/marketing_fee_type.'.MarketingFeeType::fromListingModel($model)->value),
+            ])
+            ->all();
     }
 
     public function warehousesByCountry(Request $request): JsonResponse
@@ -560,7 +649,8 @@ class ListingController extends Controller
         $productLink = [
             'url' => $shareLinks->urlFor($listing),
             'qr' => $shareLinks->qrDataUri($listing),
-            'rule' => ProductLinkCommissionRule::query()->where('country_id', $listing->country_id)->where('is_active', true)->first(),
+            // M2-22: the rule of this listing's section (nearest ancestor), else the country default.
+            'rule' => app(ProductLinkAttributionService::class)->ruleForListing($listing),
         ];
 
         return view('partner.listings.show', compact('listing', 'movements', 'availableShippingMethods', 'defaultShippingMethod', 'marketerCampaigns', 'marketerCampaignStats', 'marketerCampaignBlock', 'sizeGuides', 'productLink'));
@@ -609,6 +699,7 @@ class ListingController extends Controller
             'id' => $attribute->id,
             'product_id' => $attribute->product_id,
             'label' => $attribute->label,
+            'label_ar' => $attribute->label_ar,
             'unit' => $attribute->unit,
             'type' => $attribute->type ?: 'text',
             'options' => array_values($attribute->options ?? []),
@@ -627,6 +718,7 @@ class ListingController extends Controller
     {
         return [
             'label' => $creating ? ['required_without:preset', 'nullable', 'string', 'max:255'] : ['sometimes', 'required', 'string', 'max:255'],
+            'label_ar' => ['nullable', 'string', 'max:255'],
             'preset' => ['nullable', 'string', 'in:'.implode(',', array_keys(ProductCustomAttribute::PRESETS))],
             'type' => ['nullable', 'in:'.implode(',', ProductCustomAttribute::TYPES)],
             'options' => ['required_if:type,select', 'nullable', 'array', 'min:1', 'max:50'],
@@ -647,7 +739,9 @@ class ListingController extends Controller
         $type = $preset ? 'number' : ($validated['type'] ?? 'text');
 
         return [
-            'label' => $validated['label'] ?? $preset[app()->getLocale() === 'ar' ? 1 : 0],
+            // Presets carry both languages; a custom field keeps its label plus optional Arabic.
+            'label' => $preset[0] ?? $validated['label'],
+            'label_ar' => $preset[1] ?? ($validated['label_ar'] ?? null),
             'type' => $type,
             'options' => $type === 'select' ? array_values(array_filter(array_map('trim', $validated['options'] ?? []), fn ($o) => $o !== '')) : null,
             'unit' => $validated['unit'] ?? ($preset ? 'cm' : null),
@@ -686,6 +780,7 @@ class ListingController extends Controller
         $validated = $request->validate($this->customAttributeRules(creating: false));
         $customAttribute->update($this->customAttributeAttributes([
             'label' => $customAttribute->label,
+            'label_ar' => $customAttribute->label_ar,
             'type' => $customAttribute->type,
             'options' => $customAttribute->options,
             'unit' => $customAttribute->unit,
@@ -748,8 +843,8 @@ class ListingController extends Controller
         $vendor = $this->vendor();
         $countryId = $vendor->country_id;
 
-        // Warehouses in vendor's country (active). New listings are always FBN (store() forces it),
-        // so only platform FBN warehouses are valid choices.
+        // Warehouses in vendor's country (active). FBN is the pre-selected model, so the first render lists
+        // platform FBN warehouses; the page reloads them when the vendor picks another model.
         $warehouses = Warehouse::where('is_active', true)
             ->where('type', WarehouseType::PlatformFbn)
             ->where(function ($q) use ($vendor, $countryId) {
@@ -764,11 +859,7 @@ class ListingController extends Controller
 
         $countries = Country::availableForVendors()->orderBy('name_en')->get(['id', 'name_en', 'name_ar', 'currency_code']);
 
-        $fulfillmentModels = [
-            'fbm' => 'FBM — الشحن الذاتي',
-            'fbn' => 'FBN — التخزين في مستودعاتنا',
-            'cross_dock' => 'Cross Dock — شحن جزئي',
-        ];
+        $fulfillmentModels = $this->creatableFulfillmentModels($vendor, (string) $countryId);
 
         $conditions = [
             'new' => 'جديد',
@@ -838,6 +929,11 @@ class ListingController extends Controller
         $productId = $request->input('product_id') ?: ProductVariant::whereKey($request->input('product_variant_id'))->value('product_id');
         $product = $productId ? Product::find($productId) : null;
 
+        // M1-11: a product whose main category is Nawy-Options-only is not open to sellers.
+        if ($product?->category?->isNawyOptionsOnly()) {
+            return response()->json(['success' => false, 'message' => __('admin.categories.scopes.vendor_blocked')], 422);
+        }
+
         // Individual contract required by the product (product override, category switch with parent
         // inheritance, the vendor's country). The global Seller Agreement never counts as this contract.
         $contracts = app(CategoryContractService::class);
@@ -862,9 +958,14 @@ class ListingController extends Controller
             ], 422);
         }
 
-        // New listings are always FBN; the FBM payment gateway is platform-managed (null = platform
-        // default) and vendor-covered delivery is off. Never trust the submitted values for these.
-        $request->merge(['fulfillment_model' => 'fbn']);
+        // Client note M2-28: the vendor picks the fulfillment model (FBN / FBP = fbm / FBM = cross_dock),
+        // limited to the models it has a matching active warehouse for (FBN when nothing is sent). The FBM
+        // payment gateway stays platform-managed (null = platform default) and vendor-covered delivery
+        // stays off. Never trust the submitted values for these.
+        $allowedFulfillmentModels = array_keys($this->creatableFulfillmentModels($vendor, (string) ($request->input('country_id') ?: $vendor->country_id)));
+        if (! $request->filled('fulfillment_model')) {
+            $request->merge(['fulfillment_model' => FulfillmentModel::Fbn->value]);
+        }
         $request->request->remove('fbm_payment_gateway_id');
         $request->request->remove('vendor_covers_delivery');
 
@@ -872,6 +973,7 @@ class ListingController extends Controller
             'product_variant_id' => ['nullable', 'required_without:product_id', 'uuid', 'exists:product_variants,id'],
             'product_id' => ['nullable', 'required_without:product_variant_id', 'uuid', 'exists:products,id'],
             'country_id' => ['required', Country::availableForVendorsRule()],
+            'fulfillment_model' => ['required', Rule::in($allowedFulfillmentModels)],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999999'],
             'condition' => ['required', 'in:new,like_new,good,acceptable,refurbished'],
             'vendor_sku' => ['nullable', 'string', 'max:100'],
@@ -951,6 +1053,15 @@ class ListingController extends Controller
             ], 422);
         }
 
+        // M2-07: FBN minimum price — rejected below the minimum, or accepted once the vendor agrees to pay delivery.
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforce(
+            (string) $request->country_id,
+            app(FbnMinimumPriceService::class)->categoryIdForVariant($resolvedVariantId),
+            $request->fulfillment_model,
+            (float) $request->price,
+            $request->boolean(FbnMinimumPriceService::ACCEPT_FIELD),
+        );
+
         // Established vendor (> 10 orders) gets active status directly
         $status = ($vendor->total_orders >= 10) ? VendorListingStatus::Active->value : VendorListingStatus::PendingReview->value;
 
@@ -983,8 +1094,8 @@ class ListingController extends Controller
 
         // try {
         $listing = null;
-        DB::transaction(function () use ($request, $vendorId, $status, $currency, &$listing, $resolvedVariantId, $length, $width, $height, $weightClass) {
-            $listing = VendorListing::create([
+        DB::transaction(function () use ($request, $vendorId, $status, $currency, &$listing, $resolvedVariantId, $length, $width, $height, $weightClass, $fbnMinAttributes) {
+            $listing = VendorListing::create($fbnMinAttributes + [
                 'id' => (string) Str::uuid(),
                 'vendor_id' => $vendorId,
                 'product_variant_id' => $resolvedVariantId,
@@ -992,7 +1103,7 @@ class ListingController extends Controller
                 'price' => round((float) $request->price, 2),
                 'currency' => $currency,
                 'condition' => $request->condition,
-                'fulfillment_model' => 'fbn',
+                'fulfillment_model' => $request->fulfillment_model,
                 'fbm_payment_gateway_id' => null,
                 'vendor_sku' => $request->vendor_sku,
                 'vendor_notes' => $request->vendor_notes,
@@ -1157,8 +1268,16 @@ class ListingController extends Controller
 
         // fbm_payment_gateway_id (platform-managed) and vendor_covers_delivery are no longer editable
         // here, so they are deliberately left out of this update to keep the stored values untouched.
-        DB::transaction(function () use ($listing, $validated, $weightClass) {
-            $listing->update([
+        // M2-07: FBN minimum price (clears the flag when the price is back above the minimum or the model is not FBN).
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing(
+            $listing,
+            (float) $validated['price'],
+            $request->boolean(FbnMinimumPriceService::ACCEPT_FIELD),
+            $validated['fulfillment_model'],
+        );
+
+        DB::transaction(function () use ($listing, $validated, $weightClass, $fbnMinAttributes) {
+            $listing->update($fbnMinAttributes + [
                 'price' => round((float) $validated['price'], 2),
                 'condition' => $validated['condition'],
                 'fulfillment_model' => $validated['fulfillment_model'],
@@ -1197,6 +1316,12 @@ class ListingController extends Controller
             return back()->withErrors(['status' => 'لا يمكن إعادة تقديم هذه القائمة.']);
         }
 
+        // M2-07: the FBN minimum may have been added or raised since the listing was rejected.
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing($listing, (float) $listing->price, false);
+        if ($fbnMinAttributes !== []) {
+            $listing->update($fbnMinAttributes);
+        }
+
         $listing->update([
             'status' => VendorListingStatus::PendingReview,
             'rejection_reason' => null,
@@ -1222,7 +1347,14 @@ class ListingController extends Controller
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999999'],
         ]);
 
-        $listing->update([
+        // M2-07: FBN minimum price check on a direct price change.
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing(
+            $listing,
+            (float) $request->price,
+            $request->boolean(FbnMinimumPriceService::ACCEPT_FIELD),
+        );
+
+        $listing->update($fbnMinAttributes + [
             'price' => round((float) $request->price, 2),
         ]);
 
@@ -1230,6 +1362,7 @@ class ListingController extends Controller
             'success' => true,
             'message' => 'تم تحديث السعر بنجاح.',
             'price_formatted' => number_format($listing->price, 2),
+            'fbn_below_min' => (bool) $listing->fbn_below_min,
         ]);
     }
 
@@ -1385,6 +1518,9 @@ class ListingController extends Controller
             'adjustment' => ['required', 'integer', 'between:-99999,99999', 'not_in:0'],
             'reason' => ['required', 'string', 'max:200'],
         ]);
+
+        // M2-15: a listing locked by a live campaign accepts stock increases only.
+        app(CampaignLockService::class)->assertStockChange($listing, (int) $request->adjustment);
 
         try {
             $result = DB::transaction(function () use ($request, $listing) {

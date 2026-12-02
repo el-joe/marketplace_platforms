@@ -106,6 +106,7 @@ class PackageController extends Controller
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, __('travel.packages.export.sheet_title'), $rows),
+            'pdf' => $this->exportPdf($filename, __('travel.packages.export.sheet_title'), $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('travel.export.invalid_format')),
         };

@@ -8,11 +8,13 @@ use App\Http\Requests\Admin\UpdateBrandRequest;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Services\BrandService;
+use App\Services\Media\ImageOptimizer;
 use App\Support\Bilingual;
 use App\Traits\HasDataTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -109,7 +111,10 @@ class BrandController extends Controller
     {
         DB::beginTransaction();
         try {
-            $brand = $this->service->create($request->validated());
+            $brand = $this->service->create($request->safe()->except('logo'));
+            if ($request->hasFile('logo')) {
+                $this->storeLogo($brand, $request->file('logo'));
+            }
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -182,24 +187,30 @@ class BrandController extends Controller
             'logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
         ]);
 
-        if ($model->logo_media_id && str_contains($model->logo_media_id, '/')) {
-            Storage::disk('public')->delete($model->logo_media_id);
-        }
-
-        $file = $request->file('logo');
-        $ext = $file->getClientOriginalExtension() ?: $file->guessExtension();
-        $path = $file->storeAs(
-            'brands/'.$model->id,
-            'logo_'.Str::random(8).'.'.$ext,
-            'public'
-        );
-
-        $model->update(['logo_media_id' => $path]);
+        $this->storeLogo($model, $request->file('logo'));
 
         return response()->json([
             'message' => 'Logo uploaded successfully.',
             'logo_url' => $model->fresh()->logo_url,
         ]);
+    }
+
+    /**
+     * Store an uploaded logo on the public disk under brands/{id}/ and point the
+     * brand at it, removing any previously stored logo file.
+     */
+    private function storeLogo(Brand $model, UploadedFile $file): void
+    {
+        if ($model->logo_media_id && str_contains($model->logo_media_id, '/')) {
+            Storage::disk('public')->delete($model->logo_media_id);
+        }
+
+        $ext = $file->getClientOriginalExtension() ?: $file->guessExtension();
+        $stored = app(ImageOptimizer::class)->storeUpload($file, 'brands/'.$model->id, 'brand', 'public', 'logo_'.Str::random(8));
+        $path = $stored->path;
+        $ext = $stored->extension;
+
+        $model->update(['logo_media_id' => $path]);
     }
 
     public function deleteLogo(Request $request, string $brand): JsonResponse

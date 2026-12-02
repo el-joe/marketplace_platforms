@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('marketer.portal_title')) | {{ __('marketer.brand_name') }}</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=cairo:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/marketer/app.js'])
     @stack('head')
     @stack('styles')
@@ -27,7 +28,7 @@
     };
     </script>
 </head>
-<body class="bg-gray-100 antialiased" style="font-family: 'Cairo', sans-serif;">
+<body class="mk-body bg-gray-50 text-gray-900 antialiased {{ app()->getLocale() === 'ar' ? 'font-cairo' : 'font-inter' }}">
 
     @php
         $marketerAdmin = auth()->guard('marketer')->user();
@@ -47,248 +48,188 @@
         }
     @endphp
 
-    <div class="flex h-screen overflow-hidden">
+    @php
+        // Redesign 2026-12: the sidebar is a grouped config. Route names, routeIs() patterns,
+        // visibility conditions and badge variables are identical to the previous flat list.
+        $mkIsAr = app()->getLocale() === 'ar';
+        $mkT = fn (string $en, string $ar): string => $mkIsAr ? $ar : $en;
+        $mkIsBroker = $marketer && $marketer->isBroker();
+        $mkSvg = [
+            'chat' => 'M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155',
+            'lifebuoy' => 'M16.712 4.33a9.027 9.027 0 0 1 1.652 1.306c.51.51.944 1.064 1.306 1.652M16.712 4.33l-3.448 4.138m3.448-4.138a9.014 9.014 0 0 0-9.424 0M19.67 7.288l-4.138 3.448m4.138-3.448a9.014 9.014 0 0 1 0 9.424m-4.138-5.976a3.736 3.736 0 0 0-.88-1.388 3.737 3.737 0 0 0-1.388-.88m2.268 2.268a3.765 3.765 0 0 1 0 2.528m-2.268-4.796a3.765 3.765 0 0 0-2.528 0m4.796 4.796c-.181.506-.475.982-.88 1.388a3.736 3.736 0 0 1-1.388.88m2.268-2.268 4.138 3.448m0 0a9.027 9.027 0 0 1-1.306 1.652c-.51.51-1.064.944-1.652 1.306m0 0-3.448-4.138m3.448 4.138a9.014 9.014 0 0 1-9.424 0m5.976-4.138a3.765 3.765 0 0 1-2.528 0m0 0a3.736 3.736 0 0 1-1.388-.88 3.737 3.737 0 0 1-.88-1.388m2.268 2.268L7.288 19.67m0 0a9.024 9.024 0 0 1-1.652-1.306 9.027 9.027 0 0 1-1.306-1.652m0 0 4.138-3.448M4.33 16.712a9.014 9.014 0 0 1 0-9.424m4.138 5.976a3.765 3.765 0 0 1 0-2.528m0 0c.181-.506.475-.982.88-1.388a3.736 3.736 0 0 1 1.388-.88m-2.268 2.268L4.33 7.288m6.406 1.18L7.288 4.33m0 0a9.024 9.024 0 0 0-1.652 1.306A9.025 9.025 0 0 0 4.33 7.288',
+            'qr' => 'M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5ZM6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z',
+        ];
+        $mkNav = [
+            [
+                'label' => $mkT('Overview', 'نظرة عامة'),
+                'items' => [
+                    ['route' => 'marketer.dashboard', 'active' => ['marketer.dashboard'], 'label' => __('marketer.static_text.layouts_marketer.statistics'), 'icon' => 'squares-2x2'],
+                    ['route' => 'marketer.conversations.index', 'active' => ['marketer.conversations.*'], 'label' => __('marketer.conversations'), 'svg' => 'chat', 'chatBadge' => true],
+                ],
+            ],
+            [
+                'label' => $mkT('Campaigns & offers', 'الحملات والعروض'),
+                'items' => [
+                    ['route' => 'marketer.invitations.index', 'active' => ['marketer.invitations.*'], 'label' => __('marketer.nav.campaign_invitations'), 'icon' => 'envelope', 'badge' => $pendingInvitations],
+                    ['route' => 'marketer.campaigns.active', 'active' => ['marketer.campaigns.active'], 'label' => __('marketer.static_text.layouts_marketer.active_campaigns'), 'icon' => 'play-circle'],
+                    ['route' => 'marketer.campaigns.finished', 'active' => ['marketer.campaigns.finished'], 'label' => __('marketer.static_text.layouts_marketer.finished_campaigns'), 'icon' => 'check-circle'],
+                    ['route' => 'marketer.offers.index', 'active' => ['marketer.offers.index', 'marketer.offers.show', 'marketer.offers.claimed'], 'label' => __('affiliate_pool.marketer.nav'), 'icon' => 'shopping-cart'],
+                    ['route' => 'marketer.challenges.index', 'active' => ['marketer.challenges.*'], 'label' => __('marketer_challenges.marketer.title'), 'icon' => 'trophy'],
+                    ['route' => 'marketer.samples.index', 'active' => ['marketer.samples.*'], 'label' => __('marketer.static_text.layouts_marketer.samples'), 'icon' => 'gift'],
+                ],
+            ],
+            [
+                'label' => $mkT('Links & tracking', 'الروابط والتتبع'),
+                'items' => [
+                    ['route' => 'marketer.orders.index', 'active' => ['marketer.orders.*'], 'label' => __('marketer.static_text.layouts_marketer.orders'), 'icon' => 'clipboard-document-list'],
+                    ['route' => 'marketer.reports.index', 'active' => ['marketer.reports.*'], 'label' => __('marketer.static_text.layouts_marketer.reports'), 'icon' => 'chart-bar'],
+                    ['route' => 'marketer.campaigns.promoted-by-others', 'active' => ['marketer.campaigns.promoted-by-others'], 'label' => __('marketer.campaigns.peer.nav_promoted'), 'icon' => 'megaphone'],
+                ],
+            ],
+            [
+                'label' => $mkT('Deals & jobs', 'الصفقات والمهام'),
+                'items' => [
+                    ['route' => 'marketer.special-requests.index', 'active' => ['marketer.special-requests.*'], 'label' => __('marketer.nav.special_requests'), 'icon' => 'inbox', 'badge' => $openSpecialRequests, 'show' => $mkIsBroker],
+                    ['route' => 'marketer.campaigns.peer-products', 'active' => ['marketer.campaigns.peer-products'], 'label' => __('marketer.campaigns.peer.nav_browse'), 'icon' => 'user-group'],
+                    ['route' => 'marketer.offers.classifieds', 'active' => ['marketer.offers.classifieds'], 'label' => __('affiliate_pool.classified.nav'), 'icon' => 'link'],
+                    ['route' => 'marketer.exclusive-contracts.index', 'active' => ['marketer.exclusive-contracts.*'], 'label' => __('marketer.exclusive_contracts'), 'icon' => 'shield-check'],
+                ],
+            ],
+            [
+                'label' => $mkT('Selling', 'البيع'),
+                'items' => [
+                    ['route' => 'marketer.listings.index', 'active' => ['marketer.listings.*'], 'label' => __('marketer.static_text.layouts_marketer.product_listings'), 'icon' => 'building-storefront'],
+                    ['route' => 'marketer.inventory.index', 'active' => ['marketer.inventory.*'], 'label' => __('marketer.inventory_ui.title'), 'icon' => 'archive-box'],
+                    ['route' => 'marketer.product-requests.index', 'active' => ['marketer.product-requests.*'], 'label' => __('marketer.static_text.layouts_marketer.product_requests'), 'icon' => 'squares-plus'],
+                    ['route' => 'marketer.classified-listings.index', 'active' => ['marketer.classified-listings.*'], 'label' => __('marketer.classified_listings'), 'icon' => 'rectangle-stack', 'badge' => $unreadInquiries ?? 0],
+                    ['route' => 'marketer.flash-sales.index', 'active' => ['marketer.flash-sales.*'], 'label' => __('marketer.nav.flash_sales'), 'icon' => 'bolt', 'badge' => $pendingFlashSaleInvites],
+                    ['route' => 'marketer.coupon-participation.index', 'active' => ['marketer.coupon-participation.*'], 'label' => __('marketer.static_text.layouts_marketer.voucher_share_invitations'), 'icon' => 'ticket'],
+                    ['route' => 'marketer.promote.index', 'active' => ['marketer.promote.*'], 'except' => ['marketer.promote.bookings.*'], 'label' => __('marketer.static_text.layouts_marketer.paid_promotion'), 'icon' => 'sparkles'],
+                    ['route' => 'marketer.promote.bookings.index', 'active' => ['marketer.promote.bookings.*'], 'label' => __('marketer.promote.bookings_title'), 'icon' => 'calendar'],
+                    ['route' => 'marketer.ad-packages.index', 'active' => ['marketer.ad-packages.*'], 'label' => __('marketer.ad_packages'), 'icon' => 'star'],
+                ],
+            ],
+            [
+                'label' => $mkT('Earnings & payouts', 'الأرباح والسحب'),
+                'items' => [
+                    ['route' => 'marketer.finance.commissions', 'active' => ['marketer.finance.commissions'], 'label' => __('marketer.static_text.layouts_marketer.commissions'), 'icon' => 'percent-badge'],
+                    ['route' => 'marketer.finance.wallet', 'active' => ['marketer.finance.wallet'], 'label' => __('marketer.static_text.layouts_marketer.wallet'), 'icon' => 'wallet'],
+                ],
+            ],
+            [
+                'label' => $mkT('Account & support', 'الحساب والدعم'),
+                'items' => [
+                    ['route' => 'marketer.profile', 'active' => ['marketer.profile'], 'label' => __('marketer.static_text.layouts_marketer.profile'), 'icon' => 'user-circle'],
+                    ['route' => 'marketer.contracts.index', 'active' => ['marketer.contracts.*', 'marketer.contract.*'], 'label' => __('contracts.marketer.my_contracts'), 'icon' => 'document-text'],
+                    ['route' => 'marketer.support.index', 'active' => ['marketer.support.*'], 'label' => __('marketer.static_text.layouts_marketer.technical_support'), 'svg' => 'lifebuoy'],
+                ],
+            ],
+        ];
+        $mkTypeLabel = $marketer ? ($marketer->isInfluencer() ? __('marketer.nav.type_influencer') : ($marketer->isBroker() ? __('marketer.nav.type_broker') : __('marketer.nav.type_affiliate'))) : null;
+    @endphp
 
-        {{-- Sidebar --}}
-        <aside class="w-60 shrink-0 bg-gray-800 border-e border-gray-700 flex flex-col h-full overflow-y-auto">
+    <div id="mk-shell" class="min-h-screen">
 
-            {{-- Logo --}}
-            <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-700">
-                <div class="w-8 h-8 rounded-lg bg-yellow-400 flex items-center justify-center font-black text-gray-900 text-sm">M</div>
-                <div>
-                    <div class="text-white font-bold text-sm leading-none">{{ __('marketer.portal_title') }}</div>
-                    <div class="text-gray-400 text-xs mt-0.5">{{ $marketer?->name }}</div>
+        {{-- Sidebar: white rail, violet identity (off-canvas drawer below lg) --}}
+        <aside id="mk-sidebar" class="mk-rail" aria-label="{{ __('marketer.portal_title') }}">
+
+            {{-- Brand --}}
+            <div class="mk-brand">
+                <img src="{{ asset('images/nawy_logo_transparent.png') }}" alt="{{ __('marketer.brand_name') }}" class="h-9 w-9 object-contain shrink-0">
+                <div class="min-w-0">
+                    <div class="text-sm font-bold text-gray-900 leading-tight truncate">{{ __('marketer.brand_name') }}</div>
+                    <span class="mk-panel-chip">{{ __('marketer.portal_title') }}</span>
                 </div>
+                <button type="button" class="mk-icon-btn ms-auto lg:hidden" data-mk-drawer-close aria-label="{{ $mkT('Close menu', 'إغلاق القائمة') }}">
+                    <x-heroicon name="x-mark" class="w-5 h-5" />
+                </button>
             </div>
 
-            {{-- Marketer type badge --}}
+            {{-- Marketer identity + type badge --}}
             @if($marketer)
-            <div class="px-5 py-2 border-b border-gray-700">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold
-                    {{ $marketer->isInfluencer() ? 'bg-purple-900 text-purple-200' : ($marketer->isBroker() ? 'bg-emerald-900 text-emerald-200' : 'bg-blue-900 text-blue-200') }}">
-                    {{ $marketer->isInfluencer() ? __('marketer.nav.type_influencer') : ($marketer->isBroker() ? __('marketer.nav.type_broker') : __('marketer.nav.type_affiliate')) }}
-                </span>
+            <div class="mk-identity">
+                <div class="mk-avatar">{{ mb_strtoupper(mb_substr((string) $marketer->name, 0, 1)) ?: 'M' }}</div>
+                <div class="min-w-0">
+                    <div class="text-sm font-semibold text-gray-800 truncate">{{ $marketer->name }}</div>
+                    <span class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold
+                        {{ $marketer->isInfluencer() ? 'bg-violet-100 text-violet-800' : ($marketer->isBroker() ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800') }}">
+                        {{ $mkTypeLabel }}
+                    </span>
+                </div>
             </div>
             @endif
 
             {{-- Nav --}}
-            <nav class="flex-1 px-3 py-4 space-y-1">
-
-                <a href="{{ route('marketer.dashboard') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.dashboard') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.statistics') }}
-                </a>
-
-                @if($marketer && $marketer->isBroker())
-                <a href="{{ route('marketer.special-requests.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.special-requests.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h8M8 14h5M5 4h14a2 2 0 012 2v10a2 2 0 01-2 2h-5l-4 4v-4H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
-                    {{ __('marketer.nav.special_requests') }}
-                    @if($openSpecialRequests > 0)
-                        <span class="ms-auto bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">{{ $openSpecialRequests }}</span>
+            <nav id="mk-nav" class="mk-nav" aria-label="{{ __('marketer.portal_title') }}">
+                @foreach($mkNav as $mkGroup)
+                    @php
+                        $mkItems = array_filter($mkGroup['items'], fn ($i) => $i['show'] ?? true);
+                    @endphp
+                    @if(count($mkItems))
+                    <div class="mk-nav-group">
+                        <div class="mk-nav-label">{{ $mkGroup['label'] }}</div>
+                        @foreach($mkItems as $mkItem)
+                            @php
+                                $mkActive = request()->routeIs(...$mkItem['active'])
+                                    && ! (isset($mkItem['except']) && request()->routeIs(...$mkItem['except']));
+                            @endphp
+                            <a href="{{ route($mkItem['route']) }}"
+                               class="mk-nav-link {{ $mkActive ? 'is-active' : '' }}"
+                               @if($mkActive) aria-current="page" @endif>
+                                @if(isset($mkItem['svg']))
+                                    <svg class="mk-nav-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $mkSvg[$mkItem['svg']] }}"/></svg>
+                                @else
+                                    <x-heroicon :name="$mkItem['icon']" class="mk-nav-icon" />
+                                @endif
+                                <span class="min-w-0 flex-1 truncate">{{ $mkItem['label'] }}</span>
+                                @if(! empty($mkItem['chatBadge']))
+                                    <span id="chat-unread-badge" data-count="{{ (int) ($unreadMessages ?? 0) }}"
+                                          class="mk-badge {{ ($unreadMessages ?? 0) > 0 ? 'flex' : 'hidden' }}">{{ $unreadMessages ?? 0 }}</span>
+                                @elseif(($mkItem['badge'] ?? 0) > 0)
+                                    <span class="mk-badge flex">{{ $mkItem['badge'] }}</span>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
                     @endif
-                </a>
-                @endif
-
-                <a href="{{ route('marketer.invitations.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.invitations.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    {{ __('marketer.nav.campaign_invitations') }}
-                    @if($pendingInvitations > 0)
-                        <span class="ms-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{{ $pendingInvitations }}</span>
-                    @endif
-                </a>
-
-                <a href="{{ route('marketer.campaigns.active') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.campaigns.active') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.active_campaigns') }}
-                </a>
-
-                <a href="{{ route('marketer.campaigns.peer-products') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.campaigns.peer-products') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    {{ __('marketer.campaigns.peer.nav_browse') }}
-                </a>
-
-                <a href="{{ route('marketer.campaigns.promoted-by-others') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.campaigns.promoted-by-others') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.882 18.5H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.882l7.5-4.5v15l-7.5-4.5zM17 9a4 4 0 010 6"/></svg>
-                    {{ __('marketer.campaigns.peer.nav_promoted') }}
-                </a>
-
-                <a href="{{ route('marketer.campaigns.finished') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.campaigns.finished') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.finished_campaigns') }}
-                </a>
-
-                <a href="{{ route('marketer.samples.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.samples.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.samples') }}
-                </a>
-
-                <a href="{{ route('marketer.profile') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.profile') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.profile') }}
-                </a>
-
-                <a href="{{ route('marketer.orders.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.orders.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                    </svg>
-                    {{ __('marketer.static_text.layouts_marketer.orders') }}
-                </a>
-
-                <a href="{{ route('marketer.reports.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.reports.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0120 9.414V19a2 2 0 01-2 2z"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.reports') }}
-                </a>
-
-                <a href="{{ route('marketer.listings.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.listings.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                    </svg>
-                    {{ __('marketer.static_text.layouts_marketer.product_listings') }}
-                </a>
-
-                <a href="{{ route('marketer.product-requests.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.product-requests.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    {{ __('marketer.static_text.layouts_marketer.product_requests') }}
-                </a>
-
-                <a href="{{ route('marketer.coupon-participation.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.coupon-participation.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.voucher_share_invitations') }}
-                </a>
-
-                <a href="{{ route('marketer.classified-listings.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.classified-listings.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                    {{ __('marketer.classified_listings') }}
-                    @if(($unreadInquiries ?? 0) > 0)
-                        <span class="ms-auto bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1 flex items-center justify-center">{{ $unreadInquiries }}</span>
-                    @endif
-                </a>
-
-                <a href="{{ route('marketer.conversations.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.conversations.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    {{ __('marketer.conversations') }}
-                    <span id="chat-unread-badge" data-count="{{ (int) ($unreadMessages ?? 0) }}"
-                          class="ms-auto bg-red-500 text-white text-xs rounded-full min-w-5 h-5 px-1 items-center justify-center {{ ($unreadMessages ?? 0) > 0 ? 'flex' : 'hidden' }}">{{ $unreadMessages ?? 0 }}</span>
-                </a>
-
-                <a href="{{ route('marketer.contracts.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.contracts.*', 'marketer.contract.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    {{ __('contracts.marketer.my_contracts') }}
-                </a>
-
-                <a href="{{ route('marketer.exclusive-contracts.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.exclusive-contracts.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    {{ __('marketer.exclusive_contracts') }}
-                </a>
-
-                <a href="{{ route('marketer.ad-packages.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.ad-packages.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-                    {{ __('marketer.ad_packages') }}
-                </a>
-
-                <a href="{{ route('marketer.flash-sales.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.flash-sales.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    {{ __('marketer.nav.flash_sales') }}
-                    @if($pendingFlashSaleInvites > 0)
-                        <span class="ms-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{{ $pendingFlashSaleInvites }}</span>
-                    @endif
-                </a>
-
-                <a href="{{ route('marketer.finance.commissions') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.finance.commissions') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .672-3 1.5S10.343 11 12 11s3 .672 3 1.5-1.343 1.5-3 1.5m0-6V6m0 1.5v9m0 0V18m0-1.5c-1.657 0-3-.672-3-1.5"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.commissions') }}
-                </a>
-
-                <a href="{{ route('marketer.finance.wallet') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.finance.wallet') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h16a1 1 0 001-1V6a1 1 0 00-1-1H4a1 1 0 00-1 1v12a1 1 0 001 1z"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.wallet') }}
-                </a>
-
-                <a href="{{ route('marketer.promote.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.promote.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.paid_promotion') }}
-                </a>
-
-                <a href="{{ route('marketer.support.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
-                          {{ request()->routeIs('marketer.support.*') ? 'bg-yellow-500 text-gray-900' : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    {{ __('marketer.static_text.layouts_marketer.technical_support') }}
-                </a>
+                @endforeach
             </nav>
 
             {{-- Logout --}}
-            <div class="px-3 py-4 border-t border-gray-700">
+            <div class="mk-rail-footer">
+                @if($marketerAdmin?->name)
+                    <div class="px-3 pb-2 text-xs text-gray-400 truncate">{{ $marketerAdmin->name }}</div>
+                @endif
                 <form method="POST" action="{{ route('marketer.logout') }}">
                     @csrf
-                    <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:bg-gray-700 hover:text-white">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                        {{ __('marketer.static_text.layouts_marketer.log_out') }}
+                    <button type="submit" class="mk-nav-link w-full text-red-600 hover:bg-red-50 hover:text-red-700">
+                        <x-heroicon name="arrow-right-on-rectangle" class="mk-nav-icon text-red-500 rtl:-scale-x-100" />
+                        <span>{{ __('marketer.static_text.layouts_marketer.log_out') }}</span>
                     </button>
                 </form>
             </div>
 
         </aside>
 
+        {{-- Drawer backdrop (mobile/tablet only) --}}
+        <div id="mk-backdrop" class="mk-backdrop" data-mk-drawer-close aria-hidden="true"></div>
+
         {{-- Main Content --}}
-        <div class="flex flex-col flex-1 overflow-hidden">
+        <div id="mk-content" class="mk-content">
 
             {{-- Topbar --}}
-            <header class="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
-                <h1 class="text-lg font-bold text-gray-800">@yield('page-title', __('marketer.portal_title'))</h1>
-                <div class="flex items-center gap-3">
+            <header class="mk-topbar">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" id="mk-drawer-toggle" class="mk-icon-btn lg:hidden"
+                            aria-controls="mk-sidebar" aria-expanded="false" aria-label="{{ $mkT('Open menu', 'فتح القائمة') }}">
+                        <x-heroicon name="bars-3" class="w-6 h-6" />
+                    </button>
+                    <h1 class="text-base sm:text-lg font-bold text-gray-900 truncate">@yield('page-title', __('marketer.portal_title'))</h1>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     {{-- Pending status badge --}}
                     @if($marketer && $marketer->global_status?->value === 'pending')
-                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">
+                        <span class="hidden md:inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
                             {{ __('marketer.static_text.layouts_marketer.your_account_is_under_review') }}
                         </span>
                     @endif
@@ -296,24 +237,29 @@
                 <form method="POST" action="{{ route('marketer.locale.switch') }}">
                     @csrf
                     <input type="hidden" name="locale" value="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">
-                    <button type="submit" class="px-3 py-1 rounded-lg border border-gray-300 text-xs font-semibold text-gray-600 hover:bg-gray-100">{{ app()->getLocale() === 'ar' ? 'English' : 'العربية' }}</button>
+                    <button type="submit" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 hover:text-gray-900">{{ app()->getLocale() === 'ar' ? 'English' : 'العربية' }}</button>
                 </form>
-                    <span class="text-sm text-gray-500">{{ $marketerAdmin?->name }}</span>
+                    <span class="hidden sm:inline text-sm text-gray-500 max-w-[10rem] truncate">{{ $marketerAdmin?->name }}</span>
                 </div>
             </header>
+            @if($marketer && $marketer->global_status?->value === 'pending')
+                <div class="md:hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-xs font-semibold text-amber-800">
+                    {{ __('marketer.static_text.layouts_marketer.your_account_is_under_review') }}
+                </div>
+            @endif
 
-            <main class="flex-1 overflow-y-auto p-6">
+            <main class="mk-main">
                 @if(session('success'))
-                    <div class="mb-4 p-4 bg-green-100 text-green-800 rounded-lg">{{ session('success') }}</div>
+                    <div class="mb-4 px-4 py-3 rounded-xl border border-green-200 bg-green-50 text-sm text-green-800">{{ session('success') }}</div>
                 @endif
                 @if(session('warning'))
-                    <div class="mb-4 p-4 bg-yellow-100 text-yellow-800 rounded-lg" data-testid="flash-warning">{{ session('warning') }}</div>
+                    <div class="mb-4 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 text-sm text-amber-800" data-testid="flash-warning">{{ session('warning') }}</div>
                 @endif
                 @if(session('error'))
-                    <div class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg">{{ session('error') }}</div>
+                    <div class="mb-4 px-4 py-3 rounded-xl border border-red-200 bg-red-50 text-sm text-red-800">{{ session('error') }}</div>
                 @endif
                 @if(session('status'))
-                    <div class="mb-4 p-4 bg-blue-100 text-blue-800 rounded-lg">{{ session('status') }}</div>
+                    <div class="mb-4 px-4 py-3 rounded-xl border border-blue-200 bg-blue-50 text-sm text-blue-800">{{ session('status') }}</div>
                 @endif
 
                 @yield('content')
@@ -321,6 +267,32 @@
         </div>
 
     </div>
+
+    <script>
+    (function () {
+        // Redesign 2026-12: presentational off-canvas drawer for the sidebar (< lg).
+        var sidebar = document.getElementById('mk-sidebar');
+        var toggle = document.getElementById('mk-drawer-toggle');
+        if (!sidebar) return;
+        function setOpen(open) {
+            sidebar.classList.toggle('open', open);
+            document.body.classList.toggle('mk-drawer-open', open);
+            if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        if (toggle) toggle.addEventListener('click', function () { setOpen(!sidebar.classList.contains('open')); });
+        document.querySelectorAll('[data-mk-drawer-close]').forEach(function (el) {
+            el.addEventListener('click', function () { setOpen(false); });
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sidebar.classList.contains('open')) setOpen(false); });
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', function (mq) { if (mq.matches) setOpen(false); });
+        // Keep the active item visible inside the scrolling rail.
+        var nav = document.getElementById('mk-nav');
+        var active = nav && nav.querySelector('.mk-nav-link.is-active');
+        if (active && active.offsetTop > nav.clientHeight - 48) {
+            nav.scrollTop = active.offsetTop - nav.clientHeight / 2;
+        }
+    })();
+    </script>
 
     @auth('marketer')
     <script>

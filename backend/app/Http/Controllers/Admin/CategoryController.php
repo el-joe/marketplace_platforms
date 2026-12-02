@@ -12,6 +12,7 @@ use App\Models\Country;
 use App\Models\CountryCategory;
 use App\Models\Page;
 use App\Models\ShippingMethod;
+use App\Services\Catalog\CategoryMergeService;
 use App\Services\CategoryCountryAvailabilityService;
 use App\Services\CategoryFormService;
 use App\Services\CategoryService;
@@ -46,6 +47,9 @@ class CategoryController extends Controller
         $categories = Category::query()
             ->where('is_active', true)
             ->when($term !== '', fn ($query) => Bilingual::whereLike($query, 'name', $term))
+            // M1-11: ?scope= limits to one scope; ?prefer=nawy_options lists that scope first.
+            ->when(array_key_exists((string) $request->input('scope'), Category::SCOPE_COLUMNS), fn ($query) => $query->inScope($request->input('scope')))
+            ->when(array_key_exists((string) $request->input('prefer'), Category::SCOPE_COLUMNS), fn ($query) => $query->orderByDesc(Category::SCOPE_COLUMNS[$request->input('prefer')]))
             ->with('parent:id,name_en,name_ar')
             ->orderBy(Bilingual::column('name'))
             ->limit(30)
@@ -96,14 +100,18 @@ class CategoryController extends Controller
         return response()->json(['data' => $data]);
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $scope = in_array($request->query('scope'), array_keys(Category::SCOPE_COLUMNS), true) ? $request->query('scope') : null;
+        $sort = in_array($request->query('sort'), ['name', 'newest', 'oldest'], true) ? $request->query('sort') : null;
+
         $roots = Category::with(['children'])
             ->whereNull('parent_id')
             ->whereNull('deleted_at')
             ->orderBy('sort_order')
             ->orderBy('name_en')
             ->get();
+        $roots = $this->arrangeTree($roots, $scope, $sort);
 
         // Single query for default shipping method per category (for the table column)
         $defaultShippingByCategory = DB::table('category_shipping_methods as csm')
@@ -126,7 +134,57 @@ class CategoryController extends Controller
             'roots' => $roots,
             'defaultShippingByCategory' => $defaultShippingByCategory,
             'homePagesWithoutFeaturedPills' => $this->homePagesWithoutFeaturedPills(),
+            'scopeFilter' => $scope,
+            'sortOrder' => $sort,
+            'mergeTargets' => auth('admin')->user()?->can('categories.merge') ? $this->flatCategoryOptions() : collect(),
         ]);
+    }
+
+    /**
+     * M1-11 index tools: keep only nodes in $scope (or with a descendant in it, so the path
+     * stays) and order every level A–Z (panel locale), newest or oldest first.
+     *
+     * @param  Collection<int, Category>  $nodes
+     * @return Collection<int, Category>
+     */
+    private function arrangeTree(Collection $nodes, ?string $scope, ?string $sort): Collection
+    {
+        $column = $scope ? Category::SCOPE_COLUMNS[$scope] : null;
+
+        $nodes = $nodes->map(function (Category $node) use ($scope, $sort) {
+            $node->setRelation('children', $this->arrangeTree($node->children, $scope, $sort));
+
+            return $node;
+        })->filter(fn (Category $node) => ! $column || $node->{$column} || $node->children->isNotEmpty());
+
+        $nodes = match ($sort) {
+            'name' => $nodes->sortBy(fn (Category $node) => mb_strtolower(localized($node)), SORT_NATURAL),
+            'newest' => $nodes->sortByDesc('created_at'),
+            'oldest' => $nodes->sortBy('created_at'),
+            default => $nodes,
+        };
+
+        return $nodes->values();
+    }
+
+    /**
+     * Every live category in tree order, labelled "— Child" by depth, for the merge target select.
+     *
+     * @return Collection<int, array{id: string, label: string}>
+     */
+    private function flatCategoryOptions(): Collection
+    {
+        $categories = Category::query()->orderBy('lft')->get(['id', 'parent_id', 'name_en', 'name_ar']);
+        $parentOf = $categories->pluck('parent_id', 'id');
+
+        return $categories->map(function (Category $category) use ($parentOf) {
+            $depth = 0;
+            for ($parent = $category->parent_id; $parent && $depth < 10; $parent = $parentOf[$parent] ?? null) {
+                $depth++;
+            }
+
+            return ['id' => $category->id, 'label' => str_repeat('— ', $depth).localized($category)];
+        });
     }
 
     /**
@@ -262,7 +320,9 @@ class CategoryController extends Controller
         $categoryModel = Category::whereNull('deleted_at')->findOrFail($category);
 
         $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096', 'dimensions:min_width=300,min_height=300'],
+        ], [
+            'image.dimensions' => __('admin.categories.image_too_small'),
         ]);
 
         $file = DB::transaction(fn () => $form->storeImage($categoryModel, $request->file('image')));
@@ -302,6 +362,55 @@ class CategoryController extends Controller
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Merge (X-04 duplicate categories)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Dry run of "merge {category} into {target}": rows per table, conflicts and warnings.
+     */
+    public function mergePreview(Request $request, string $category, CategoryMergeService $merge): JsonResponse
+    {
+        $request->validate(['target_id' => ['required', 'string', 'exists:categories,id']]);
+
+        $source = Category::whereNull('deleted_at')->findOrFail($category);
+        $target = Category::whereNull('deleted_at')->findOrFail($request->input('target_id'));
+
+        return response()->json(['data' => $merge->preview($source, $target)]);
+    }
+
+    /**
+     * Applies the merge. The admin must type the source category's name to confirm.
+     */
+    public function merge(Request $request, string $category, CategoryMergeService $merge): JsonResponse
+    {
+        $source = Category::whereNull('deleted_at')->findOrFail($category);
+
+        $request->validate([
+            'target_id' => ['required', 'string', 'exists:categories,id'],
+            'confirm_name' => ['required', 'string', function (string $attribute, mixed $value, \Closure $fail) use ($source) {
+                $typed = mb_strtolower(trim((string) $value));
+                if (! in_array($typed, [mb_strtolower(trim($source->name_en)), mb_strtolower(trim($source->name_ar))], true)) {
+                    $fail(__('admin.categories.merge.confirm_mismatch'));
+                }
+            }],
+        ]);
+
+        $target = Category::whereNull('deleted_at')->findOrFail($request->input('target_id'));
+
+        try {
+            $result = $merge->merge($source, $target, auth('admin')->user());
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => __('admin.categories.merge.merged', ['source' => localized($source), 'target' => localized($target)]),
+            'data' => $result,
+        ]);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -436,8 +545,14 @@ class CategoryController extends Controller
                 ->get()
             : collect();
 
+        $parentScopes = $category ? [] : Category::whereNull('deleted_at')
+            ->get(['id', ...array_values(Category::SCOPE_COLUMNS)])
+            ->mapWithKeys(fn (Category $parent) => [$parent->id => $parent->only(array_values(Category::SCOPE_COLUMNS))])
+            ->all();
+
         return [
             'parents' => $parents,
+            'parentScopes' => $parentScopes,
             'allAttributes' => $allAttributes,
             'countries' => $countries,
             'activeCountries' => $activeCountries,

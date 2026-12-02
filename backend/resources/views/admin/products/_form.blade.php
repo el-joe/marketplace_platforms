@@ -99,6 +99,10 @@
                 </nav>
             </div>
 
+            {{-- M2-09: AI writing + Arabic ↔ English translation (suggestions only; the form is saved as usual) --}}
+            <x-ai.assist panel="admin" subject="product" :subject-id="$isEdit ? $product->id : null" class="mb-3"
+                :fields="['name', 'short_desc', 'description', 'seo_title', 'seo_description']" />
+
             {{-- ─────────────────────────────────────────────── --}}
             {{-- TAB: Basic Info                                 --}}
             {{-- ─────────────────────────────────────────────── --}}
@@ -148,6 +152,24 @@
                         :value-label="$isEdit && $product->brand_id ? ($brands[$product->brand_id] ?? '') : ($prefill['brand_label'] ?? null)"
                     />
                 </div>
+                {{-- M2-35 B: AI category suggestion from the product name --}}
+                <x-ai.category-suggest panel="admin" target="category_id" class="-mt-2" />
+                {{-- M2-34: how to list an abaya (shown when the chosen category is an abaya category) --}}
+                <p id="abaya-category-hint" class="hidden rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{{ __('admin.products.abaya_hint') }}</p>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const select = document.getElementById('category_id');
+                        const hint = document.getElementById('abaya-category-hint');
+                        if (!select || !hint) return;
+                        const refresh = () => {
+                            const label = select.options[select.selectedIndex]?.text || '';
+                            hint.classList.toggle('hidden', !/abaya|عباي/i.test(label));
+                        };
+                        refresh();
+                        (window.jQuery ? window.jQuery(select) : null)?.on('change', refresh);
+                        select.addEventListener('change', refresh);
+                    });
+                </script>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -1012,12 +1034,12 @@
                 <div class="pt-2 border-t border-gray-100 space-y-1.5 text-xs text-gray-500">
                     <div class="flex justify-between">
                         <span>{{ __('admin.products.created_label') }}</span>
-                        <span>{{ admin_tz(\Carbon\Carbon::parse($product->created_at))->format('M j, Y') }}</span>
+                        <span>{{ admin_tz(\Carbon\Carbon::parse($product->created_at))->translatedFormat('M j, Y') }}</span>
                     </div>
                     @if($product->updated_at && $product->updated_at !== $product->created_at)
                     <div class="flex justify-between">
                         <span>{{ __('admin.products.updated_label') }}</span>
-                        <span>{{ admin_tz(\Carbon\Carbon::parse($product->updated_at))->format('M j, Y') }}</span>
+                        <span>{{ admin_tz(\Carbon\Carbon::parse($product->updated_at))->translatedFormat('M j, Y') }}</span>
                     </div>
                     @endif
                 </div>
@@ -1044,6 +1066,7 @@
 
                 <x-form.toggle name="is_featured"         label="{{ __('admin.featured_on_homepage') }}" :value="$bool('is_featured')" />
                 <x-form.toggle name="is_hazardous"        label="{{ __('admin.is_hazardous') }}"       :value="$bool('is_hazardous')" />
+                <x-form.toggle name="is_cod_only"         label="{{ __('admin.is_cod_only') }}"        :value="$bool('is_cod_only')" />
                 <x-form.toggle name="has_custom_attributes" label="{{ __('admin.has_custom_attributes') }}" :value="$bool('has_custom_attributes')" />
 
                 {{-- is_age_restricted — synced to Alpine isAgeRestricted --}}

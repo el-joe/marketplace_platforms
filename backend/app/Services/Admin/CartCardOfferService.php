@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\Admin;
 use App\Models\CartCardOffer;
+use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ class CartCardOfferService
         $data['created_by_admin_id'] = $admin->id;
 
         if ($image) {
-            $data['card_image_path'] = $image->store('card-offers', 'public');
+            $data['card_image_path'] = app(ImageOptimizer::class)->storeUpload($image, 'card-offers', 'content')->path;
         }
 
         $offer = DB::transaction(fn () => CartCardOffer::query()->create(array_merge(
@@ -39,7 +40,7 @@ class CartCardOfferService
             if ($offer->card_image_path) {
                 Storage::disk('public')->delete($offer->card_image_path);
             }
-            $data['card_image_path'] = $image->store('card-offers', 'public');
+            $data['card_image_path'] = app(ImageOptimizer::class)->storeUpload($image, 'card-offers', 'content')->path;
         }
 
         $oldCountryId = $offer->country_id;
@@ -54,10 +55,7 @@ class CartCardOfferService
 
     public function delete(CartCardOffer $offer): void
     {
-        if ($offer->card_image_path) {
-            Storage::disk('public')->delete($offer->card_image_path);
-        }
-
+        // M2-25: soft delete → admin trash bin; the card image is removed only when the trash purges the offer.
         $countryId = $offer->country_id;
 
         $offer->delete();

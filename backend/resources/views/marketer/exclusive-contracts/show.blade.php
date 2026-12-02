@@ -10,6 +10,6 @@
     <div><b>{{ __('marketer.status') }}:</b> {{ __('marketer.contract_'.$contract->status) }}</div>
     @if($contract->notes)<p>{{ $contract->notes }}</p>@endif
     @if($contract->contract_file_path)<a class="text-blue-600" href="{{ route('marketer.exclusive-contracts.download', $contract->id) }}">{{ __('marketer.download_contract') }}</a>@endif
-    <div><a href="{{ route('marketer.exclusive-contracts.index') }}" class="text-xs text-blue-600">{{ __('marketer.back') }}</a></div>
+    <div><a href="{{ route('marketer.exclusive-contracts.index') }}" class="text-xs text-primary-700">{{ __('marketer.back') }}</a></div>
 </div>
 @endsection

@@ -5,7 +5,7 @@
 <section data-portal-section="fbn" id="fbn" class="bg-[#1c1c1c] pt-8 pb-10 lg:pb-12 md:py-10 lg:py-12">
     <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-2xl sm:text-[32px] font-extrabold mb-6 lg:mb-8">
-            <span class="text-[#0F807E]">{{ portal_content('fulfillment', 'fbn', 'title_prefix', 'Fulfilled by Nawy: ', 'التنفيذ من قبل ناوي: ') }}</span>
+            <span class="text-primary-500">{{ portal_content('fulfillment', 'fbn', 'title_prefix', 'Fulfilled by Nawy: ', 'التنفيذ من قبل ناوي: ') }}</span>
             @php($fbnHighlight = portal_content('fulfillment', 'fbn', 'title_highlight', 'Built for Speed', 'مصمم للسرعة'))
             <span class="relative inline-block"
                   x-data="{
@@ -44,21 +44,21 @@
                     {{ portal_content('fulfillment', 'fbn', 'description', 'Store your products in our fulfillment centers, and watch orders take off.', 'خزن منتجاتك في مراكز تنفيذ الطلبات لدينا، وشاهد الطلبات تنطلق.') }}
                 </p>
 
-                <p class="mt-5 text-[#0F807E] font-black text-xs uppercase tracking-wider">{{ portal_content('fulfillment', 'fbn', 'included_label', "What's included:", 'الإضافة:') }}</p>
+                <p class="mt-5 text-primary-500 font-black text-xs uppercase tracking-wider">{{ portal_content('fulfillment', 'fbn', 'included_label', "What's included:", 'الإضافة:') }}</p>
                 <p class="mt-1 text-gray-300 font-medium">
                     {{ portal_content('fulfillment', 'fbn', 'included_text',
                         'Fast inbound shipping, monthly storage in state-of-the-art facilities, product removal services, and returns processing.',
                         'شحن وارد سريع، تخزين شهري في منشآت متطورة، خدمات إزالة المنتجات، ومعالجة المرتجعات.') }}
                 </p>
 
-                <p class="mt-4 text-[#0F807E] font-black text-xs uppercase tracking-wider">{{ portal_content('fulfillment', 'fbn', 'ideal_label', 'Ideal for:', 'مثالي لك:') }}</p>
+                <p class="mt-4 text-primary-500 font-black text-xs uppercase tracking-wider">{{ portal_content('fulfillment', 'fbn', 'ideal_label', 'Ideal for:', 'مثالي لك:') }}</p>
                 <p class="mt-1 text-gray-300 font-medium">
                     {{ portal_content('fulfillment', 'fbn', 'ideal_text', 'Best-selling products, new products, and any seller ready to grow.', 'المنتجات الأكثر مبيعا، المنتجات الجديدة، وكل بائع جاهز للنمو.') }}
                 </p>
 
                 @php($fbnCta = portal_link('fulfillment', 'fbn', 'cta_button', 'Get started with Fulfilled by Nawy', 'ابدأ مع التنفيذ من قبل ناوي', route('portal.register')))
                 <a href="{{ $fbnCta['url'] }}"
-                   class="inline-flex items-center mt-8 bg-[#0F807E] hover:bg-[#0c6665] text-white
+                   class="inline-flex items-center mt-8 bg-primary-600 hover:bg-primary-700 text-white
                           font-black text-sm px-6 py-3 rounded-full transition-colors">
                     {{ $fbnCta['label'] }}
                 </a>
@@ -90,7 +90,7 @@
                     "They took on this cost and eased the burden on me — by God's grace, they played a huge role in the success of my project and my work",
                     'هي تحملت التكلفة هذه وخففت العبء عني لعبت دور كبير بفضل الله في أنها نجحت مشروعي ونجحتني في عملي') }}
             </p>
-            <p class="mt-4 text-xs font-bold text-[#0F807E]">- {{ portal_content('fulfillment', 'fbn_testimonial', 'author', 'Aflak Al Thurayya', 'أفلاك الثريا') }}</p>
+            <p class="mt-4 text-xs font-bold text-primary-500">- {{ portal_content('fulfillment', 'fbn_testimonial', 'author', 'Aflak Al Thurayya', 'أفلاك الثريا') }}</p>
         </div>
     </section>
 </div>
@@ -108,7 +108,7 @@
                  }
              }"
              @hashchange.window="if (location.hash === '#fbp') triggerAnimation()">
-            <span class="text-[#0F807E]">{{ portal_content('fulfillment', 'fbp', 'title_prefix', 'Fulfilled by partner: ', 'التنفيذ من قبل الشريك: ') }}</span>
+            <span class="text-primary-500">{{ portal_content('fulfillment', 'fbp', 'title_prefix', 'Fulfilled by partner: ', 'التنفيذ من قبل الشريك: ') }}</span>
             <x-portal.wavy-text class="text-white" :text="$fbpHighlight" />
         </h2>
 
@@ -131,7 +131,7 @@
                         [portal_content('fulfillment', 'fbp', 'item_2', 'Direct delivery: Best for high-value products or those that need installation.', 'التوصيل المباشر: الأنسب للمنتجات ذات القيمة العالية أو اللي تحتاج تركيب.')],
                     ] as $item)
                         <li class="flex items-start gap-3 text-gray-300 font-medium text-[15px]">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#feee00" width="16" class="shrink-0 mt-1 {{ $isAr ? '-scale-x-100' : '' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#3fa5a2" width="16" class="shrink-0 mt-1 {{ $isAr ? '-scale-x-100' : '' }}">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                             </svg>
                             <span>{{ $item[0] }}</span>
@@ -139,14 +139,14 @@
                     @endforeach
                 </ul>
 
-                <p class="mt-5 text-[#0F807E] font-black text-xs uppercase tracking-wider">{{ portal_content('fulfillment', 'fbp', 'ideal_label', 'Ideal for:', 'مثالي لك:') }}</p>
+                <p class="mt-5 text-primary-500 font-black text-xs uppercase tracking-wider">{{ portal_content('fulfillment', 'fbp', 'ideal_label', 'Ideal for:', 'مثالي لك:') }}</p>
                 <p class="mt-1 text-gray-300 font-medium">
                     {{ portal_content('fulfillment', 'fbp', 'ideal_text', 'Heavy, bulky, or specialized products that require a personal touch.', 'المنتجات الثقيلة، الكبيرة، أو المتخصصة التي تتطلب لمسة شخصية.') }}
                 </p>
 
                 @php($fbpCta = portal_link('fulfillment', 'fbp', 'cta_button', 'Get started with Fulfilled by partner', 'ابدأ مع التنفيذ من قبل الشريك', route('portal.register')))
                 <a href="{{ $fbpCta['url'] }}"
-                   class="inline-flex items-center mt-8 bg-[#0F807E] hover:bg-[#0c6665] text-white
+                   class="inline-flex items-center mt-8 bg-primary-600 hover:bg-primary-700 text-white
                           font-black text-sm px-6 py-3 rounded-full transition-colors">
                     {{ $fbpCta['label'] }}
                 </a>
@@ -173,7 +173,7 @@
                     'The Nawy team handles every step – from receiving products, to neatly packaging them, to delivering them to the customer. All you have to do as a seller is focus on your business and manage your store on the platform with ease!',
                     'فريق ناوي بيتكفّل بكل الخطوات – من استلام المنتجات، لتغليفها بشكل مرتب، وتوصيلها للعميل. كل اللي عليك كَبائع هو تركّز على شغلك وتدير متجرك على المنصة بكل سهولة!') }}
             </p>
-            <p class="mt-4 text-xs font-bold text-[#0F807E]">- {{ portal_content('fulfillment', 'fbp_testimonial', 'author', 'Hekayat Sahab', 'حكايات سحاب') }}</p>
+            <p class="mt-4 text-xs font-bold text-primary-500">- {{ portal_content('fulfillment', 'fbp_testimonial', 'author', 'Hekayat Sahab', 'حكايات سحاب') }}</p>
         </div>
     </section>
 </div>

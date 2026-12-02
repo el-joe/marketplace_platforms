@@ -85,7 +85,6 @@ export default function RegisterForm() {
           options={[
             { value: "male", label: t("genderMale") },
             { value: "female", label: t("genderFemale") },
-            { value: "", label: t("genderUnspecified") },
           ]}
         />
         <FormCheckbox

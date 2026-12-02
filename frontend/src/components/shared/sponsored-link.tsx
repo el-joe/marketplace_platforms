@@ -21,12 +21,21 @@ type Props = {
 
 const isAbsoluteUrl = (url: string) => /^https?:\/\//i.test(url);
 
+/**
+ * Admins often paste a storefront path with its locale ("/uae-en/sale"). The
+ * i18n Link adds the visitor's locale itself, so strip any "{country}-{lang}"
+ * prefix to avoid "/uae-en/uae-en/sale" (and keep Arabic visitors in Arabic).
+ */
+const stripLocalePrefix = (url: string) =>
+  url.replace(/^\/[a-z]{2,3}-(?:en|ar)(?=\/|$|\?|#)/i, "") || "/";
+
 export const SponsoredLink = ({ href, isExternal, ad, isPaid, className, style, children }: Props) => {
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   useAdImpression(containerRef, ad);
 
-  const url = href || "#";
+  const rawUrl = href || "#";
+  const url = isAbsoluteUrl(rawUrl) ? rawUrl : stripLocalePrefix(rawUrl);
   const external = isExternal || isAbsoluteUrl(url);
   const showBadge = !!(isPaid || ad);
   const badgeLabel = ad ? ad.advertiser_label?.[locale] ?? ad.advertiser_label?.en ?? undefined : undefined;

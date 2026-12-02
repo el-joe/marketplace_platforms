@@ -40,9 +40,14 @@ class CheckoutRepository {
   Future<List<Map<String, dynamic>>> paymentOptions(num total) =>
       _api.get('/checkout/payment-options', query: {'order_total': total}, parse: (d) => asMapList(asMap(d)?['payment_options']));
 
-  Future<CheckoutPreview> prepare({required int addressId, required String gatewayId, String? receiverId}) => _api.post(
+  Future<CheckoutPreview> prepare({required int addressId, required String gatewayId, String? receiverId, num loyaltyPoints = 0}) => _api.post(
         '/checkout/prepare',
-        body: {'address_id': addressId, 'country_payment_gateway_id': gatewayId, 'receiver_id': ?receiverId},
+        body: {
+          'address_id': addressId,
+          'country_payment_gateway_id': gatewayId,
+          'receiver_id': ?receiverId,
+          if (loyaltyPoints > 0) 'loyalty_points_to_use': loyaltyPoints,
+        },
         parse: CheckoutPreview.fromJson,
       );
 
@@ -52,6 +57,7 @@ class CheckoutRepository {
     required String idempotencyKey,
     String? receiverId,
     num walletAmount = 0,
+    num loyaltyPoints = 0,
     String? deliveryInstruction,
     String? notes,
   }) =>
@@ -63,6 +69,7 @@ class CheckoutRepository {
           'idempotency_key': idempotencyKey,
           'receiver_id': ?receiverId,
           if (walletAmount > 0) 'wallet_amount_to_use': walletAmount,
+          if (loyaltyPoints > 0) 'loyalty_points_to_use': loyaltyPoints,
           'delivery_instruction': ?deliveryInstruction,
           if (notes != null && notes.trim().isNotEmpty) 'customer_notes': notes.trim(),
         },

@@ -19,7 +19,7 @@ export default async function SizeGuidePage({ guide }: { guide: SizeGuide }) {
         {guide.vendor && (
           <p className="text-sm text-gray">
             {t("by")}{" "}
-            <Link href={`/seller/${guide.vendor.id}`} className="text-blue underline underline-offset-4">
+            <Link href={`/seller/${guide.vendor.id}`} className="text-main underline underline-offset-4">
               {guide.vendor.store_name}
             </Link>
           </p>

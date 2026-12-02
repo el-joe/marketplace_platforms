@@ -27,7 +27,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-slots?surface=page_block",
+              "raw": "{{base_url}}/api/partner/v1/ad-slots?surface=page_block",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-slots"],
               "query": [
@@ -44,7 +44,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-slots/{{ad_slot_id}}",
+              "raw": "{{base_url}}/api/partner/v1/ad-slots/{{ad_slot_id}}",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-slots", "{{ad_slot_id}}"]
             }
@@ -56,7 +56,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-slots/{{ad_slot_id}}/calendar?month=2026-10",
+              "raw": "{{base_url}}/api/partner/v1/ad-slots/{{ad_slot_id}}/calendar?month=2026-10",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-slots", "{{ad_slot_id}}", "calendar"],
               "query": [{ "key": "month", "value": "2026-10" }]
@@ -76,7 +76,7 @@
               "raw": "{\n  \"booked_from\": \"2026-10-05\",\n  \"booked_until\": \"2026-10-11\",\n  \"budget\": null\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-slots/{{ad_slot_id}}/quote",
+              "raw": "{{base_url}}/api/partner/v1/ad-slots/{{ad_slot_id}}/quote",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-slots", "{{ad_slot_id}}", "quote"]
             }
@@ -88,7 +88,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-slots/destinations?type=listing&q=",
+              "raw": "{{base_url}}/api/partner/v1/ad-slots/destinations?type=listing&q=",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-slots", "destinations"],
               "query": [
@@ -110,7 +110,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings?status=active",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings?status=active",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings"],
               "query": [{ "key": "status", "value": "active", "disabled": true }]
@@ -143,7 +143,7 @@
               "raw": "{\n  \"slot_id\": \"{{ad_slot_id}}\",\n  \"booked_from\": \"2026-10-05\",\n  \"booked_until\": \"2026-10-11\",\n  \"budget\": null,\n  \"payment_method\": \"payout_deduction\"\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings"]
             }
@@ -155,7 +155,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings/{{ad_booking_id}}",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings/{{ad_booking_id}}",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings", "{{ad_booking_id}}"]
             }
@@ -179,7 +179,7 @@
               ]
             },
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings/{{ad_booking_id}}/creative",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings/{{ad_booking_id}}/creative",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings", "{{ad_booking_id}}", "creative"]
             }
@@ -191,7 +191,7 @@
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings/{{ad_booking_id}}/submit",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings/{{ad_booking_id}}/submit",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings", "{{ad_booking_id}}", "submit"]
             }
@@ -203,7 +203,7 @@
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings/{{ad_booking_id}}/pay",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings/{{ad_booking_id}}/pay",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings", "{{ad_booking_id}}", "pay"]
             },
@@ -220,7 +220,7 @@
             ],
             "body": { "mode": "raw", "raw": "{\n  \"reason\": \"No longer needed\"\n}" },
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings/{{ad_booking_id}}/cancel",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings/{{ad_booking_id}}/cancel",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings", "{{ad_booking_id}}", "cancel"]
             }
@@ -232,7 +232,7 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "{{base_url}}/api/vendor/v1/ad-bookings/{{ad_booking_id}}/stats",
+              "raw": "{{base_url}}/api/partner/v1/ad-bookings/{{ad_booking_id}}/stats",
               "host": ["{{base_url}}"],
               "path": ["api", "vendor", "v1", "ad-bookings", "{{ad_booking_id}}", "stats"]
             }

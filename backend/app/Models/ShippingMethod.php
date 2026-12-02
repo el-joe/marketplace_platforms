@@ -6,13 +6,17 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Storage;
 
 class ShippingMethod extends Model
 {
     use HasUuids;
+    use SoftDeletes; // M2-25: deletes go to the admin trash bin
 
     protected $keyType = 'string';
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -40,15 +44,15 @@ class ShippingMethod extends Model
     ];
 
     protected $casts = [
-        'is_active'            => 'boolean',
-        'is_express_type'      => 'boolean',
+        'is_active' => 'boolean',
+        'is_express_type' => 'boolean',
         'show_estimated_price' => 'boolean',
         'badge_show_delivery_time' => 'boolean',
-        'min_delivery_days'    => 'integer',
-        'max_delivery_days'    => 'integer',
-        'display_priority'     => 'integer',
-        'handling_time_hours'  => 'integer',
-        'order_cutoff_time'    => 'string',
+        'min_delivery_days' => 'integer',
+        'max_delivery_days' => 'integer',
+        'display_priority' => 'integer',
+        'handling_time_hours' => 'integer',
+        'order_cutoff_time' => 'string',
     ];
 
     /** Delivery text for the card badge; falls back to the badge label when empty. */
@@ -67,6 +71,23 @@ class ShippingMethod extends Model
         $key = $locale === 'ar' ? 'badge_label_ar' : 'badge_label_en';
 
         return (string) ($this->{$key} ?: $this->name);
+    }
+
+    /**
+     * Method name for admin screens: the stored name in English; in Arabic the Arabic badge label,
+     * then the built-in translation for the method code, then the stored name.
+     */
+    public function localizedName(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        if ($locale !== 'ar') {
+            return (string) $this->name;
+        }
+
+        $translationKey = 'admin.shipping_method_names.'.$this->code;
+
+        return (string) ($this->badge_label_ar
+            ?: (Lang::has($translationKey, $locale) ? __($translationKey, [], $locale) : $this->name));
     }
 
     public function rates(): HasMany
@@ -96,7 +117,7 @@ class ShippingMethod extends Model
 
     public function getBadgeImageUrlAttribute(): ?string
     {
-        if (!$this->badge_image_path) {
+        if (! $this->badge_image_path) {
             return null;
         }
 
@@ -115,7 +136,7 @@ class ShippingMethod extends Model
         // Check if order cutoff has passed today
         $cutoffPassed = false;
         if ($this->order_cutoff_time) {
-            $cutoff = Carbon::parse($now->toDateString() . ' ' . $this->order_cutoff_time, $timezone);
+            $cutoff = Carbon::parse($now->toDateString().' '.$this->order_cutoff_time, $timezone);
             $cutoffPassed = $now->greaterThan($cutoff);
         }
 
@@ -138,20 +159,20 @@ class ShippingMethod extends Model
 
         $cutoffPassed = false;
         if ($this->order_cutoff_time) {
-            $cutoff = Carbon::parse($now->toDateString() . ' ' . $this->order_cutoff_time, $timezone);
+            $cutoff = Carbon::parse($now->toDateString().' '.$this->order_cutoff_time, $timezone);
             $cutoffPassed = $now->greaterThan($cutoff);
         }
 
         $minDays = (int) ($this->min_delivery_days ?? 1) + ($cutoffPassed ? 1 : 0);
         $maxDays = (int) ($this->max_delivery_days ?? 3) + ($cutoffPassed ? 1 : 0);
 
-        $readyAt  = $now->copy()->addHours((int) ($this->handling_time_hours ?? 24));
+        $readyAt = $now->copy()->addHours((int) ($this->handling_time_hours ?? 24));
         $latestAt = $readyAt->copy()->addDays($maxDays)->startOfDay();
 
         if ($minDays === $maxDays) {
-            return "{$maxDays} days · arrives by " . $latestAt->format('D, M j');
+            return "{$maxDays} days · arrives by ".$latestAt->format('D, M j');
         }
 
-        return "{$minDays}–{$maxDays} days · arrives by " . $latestAt->format('D, M j');
+        return "{$minDays}–{$maxDays} days · arrives by ".$latestAt->format('D, M j');
     }
 }

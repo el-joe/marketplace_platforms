@@ -15,17 +15,48 @@
     --font-cairo: 'Cairo', ui-sans-serif, system-ui, sans-serif;
     --font-inter: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-    /* Primary — sky */
-    --color-primary-50: #f0f9ff;
-    --color-primary-100: #e0f2fe;
-    --color-primary-200: #bae6fd;
-    --color-primary-300: #7dd3fc;
-    --color-primary-400: #38bdf8;
-    --color-primary-500: #0ea5e9;
-    --color-primary-600: #0284c7;
-    --color-primary-700: #0369a1;
-    --color-primary-800: #075985;
-    --color-primary-900: #0c4a6e;
+    /* Primary — Nawy brand teal (redesign 2026-12, was sky). 600 = brand #06807F, 800 = brand deep #11535F */
+    --color-primary-50: #eef8f7;
+    --color-primary-100: #d5eeec;
+    --color-primary-200: #abdcd9;
+    --color-primary-300: #77c4c0;
+    --color-primary-400: #3fa5a2;
+    --color-primary-500: #12908e;
+    --color-primary-600: #06807f;
+    --color-primary-700: #086b6b;
+    --color-primary-800: #11535f;
+    --color-primary-900: #0d3d45;
+    --color-primary-950: #082a30;
+
+    /* Neutral — brand-tinted gray (redesign 2026-12). Same 50–950 keys as Tailwind gray, so every gray-* utility follows. */
+    --color-gray-50: #fafafb;
+    --color-gray-100: #f3f4f8;
+    --color-gray-200: #e6e8ee;
+    --color-gray-300: #d3d6df;
+    --color-gray-400: #a3a9b8;
+    --color-gray-500: #7e859b;
+    --color-gray-600: #5b6275;
+    --color-gray-700: #404553;
+    --color-gray-800: #2a2e38;
+    --color-gray-900: #16181e;
+    --color-gray-950: #0b0c10;
+
+    /* Brand accents */
+    --color-brand-yellow: #f8b200;
+    --color-brand-yellow-soft: #fff6db;
+    --color-brand-coral: #f36302;
+    --color-brand-purple: #460173;
+
+    /* Radius & elevation (redesign 2026-12) */
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1rem;
+    --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+    --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.04);
+    --shadow-md: 0 4px 12px rgb(16 24 40 / 0.07);
+    --shadow-lg: 0 8px 24px rgb(16 24 40 / 0.08);
+    --shadow-xl: 0 16px 40px rgb(16 24 40 / 0.12);
+    --shadow-2xl: 0 20px 48px rgb(16 24 40 / 0.16);
 
     /* Success — green */
     --color-success-50: #f0fdf4;
@@ -106,6 +137,15 @@
 @import 'filepond/dist/filepond.min.css';
 @import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
 @import './components.css';
+@import './redesign/shell.css';
+@import './redesign/partner.css';
+@import './redesign/marketer.css';
+@import './redesign/travel-agency.css';
+@import './redesign/carrier.css';
+@import './redesign/delivery.css';
+@import './redesign/portal.css';
+@import './redesign/pos.css';
+@import './redesign/page-builder.css';
 
 /* ---------- Base layout chrome ---------- */
 html,

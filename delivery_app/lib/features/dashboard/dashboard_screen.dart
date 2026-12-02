@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/d_card.dart';
@@ -23,13 +24,15 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardAsync = ref.watch(dashboardProvider);
     final locationError = ref.watch(locationTrackingProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: Text(l10n.dashboardTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: l10n.logout,
             onPressed: () => ref.read(authProvider.notifier).logout(),
           ),
         ],
@@ -37,7 +40,7 @@ class DashboardScreen extends ConsumerWidget {
       body: dashboardAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load dashboard.',
+          message: e is ApiException ? e.message : l10n.dashboardLoadFailed,
           onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
         ),
         data: (dashboard) => RefreshIndicator(
@@ -47,7 +50,7 @@ class DashboardScreen extends ConsumerWidget {
             children: [
               if (locationError != null)
                 Container(
-                  margin: const EdgeInsets.only(bottom: 16),
+                  margin: const EdgeInsetsDirectional.only(bottom: 16),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppTheme.danger.withValues(alpha: 0.08),
@@ -67,7 +70,7 @@ class DashboardScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Earnings Today',
+                      label: l10n.earningsToday,
                       value: MoneyFormatter.format(dashboard.earningsToday, dashboard.currency),
                       icon: Icons.payments_outlined,
                       color: AppTheme.success,
@@ -76,7 +79,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
-                      label: 'Completed',
+                      label: l10n.statCompleted,
                       value: '${dashboard.stats.completed}/${dashboard.stats.total}',
                       icon: Icons.check_circle_outline,
                       color: AppTheme.primary,
@@ -89,7 +92,7 @@ class DashboardScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Active',
+                      label: l10n.statActive,
                       value: '${dashboard.stats.active}',
                       icon: Icons.local_shipping_outlined,
                       color: AppTheme.warning,
@@ -98,7 +101,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
-                      label: 'Failed',
+                      label: l10n.statFailed,
                       value: '${dashboard.stats.failed}',
                       icon: Icons.cancel_outlined,
                       color: AppTheme.danger,
@@ -107,14 +110,14 @@ class DashboardScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              Text('Pending assignments', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.pendingAssignments, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               if (dashboard.pendingAssignments.isEmpty)
-                const DCard(child: Text('No pending assignments right now.'))
+                DCard(child: Text(l10n.noPendingAssignments))
               else
                 ...dashboard.pendingAssignments.map(
                   (a) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsetsDirectional.only(bottom: 12),
                     child: AssignmentCard(
                       assignment: a,
                       onTap: () {
@@ -141,6 +144,7 @@ class _ShiftCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isOnShift = dashboard.status == 'on_shift';
     final busy = ref.watch(_shiftBusyProvider);
+    final l10n = context.l10n;
 
     return DCard(
       child: Column(
@@ -148,14 +152,14 @@ class _ShiftCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              StatusChip(status: dashboard.status as String),
+              StatusChip(status: dashboard.status),
               const Spacer(),
               if (isOnShift)
                 Row(
                   children: [
-                    Text(dashboard.isAvailable ? 'Available' : 'On break'),
+                    Text(dashboard.isAvailable ? l10n.available : l10n.onBreak),
                     Switch(
-                      value: dashboard.isAvailable as bool,
+                      value: dashboard.isAvailable,
                       onChanged: busy
                           ? null
                           : (value) async {
@@ -165,7 +169,7 @@ class _ShiftCard extends ConsumerWidget {
                               } catch (_) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(content: Text('Failed to update availability.')));
+                                      .showSnackBar(SnackBar(content: Text(l10n.availabilityUpdateFailed)));
                                 }
                               } finally {
                                 ref.read(_shiftBusyProvider.notifier).state = false;
@@ -177,7 +181,7 @@ class _ShiftCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 8),
-          if (dashboard.zone != null) Text('Zone: ${dashboard.zone.name ?? '-'}'),
+          if (dashboard.zone != null) Text(l10n.zoneLabel(dashboard.zone?.name ?? '-')),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
@@ -192,7 +196,7 @@ class _ShiftCard extends ConsumerWidget {
                             } catch (e) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(e is ApiException ? e.message : 'Failed to end shift.')),
+                                  SnackBar(content: Text(e is ApiException ? e.message : l10n.endShiftFailed)),
                                 );
                               }
                             } finally {
@@ -200,7 +204,7 @@ class _ShiftCard extends ConsumerWidget {
                             }
                           },
                     icon: const Icon(Icons.stop_circle_outlined),
-                    label: const Text('End Shift'),
+                    label: Text(l10n.endShift),
                   )
                 : ElevatedButton.icon(
                     onPressed: busy
@@ -212,7 +216,7 @@ class _ShiftCard extends ConsumerWidget {
                             } catch (e) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(e is ApiException ? e.message : 'Failed to start shift.')),
+                                  SnackBar(content: Text(e is ApiException ? e.message : l10n.startShiftFailed)),
                                 );
                               }
                             } finally {
@@ -220,7 +224,7 @@ class _ShiftCard extends ConsumerWidget {
                             }
                           },
                     icon: const Icon(Icons.play_circle_outline),
-                    label: const Text('Start Shift'),
+                    label: Text(l10n.startShift),
                   ),
           ),
         ],

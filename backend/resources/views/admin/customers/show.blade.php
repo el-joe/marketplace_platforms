@@ -4,7 +4,7 @@
     @vite(['resources/js/components/datatable.js'])
 @endpush
 
-@section('title', $customer->name . ' — ' . __('admin.customers_section.customer_name'))
+@section('title', $customer->name . ' — ' . __('admin.customers_section.title'))
 
 @section('content')
 
@@ -124,7 +124,7 @@
                                             <x-badge :color="$oColor">{{ ucwords(str_replace('_', ' ', $order->status->value)) }}</x-badge>
                                         </td>
                                         <td class="py-2 pr-4 text-gray-500">
-                                            {{ $order->placed_at ? admin_tz(\Carbon\Carbon::parse($order->placed_at))->format('d M Y') : '—' }}
+                                            {{ $order->placed_at ? admin_tz(\Carbon\Carbon::parse($order->placed_at))->translatedFormat('d M Y') : '—' }}
                                         </td>
                                     </tr>
                                     @endforeach
@@ -233,7 +233,7 @@
                                                 <span class="text-gray-400">—</span>
                                             @endif
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($review->created_at)?->format('d M Y') }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($review->created_at)?->translatedFormat('d M Y') }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -267,7 +267,7 @@
                                         <td class="py-2 pr-4">
                                             <x-badge color="gray">{{ $ret->status->label() }}</x-badge>
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($ret->created_at)?->format('d M Y') }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($ret->created_at)?->translatedFormat('d M Y') }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -301,7 +301,7 @@
                                         <td class="py-2 pr-4">
                                             <x-badge color="gray">{{ ucfirst(str_replace('_', ' ', $dispute->status->value)) }}</x-badge>
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($dispute->created_at)?->format('d M Y') }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($dispute->created_at)?->translatedFormat('d M Y') }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -347,7 +347,7 @@
                                         <td class="py-2 pr-4">
                                             <x-badge :color="$sColor">{{ $ticket->status?->label() ?? '—' }}</x-badge>
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($ticket->created_at)?->format('d M Y') }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($ticket->created_at)?->translatedFormat('d M Y') }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -410,15 +410,15 @@
                         </div>
                         <div class="rounded-lg border border-gray-200 p-3">
                             <p class="text-gray-500 text-xs mb-1">{{ __('admin.customers_section.total_credited') }}</p>
-                            <p class="font-bold text-success-700">{{ \App\Support\Money::format($walletStats['total_credited']) }}</p>
+                            <p class="font-bold text-success-700" data-wallet-stat="total_credited">{{ \App\Support\Money::format($walletStats['total_credited']) }}</p>
                         </div>
                         <div class="rounded-lg border border-gray-200 p-3">
                             <p class="text-gray-500 text-xs mb-1">{{ __('admin.customers_section.total_debited') }}</p>
-                            <p class="font-bold text-danger-700">{{ \App\Support\Money::format($walletStats['total_debited']) }}</p>
+                            <p class="font-bold text-danger-700" data-wallet-stat="total_debited">{{ \App\Support\Money::format($walletStats['total_debited']) }}</p>
                         </div>
                         <div class="rounded-lg border border-gray-200 p-3">
                             <p class="text-gray-500 text-xs mb-1">{{ __('admin.customers_section.transaction_count') }}</p>
-                            <p class="font-bold text-gray-900">{{ number_format($walletStats['transaction_count']) }}</p>
+                            <p class="font-bold text-gray-900" data-wallet-stat="transaction_count">{{ number_format($walletStats['transaction_count']) }}</p>
                         </div>
                     </div>
                 </x-card>
@@ -554,7 +554,7 @@
                                         <td class="py-2 pr-4">
                                             <x-badge :color="$claimStatusColors[$claim->status] ?? 'gray'">{{ ucfirst(str_replace('_', ' ', $claim->status)) }}</x-badge>
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($claim->created_at)?->format('d M Y') }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($claim->created_at)?->translatedFormat('d M Y') }}</td>
                                         <td class="py-2 pr-4">
                                             <a href="{{ route('admin.warranty-claims.show', $claim->id) }}" class="text-primary-600 hover:underline text-xs">
                                                 {{ __('admin.customers_section.view_claim') }}
@@ -604,7 +604,7 @@
                                         <td class="py-2 pr-4">
                                             <x-badge :color="$giftCardStatusColors[$giftCard->status] ?? 'gray'">{{ ucfirst(str_replace('_', ' ', $giftCard->status)) }}</x-badge>
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($giftCard->expires_at)?->format('d M Y') ?? '—' }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($giftCard->expires_at)?->translatedFormat('d M Y') ?? '—' }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -642,7 +642,7 @@
                                                 <x-badge color="primary">{{ __('admin.customers_section.unread_badge') }}</x-badge>
                                             @endif
                                         </td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ ($notif->sent_at ?? $notif->created_at)->format('d M Y, H:i') }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ ($notif->sent_at ?? $notif->created_at)->translatedFormat('d M Y, H:i') }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -658,15 +658,15 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm mb-5">
                         <div class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-3">
                             <span class="text-gray-500">{{ __('admin.customers_section.email_verified_at_label') }}</span>
-                            <span class="text-gray-900">{{ admin_tz($customer->email_verified_at)?->format('d M Y, H:i') ?? __('admin.customers_section.not_verified') }}</span>
+                            <span class="text-gray-900">{{ admin_tz($customer->email_verified_at)?->translatedFormat('d M Y, H:i') ?? __('admin.customers_section.not_verified') }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-3">
                             <span class="text-gray-500">{{ __('admin.customers_section.phone_verified_at_label') }}</span>
-                            <span class="text-gray-900">{{ admin_tz($customer->phone_verified_at)?->format('d M Y, H:i') ?? __('admin.customers_section.not_verified') }}</span>
+                            <span class="text-gray-900">{{ admin_tz($customer->phone_verified_at)?->translatedFormat('d M Y, H:i') ?? __('admin.customers_section.not_verified') }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-3">
                             <span class="text-gray-500">{{ __('admin.customers_section.last_login') }}</span>
-                            <span class="text-gray-900">{{ admin_tz($customer->last_login_at)?->format('d M Y, H:i') ?? '—' }}</span>
+                            <span class="text-gray-900">{{ admin_tz($customer->last_login_at)?->translatedFormat('d M Y, H:i') ?? '—' }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 p-3">
                             <span class="text-gray-500">{{ __('admin.customers_section.active_devices') }}</span>
@@ -702,7 +702,7 @@
                                     @foreach($deviceTokens as $token)
                                     <tr class="hover:bg-gray-50 js-device-row">
                                         <td class="py-2 pr-4">{{ ucfirst($token->platform?->value ?? '—') }}</td>
-                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($token->last_used_at)?->format('d M Y, H:i') ?? '—' }}</td>
+                                        <td class="py-2 pr-4 text-gray-500">{{ admin_tz($token->last_used_at)?->translatedFormat('d M Y, H:i') ?? '—' }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -729,7 +729,7 @@
                                     @if($entry->event)
                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-600 mr-2">{{ $entry->event }}</span>
                                     @endif
-                                    <span class="text-xs text-gray-400">{{ admin_tz($entry->created_at)?->format('d M Y, H:i') }}</span>
+                                    <span class="text-xs text-gray-400">{{ admin_tz($entry->created_at)?->translatedFormat('d M Y, H:i') }}</span>
                                     @if($entry->ip_address)
                                         <span class="text-xs text-gray-400 ml-2">· {{ $entry->ip_address }}</span>
                                     @endif
@@ -824,14 +824,14 @@
                     {{-- Joined --}}
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-gray-500">{{ __('admin.customers_section.joined_column') }}</span>
-                        <span class="text-gray-900">{{ admin_tz($customer->created_at)?->format('d M Y') }}</span>
+                        <span class="text-gray-900">{{ admin_tz($customer->created_at)?->translatedFormat('d M Y') }}</span>
                     </div>
 
                     {{-- Last login --}}
                     <div class="flex items-start justify-between gap-2">
                         <span class="text-gray-500 shrink-0">{{ __('admin.customers_section.last_login') }}</span>
                         <div class="text-end">
-                            <span class="text-gray-900 block">{{ admin_tz($customer->last_login_at)?->format('d M Y, H:i') ?? '—' }}</span>
+                            <span class="text-gray-900 block">{{ admin_tz($customer->last_login_at)?->translatedFormat('d M Y, H:i') ?? '—' }}</span>
                             @if($customer->last_login_ip)
                                 <span class="text-xs text-gray-400 font-mono">{{ $customer->last_login_ip }}</span>
                             @endif
@@ -898,6 +898,10 @@
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-gray-500">{{ __('admin.customers_section.loyalty_points') }}</span>
                     <span class="font-semibold text-primary-700" id="loyalty-balance-display">{{ number_format((float) $customer->loyalty_points, 2) }}</span>
+                </div>
+                {{-- M1-02: full points ledger, tier and in-store purchases --}}
+                <div class="flex justify-end">
+                    <a href="{{ route('admin.customers.loyalty', $customer) }}" class="text-xs text-primary-600 hover:underline">{{ __('loyalty.admin.customer.open_history') }}</a>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-gray-500">{{ __('admin.customers_section.referral_code') }}</span>

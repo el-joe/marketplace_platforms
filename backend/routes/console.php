@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\AccrueCampaignProposalFeesJob;
 use App\Jobs\ActivateFulfilledCouponInvitationJob;
 use App\Jobs\Ads\PaidAdSchedulerJob;
 use App\Jobs\AggregateAnalyticsCacheJob;
@@ -24,6 +25,7 @@ use App\Jobs\RecalculateBestSellerRankingsJob;
 use App\Jobs\ReleaseExpiredLocksJob;
 use App\Jobs\ReleaseMarketerPendingCommissionJob;
 use App\Jobs\ResetAdCampaignDailyBudgetJob;
+use App\Jobs\SettleMarketerChallengesJob;
 use App\Jobs\SettleMarketerSalesJob;
 use App\Jobs\TransitionFlashSaleStatusJob;
 use Carbon\Carbon;
@@ -40,6 +42,7 @@ Schedule::job(new CheckSlaBreachJob)->everyFifteenMinutes();
 Schedule::job(new AutoCompleteOrdersJob)->dailyAt('02:00');
 Schedule::job(new TransitionFlashSaleStatusJob)->everyFiveMinutes();
 Schedule::job(new FlashSaleSchedulerJob)->everyFiveMinutes()->withoutOverlapping()->name('flash-sale-scheduler');
+Schedule::job(new AccrueCampaignProposalFeesJob)->dailyAt('03:00')->withoutOverlapping()->name('campaign-proposal-fee-accrual');
 Schedule::job(new BannerSchedulerJob)->everyFiveMinutes();
 Schedule::command('streams:sync-recorded')->everyMinute()->withoutOverlapping()->name('sync-recorded-streams');
 
@@ -64,6 +67,8 @@ Schedule::job(new ExpireWarrantyPurchasesJob)->dailyAt('03:00')->name('expire-wa
 Schedule::job(new ApproveMarketerConversionsJob)->dailyAt('03:15')->name('approve-marketer-conversions');
 Schedule::job(new SettleMarketerSalesJob)->dailyAt('03:20')->name('settle-marketer-sales');
 Schedule::job(new ReleaseMarketerPendingCommissionJob)->dailyAt('03:30')->name('release-marketer-pending-commission');
+// M2-02: settle marketer challenges after their return window (after conversion approval / release).
+Schedule::job(new SettleMarketerChallengesJob)->dailyAt('03:40')->name('settle-marketer-challenges')->withoutOverlapping();
 
 // Process vendor acquisition agent commissions for the previous month
 Schedule::job(new ProcessAcquisitionCommissionsJob)->monthlyOn(1, '02:00')->name('process-acquisition-commissions');
@@ -185,3 +190,15 @@ Schedule::command('portal-analytics:prune')
     ->withoutOverlapping()
     ->runInBackground()
     ->name('prune-portal-analytics');
+
+// Virtual try-on privacy retention (customer photos + results, see the tryon_retention_hours admin setting).
+Schedule::command('tryon:purge')->hourly()->withoutOverlapping()->name('tryon-purge');
+
+// M2-25: admin trash bin — permanently delete safe, unreferenced items past trash_retention_days (Settings → General).
+Schedule::command('trash:purge')->hourly()->withoutOverlapping()->name('trash-purge');
+
+// M1-02: loyalty points upkeep (see App\Console\Commands\LoyaltyMaintenance).
+Schedule::command('loyalty:maintain release')->hourly()->withoutOverlapping()->name('loyalty-release-pending');
+Schedule::command('loyalty:maintain expire')->dailyAt('01:30')->withoutOverlapping()->name('loyalty-expire');
+Schedule::command('loyalty:maintain tiers')->dailyAt('03:15')->withoutOverlapping()->name('loyalty-tiers');
+Schedule::command('loyalty:maintain notify')->weeklyOn(1, '10:00')->withoutOverlapping()->name('loyalty-expiry-reminders');

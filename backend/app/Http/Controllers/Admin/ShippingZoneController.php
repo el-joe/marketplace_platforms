@@ -389,13 +389,14 @@ class ShippingZoneController extends Controller
             $zone->country?->name_en,
             (int) $zone->cities_count,
             $zone->is_active ? 'Yes' : 'No',
-            optional(admin_tz($zone->created_at))->format('d M Y H:i'),
+            optional(admin_tz($zone->created_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('shipping_zones', $headers, $rows),
             'csv' => $this->exportCsv('shipping_zones', $headers, $rows),
             'word' => $this->exportWord('shipping_zones', 'Shipping Zones', $rows),
+            'pdf' => $this->exportPdf('shipping_zones', 'Shipping Zones', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }

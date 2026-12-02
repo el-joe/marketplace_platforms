@@ -21,6 +21,7 @@ import AnimatedBadge from "@/src/components/shared/animated-badge";
 import { mapPromoBadges } from "@/src/lib/promo-badges";
 import useCountDown from "@/src/hooks/useCountDown";
 import InternationalShippingIndicator from "@/src/components/shared/international-shipping-indicator";
+import QuantityOfferChips from "./quantity-offer-chips";
 
 type Props = {
   product: IProductDetails;
@@ -67,54 +68,56 @@ export default function BaseInfo({ product }: Props) {
           </Badge>
         )}
       </div>
-      {/* brand link */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <Link
-          href={`/brands/${product.product.brand.slug}`}
-          className="flex items-center gap-1 text-blue!"
-        >
-          {/* <BadgeCheckIcon size={"18px"} /> */}
-          <p className="text-lg font-semibold">
-            {product.product.brand.name[locale]}
-          </p>
-          {locale === "ar" ? (
-            <ChevronLeft size={"18px"} />
-          ) : (
-            <ChevronRight size={"18px"} />
-          )}
-        </Link>
+      {/* brand link (a product may have no brand) */}
+      {product.product.brand && (
+        <div className="flex items-center gap-3 flex-wrap">
+          <Link
+            href={`/brands/${product.product.brand.slug}`}
+            className="flex items-center gap-1 text-blue!"
+          >
+            {/* <BadgeCheckIcon size={"18px"} /> */}
+            <p className="text-lg font-semibold">
+              {product.product.brand.name[locale]}
+            </p>
+            {locale === "ar" ? (
+              <ChevronLeft size={"18px"} />
+            ) : (
+              <ChevronRight size={"18px"} />
+            )}
+          </Link>
 
-        {product.product.brand.authenticity && (
-          <StanderWarrantyDialog
-            brandName={product.product.brand.name[locale] as string}
-            warrantyYears={
-              product.product.brand.authenticity.manufacturer_warranty_months
-                ? Math.max(
-                    1,
-                    Math.round(
-                      Number(
-                        product.product.brand.authenticity
-                          .manufacturer_warranty_months,
-                      ) / 12,
-                    ),
-                  )
-                : 1
-            }
-            countryName={
-              product.product.brand.authenticity.covered_country?.[
-                locale
-              ] as string
-            }
-            trigger={
-              <button className="flex items-center gap-1 text-blue-600 text-sm font-semibold">
-                {t("coveredBy", {
-                  brand: product.product.brand.name[locale] as string,
-                })}
-              </button>
-            }
-          />
-        )}
-      </div>
+          {product.product.brand.authenticity && (
+            <StanderWarrantyDialog
+              brandName={product.product.brand.name[locale] as string}
+              warrantyYears={
+                product.product.brand.authenticity.manufacturer_warranty_months
+                  ? Math.max(
+                      1,
+                      Math.round(
+                        Number(
+                          product.product.brand.authenticity
+                            .manufacturer_warranty_months,
+                        ) / 12,
+                      ),
+                    )
+                  : 1
+              }
+              countryName={
+                product.product.brand.authenticity.covered_country?.[
+                  locale
+                ] as string
+              }
+              trigger={
+                <button className="flex items-center gap-1 text-brand-600 text-sm font-semibold">
+                  {t("coveredBy", {
+                    brand: product.product.brand.name[locale] as string,
+                  })}
+                </button>
+              }
+            />
+          )}
+        </div>
+      )}
       {/* product name + variant name */}
       <h3 className="text-xl mt-2 mb-2 font-bold">
         {product?.variant?.variant_name?.[locale] ||
@@ -137,8 +140,11 @@ export default function BaseInfo({ product }: Props) {
           size="xl"
           currentPrice={product.listing.price}
           currency={product.listing.currency}
-          // oldPrice={product.oldPrice}
-          // discountPercent={product.discount}
+          oldPrice={
+            product.listing.compare_at_price != null
+              ? Number(product.listing.compare_at_price)
+              : undefined
+          }
         />
         {!!product.promo_badges?.length && (
           <AnimatedBadge
@@ -149,6 +155,7 @@ export default function BaseInfo({ product }: Props) {
         <InternationalShippingIndicator
           data={product.listing.international_shipping}
         />
+        <QuantityOfferChips product={product} className="w-full" />
         <Link
           href={`/bestseller/${product.product.category.slug}`}
           className="bg-gray-2 px-3 py-2 mt-2 flex items-center gap-2 rounded-md w-full font-bold"

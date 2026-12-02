@@ -18,9 +18,13 @@ use App\Services\Ads\PlacementAdService;
 use App\Services\AppContextService;
 use App\Services\BannerService;
 use App\Services\Customer\ListingQueryService;
+use App\Services\FlashSaleService;
 use App\Services\Media\ListingImageResolver;
+use App\Services\Promotions\CampaignLineResolver;
+use App\Services\Promotions\QuantityOfferService;
 use App\Services\ShippingMethodResolverService;
 use App\Services\VariantResolutionService;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -322,8 +326,7 @@ class ProductDetailController extends Controller
         $shape = [
             'id' => $listing->id,
             'listing_type' => $listingType,
-            'price' => $listing->price,
-            'compare_at_price' => $listing->compare_at_price,
+            ...$this->customerPriceFields($listing),
             'currency' => $listing->currency,
             'shipping_cost' => $listingType === 'admin' ? $listing->shipping_cost : null,
             'fulfillment_type' => $listingType === 'admin' ? $listing->fulfillment_type : $listing->fulfillment_model,
@@ -488,8 +491,7 @@ class ProductDetailController extends Controller
     {
         return [
             'id' => $listing->id,
-            'price' => $listing->price,
-            'compare_at_price' => $listing->compare_at_price,
+            ...$this->customerPriceFields($listing),
             'currency' => $listing->currency,
             'condition' => $listing->condition,
             'condition_notes' => $listing->condition_notes ?? null,
@@ -537,6 +539,49 @@ class ProductDetailController extends Controller
             'is_daily_deal' => $source === 'admin' ? (bool) $listing->is_daily_deal : false,
             // NEVER expose: cost_price, score, price_score, fulfillment_score,
             //               campaign_enabled, created_by_admin_id, search_boost
+        ];
+    }
+
+    /**
+     * price / compare_at_price for a customer: the live flash-sale price with the regular
+     * price struck through during a flash sale (M2-16), otherwise the listing's own pair.
+     *
+     * @return array{price: int|float, compare_at_price: int|float|null}
+     */
+    private function customerPriceFields(VendorListing|AdminListing|MarketerListing $listing): array
+    {
+        if ($listing instanceof MarketerListing) {
+            // M2-12: a marketer's own listing can be in a Nawy campaign at a flash price too.
+            $line = app(CampaignLineResolver::class)->resolve($listing, 1, null);
+            $fields = $line['flash_sale_submission_id'] !== null
+                ? ['price' => Money::number($line['pre_offer_unit_price']), 'compare_at_price' => Money::number($line['regular_price'])]
+                : ['price' => $listing->price, 'compare_at_price' => $listing->compare_at_price];
+        } else {
+            $pricing = app(FlashSaleService::class)->customerPricing($listing);
+            $fields = ['price' => $pricing['price'], 'compare_at_price' => $pricing['compare_at_price']];
+        }
+
+        return $fields + $this->campaignFields($listing);
+    }
+
+    /**
+     * PROMO-ENGINE §9: the live campaign on the listing and its quantity-offer chips (M2-03 "Buy 2, save 15%").
+     *
+     * @return array{campaign: array<string, mixed>|null, quantity_offers: list<array<string, mixed>>}
+     */
+    private function campaignFields(VendorListing|AdminListing|MarketerListing $listing): array
+    {
+        $campaign = app(CampaignLineResolver::class)->liveCampaignFor($listing);
+
+        return [
+            'campaign' => $campaign ? [
+                'id' => $campaign->id,
+                'name_en' => $campaign->name_en,
+                'name_ar' => $campaign->name_ar,
+                'type' => $campaign->campaign_type,
+                'ends_at' => $campaign->sale_ends_at?->toIso8601String(),
+            ] : null,
+            'quantity_offers' => app(QuantityOfferService::class)->present($listing, $campaign !== null && $campaign->offersQuantityOffers()),
         ];
     }
 

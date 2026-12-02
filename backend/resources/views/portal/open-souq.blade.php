@@ -72,7 +72,7 @@
         {{-- Categories you can list --}}
         @if ($categories->isNotEmpty())
             <section data-portal-section="categories" id="publish" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-[72px]">
-                <h2 class="text-[#0F807E] font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
+                <h2 class="text-primary-500 font-bold text-[28px] lg:text-[36px] mb-6 lg:mb-8">
                     {{ portal_content('open-souq', 'categories', 'title', 'What you can list', 'ما يمكنك إدراجه') }}
                 </h2>
                 <div class="flex flex-wrap gap-3">
@@ -80,15 +80,15 @@
                         @php($isCurrent = $selectedCategory?->is($category))
                         <a href="{{ route('portal.companies.open-souq.category', $category->slug) }}"
                             @if ($isCurrent) aria-current="page" @endif
-                            class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors {{ $isCurrent ? 'border-[#feee00] bg-[#feee00]/10 text-[#feee00]' : 'border-white/10 bg-[#151515] text-white hover:border-white/30' }}">
-                            <span class="h-2 w-2 rounded-full bg-[#feee00]"></span>
+                            class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors {{ $isCurrent ? 'border-primary-400 bg-primary-500/10 text-primary-300' : 'border-white/10 bg-[#151515] text-white hover:border-white/30' }}">
+                            <span class="h-2 w-2 rounded-full bg-primary-500"></span>
                             {{ $categoryName($category) }}
                         </a>
                     @endforeach
                     @if ($travelFolded ?? false)
                         <a href="{{ route('portal.companies.travel-agency') }}"
                             class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#151515] px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white/30">
-                            <span class="h-2 w-2 rounded-full bg-[#feee00]"></span>
+                            <span class="h-2 w-2 rounded-full bg-primary-500"></span>
                             {{ __('portal.join.travel_option_title') }}
                         </a>
                     @endif

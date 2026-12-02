@@ -61,7 +61,7 @@ class VendorChangeRequestController extends Controller
                 'section' => '<span class="text-sm text-gray-700">'.e(__('admin.vendors.section_'.$r->section)).'</span>',
                 'type' => '<span class="text-xs text-gray-500">'.e(ucfirst($r->request_type)).'</span>',
                 'requested_by' => '<span class="text-sm text-gray-700">'.e($r->requested_by_name ?? '—').'</span>',
-                'requested_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($r->created_at))->format('M d, Y H:i').'</span>',
+                'requested_at' => '<span class="text-xs text-gray-500 whitespace-nowrap">'.admin_tz(Carbon::parse($r->created_at))->translatedFormat('M d, Y H:i').'</span>',
                 'status' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$this->statusBadgeClass($r->status).'">'.e(__('admin.vendor_change_requests.'.$r->status)).'</span>',
                 'actions' => '<a href="'.$showUrl.'" class="btn btn-xs btn-secondary">'.e(__('admin.vendor_change_requests.view')).'</a>',
             ];

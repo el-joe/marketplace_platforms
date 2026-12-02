@@ -11,10 +11,12 @@
                class="border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
                 {{ __('partner.size_guides.create_from_template') }}
             </a>
-            <a href="{{ route('partner.size-guides.create') }}"
-               class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
-                {{ __('partner.size_guides.create') }}
-            </a>
+            @unless($sizesLocked ?? false)
+                <a href="{{ route('partner.size-guides.create') }}"
+                   class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+                    {{ __('partner.size_guides.create') }}
+                </a>
+            @endunless
         </div>
     </div>
 

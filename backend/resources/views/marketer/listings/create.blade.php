@@ -52,7 +52,7 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.listings.product_label') }} <span class="text-red-500">*</span></label>
                 <input type="text" x-model="query" @input.debounce.300ms="search()"
                        placeholder="{{ __('marketer.listings.product_search_placeholder') }}"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 <input type="hidden" id="product_variant_id" name="product_variant_id" value="{{ old('product_variant_id') }}">
 
                 {{-- Dropdown --}}
@@ -74,7 +74,7 @@
                     <span class="text-gray-500">{{ __('product_requests.panel.cant_find_title') }}</span>
                     <a :href="requestProductUrl + (query.trim() && !selected ? '?q=' + encodeURIComponent(query.trim()) : '')"
                        href="{{ route('marketer.product-requests.create') }}"
-                       class="font-semibold text-yellow-700 hover:text-yellow-800 underline underline-offset-2">{{ __('product_requests.panel.request_it') }}</a>
+                       class="font-semibold text-primary-700 hover:text-primary-800 underline underline-offset-2">{{ __('product_requests.panel.request_it') }}</a>
                 </div>
             </div>
 
@@ -82,7 +82,7 @@
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.listings.country_label') }} <span class="text-red-500">*</span></label>
                 <select name="country_id" required x-model="countryId" @change="warehouseId = ''"
-                        class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                     <option value="">{{ __('marketer.listings.choose_country') }}</option>
                     @foreach($countries as $c)
                         <option value="{{ $c->id }}" {{ old('country_id') == $c->id ? 'selected' : '' }}>
@@ -98,7 +98,7 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_create.fbn_warehouse') }} <span class="text-red-500">*</span></label>
                 <select name="warehouse_id" required x-model="warehouseId"
                         :disabled="!countryId || filteredWarehouses.length === 0"
-                        class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 disabled:bg-gray-50 disabled:text-gray-400">
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400">
                     <option value="">
                         <template x-if="!countryId">{{ __('marketer.static_text.marketer_listings_create.select_the_country_first') }}</template>
                         <template x-if="countryId && filteredWarehouses.length === 0">{{ __('marketer.static_text.marketer_listings_create.no_fbn_warehouse_in_this_country') }}</template>
@@ -116,13 +116,14 @@
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.listings.promo_price_label') }} <span class="text-red-500">*</span></label>
                     <input type="number" step="0.01" name="price" value="{{ old('price') }}" min="1" required
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 @error('price') border-red-500 @enderror">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 @error('price') border-red-500 @enderror">
                     @error('price') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                    @include('marketer.listings._fbn-min-accept')
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.listings.compare_price_label') }}</label>
                     <input type="number" step="0.01" name="compare_at_price" value="{{ old('compare_at_price') }}" min="1"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 </div>
             </div>
 
@@ -143,7 +144,7 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_create.condition_notes') }}</label>
                 <textarea name="condition_notes" rows="2" maxlength="500"
                           placeholder="{{ __('marketer.listing_ui.condition_placeholder') }}"
-                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">{{ old('condition_notes') }}</textarea>
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">{{ old('condition_notes') }}</textarea>
             </div>
 
             {{-- Vendor SKU --}}
@@ -151,19 +152,19 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_create.your_sku') }} <span class="text-xs text-gray-400">{{ __('marketer.optional') }}</span></label>
                 <input type="text" name="vendor_sku" value="{{ old('vendor_sku') }}" maxlength="100"
                        placeholder="{{ __('marketer.static_text.marketer_listings_create.product_code_in_your_internal_system') }}"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
             </div>
 
             {{-- Low Stock Threshold --}}
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">{{ __('marketer.static_text.marketer_listings_create.stock_alert_threshold') }} <span class="text-xs text-gray-400">{{ __('marketer.default_value', ['value' => 5]) }}</span></label>
                 <input type="number" name="low_stock_threshold" value="{{ old('low_stock_threshold', 5) }}" min="0" max="9999"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500">
                 <p class="text-xs text-gray-400 mt-1">{{ __('marketer.static_text.marketer_listings_create.you_will_be_notified_when_stock') }}</p>
             </div>
 
             <button type="submit"
-                    class="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 rounded-lg text-sm">
+                    class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-lg text-sm">
                 {{ __('marketer.listings.add_button') }}
             </button>
         </form>

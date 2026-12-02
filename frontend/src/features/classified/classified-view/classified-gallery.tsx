@@ -93,7 +93,7 @@ export default function ClassifiedGallery({
               onClick={() => setSelectedIndex(1)}
               className={`relative flex-1 rounded-lg overflow-hidden cursor-pointer bg-neutral-900 border-2 transition-all ${
                 selectedIndex === 1
-                  ? "border-blue-600 ring-1 ring-blue-600"
+                  ? "border-brand-600 ring-1 ring-brand-600"
                   : "border-transparent opacity-90 hover:opacity-100"
               }`}
             >
@@ -113,7 +113,7 @@ export default function ClassifiedGallery({
               onClick={() => setSelectedIndex(2)}
               className={`relative flex-1 rounded-lg overflow-hidden cursor-pointer bg-neutral-900 border-2 transition-all ${
                 selectedIndex === 2
-                  ? "border-blue-600 ring-1 ring-blue-600"
+                  ? "border-brand-600 ring-1 ring-brand-600"
                   : "border-transparent opacity-90 hover:opacity-100"
               }`}
             >
@@ -159,7 +159,7 @@ export default function ClassifiedGallery({
             onClick={() => setSelectedIndex(idx)}
             className={`relative w-20 h-14 shrink-0 rounded-md overflow-hidden border-2 transition-all ${
               selectedIndex === idx
-                ? "border-blue-600 scale-102"
+                ? "border-brand-600 scale-102"
                 : "border-transparent opacity-75"
             }`}
           >
@@ -216,7 +216,7 @@ export default function ClassifiedGallery({
                 onClick={() => setSelectedIndex(idx)}
                 className={`relative w-16 h-12 shrink-0 rounded-md overflow-hidden border-2 transition-all ${
                   selectedIndex === idx
-                    ? "border-blue-500 scale-105"
+                    ? "border-brand-500 scale-105"
                     : "border-transparent opacity-60 hover:opacity-100"
                 }`}
               >

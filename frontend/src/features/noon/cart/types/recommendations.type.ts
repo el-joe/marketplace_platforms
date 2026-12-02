@@ -13,9 +13,12 @@ export interface Meta {
 
 export interface Section {
   section_type: string;
-  title_en: string;
-  title_ar: string;
-  listings: IProduct[];
+  title_en?: string;
+  title_ar?: string;
+  /** Localized pair (nawy_options section, M1-01). */
+  title?: { en: string | null; ar: string | null };
+  subtitle?: { en: string | null; ar: string | null };
+  listings: (IProduct & { upsell_badge?: { en: string; ar: string } | null })[];
 }
 
 export interface Listing {

@@ -28,7 +28,7 @@
             @endif
         </div>
         <a href="{{ route('travel-agency.packages.contract.download', $pkg) }}"
-           class="text-blue-600 hover:text-blue-800 font-medium shrink-0">{{ __('travel.packages.view') }}</a>
+           class="text-primary-700 hover:text-primary-800 font-medium shrink-0">{{ __('travel.packages.view') }}</a>
     </div>
     <p class="text-xs text-gray-400">{{ __('travel.packages.upload_new_contract') }}</p>
     @endif
@@ -49,16 +49,18 @@
 {{-- Title (bilingual) --}}
 <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
     <h3 class="font-bold text-gray-800">{{ __('travel.packages.package_title') }}</h3>
+    {{-- M2-09 wave 3: AI writing + Arabic ↔ English translation (agency monthly AI credits) --}}
+    <x-ai.assist panel="travel" subject="package" :fields="['title', 'description']" :context-fields="[]" />
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.title_ar') }} *</label>
         <input type="text" name="title_ar" value="{{ old('title_ar', $pkg?->title_ar) }}" required
-               class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+               class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
         @error('title_ar') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.title_en') }} *</label>
         <input type="text" name="title_en" value="{{ old('title_en', $pkg?->title_en) }}" required dir="ltr"
-               class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+               class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
         @error('title_en') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
     </div>
 </div>
@@ -70,7 +72,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.destination_travel_country') }} *</label>
             <select name="destination_travel_country_id" id="travel-country-select" required
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
                 <option value="">— {{ __('travel.packages.destination_travel_country') }} —</option>
                 @foreach($travelCountries as $c)
                     <option value="{{ $c->id }}"
@@ -84,7 +86,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.travel_city') }} *</label>
             <select name="destination_travel_city_id" id="travel-city-select"
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400 disabled:bg-gray-100 disabled:text-gray-400"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500 disabled:bg-gray-100 disabled:text-gray-400"
                     {{ old('destination_travel_country_id', $pkg?->destination_travel_country_id) ? '' : 'disabled' }}>
                 <option value="">{{ __('travel.packages.travel_city_placeholder') }}</option>
             </select>
@@ -93,22 +95,22 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.departure_date') }} *</label>
             <input type="date" name="departure_date" value="{{ old('departure_date', $pkg?->departure_date?->toDateString()) }}" required
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.return_date') }} *</label>
             <input type="date" name="return_date" value="{{ old('return_date', $pkg?->return_date?->toDateString()) }}" required
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.duration_days') }} *</label>
             <input type="number" name="duration_days" value="{{ old('duration_days', $pkg?->duration_days) }}" min="1" required
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.duration_nights') }} *</label>
             <input type="number" name="duration_nights" value="{{ old('duration_nights', $pkg?->duration_nights) }}" min="0" required
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
         </div>
     </div>
 </div>
@@ -120,7 +122,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.price') }} *</label>
             <input type="number" step="0.01" name="price" value="{{ old('price', $pkg?->price) }}" min="1" required
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500"
                    placeholder="{{ __('travel.packages.price_placeholder') }}">
         </div>
         <div>
@@ -131,7 +133,7 @@
                 $selectedCurrency = old('currency', $pkg?->currency ?? $authAgency?->country?->currency_code ?? '');
             @endphp
             <select name="currency" required
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">
                 <option value="">— {{ __('travel.packages.currency_placeholder') }} —</option>
                 @foreach($currencies as $cur)
                     <option value="{{ $cur->code }}" {{ $selectedCurrency === $cur->code ? 'selected' : '' }}>
@@ -144,7 +146,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.available_seats_no') }}</label>
             <input type="number" name="available_seats" value="{{ old('available_seats', $pkg?->available_seats) }}" min="1"
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500"
                    placeholder="{{ __('travel.packages.available_seats_no_placeholder') }}">
         </div>
     </div>
@@ -176,15 +178,15 @@
         <div class="pricing-tier-row grid grid-cols-[1fr_1fr_auto] gap-3 items-center">
             <input type="number" name="price_tiers[{{ $tierIndex }}][travelers_count]" value="{{ $tier['travelers_count'] ?? '' }}" min="1"
                    placeholder="{{ __('travel.packages.travelers_count') }}"
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400">
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary-500">
             <input type="number" step="0.01" name="price_tiers[{{ $tierIndex }}][price]" value="{{ $tier['price'] ?? '' }}" min="1"
                    placeholder="{{ __('travel.packages.price') }}"
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400">
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary-500">
             <button type="button" class="remove-tier-row text-red-500 text-sm px-2">&times;</button>
         </div>
         @endforeach
     </div>
-    <button type="button" id="add-tier-row" class="text-sm text-blue-600 font-medium">+ {{ __('travel.packages.add_pricing_tier') }}</button>
+    <button type="button" id="add-tier-row" class="text-sm text-primary-700 font-medium">+ {{ __('travel.packages.add_pricing_tier') }}</button>
 </div>
 
 {{-- Categories --}}
@@ -254,12 +256,12 @@
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.description_ar') }}</label>
         <textarea name="description_ar" rows="4"
-                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">{{ old('description_ar', $pkg?->description_ar) }}</textarea>
+                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">{{ old('description_ar', $pkg?->description_ar) }}</textarea>
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('travel.packages.description_en') }}</label>
         <textarea name="description_en" rows="4" dir="ltr"
-                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-blue-400">{{ old('description_en', $pkg?->description_en) }}</textarea>
+                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary-500">{{ old('description_en', $pkg?->description_en) }}</textarea>
     </div>
 </div>
 
@@ -424,8 +426,8 @@
         const row = document.createElement('div');
         row.className = 'pricing-tier-row grid grid-cols-[1fr_1fr_auto] gap-3 items-center';
         row.innerHTML =
-            '<input type="number" name="price_tiers[][travelers_count]" min="1" placeholder="{{ __('travel.packages.travelers_count') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400">' +
-            '<input type="number" step="0.01" name="price_tiers[][price]" min="1" placeholder="{{ __('travel.packages.price') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400">' +
+            '<input type="number" name="price_tiers[][travelers_count]" min="1" placeholder="{{ __('travel.packages.travelers_count') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary-500">' +
+            '<input type="number" step="0.01" name="price_tiers[][price]" min="1" placeholder="{{ __('travel.packages.price') }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary-500">' +
             '<button type="button" class="remove-tier-row text-red-500 text-sm px-2">&times;</button>';
         return row;
     }

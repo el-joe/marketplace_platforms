@@ -1,0 +1,333 @@
+{
+  "@@locale": "en",
+  "appTitle": "Delivery Agent",
+  "retry": "Retry",
+  "required": "Required",
+  "cancel": "Cancel",
+  "submit": "Submit",
+  "send": "Send",
+  "callCustomer": "Call customer",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorTimeout": "Connection timed out.",
+  "errorNetwork": "No internet connection.",
+  "failedToLoad": "Failed to load.",
+  "justNow": "Just now",
+  "minutesAgo": "{n}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{n}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{n}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "navHome": "Home",
+  "navDeliveries": "Deliveries",
+  "navEarnings": "Earnings",
+  "navAlerts": "Alerts",
+  "navProfile": "Profile",
+  "loginSubtitle": "Sign in to manage your deliveries",
+  "emailOrPhone": "Email or phone",
+  "password": "Password",
+  "signIn": "Sign in",
+  "loginFailed": "Login failed. Please try again.",
+  "logout": "Logout",
+  "dashboardTitle": "Dashboard",
+  "dashboardLoadFailed": "Failed to load dashboard.",
+  "earningsToday": "Earnings Today",
+  "statCompleted": "Completed",
+  "statActive": "Active",
+  "statFailed": "Failed",
+  "pendingAssignments": "Pending assignments",
+  "noPendingAssignments": "No pending assignments right now.",
+  "available": "Available",
+  "onBreak": "On break",
+  "availabilityUpdateFailed": "Failed to update availability.",
+  "zoneLabel": "Zone: {zone}",
+  "@zoneLabel": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "startShift": "Start Shift",
+  "endShift": "End Shift",
+  "startShiftFailed": "Failed to start shift.",
+  "endShiftFailed": "Failed to end shift.",
+  "locationDeniedForever": "Location permission permanently denied. Enable it from app settings to go on shift.",
+  "locationRequired": "Location permission is required to go on shift.",
+  "locationServicesDisabled": "Location services are disabled. Please enable GPS.",
+  "locationUnavailable": "Unable to read device location.",
+  "deliveriesTitle": "Deliveries",
+  "tabActive": "Active",
+  "tabCompletedToday": "Completed Today",
+  "assignmentsLoadFailed": "Failed to load assignments.",
+  "noActiveDeliveries": "No active deliveries.",
+  "noCompletedToday": "No completed deliveries today.",
+  "codLabel": "COD",
+  "codAmount": "COD {amount}",
+  "@codAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryDetailsTitle": "Delivery Details",
+  "deliveryLoadFailed": "Failed to load delivery.",
+  "timelineAssigned": "Assigned",
+  "timelineAccepted": "Accepted",
+  "timelinePickedUp": "Picked up",
+  "timelineDelivered": "Delivered",
+  "timelineFailed": "Failed",
+  "customer": "Customer",
+  "deliveryAddress": "Delivery Address",
+  "landmark": "Landmark: {value}",
+  "@landmark": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "items": "Items",
+  "itemQuantity": "{qty} × {name}",
+  "@itemQuantity": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "codToCollect": "COD to collect: {amount}",
+  "@codToCollect": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "failureReasonValue": "Failure reason: {reason}",
+  "@failureReasonValue": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptDelivery": "Accept Delivery",
+  "markPickedUp": "Mark as Picked Up",
+  "confirmDelivery": "Confirm Delivery",
+  "markFailed": "Mark as Failed",
+  "proofPhotoRequired": "A delivery proof photo is required.",
+  "failureCustomerNotAvailable": "Customer not available",
+  "failureCustomerRejected": "Customer rejected the order",
+  "failureIncorrectAddress": "Incorrect address",
+  "failureCustomerUnreachable": "Customer unreachable",
+  "failureUnableToLocate": "Unable to locate address",
+  "failureOther": "Other",
+  "codSheetTitle": "Collect Cash on Delivery",
+  "codExpected": "Expected: {amount}",
+  "@codExpected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountCollected": "Amount collected",
+  "amountDiffers": "Amount differs from expected — please explain.",
+  "discrepancyNote": "Discrepancy note",
+  "confirmCollection": "Confirm Collection",
+  "failSheetTitle": "Mark Delivery as Failed",
+  "reason": "Reason",
+  "customerRejectionReason": "Customer rejection reason",
+  "additionalNotesOptional": "Additional notes (optional)",
+  "confirmFailure": "Confirm Failure",
+  "otpTitle": "Enter Delivery OTP",
+  "otpSubtitle": "Ask the customer for the 6-digit code sent to them.",
+  "otpAttemptsRemaining": "{count, plural, =1{1 attempt remaining} other{{count} attempts remaining}}",
+  "@otpAttemptsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyAndConfirm": "Verify & Confirm",
+  "earningsTitle": "Earnings",
+  "wallet": "Wallet",
+  "codSettlements": "COD Settlements",
+  "earningsLoadFailed": "Failed to load earnings.",
+  "today": "Today",
+  "noEarnings": "No earnings recorded yet.",
+  "earningBaseFee": "Delivery fee",
+  "earningCodHandling": "COD handling",
+  "earningBonus": "Bonus",
+  "earningTip": "Tip",
+  "earningPenalty": "Penalty",
+  "earningAdjustment": "Adjustment",
+  "notificationsTitle": "Notifications",
+  "markAllRead": "Mark all read",
+  "notificationsLoadFailed": "Failed to load notifications.",
+  "noNotifications": "No notifications yet.",
+  "notificationFallback": "Notification",
+  "walletLoadFailed": "Failed to load wallet.",
+  "balance": "Balance",
+  "pendingAmount": "Pending: {amount}",
+  "@pendingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletFrozen": "Wallet is frozen — withdrawals unavailable.",
+  "requestWithdrawal": "Request Withdrawal",
+  "transactions": "Transactions",
+  "transactionsLoadFailed": "Failed to load transactions.",
+  "noTransactions": "No transactions yet.",
+  "amount": "Amount",
+  "enterValidAmount": "Enter a valid amount",
+  "bankName": "Bank name",
+  "iban": "IBAN",
+  "submitRequest": "Submit Request",
+  "withdrawalSubmitted": "Withdrawal request submitted.",
+  "codCurrentUnsettled": "Current (unsettled)",
+  "codCollected": "COD collected",
+  "earningsOwed": "Earnings owed",
+  "netToRemit": "Net to remit",
+  "settlementHistory": "Settlement history",
+  "noSettlements": "No settlements yet.",
+  "netRemitted": "Net remitted",
+  "settledOn": "Settled",
+  "profileTitle": "Profile",
+  "profileLoadFailed": "Failed to load profile.",
+  "deliveriesCount": "{count, plural, =1{1 delivery} other{{count} deliveries}}",
+  "@deliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documents": "Documents",
+  "changePassword": "Change Password",
+  "support": "Support",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "vehicleMotorcycle": "Motorcycle",
+  "vehicleCar": "Car",
+  "vehicleVan": "Van",
+  "vehicleBicycle": "Bicycle",
+  "documentsLoadFailed": "Failed to load documents.",
+  "noDocuments": "No documents yet.",
+  "documentSubmitted": "Document submitted for review.",
+  "reupload": "Re-upload",
+  "docNationalId": "National ID",
+  "docDrivingLicense": "Driving license",
+  "docVehicleRegistration": "Vehicle registration",
+  "docInsurance": "Insurance",
+  "docProfilePhoto": "Profile photo",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmNewPassword": "Confirm new password",
+  "minChars": "Minimum {n} characters",
+  "@minChars": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordsDoNotMatch": "Passwords do not match",
+  "updatePassword": "Update Password",
+  "passwordUpdated": "Password updated.",
+  "supportTitle": "Support",
+  "ticketsLoadFailed": "Failed to load tickets.",
+  "noTickets": "No support tickets yet.",
+  "newTicketTitle": "New Support Ticket",
+  "newTicket": "New ticket",
+  "category": "Category",
+  "priority": "Priority",
+  "subject": "Subject",
+  "message": "Message",
+  "submitTicket": "Submit Ticket",
+  "catOrderIssue": "Order issue",
+  "catPaymentIssue": "Payment issue",
+  "catAccount": "Account",
+  "catTechnical": "Technical",
+  "catProductInquiry": "Product inquiry",
+  "catPolicy": "Policy",
+  "catPayout": "Payout",
+  "catCatalog": "Catalog",
+  "catOther": "Other",
+  "priorityLow": "Low",
+  "priorityNormal": "Normal",
+  "priorityHigh": "High",
+  "priorityUrgent": "Urgent",
+  "ticketLoadFailed": "Failed to load ticket.",
+  "ticketMeta": "Category: {category} · Priority: {priority}",
+  "@ticketMeta": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "rateThisTicket": "Rate this ticket",
+  "rateDialogTitle": "Rate this support experience",
+  "commentOptional": "Comment (optional)",
+  "typeMessage": "Type a message...",
+  "statusAssigned": "Assigned",
+  "statusAccepted": "Accepted",
+  "statusPickedUp": "Picked Up",
+  "statusDelivered": "Delivered",
+  "statusFailed": "Failed",
+  "statusCancelled": "Cancelled",
+  "statusOnShift": "On Shift",
+  "statusActive": "Active",
+  "statusInactive": "Inactive",
+  "statusSuspended": "Suspended",
+  "statusPending": "Pending",
+  "statusSettled": "Settled",
+  "statusDisputed": "Disputed",
+  "statusOpen": "Open",
+  "statusInProgress": "In Progress",
+  "statusWaitingCustomer": "Awaiting Reply",
+  "statusResolved": "Resolved",
+  "statusClosed": "Closed",
+  "statusVerified": "Verified",
+  "statusRejected": "Rejected",
+  "statusExpired": "Expired",
+  "statusScheduled": "Scheduled",
+  "statusCompleted": "Completed",
+  "statusNoShow": "No Show",
+  "statusCredit": "Credit",
+  "statusDebit": "Debit",
+  "statusPaid": "Paid",
+  "statusApproved": "Approved"
+}

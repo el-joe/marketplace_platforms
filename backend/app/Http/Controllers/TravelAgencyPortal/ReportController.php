@@ -2,24 +2,23 @@
 
 namespace App\Http\Controllers\TravelAgencyPortal;
 
-use App\Support\Money;
 use App\Enums\TravelBookingStatus;
-use App\Enums\TravelPackageInquiryStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\TravelAgencyPortal\Concerns\ResolvesTravelAgency;
 use App\Models\TravelBooking;
 use App\Models\TravelPackage;
+use App\Support\Money;
 use App\Traits\HasExport;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
-    use ResolvesTravelAgency;
     use HasExport;
+    use ResolvesTravelAgency;
 
     private function dateRange(Request $request): array
     {
@@ -60,11 +59,12 @@ class ReportController extends Controller
             ->get()
             ->map(function ($row) use ($rate) {
                 $commission = round($row->total * $rate, 2);
+
                 return [
-                    'currency'   => $row->currency,
-                    'revenue'    => Money::number($row->total),
+                    'currency' => $row->currency,
+                    'revenue' => Money::number($row->total),
                     'commission' => $commission,
-                    'net'        => Money::number($row->total - $commission),
+                    'net' => Money::number($row->total - $commission),
                 ];
             })
             ->keyBy('currency');
@@ -98,13 +98,14 @@ class ReportController extends Controller
             ->get()
             ->map(function ($row) use ($rate) {
                 $commission = round($row->revenue * $rate, 2);
+
                 return [
-                    'month'          => $row->month,
+                    'month' => $row->month,
                     'bookings_count' => (int) $row->bookings_count,
-                    'revenue'        => Money::number($row->revenue),
-                    'commission'     => $commission,
-                    'net'            => Money::number($row->revenue - $commission),
-                    'currency'       => $row->currency,
+                    'revenue' => Money::number($row->revenue),
+                    'commission' => $commission,
+                    'net' => Money::number($row->revenue - $commission),
+                    'currency' => $row->currency,
                 ];
             });
 
@@ -113,7 +114,7 @@ class ReportController extends Controller
         ));
     }
 
-    public function exportRevenue(Request $request): Response|\Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportRevenue(Request $request): Response|StreamedResponse
     {
         $agencyId = $this->agencyId();
         [$from, $to] = $this->dateRange($request);
@@ -144,6 +145,7 @@ class ReportController extends Controller
 
         $rows = $monthlyBreakdown->map(function ($row) use ($rate) {
             $commission = round($row->revenue * $rate, 2);
+
             return [
                 $row->month,
                 (int) $row->bookings_count,
@@ -154,12 +156,13 @@ class ReportController extends Controller
             ];
         });
 
-        $filename = 'revenue-report-' . $from->toDateString() . '-to-' . $to->toDateString();
+        $filename = 'revenue-report-'.$from->toDateString().'-to-'.$to->toDateString();
         $format = $request->input('format', 'csv');
 
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, __('travel.reports.revenue_export.sheet_title'), $rows),
+            'pdf' => $this->exportPdf($filename, __('travel.reports.revenue_export.sheet_title'), $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('travel.export.invalid_format')),
         };
@@ -202,11 +205,11 @@ class ReportController extends Controller
             ->withQueryString();
 
         $summary = [
-            'total'     => (clone $baseSummaryQuery)->count(),
+            'total' => (clone $baseSummaryQuery)->count(),
             'confirmed' => (clone $baseSummaryQuery)->where('status', TravelBookingStatus::Confirmed)->count(),
             'completed' => (clone $baseSummaryQuery)->where('status', TravelBookingStatus::Completed)->count(),
             'cancelled' => (clone $baseSummaryQuery)->where('status', TravelBookingStatus::Cancelled)->count(),
-            'pending'   => (clone $baseSummaryQuery)->where('status', TravelBookingStatus::PendingDocuments)->count(),
+            'pending' => (clone $baseSummaryQuery)->where('status', TravelBookingStatus::PendingDocuments)->count(),
         ];
 
         $byStatus = (clone $baseSummaryQuery)
@@ -235,7 +238,7 @@ class ReportController extends Controller
         ));
     }
 
-    public function exportBookings(Request $request): Response|\Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportBookings(Request $request): Response|StreamedResponse
     {
         $agencyId = $this->agencyId();
 
@@ -274,7 +277,7 @@ class ReportController extends Controller
             __('travel.reports.bookings_export.status'),
         ];
 
-        $rows = $bookings->map(fn($bk) => [
+        $rows = $bookings->map(fn ($bk) => [
             $bk->booking_number,
             $bk->customer->name ?? '',
             $bk->package->title_en ?? '',
@@ -284,12 +287,13 @@ class ReportController extends Controller
             $bk->status->value,
         ]);
 
-        $filename = 'bookings-report-' . now()->toDateString();
+        $filename = 'bookings-report-'.now()->toDateString();
         $format = $request->input('format', 'csv');
 
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, __('travel.reports.bookings_export.sheet_title'), $rows),
+            'pdf' => $this->exportPdf($filename, __('travel.reports.bookings_export.sheet_title'), $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('travel.export.invalid_format')),
         };
@@ -313,23 +317,23 @@ class ReportController extends Controller
                 $inquiriesCount = $package->inquiries_count;
 
                 return [
-                    'id'                => $package->id,
-                    'title'             => $package->title_en,
-                    'destination'       => trim(($package->destination_city ? $package->destination_city . ', ' : '') . $package->destination_country),
-                    'inquiries'         => $inquiriesCount,
-                    'bookings'          => $bookingsCount,
-                    'conversion_rate'   => $inquiriesCount > 0 ? round(($bookingsCount / $inquiriesCount) * 100, 1) : 0.0,
-                    'revenue'           => Money::number($revenue),
+                    'id' => $package->id,
+                    'title' => $package->title_en,
+                    'destination' => trim(($package->destination_city ? $package->destination_city.', ' : '').$package->destination_country),
+                    'inquiries' => $inquiriesCount,
+                    'bookings' => $bookingsCount,
+                    'conversion_rate' => $inquiriesCount > 0 ? round(($bookingsCount / $inquiriesCount) * 100, 1) : 0.0,
+                    'revenue' => Money::number($revenue),
                     'avg_booking_value' => $bookingsCount > 0 ? Money::number(round($revenue / $bookingsCount, 2)) : 0,
-                    'currency'          => $package->currency,
-                    'status'            => $package->status->value ?? $package->status,
+                    'currency' => $package->currency,
+                    'status' => $package->status->value ?? $package->status,
                 ];
             });
 
         $packages = match ($sort) {
-            'revenue'      => $packages->sortByDesc('revenue')->values(),
-            'conversion'   => $packages->sortByDesc('conversion_rate')->values(),
-            default        => $packages->sortByDesc('bookings')->values(),
+            'revenue' => $packages->sortByDesc('revenue')->values(),
+            'conversion' => $packages->sortByDesc('conversion_rate')->values(),
+            default => $packages->sortByDesc('bookings')->values(),
         };
 
         return view('travel-agency.reports.packages', compact('packages', 'sort'));

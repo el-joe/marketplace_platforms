@@ -13,6 +13,7 @@ import { ProductCustomAttribute } from "./types/product-details";
 import { cn } from "@/src/lib/utils";
 import { CartListingType } from "./helpers/resolve-listing-type";
 import { SizeGuide } from "@/src/components/shared/size-guide/types";
+import { useCustomMeasurements } from "./custom-measurements/helpers/custom-measurements-context";
 
 type Props = {
   listingId: string;
@@ -50,6 +51,9 @@ export default function CartButton({
     useWarrantySelection();
   const [showCustomAttributesModal, setShowCustomAttributesModal] =
     useState(false);
+  // M2-34: on the product page the measurements are filled inline, not in a modal.
+  const inlineMeasurements = useCustomMeasurements();
+  const usesInlineMeasurements = hasCustomAttributes && !!inlineMeasurements;
 
   const performAddToCart = (
     customAttributeValues?: {
@@ -76,7 +80,7 @@ export default function CartButton({
 
   return (
     <>
-      {hasCustomAttributes && (
+      {hasCustomAttributes && !usesInlineMeasurements && (
         <CustomAttributesModal
           open={showCustomAttributesModal}
           attributes={customAttributes}
@@ -127,6 +131,12 @@ export default function CartButton({
       ) : (
         <Button
           onClick={() => {
+            if (usesInlineMeasurements) {
+              const values = inlineMeasurements.collect();
+              if (!values) return;
+              performAddToCart(values).catch(() => {});
+              return;
+            }
             if (hasCustomAttributes) {
               setShowCustomAttributesModal(true);
               return;

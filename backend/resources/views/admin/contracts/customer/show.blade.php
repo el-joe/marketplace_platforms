@@ -34,7 +34,11 @@
         @if ($contract->hasSignedFile())
             <a href="{{ route('admin.contracts.customer.file', $contract) }}" class="inline-flex items-center gap-2 text-sm font-medium text-primary-600 hover:underline">{{ __('admin.contracts.download_signed') }}: {{ $contract->signed_file_name }}</a>
         @else
-            <div class="prose max-w-none text-sm" @if ($contract->language_signed === 'ar') dir="rtl" @endif>{!! $contract->rendered_content !!}</div>
+            {{-- Text is opened on demand (client note M2-26), not shown inline by default. --}}
+            <div x-data="{ open: false }">
+                <button type="button" @click="open = !open" class="btn btn-secondary btn-sm">{{ __('contracts.customer.view_text') }}</button>
+                <div x-show="open" x-cloak class="prose mt-4 max-w-none text-sm" @if ($contract->language_signed === 'ar') dir="rtl" @endif>{!! $contract->rendered_content !!}</div>
+            </div>
         @endif
     </div>
 </div>

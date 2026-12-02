@@ -78,7 +78,7 @@
                         <div class="mb-3 text-xl font-bold">{{ portal_content('helpcenter', 'article', 'related_articles', 'Related Articles', 'مقالات ذات صلة') }}</div>
                         <section class="flex flex-col rounded-[10px] border border-solid border-[#e6e6e6] bg-white p-2 sm:p-3">
                             @foreach($relatedArticles as $related)
-                                <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-2 no-underline transition ease-linear hover:bg-[#0F807E]/5 sm:py-3"
+                                <a class="group/article flex flex-row justify-between gap-2 rounded-[10px] px-3 py-2 no-underline transition ease-linear hover:bg-primary-600/5 sm:py-3"
                                    href="{{ route('portal.helpcenter.article.show', ['country' => $country, 'article' => $related->slug]) }}">
                                     <span class="m-0 text-base text-black group-hover/article:text-[#0B6866]">{{ $related->localizedTitle() }}</span>
                                     <svg class="block h-4 w-4 shrink-0 text-black {{ $arrow }}" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
@@ -92,9 +92,9 @@
             <fieldset class="m-0 mt-6 rounded-[10px] border-0 sm:mt-8" x-data="{ picked: null }">
                 <legend class="float-start w-full">{{ portal_content('helpcenter', 'article', 'feedback_prompt', 'Did this answer your question?', 'هل أجاب هذا المقال على سؤالك؟') }}</legend>
                 <div class="mt-4 flex gap-2">
-                    <button type="button" @click="picked = 'disappointed'" :class="picked === 'disappointed' ? 'bg-[#0F807E]/10' : ''" class="rounded-full border border-solid border-[#e6e6e6] px-3 py-2"><span aria-hidden="true">😞</span></button>
-                    <button type="button" @click="picked = 'neutral'" :class="picked === 'neutral' ? 'bg-[#0F807E]/10' : ''" class="rounded-full border border-solid border-[#e6e6e6] px-3 py-2"><span aria-hidden="true">😐</span></button>
-                    <button type="button" @click="picked = 'smiley'" :class="picked === 'smiley' ? 'bg-[#0F807E]/10' : ''" class="rounded-full border border-solid border-[#e6e6e6] px-3 py-2"><span aria-hidden="true">😊</span></button>
+                    <button type="button" @click="picked = 'disappointed'" :class="picked === 'disappointed' ? 'bg-primary-600/10' : ''" class="rounded-full border border-solid border-[#e6e6e6] px-3 py-2"><span aria-hidden="true">😞</span></button>
+                    <button type="button" @click="picked = 'neutral'" :class="picked === 'neutral' ? 'bg-primary-600/10' : ''" class="rounded-full border border-solid border-[#e6e6e6] px-3 py-2"><span aria-hidden="true">😐</span></button>
+                    <button type="button" @click="picked = 'smiley'" :class="picked === 'smiley' ? 'bg-primary-600/10' : ''" class="rounded-full border border-solid border-[#e6e6e6] px-3 py-2"><span aria-hidden="true">😊</span></button>
                 </div>
             </fieldset>
         </div>
@@ -105,7 +105,7 @@
                     <div class="my-2 font-semibold">{{ portal_content('helpcenter', 'article', 'table_of_contents', 'Table of contents', 'محتويات الصفحة') }}</div>
                     <div class="my-2">
                         @foreach($toc as $item)
-                            <section class="flex border-s-2 border-solid border-[#f2f2f2] px-7 py-1.5 hover:border-[#0F807E] {{ $item['level'] === 3 ? 'ps-10' : '' }}">
+                            <section class="flex border-s-2 border-solid border-[#f2f2f2] px-7 py-1.5 hover:border-primary-600 {{ $item['level'] === 3 ? 'ps-10' : '' }}">
                                 <a href="#{{ $item['id'] }}" class="w-full text-sm text-[#737373] no-underline hover:text-[#0B6866]">{{ $item['label'] }}</a>
                             </section>
                         @endforeach

@@ -74,7 +74,7 @@
                                class="w-full form-input rounded-lg border-gray-300 text-sm font-mono">
                     </div>
                 </div>
-                <button type="submit" class="px-6 py-2.5 bg-yellow-500 text-gray-900 text-sm font-semibold rounded-xl hover:bg-yellow-400 transition">
+                <button type="submit" class="px-6 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition">
                     {{ __('marketer.finance.submit_withdrawal') }}
                 </button>
             </form>

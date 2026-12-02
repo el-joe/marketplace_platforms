@@ -25,6 +25,7 @@ class Payout extends Model
             'refunds_deducted' => DecimalMoney::class,
             'chargebacks_deducted' => DecimalMoney::class,
             'storage_fees' => DecimalMoney::class,
+            'inbound_fees' => DecimalMoney::class,
             'ad_fees' => DecimalMoney::class,
             'other_adjustments' => DecimalMoney::class,
             'net_amount' => DecimalMoney::class,
@@ -42,6 +43,7 @@ class Payout extends Model
         'refunds_deducted',
         'chargebacks_deducted',
         'storage_fees',
+        'inbound_fees',
         'ad_fees',
         'other_adjustments',
         'net_amount',
@@ -74,6 +76,12 @@ class Payout extends Model
     public function items(): HasMany
     {
         return $this->hasMany(PayoutItem::class);
+    }
+
+    /** M1-04: FBN inbound processing fees (and credits) deducted on this statement. */
+    public function fbnInboundFees(): HasMany
+    {
+        return $this->hasMany(FbnInboundFee::class, 'payout_id');
     }
 
     public function adCharges(): HasMany

@@ -13,6 +13,7 @@ use App\Services\Campaign\CampaignSampleService;
 use App\Services\Inventory\InventoryService;
 use App\Services\Marketer\InfluencerFixedService;
 use App\Services\Marketer\MarketerCommissionCalculator;
+use App\Services\Marketer\MarketerScopeService;
 use App\Support\Marketer\CampaignBudgetRules;
 use App\Support\Marketer\CampaignSubject;
 use Illuminate\Support\Collection;
@@ -56,11 +57,14 @@ class MarketerCampaignQuoteService
     {
         $subject = $this->subject($item);
 
-        return Marketer::where('global_status', 'active')
+        $marketers = Marketer::where('global_status', 'active')
             ->where('country_id', $subject->countryId)
             ->orderBy('name')
             ->with(['marketerJobs', 'marketerProfile'])
             ->get();
+
+        // M2-29: only marketers whose job sections cover the item's section can be picked.
+        return app(MarketerScopeService::class)->filterAllowed($marketers, $subject->vertical->value, $subject->categoryId);
     }
 
     /** Active influencers of the item's country, each with the fixed amount he would be paid for this item. */

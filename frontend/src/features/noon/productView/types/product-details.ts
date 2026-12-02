@@ -133,6 +133,9 @@ export interface Listing {
   vendor_sku: string | null;
   sku: string;
   price: number;
+  /** Was-price; the API only sends it when it is above `price` (a real discount). */
+  compare_at_price?: number | string | null;
+  discount_pct?: number | null;
   price_formatted: string;
   currency: CurrencyCode;
   condition: string;
@@ -149,6 +152,29 @@ export interface Listing {
   is_global_shipping: boolean;
   is_wishlisted: boolean;
   international_shipping?: InternationalShippingIndicator | null;
+  /** M2-16: live campaign the listing is in (flash price or quantity campaign). */
+  campaign?: ListingCampaign | null;
+  /** M2-03: buy-more-save-more tiers of the listing. */
+  quantity_offers?: QuantityOffer[];
+}
+
+export interface ListingCampaign {
+  id: string;
+  name_en: string;
+  name_ar: string;
+  type: "price_discount" | "quantity_bundle" | "both";
+  ends_at: string | null;
+}
+
+export interface QuantityOffer {
+  id: string;
+  min_qty: number;
+  qualifying_qty: number;
+  offer_type: "percent_off" | "amount_off_per_unit" | "free_units";
+  value: number | null;
+  free_units: number | null;
+  availability: "always" | "campaigns_only";
+  label: string;
 }
 
 export interface OtherSeller {
@@ -196,7 +222,7 @@ export interface Product {
   slug: string;
   name: Locales;
   description: Locales;
-  brand: Brand;
+  brand: Brand | null;
   category: Brand;
   breadcrumbs: Brand[];
   images: Image[];
@@ -216,6 +242,8 @@ export interface Product {
 export interface ProductCustomAttribute {
   id: string;
   label: string;
+  /** Arabic label (M2-34); the storefront falls back to `label`. */
+  label_ar?: string | null;
   unit: string | null;
   is_required: boolean;
   sort_order: number;

@@ -10,6 +10,7 @@ import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/p_card.dart';
 import 'inventory_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class InventoryListScreen extends ConsumerWidget {
   const InventoryListScreen({super.key});
@@ -21,7 +22,7 @@ class InventoryListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inventory'),
+        title: Text(context.l10n.navInventory),
         actions: const [NotificationBell(), SizedBox(width: 8)],
       ),
       body: Column(
@@ -31,7 +32,7 @@ class InventoryListScreen extends ConsumerWidget {
             child: Row(
               children: [
                 FilterChip(
-                  label: const Text('Low stock only'),
+                  label: Text(context.l10n.lowStockOnly),
                   selected: lowStockOnly,
                   onSelected: (v) => ref.read(lowStockOnlyProvider.notifier).state = v,
                 ),
@@ -39,7 +40,7 @@ class InventoryListScreen extends ConsumerWidget {
                 OutlinedButton.icon(
                   onPressed: () => context.push('/inventory/transfers'),
                   icon: const Icon(Icons.swap_horiz, size: 18),
-                  label: const Text('Transfers'),
+                  label: Text(context.l10n.transfers),
                 ),
               ],
             ),
@@ -48,15 +49,15 @@ class InventoryListScreen extends ConsumerWidget {
             child: inventoryAsync.when(
               loading: () => const LoadingView(),
               error: (e, _) => ErrorView(
-                message: e is ApiException ? e.message : 'Failed to load inventory.',
+                message: e is ApiException ? e.message : context.l10n.inventoryLoadFailed,
                 onRetry: () => ref.read(inventoryProvider.notifier).refresh(),
               ),
               data: (paginated) => RefreshIndicator(
                 onRefresh: () => ref.read(inventoryProvider.notifier).refresh(),
                 child: paginated.items.isEmpty
-                    ? ListView(children: const [
-                        SizedBox(height: 120),
-                        EmptyState(message: 'No inventory records.', icon: Icons.inventory_2_outlined),
+                    ? ListView(children: [
+                        const SizedBox(height: 120),
+                        EmptyState(message: context.l10n.noInventoryRecords, icon: Icons.inventory_2_outlined),
                       ])
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -79,10 +80,10 @@ class InventoryListScreen extends ConsumerWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('${variant['variant_name'] ?? variant['sku'] ?? 'Item #${inv['id']}'}',
+                                      Text('${variant['variant_name'] ?? variant['sku'] ?? context.l10n.itemNumber('${inv['id']}')}',
                                           style: const TextStyle(fontWeight: FontWeight.w600)),
                                       const SizedBox(height: 4),
-                                      Text('${warehouse['name'] ?? '-'} · Bin ${inv['bin_location'] ?? '-'}',
+                                      Text(context.l10n.binValue('${warehouse['name'] ?? '-'}', '${inv['bin_location'] ?? '-'}'),
                                           style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                     ],
                                   ),
@@ -90,12 +91,12 @@ class InventoryListScreen extends ConsumerWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Text('$available available',
+                                    Text(context.l10n.availableCount(available),
                                         style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           color: isLow ? AppTheme.error : AppTheme.textPrimary,
                                         )),
-                                    Text('${inv['quantity_reserved'] ?? 0} reserved',
+                                    Text(context.l10n.reservedCount(inv['quantity_reserved'] ?? 0),
                                         style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                                   ],
                                 ),

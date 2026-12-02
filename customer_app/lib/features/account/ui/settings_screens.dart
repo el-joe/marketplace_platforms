@@ -305,20 +305,23 @@ class _NotificationPrefsScreenState extends ConsumerState<NotificationPrefsScree
                   ),
                 ],
               ),
-              const SizedBox(height: NawySpace.s12),
-              SurfaceCard(
-                id: 'prefs.push',
-                color: c.statusInfoSubtle,
-                child: Row(
-                  children: [
-                    Icon(LucideIcons.bellRing, color: c.statusInfo),
-                    const SizedBox(width: NawySpace.s8),
-                    Expanded(
-                      child: Text(l10n.prefsPushSoon, style: NawyText.bodySm.copyWith(color: c.textPrimary)),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: NawySpace.s16),
+              GroupTitle(l10n.prefsPushTitle),
+              ListGroup(
+                children: [
+                  ListRow(
+                    id: 'prefs.push',
+                    icon: LucideIcons.bellRing,
+                    title: l10n.prefsPush,
+                    type: ListRowType.toggle,
+                    toggled: p.push,
+                    divider: false,
+                    onToggle: (v) => _set(p.copyWith(push: v)),
+                  ),
+                ],
               ),
+              const SizedBox(height: NawySpace.s8),
+              Text(l10n.prefsPushHint, style: NawyText.bodySm.copyWith(color: c.textTertiary)),
             ],
           );
         },

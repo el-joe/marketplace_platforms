@@ -33,9 +33,9 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b border-gray-100">
                         <tr class="text-xs text-gray-500 uppercase">
-                            <th class="text-right py-3 px-5 font-medium">{{ __('partner.inventory.table.product') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('partner.inventory.table_extra.variant') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('partner.inventory.table.warehouse') }}</th>
+                            <th class="text-start py-3 px-5 font-medium">{{ __('partner.inventory.table.product') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('partner.inventory.table_extra.variant') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('partner.inventory.table.warehouse') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.inventory.table.on_hand') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.inventory.table.reserved') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.inventory.table.available') }}</th>

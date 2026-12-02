@@ -11,6 +11,7 @@ class CheckoutState {
     this.receiverId,
     this.gateway,
     this.useWallet = false,
+    this.loyaltyPoints = 0,
     this.deliveryInstruction,
     this.notes = '',
     this.idempotencyKey,
@@ -22,6 +23,10 @@ class CheckoutState {
   final String? receiverId;
   final PaymentGateway? gateway;
   final bool useWallet;
+
+  /// Nawy points to redeem on this order (0 = none). Sent as
+  /// `loyalty_points_to_use` on place-order.
+  final num loyaltyPoints;
   final String? deliveryInstruction;
   final String notes;
 
@@ -36,6 +41,7 @@ class CheckoutState {
     bool clearReceiver = false,
     PaymentGateway? gateway,
     bool? useWallet,
+    num? loyaltyPoints,
     String? deliveryInstruction,
     String? notes,
     String? idempotencyKey,
@@ -46,6 +52,7 @@ class CheckoutState {
         receiverId: clearReceiver ? null : (receiverId ?? this.receiverId),
         gateway: gateway ?? this.gateway,
         useWallet: useWallet ?? this.useWallet,
+        loyaltyPoints: loyaltyPoints ?? this.loyaltyPoints,
         deliveryInstruction: deliveryInstruction ?? this.deliveryInstruction,
         notes: notes ?? this.notes,
         idempotencyKey: clearKey ? null : (idempotencyKey ?? this.idempotencyKey),
@@ -60,6 +67,7 @@ class CheckoutController extends Notifier<CheckoutState> {
   void setReceiver(String? id) => state = id == null ? state.copyWith(clearReceiver: true) : state.copyWith(receiverId: id);
   void setGateway(PaymentGateway g) => state = state.copyWith(gateway: g, clearKey: true);
   void setUseWallet(bool v) => state = state.copyWith(useWallet: v, clearKey: true);
+  void setLoyaltyPoints(num points) => state = state.copyWith(loyaltyPoints: points < 0 ? 0 : points, clearKey: true);
   void setInstruction(String key) => state = state.copyWith(deliveryInstruction: key);
   void setNotes(String v) => state = state.copyWith(notes: v);
 

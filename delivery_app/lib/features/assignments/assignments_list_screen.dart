@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../shared/widgets/empty_view.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
@@ -15,18 +16,19 @@ class AssignmentsListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final assignmentsAsync = ref.watch(assignmentsProvider);
+    final l10n = context.l10n;
 
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Deliveries'),
-          bottom: const TabBar(tabs: [Tab(text: 'Active'), Tab(text: 'Completed Today')]),
+          title: Text(l10n.deliveriesTitle),
+          bottom: TabBar(tabs: [Tab(text: l10n.tabActive), Tab(text: l10n.tabCompletedToday)]),
         ),
         body: assignmentsAsync.when(
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(
-            message: e is ApiException ? e.message : 'Failed to load assignments.',
+            message: e is ApiException ? e.message : l10n.assignmentsLoadFailed,
             onRetry: () => ref.read(assignmentsProvider.notifier).refresh(),
           ),
           data: (dashboard) => TabBarView(
@@ -34,9 +36,9 @@ class AssignmentsListScreen extends ConsumerWidget {
               RefreshIndicator(
                 onRefresh: () => ref.read(assignmentsProvider.notifier).refresh(),
                 child: dashboard.active.isEmpty
-                    ? ListView(children: const [
-                        SizedBox(height: 120),
-                        EmptyView(message: 'No active deliveries.', icon: Icons.local_shipping_outlined),
+                    ? ListView(children: [
+                        const SizedBox(height: 120),
+                        EmptyView(message: l10n.noActiveDeliveries, icon: Icons.local_shipping_outlined),
                       ])
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
@@ -51,9 +53,9 @@ class AssignmentsListScreen extends ConsumerWidget {
               RefreshIndicator(
                 onRefresh: () => ref.read(assignmentsProvider.notifier).refresh(),
                 child: dashboard.completedToday.isEmpty
-                    ? ListView(children: const [
-                        SizedBox(height: 120),
-                        EmptyView(message: 'No completed deliveries today.', icon: Icons.check_circle_outline),
+                    ? ListView(children: [
+                        const SizedBox(height: 120),
+                        EmptyView(message: l10n.noCompletedToday, icon: Icons.check_circle_outline),
                       ])
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),

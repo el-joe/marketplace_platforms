@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/locale_controller.dart';
 import '../../core/utils/money_formatter.dart';
 import '../../shared/widgets/empty_view.dart';
 import '../../shared/widgets/error_view.dart';
@@ -16,11 +17,12 @@ class EarningsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final earningsAsync = ref.watch(earningsReportProvider);
+    final l10n = context.l10n;
 
     return earningsAsync.when(
       loading: () => const LoadingView(),
       error: (e, _) => ErrorView(
-        message: e is ApiException ? e.message : 'Failed to load earnings report.',
+        message: e is ApiException ? e.message : l10n.earningsLoadFailed,
         onRetry: () => ref.invalidate(earningsReportProvider),
       ),
       data: (data) {
@@ -34,25 +36,25 @@ class EarningsTab extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               ReportStatRow(stats: [
-                ReportStat(label: 'Total Gross', value: MoneyFormatter.formatCompact((stats['total_gross'] as num?) ?? 0, currency)),
-                ReportStat(label: 'Pending', value: MoneyFormatter.formatCompact((stats['pending'] as num?) ?? 0, currency)),
-                ReportStat(label: 'Paid', value: MoneyFormatter.formatCompact((stats['paid'] as num?) ?? 0, currency)),
+                ReportStat(label: l10n.totalGross, value: MoneyFormatter.formatCompact((stats['total_gross'] as num?) ?? 0, currency)),
+                ReportStat(label: l10n.statPending, value: MoneyFormatter.formatCompact((stats['pending'] as num?) ?? 0, currency)),
+                ReportStat(label: l10n.statPaid, value: MoneyFormatter.formatCompact((stats['paid'] as num?) ?? 0, currency)),
               ]),
               const SizedBox(height: 20),
-              Text('By Agent', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.byAgent, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               if (agentSummary.isEmpty)
-                const EmptyView(message: 'No earnings recorded.')
+                EmptyView(message: l10n.noEarnings)
               else
                 HorizontalDataTable(
-                  columns: const [
-                    DataColumn(label: Text('Agent')),
-                    DataColumn(label: Text('Base Fee')),
-                    DataColumn(label: Text('COD Handling')),
-                    DataColumn(label: Text('Bonus')),
-                    DataColumn(label: Text('Tip')),
-                    DataColumn(label: Text('Deductions')),
-                    DataColumn(label: Text('Total')),
+                  columns: [
+                    DataColumn(label: Text(l10n.colAgent)),
+                    DataColumn(label: Text(l10n.colBaseFee)),
+                    DataColumn(label: Text(l10n.colCodHandling)),
+                    DataColumn(label: Text(l10n.colBonus)),
+                    DataColumn(label: Text(l10n.colTip)),
+                    DataColumn(label: Text(l10n.colDeductions)),
+                    DataColumn(label: Text(l10n.colTotal)),
                   ],
                   rows: agentSummary
                       .map((row) => DataRow(cells: [

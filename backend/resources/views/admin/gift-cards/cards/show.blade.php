@@ -57,6 +57,24 @@
                 </div>
             </div>
 
+            {{-- M2-19: promotional image (from the batch) + scannable code --}}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col items-center gap-3">
+                    <p class="self-start text-sm font-medium text-gray-700">{{ __('admin.gift_cards_section.promo_image') }}</p>
+                    @if($card->batch?->display_image_url)
+                        <img src="{{ $card->batch->display_image_url }}" alt="" class="max-h-40 rounded-lg border border-gray-200 object-contain">
+                        <a href="{{ $card->batch->display_image_url }}" download class="btn btn-secondary btn-sm">{{ __('admin.gift_cards_section.download_image') }}</a>
+                    @else
+                        <p class="text-sm text-gray-400">{{ __('admin.gift_cards_section.no_promo_image') }}</p>
+                    @endif
+                </div>
+                <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col items-center gap-3">
+                    <p class="self-start text-sm font-medium text-gray-700">{{ __('admin.gift_cards_section.barcode') }}</p>
+                    <img src="{{ route('admin.gift-cards.barcode', $card->id) }}" alt="{{ $card->masked_code }}" class="h-40 w-auto">
+                    <a href="{{ route('admin.gift-cards.barcode', ['card' => $card->id, 'download' => 1]) }}" class="btn btn-secondary btn-sm">{{ __('admin.gift_cards_section.download_barcode') }}</a>
+                </div>
+            </div>
+
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <h2 class="text-sm font-semibold text-gray-900 mb-3">{{ __('admin.gift_cards_section.transactions') }}</h2>
                 <div class="table-responsive">

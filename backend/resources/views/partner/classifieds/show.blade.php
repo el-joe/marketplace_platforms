@@ -122,7 +122,7 @@
                     {{ __('partner.classifieds_extra.resume') }}
                 </button>
                 <button id="sh-btn-sold"
-                    class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors">
+                    class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 text-sm font-semibold text-white hover:bg-primary-700 transition-colors">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -269,7 +269,7 @@
             </div>
             <div class="flex justify-end gap-2 px-6 py-4 border-t border-gray-100 bg-gray-50">
                 <button type="button" id="sh-sold-cancel" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('common.cancel') }}</button>
-                <button type="button" id="sh-sold-confirm" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">{{ __('marketer_campaigns.classified.confirm_sold') }}</button>
+                <button type="button" id="sh-sold-confirm" class="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">{{ __('marketer_campaigns.classified.confirm_sold') }}</button>
             </div>
         </div>
     </div>

@@ -34,10 +34,24 @@
                             @foreach($req->items as $item)
                                 <tr>
                                     <td class="px-3 py-2">
-                                        <div class="font-medium text-gray-900">{{ localized($item->supply) ?: '—' }}</div>
-                                        @if($item->supply)
-                                            <div class="text-xs text-gray-400" dir="rtl">{{ $item->supply->name_ar }}</div>
-                                        @endif
+                                        <div class="flex items-center gap-3">
+                                            @if($item->supply?->image_path)
+                                                <a href="{{ Storage::disk('public')->url($item->supply->image_path) }}" target="_blank" rel="noopener">
+                                                    <img src="{{ Storage::disk('public')->url($item->supply->image_path) }}" alt="{{ localized($item->supply) }}"
+                                                        class="w-12 h-12 object-cover rounded-lg border border-gray-100">
+                                                </a>
+                                            @else
+                                                <div class="w-12 h-12 rounded-lg border border-gray-100 bg-gray-50 flex items-center justify-center text-gray-300">
+                                                    <x-heroicon name="photo" class="w-5 h-5" />
+                                                </div>
+                                            @endif
+                                            <div>
+                                                <div class="font-medium text-gray-900">{{ localized($item->supply) ?: '—' }}</div>
+                                                @if($item->supply)
+                                                    <div class="text-xs text-gray-400" dir="rtl">{{ $item->supply->name_ar }}</div>
+                                                @endif
+                                            </div>
+                                        </div>
                                     </td>
                                     <td class="px-3 py-2 text-center">{{ $item->quantity }}</td>
                                     <td class="px-3 py-2 text-end">{{ \App\Support\Money::format($item->unit_cost) }}</td>
@@ -80,34 +94,34 @@
                     <li class="ms-4">
                         <div class="absolute w-2.5 h-2.5 bg-primary-500 rounded-full mt-1.5 -start-1.25"></div>
                         <p class="text-sm font-medium text-gray-900">{{ __('admin.packaging_show_request_section.timeline_requested') }}</p>
-                        <p class="text-xs text-gray-400">{{ admin_tz($req->created_at)?->format('d M Y H:i') }}</p>
+                        <p class="text-xs text-gray-400">{{ admin_tz($req->created_at)?->translatedFormat('d M Y H:i') }}</p>
                     </li>
                     @if($req->approved_at)
                     <li class="ms-4">
                         <div class="absolute w-2.5 h-2.5 bg-blue-500 rounded-full mt-1.5 -start-1.25"></div>
                         <p class="text-sm font-medium text-gray-900">{{ __('admin.packaging_show_request_section.timeline_approved') }}</p>
-                        <p class="text-xs text-gray-400">{{ admin_tz($req->approved_at)?->format('d M Y H:i') }} @if($req->approvedBy){{ __('admin.packaging_show_request_section.by') }} {{ $req->approvedBy->name }}@endif</p>
+                        <p class="text-xs text-gray-400">{{ admin_tz($req->approved_at)?->translatedFormat('d M Y H:i') }} @if($req->approvedBy){{ __('admin.packaging_show_request_section.by') }} {{ $req->approvedBy->name }}@endif</p>
                     </li>
                     @endif
                     @if($req->shipped_at)
                     <li class="ms-4">
                         <div class="absolute w-2.5 h-2.5 bg-indigo-500 rounded-full mt-1.5 -start-1.25"></div>
                         <p class="text-sm font-medium text-gray-900">{{ __('admin.packaging_show_request_section.timeline_shipped') }}</p>
-                        <p class="text-xs text-gray-400">{{ admin_tz($req->shipped_at)?->format('d M Y H:i') }}</p>
+                        <p class="text-xs text-gray-400">{{ admin_tz($req->shipped_at)?->translatedFormat('d M Y H:i') }}</p>
                     </li>
                     @endif
                     @if($req->delivered_at)
                     <li class="ms-4">
                         <div class="absolute w-2.5 h-2.5 bg-emerald-500 rounded-full mt-1.5 -start-1.25"></div>
                         <p class="text-sm font-medium text-gray-900">{{ __('admin.packaging_show_request_section.timeline_delivered') }}</p>
-                        <p class="text-xs text-gray-400">{{ admin_tz($req->delivered_at)?->format('d M Y H:i') }}</p>
+                        <p class="text-xs text-gray-400">{{ admin_tz($req->delivered_at)?->translatedFormat('d M Y H:i') }}</p>
                     </li>
                     @endif
                     @if($req->status->value === 'rejected')
                     <li class="ms-4">
                         <div class="absolute w-2.5 h-2.5 bg-red-500 rounded-full mt-1.5 -start-1.25"></div>
                         <p class="text-sm font-medium text-gray-900">{{ __('admin.packaging_show_request_section.timeline_rejected') }}</p>
-                        <p class="text-xs text-gray-400">{{ admin_tz($req->updated_at)?->format('d M Y H:i') }}</p>
+                        <p class="text-xs text-gray-400">{{ admin_tz($req->updated_at)?->translatedFormat('d M Y H:i') }}</p>
                     </li>
                     @endif
                 </ol>

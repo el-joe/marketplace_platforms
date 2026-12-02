@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', $shippingMethod->name)
+@section('title', $shippingMethod->localizedName())
 
 @push('styles')
     @vite(['resources/js/components/flatpickr.js'])

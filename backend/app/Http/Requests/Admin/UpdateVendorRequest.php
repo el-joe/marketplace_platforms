@@ -64,6 +64,7 @@ class UpdateVendorRequest extends FormRequest
             'easy_returns_enabled' => ['nullable', 'boolean'],
             'secure_payments_enabled' => ['nullable', 'boolean'],
             'external_api_enabled' => ['nullable', 'boolean'],
+            'can_edit_size_guides' => ['nullable', 'boolean'],
         ];
     }
 

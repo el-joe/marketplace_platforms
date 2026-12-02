@@ -365,7 +365,7 @@
                                     <div>
                                         <span class="font-medium text-gray-700">{{ __('admin.orders.est_delivery') }}:</span>
                                         {{ $subOrder->estimated_delivery_date
-                    ? admin_tz(\Carbon\Carbon::parse($subOrder->estimated_delivery_date))->format('M j, Y')
+                    ? admin_tz(\Carbon\Carbon::parse($subOrder->estimated_delivery_date))->translatedFormat('M j, Y')
                     : '—' }}
                                     </div>
                                     @if($subOrder->distance_pricing)
@@ -374,7 +374,7 @@
                                     @if($subOrder->sla_ship_deadline)
                                         <div class="col-span-3 {{ $subOrder->sla_breached ? 'text-red-600 font-medium' : '' }}">
                                             <span class="font-medium">{{ __('admin.orders.sla_ship_deadline') }}:</span>
-                                            {{ admin_tz(\Carbon\Carbon::parse($subOrder->sla_ship_deadline))->format('M j, Y H:i') }}
+                                            {{ admin_tz(\Carbon\Carbon::parse($subOrder->sla_ship_deadline))->translatedFormat('M j, Y H:i') }}
                                             @if($subOrder->sla_breached)
                                                 <x-badge color="danger" class="ml-1">{{ __('admin.orders.breached') }}</x-badge>
                                             @endif
@@ -474,7 +474,7 @@
                                             </div>
                                             <div class="flex items-center justify-between">
                                                 <span class="text-gray-500">{{ __('admin.orders.fx_rate_captured_at') }}</span>
-                                                <span>{{ $subOrder->fx_rate_captured_at ? admin_tz(\Carbon\Carbon::parse($subOrder->fx_rate_captured_at))->format('M j, Y H:i') : '—' }}</span>
+                                                <span>{{ $subOrder->fx_rate_captured_at ? admin_tz(\Carbon\Carbon::parse($subOrder->fx_rate_captured_at))->translatedFormat('M j, Y H:i') : '—' }}</span>
                                             </div>
                                         @endif
                                     </div>
@@ -550,7 +550,7 @@
                                             <x-badge :color="match($da->status->value) { 'delivered' => 'success', 'failed' => 'danger', default => 'gray' }">
                                                 {{ ucfirst(str_replace('_', ' ', $da->status->value)) }}
                                             </x-badge>
-                                            <p class="text-xs text-gray-500 mt-1">{{ __('admin.orders.assigned_at') }}: {{ admin_tz($da->assigned_at)?->format('M d, Y H:i') }}</p>
+                                            <p class="text-xs text-gray-500 mt-1">{{ __('admin.orders.assigned_at') }}: {{ admin_tz($da->assigned_at)?->translatedFormat('M d, Y H:i') }}</p>
                                         </div>
                                         <div>
                                             <p class="text-xs text-gray-500">{{ __('admin.orders.delivery_otp') }}</p>
@@ -567,7 +567,7 @@
                                         <div>
                                             <p class="text-xs text-gray-500">{{ __('admin.orders.cod_collected') }}</p>
                                             <p class="font-medium text-gray-900">{{ $da->cod_amount_collected !== null ? $fmt($da->cod_amount_collected) : '—' }}</p>
-                                            @if($da->failure_reason)<p class="text-xs text-red-600">{{ $da->failure_reason }}</p>@endif
+                                            @if($da->failure_reason)<p class="text-xs text-red-600">{{ \Illuminate\Support\Facades\Lang::has('delivery.assignments.'.$da->failure_reason) ? __('delivery.assignments.'.$da->failure_reason) : \Illuminate\Support\Str::headline($da->failure_reason) }}</p>@endif
                                         </div>
                                     </div>
                                 @empty
@@ -589,7 +589,7 @@
             @if($contractAccs->isNotEmpty())
             <x-card title="{{ __('admin.static_text.admin_orders_show.accepted_marketer_contract') }}">
                 @foreach($contractAccs as $ca)
-                    <div class="text-sm py-1">Version v{{ $ca->contractVersion->version_number ?? '?' }} &mdash; {{ optional(admin_tz($ca->accepted_at))->format('d M Y H:i:s') }}</div>
+                    <div class="text-sm py-1">Version v{{ $ca->contractVersion->version_number ?? '?' }} &mdash; {{ optional(admin_tz($ca->accepted_at))->translatedFormat('d M Y H:i:s') }}</div>
                 @endforeach
             </x-card>
             @endif
@@ -622,7 +622,7 @@
                             @endif
                         </div>
                         <div class="text-xs text-gray-400 flex-shrink-0">
-                            {{ $tx->processed_at ? admin_tz(\Carbon\Carbon::parse($tx->processed_at))->format('M j, Y H:i') : '—' }}
+                            {{ $tx->processed_at ? admin_tz(\Carbon\Carbon::parse($tx->processed_at))->translatedFormat('M j, Y H:i') : '—' }}
                         </div>
                     </div>
                 @empty
@@ -673,7 +673,7 @@
                                 @endif
                             </div>
                             <span class="text-xs text-gray-400 flex-shrink-0">
-                                {{ admin_tz(\Carbon\Carbon::parse($history->created_at))->format('M j, Y H:i') }}
+                                {{ admin_tz(\Carbon\Carbon::parse($history->created_at))->translatedFormat('M j, Y H:i') }}
                             </span>
                         </div>
                     </div>
@@ -698,7 +698,7 @@
                                     </x-badge>
                                 </div>
                                 <span class="text-xs text-gray-400">
-                                    {{ admin_tz(\Carbon\Carbon::parse($dispute->created_at))->format('M j, Y') }}
+                                    {{ admin_tz(\Carbon\Carbon::parse($dispute->created_at))->translatedFormat('M j, Y') }}
                                 </span>
                             </div>
                             <p class="text-xs font-medium text-gray-500 mb-1">
@@ -732,14 +732,14 @@
                     <div class="flex items-center justify-between">
                         <span class="text-gray-500">{{ __('admin.orders.placed') }}</span>
                         <span class="text-gray-700">
-                            {{ admin_tz(\Carbon\Carbon::parse($order->placed_at))->format('M j, Y H:i') }}
+                            {{ admin_tz(\Carbon\Carbon::parse($order->placed_at))->translatedFormat('M j, Y H:i') }}
                         </span>
                     </div>
-                    @if(!empty($addr['city']))
+                    @if($order->country)
                         <div class="flex items-center justify-between">
                             <span class="text-gray-500">{{ __('common.country') }}</span>
                             <span class="text-gray-700">
-                                {{ is_array($addr['city']) ? ($addr['city']['en'] ?? '') : $addr['city'] }}
+                                {{ \App\Support\Bilingual::localized($order->country, 'name') }}
                             </span>
                         </div>
                     @endif
@@ -792,6 +792,29 @@
                         </x-badge>
                     @endif
                 </div>
+
+                @if($order->payment_method === 'cod' && $codNonReceiptFee)
+                    {{-- Client note M1-3: COD non-receipt fee deducted from the customer's wallet (once per order) --}}
+                    <div class="border-t border-gray-100 mt-3 pt-3 space-y-2 text-xs">
+                        <p class="text-gray-500 font-medium uppercase tracking-wide">{{ __('admin.orders.cod_non_receipt_fee') }}</p>
+                        @if($order->cod_non_receipt_fee_charged_at)
+                            <div class="flex items-start gap-1.5 text-green-700">
+                                <x-heroicon name="check-circle" class="w-3.5 h-3.5 mt-0.5 shrink-0 text-green-500" />
+                                <span>{{ __('admin.orders.cod_non_receipt_fee_charged_on', ['amount' => \App\Support\Money::format($order->cod_non_receipt_fee_amount), 'currency' => $order->currency, 'date' => admin_tz($order->cod_non_receipt_fee_charged_at)->format('Y-m-d H:i')]) }}</span>
+                            </div>
+                        @elseif($codNonReceiptFee['blocked_reason'])
+                            <p class="text-gray-400">{{ $codNonReceiptFee['blocked_reason'] }}</p>
+                        @else
+                            <p class="text-gray-500">{{ __('admin.orders.cod_non_receipt_fee_hint', ['amount' => \App\Support\Money::format($codNonReceiptFee['fee']), 'currency' => $order->currency]) }}</p>
+                            <button type="button" id="btn-cod-non-receipt-fee"
+                                data-url="{{ route('admin.orders.cod-non-receipt-fee', $order->id) }}"
+                                class="btn btn-secondary btn-sm w-full justify-center text-danger-600">
+                                <x-heroicon name="banknotes" class="w-4 h-4 mr-1.5" />
+                                {{ __('admin.orders.cod_non_receipt_fee_charge') }}
+                            </button>
+                        @endif
+                    </div>
+                @endif
 
                 @if($order->payment_method === 'cod')
                     <div class="border-t border-gray-100 mt-3 pt-3 space-y-1 text-xs">
@@ -943,7 +966,7 @@
                         @foreach($fraudFlags as $flag)
                             <div class="text-xs text-gray-600 py-1">
                                 <p class="text-red-600">{{ $flag->reason }}</p>
-                                <p class="text-gray-400">{{ admin_tz(\Carbon\Carbon::parse($flag->created_at))->format('M j, Y H:i') }}</p>
+                                <p class="text-gray-400">{{ admin_tz(\Carbon\Carbon::parse($flag->created_at))->translatedFormat('M j, Y H:i') }}</p>
                             </div>
                         @endforeach
                     </div>
@@ -1303,6 +1326,20 @@
 @endsection
 
 @push('scripts')
+    <script>
+        document.getElementById('btn-cod-non-receipt-fee')?.addEventListener('click', function () {
+            const btn = this;
+            if (!confirm(@json(__('admin.orders.cod_non_receipt_fee_confirm')))) return;
+            btn.disabled = true;
+            fetch(btn.dataset.url, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            }).then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => {
+                if (window.Toast) { (ok ? window.Toast.success : window.Toast.error)(j.message || ''); }
+                if (ok) { location.reload(); } else { btn.disabled = false; }
+            }).catch(() => { btn.disabled = false; if (window.Toast) window.Toast.error(@json(__('admin.orders.generic_error'))); });
+        });
+    </script>
     <script>
         document.addEventListener('click', function (e) {
             const btn = e.target.closest('.btn-ship-sub-order');

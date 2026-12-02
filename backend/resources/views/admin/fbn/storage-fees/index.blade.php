@@ -15,6 +15,7 @@
             <p class="text-sm text-gray-500 mt-0.5">{{ __('admin.fbn_section.storage_fees_desc') }}</p>
         </div>
         <div class="flex items-center gap-2">
+            <x-export-dropdown />
             <a href="{{ route('admin.fbn.storage-fees.free-period-rules.index') }}" class="btn btn-secondary btn-sm">
                 {{ __('admin.fbn_section.free_period_rules_title') }}
             </a>
@@ -28,27 +29,27 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
         <div class="bg-white rounded-2xl border border-gray-100 p-3 text-center">
             <p class="text-xs text-gray-400 uppercase tracking-wide mb-1">{{ __('admin.fbn_section.total_records') }}</p>
-            <p class="text-xl font-extrabold text-gray-700">{{ number_format($stats['total']) }}</p>
+            <p data-stat="total" class="text-xl font-extrabold text-gray-700">{{ number_format($stats['total']) }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-gray-100 p-3 text-center">
             <p class="text-xs text-yellow-500 uppercase tracking-wide mb-1">{{ __('admin.fbn_section.pending') }}</p>
-            <p class="text-xl font-extrabold text-yellow-600">{{ number_format($stats['pending']) }}</p>
+            <p data-stat="pending" class="text-xl font-extrabold text-yellow-600">{{ number_format($stats['pending']) }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-gray-100 p-3 text-center">
             <p class="text-xs text-blue-500 uppercase tracking-wide mb-1">{{ __('admin.fbn_section.invoiced') }}</p>
-            <p class="text-xl font-extrabold text-blue-600">{{ number_format($stats['invoiced']) }}</p>
+            <p data-stat="invoiced" class="text-xl font-extrabold text-blue-600">{{ number_format($stats['invoiced']) }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-gray-100 p-3 text-center">
             <p class="text-xs text-green-500 uppercase tracking-wide mb-1">{{ __('admin.fbn_section.paid') }}</p>
-            <p class="text-xl font-extrabold text-green-600">{{ number_format($stats['paid']) }}</p>
+            <p data-stat="paid" class="text-xl font-extrabold text-green-600">{{ number_format($stats['paid']) }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-yellow-50 bg-yellow-50 p-3 text-center">
             <p class="text-xs text-yellow-600 uppercase tracking-wide mb-1">{{ __('admin.fbn_section.pending_revenue') }}</p>
-            <p class="text-xl font-extrabold text-yellow-700">{{ \App\Support\Money::format($stats['pending_revenue']) }} {{ $stats['currency'] ?? '' }}</p>
+            <p data-stat="pending_revenue" class="text-xl font-extrabold text-yellow-700">{{ \App\Support\Money::format($stats['pending_revenue']) }} {{ $stats['currency'] ?? '' }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-green-50 bg-green-50 p-3 text-center">
             <p class="text-xs text-green-600 uppercase tracking-wide mb-1">{{ __('admin.fbn_section.paid_revenue') }}</p>
-            <p class="text-xl font-extrabold text-green-700">{{ \App\Support\Money::format($stats['paid_revenue']) }} {{ $stats['currency'] ?? '' }}</p>
+            <p data-stat="paid_revenue" class="text-xl font-extrabold text-green-700">{{ \App\Support\Money::format($stats['paid_revenue']) }} {{ $stats['currency'] ?? '' }}</p>
         </div>
     </div>
 
@@ -113,44 +114,38 @@
     </div>
 
     {{-- ─── Generate Modal ──────────────────────────────────────────────────────── --}}
-    <div id="generate-modal" class="modal" style="display:none;">
-        <div class="modal-box max-w-sm">
-            <h3 class="font-bold text-lg mb-4">{{ __('admin.fbn_section.generate_monthly_storage_fees') }}</h3>
-            <p class="text-sm text-gray-500 mb-3">
-                {{ __('admin.fbn_section.generate_fees_desc') }}
-            </p>
-            <div>
-                <label class="label-sm">{{ __('admin.fbn_section.month') }} <span class="text-red-500">*</span></label>
-                <input type="month" id="gen-month" class="form-input w-full text-sm" value="{{ now()->format('Y-m') }}">
-            </div>
-            <div class="flex gap-3 justify-end mt-5 pt-4 border-t">
-                <button type="button" id="gen-close" class="btn btn-ghost btn-sm">{{ __('admin.fbn_section.cancel') }}</button>
-                <button type="button" id="gen-confirm" class="btn btn-primary btn-sm">{{ __('admin.fbn_section.queue_job') }}</button>
-            </div>
-            <div id="gen-progress" class="hidden mt-4 pt-4 border-t text-sm text-gray-600 flex items-center gap-2">
-                <span class="loading loading-spinner loading-sm"></span>
-                <span id="gen-progress-text">{{ __('admin.fbn_section.generation_in_progress') }}</span>
-            </div>
+    <x-modal id="generate-modal" :title="__('admin.fbn_section.generate_monthly_storage_fees')" size="sm">
+        <p class="text-sm text-gray-500 mb-3">
+            {{ __('admin.fbn_section.generate_fees_desc') }}
+        </p>
+        <div>
+            <label for="gen-month" class="label-sm">{{ __('admin.fbn_section.month') }} <span class="text-red-500">*</span></label>
+            <input type="month" id="gen-month" class="form-input w-full text-sm" value="{{ now()->format('Y-m') }}">
         </div>
-    </div>
+        <div id="gen-progress" class="hidden mt-4 pt-4 border-t border-gray-200 text-sm text-gray-600 flex items-center gap-2">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span id="gen-progress-text">{{ __('admin.fbn_section.generation_in_progress') }}</span>
+        </div>
+        <x-slot:footer>
+            <button type="button" data-modal-close class="btn btn-secondary btn-sm">{{ __('admin.fbn_section.cancel') }}</button>
+            <button type="button" id="gen-confirm" class="btn btn-primary btn-sm">{{ __('admin.fbn_section.queue_job') }}</button>
+        </x-slot:footer>
+    </x-modal>
 
     {{-- ─── Revert Modal ────────────────────────────────────────────────────────── --}}
-    <div id="revert-modal" class="modal" style="display:none;">
-        <div class="modal-box max-w-md">
-            <h3 class="font-bold text-lg mb-2">{{ __('admin.fbn_section.revert_title') }}</h3>
-            <p class="text-sm text-gray-500 mb-1">{{ __('admin.fbn_section.revert_desc') }}</p>
-            <p id="revert-action-label" class="text-sm font-semibold text-gray-700 mb-3"></p>
-            <div>
-                <label for="revert-reason" class="label-sm">{{ __('admin.fbn_section.revert_reason') }} <span class="text-red-500">*</span></label>
-                <textarea id="revert-reason" rows="3" maxlength="1000" class="form-input w-full text-sm"
-                          placeholder="{{ __('admin.fbn_section.revert_reason_placeholder') }}"></textarea>
-            </div>
-            <div class="flex gap-3 justify-end mt-5 pt-4 border-t">
-                <button type="button" id="revert-close" class="btn btn-ghost btn-sm">{{ __('admin.fbn_section.cancel') }}</button>
-                <button type="button" id="revert-confirm" class="btn btn-warning btn-sm">{{ __('admin.fbn_section.revert_confirm') }}</button>
-            </div>
+    <x-modal id="revert-modal" :title="__('admin.fbn_section.revert_title')" size="md">
+        <p class="text-sm text-gray-500 mb-1">{{ __('admin.fbn_section.revert_desc') }}</p>
+        <p id="revert-action-label" class="text-sm font-semibold text-gray-700 mb-3"></p>
+        <div>
+            <label for="revert-reason" class="label-sm">{{ __('admin.fbn_section.revert_reason') }} <span class="text-red-500">*</span></label>
+            <textarea id="revert-reason" rows="3" maxlength="1000" class="form-input w-full text-sm"
+                      placeholder="{{ __('admin.fbn_section.revert_reason_placeholder') }}"></textarea>
         </div>
-    </div>
+        <x-slot:footer>
+            <button type="button" data-modal-close class="btn btn-secondary btn-sm">{{ __('admin.fbn_section.cancel') }}</button>
+            <button type="button" id="revert-confirm" class="btn btn-danger btn-sm">{{ __('admin.fbn_section.revert_confirm') }}</button>
+        </x-slot:footer>
+    </x-modal>
 
 @endsection
 
@@ -223,7 +218,15 @@
                     headers: { 'X-CSRF-TOKEN': tok, 'Content-Type': 'application/json', 'Accept': 'application/json' },
                     body: JSON.stringify(body),
                 }).then(r => r.json().catch(() => ({}))).then(data => {
-                    if (data.success) { window.Toast.success(data.message); onSuccess?.(); tbl.ajax.reload(); return true; }
+                    if (data.success) {
+                        window.Toast.success(data.message);
+                        if (data.stats) {
+                            Object.entries(data.stats).forEach(([key, value]) => $(`[data-stat="${key}"]`).text(value));
+                        }
+                        onSuccess?.();
+                        tbl.ajax.reload();
+                        return true;
+                    }
                     const firstError = data.errors ? Object.values(data.errors)[0]?.[0] : null;
                     window.Toast.error(firstError ?? data.message ?? T.error);
                     return false;
@@ -246,17 +249,16 @@
                 revertFeeId = $(this).data('id');
                 $('#revert-action-label').text($(this).data('label'));
                 $('#revert-reason').val('');
-                $('#revert-modal').show();
+                $('#revert-modal').modal('open');
                 $('#revert-reason').trigger('focus');
             });
-            $('#revert-close').on('click', () => $('#revert-modal').hide());
             $('#revert-confirm').on('click', async function () {
                 const reason = $('#revert-reason').val().trim();
                 if (!reason) { window.Toast.error(T.reasonRequired); return; }
                 const $btn = $(this).prop('disabled', true);
                 const ok = await jsonPost(feeUrl(FEE_ROUTES.revert, revertFeeId), { reason });
                 $btn.prop('disabled', false);
-                if (ok) { $('#revert-modal').hide(); }
+                if (ok) { $('#revert-modal').modal('close'); }
             });
 
             // ── Generate monthly fees ──────────────────────────────────────────────────
@@ -288,8 +290,7 @@
                     });
             }
 
-            $('#btn-generate-fees').on('click', () => $('#generate-modal').show());
-            $('#gen-close').on('click', () => $('#generate-modal').hide());
+            $('#btn-generate-fees').on('click', () => $('#generate-modal').modal('open'));
             $('#gen-confirm').on('click', () => {
                 const month = $('#gen-month').val();
                 if (!month) { window.Toast.error(T.selectMonth); return; }

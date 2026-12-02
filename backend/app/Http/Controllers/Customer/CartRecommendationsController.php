@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Cart;
+use App\Models\CartUpsellEvent;
+use App\Models\CartUpsellItem;
 use App\Models\Customer;
 use App\Services\CartRecommendationService;
 use App\Services\Customer\CartService;
@@ -35,6 +37,36 @@ class CartRecommendationsController extends Controller
                 'listing_mode' => $isNawyNow ? 'nawy_now' : 'marketplace',
             ],
         ]);
+    }
+
+    /**
+     * POST /cart/upsell-events — records that a Nawy Options listing was added to the cart from
+     * the cart upsell strip (M1-01 report). Only listings the admin picked for this country count.
+     */
+    public function upsellEvent(Request $request, $country): JsonResponse
+    {
+        $country = $request->attributes->get('country');
+
+        $validated = $request->validate([
+            'admin_listing_id' => ['required', 'uuid'],
+            'session_id' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $isPicked = CartUpsellItem::where('country_id', $country->id)
+            ->where('admin_listing_id', $validated['admin_listing_id'])
+            ->exists();
+
+        if ($isPicked) {
+            CartUpsellEvent::create([
+                'country_id' => $country->id,
+                'admin_listing_id' => $validated['admin_listing_id'],
+                'customer_id' => auth('customer')->id(),
+                'session_id' => $validated['session_id'] ?? $request->header('X-Session-Id'),
+                'event' => 'add',
+            ]);
+        }
+
+        return ApiResponse::success(['recorded' => $isPicked]);
     }
 
     private function resolveCart(Request $request, ?Customer $customer): Cart

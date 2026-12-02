@@ -22,7 +22,7 @@
                 <p class="mt-1 text-sm text-gray-500">{{ __('partner.coupons.index.subtitle') }}</p>
             </div>
             <a href="{{ route('partner.coupons.create') }}"
-               class="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+               class="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
                 {{ __('partner.coupons.index.new_coupon') }}
             </a>
         </div>
@@ -30,7 +30,7 @@
         {{-- Filters --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-4 mb-4 flex flex-wrap items-center gap-3">
             <input type="text" id="coupon-search" placeholder="{{ __('partner.coupons.index.search_placeholder') }}"
-                   class="flex-1 min-w-[200px] border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                   class="flex-1 min-w-[200px] border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
 
             <select id="coupon-type-filter" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
                 <option value="">{{ __('partner.coupons.index.all_types') }}</option>

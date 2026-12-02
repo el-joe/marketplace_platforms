@@ -11,9 +11,12 @@ import { AddressesProvider } from "./addresses-provider";
 
 export default function RootProviders({
   locale,
+  initialIsLogged = false,
   children,
 }: Readonly<{
   locale: string;
+  /** Auth cookie presence read on the server, so SSR renders the same header as the client. */
+  initialIsLogged?: boolean;
   children: React.ReactNode;
 }>) {
   // Without this, every Base UI primitive (Accordion, Dialog, Select, ...)
@@ -30,7 +33,7 @@ export default function RootProviders({
             <TooltipProvider>
               <ThemeProvider>
                 <CartProvider>
-                  <AuthProvider>
+                  <AuthProvider initialIsLogged={initialIsLogged}>
                     <AddressesProvider>
                       <WishlistProvider>{children}</WishlistProvider>
                     </AddressesProvider>

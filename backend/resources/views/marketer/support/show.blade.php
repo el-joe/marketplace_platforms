@@ -36,7 +36,7 @@
             @csrf
             <textarea name="message" rows="3" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" placeholder="{{ __('marketer.support.reply_placeholder') }}"></textarea>
             <div class="mt-3 flex justify-end">
-                <button type="submit" class="px-5 py-2 bg-yellow-500 text-gray-900 text-sm font-semibold rounded-lg">{{ __('marketer.support.send_reply_button') }}</button>
+                <button type="submit" class="px-5 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700">{{ __('marketer.support.send_reply_button') }}</button>
             </div>
         </form>
     </div>

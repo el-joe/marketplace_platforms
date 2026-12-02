@@ -88,7 +88,7 @@
         <nav class="px-6 mt-6 flex flex-col gap-1 pb-10">
             @foreach ($sectionNavLinks as $link)
                 <a href="{{ $link['href'] }}" @click="mobileOpen = false"
-                    class="block py-4 font-bold text-[20px] tracking-wide text-white hover:text-[#0F807E] transition-colors">
+                    class="block py-4 font-bold text-[20px] tracking-wide text-white hover:text-primary-500 transition-colors">
                     {{ $link['label'] }}
                 </a>
             @endforeach
@@ -97,7 +97,7 @@
         <div class="mt-auto px-6 pb-10 shrink-0">
             <div class="w-full h-px bg-white/10 mb-6"></div>
             <a href="{{ $backUrl }}"
-                class="flex items-center justify-center w-full bg-[#0F807E] hover:bg-[#0c6665] text-white font-bold text-base py-3 rounded-full transition-colors">
+                class="flex items-center justify-center w-full bg-primary-600 hover:bg-primary-700 text-white font-bold text-base py-3 rounded-full transition-colors">
                 {{ $backLabel }}
             </a>
         </div>

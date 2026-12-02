@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Address, getAddresses } from "../services/address";
 import { useQuery } from "@tanstack/react-query";
+import { useAuthContext } from "../providers/auth-provider";
 
 export const useAddresses = () => {
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(() => {
@@ -12,9 +13,13 @@ export const useAddresses = () => {
       return null;
     }
   });
+  // Saved addresses need a session: guests skip the call (it would only 401 on every page).
+  const { isLogged } = useAuthContext();
   const { data: addressesData, isLoading } = useQuery({
     queryKey: ["addresses"],
     queryFn: getAddresses,
+    enabled: isLogged,
+    retry: false,
   });
 
   const activeAddress =

@@ -4,10 +4,13 @@ import { Button } from "../ui/button";
 import { useTranslations } from "next-intl";
 import SizeGuideView from "./size-guide/size-guide-view";
 import { SizeGuide } from "./size-guide/types";
+import { customAttributeLabel } from "./custom-attribute-label";
+import useLocale from "@/src/hooks/use-locale";
 
 export type CustomAttributeDefinition = {
   id: string;
   label: string;
+  label_ar?: string | null;
   unit?: string | null;
   is_required: boolean;
   sort_order?: number;
@@ -44,6 +47,7 @@ export default function CustomAttributesModal({
   sizeGuideImage = null,
 }: Props) {
   const t = useTranslations("productView");
+  const locale = useLocale();
   const tGuide = useTranslations("sizeGuide");
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +70,7 @@ export default function CustomAttributesModal({
           : !values[attr.id]?.trim()),
     );
     if (missing) {
-      setError(tGuide("fieldRequired", { field: missing.label }));
+      setError(tGuide("fieldRequired", { field: customAttributeLabel(missing, locale) }));
       return;
     }
 
@@ -115,7 +119,7 @@ export default function CustomAttributesModal({
           {sorted.map((attr) => (
             <div key={attr.id} className="flex flex-col gap-1">
               <label className="text-xs md:text-sm font-medium">
-                {attr.label}
+                {customAttributeLabel(attr, locale)}
                 {attr.is_required && <span className="text-red"> *</span>}
                 {attr.unit ? (
                   <span className="text-gray text-[10px] md:text-xs">

@@ -9,8 +9,10 @@ use App\Http\Responses\ApiResponse;
 use App\Models\InventoryMovement;
 use App\Models\VendorListing;
 use App\Models\WarehouseInventory;
+use App\Services\Fbn\FbnMinimumPriceService;
 use App\Services\ListingCertificationGate;
 use App\Services\ListingContractGate;
+use App\Services\Promotions\CampaignLockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -98,7 +100,14 @@ class ListingController extends Controller
 
         $request->validate(['price' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999999']]);
 
-        $listing->update(['price' => round((float) $request->price, 2)]);
+        // M2-07: FBN minimum price (reject, or vendor pays delivery after accepting fbn_below_min_accepted).
+        $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing(
+            $listing,
+            (float) $request->price,
+            $request->boolean(FbnMinimumPriceService::ACCEPT_FIELD),
+        );
+
+        $listing->update($fbnMinAttributes + ['price' => round((float) $request->price, 2)]);
 
         return response()->json([
             'success' => true,
@@ -118,6 +127,9 @@ class ListingController extends Controller
             'adjustment' => ['required', 'integer', 'between:-99999,99999', 'not_in:0'],
             'reason' => ['required', 'string', 'max:200'],
         ]);
+
+        // M2-15: a listing locked by a live campaign accepts stock increases only.
+        app(CampaignLockService::class)->assertStockChange($listing, (int) $request->adjustment);
 
         try {
             $newOnHand = DB::transaction(function () use ($request, $listing) {

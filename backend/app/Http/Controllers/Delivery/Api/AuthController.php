@@ -11,6 +11,7 @@ use App\Http\Responses\ApiResponse;
 use App\Models\DeliveryAgent;
 use App\Models\DeliveryAgentShift;
 use App\Models\DeviceToken;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +19,8 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
 {
-    private const ACCESS_TTL_MINUTES  = 60;
+    private const ACCESS_TTL_MINUTES = 60;
+
     private const REFRESH_TTL_MINUTES = 43200; // 30 days
 
     public function login(LoginRequest $request): JsonResponse
@@ -30,7 +32,7 @@ class AuthController extends Controller
             ->orWhere('phone', $credential)
             ->first();
 
-        if (!$agent || !Hash::check($request->password, $agent->password)) {
+        if (! $agent || ! Hash::check($request->password, $agent->password)) {
             return ApiResponse::error(__('delivery.messages.auth.invalid_credentials'), [], 401);
         }
 
@@ -53,12 +55,12 @@ class AuthController extends Controller
             DeviceToken::updateOrCreate(
                 [
                     'tokenable_type' => DeliveryAgent::class,
-                    'tokenable_id'   => $agent->id,
+                    'tokenable_id' => $agent->id,
                 ],
                 [
-                    'token'        => $request->fcm_token,
-                    'platform'     => $request->platform,
-                    'is_active'    => 1,
+                    'token' => $request->fcm_token,
+                    'platform' => $request->platform,
+                    'is_active' => 1,
                     'last_used_at' => now(),
                 ]
             );
@@ -78,7 +80,7 @@ class AuthController extends Controller
     public function registerDeviceToken(Request $request): JsonResponse
     {
         $request->validate([
-            'token'    => 'required|string|max:255',
+            'token' => 'required|string|max:255',
             'platform' => 'required|string|in:ios,android',
         ]);
 
@@ -88,12 +90,12 @@ class AuthController extends Controller
         DeviceToken::updateOrCreate(
             [
                 'tokenable_type' => DeliveryAgent::class,
-                'tokenable_id'   => $agent->id,
+                'tokenable_id' => $agent->id,
             ],
             [
-                'token'        => $request->token,
-                'platform'     => $request->platform,
-                'is_active'    => 1,
+                'token' => $request->token,
+                'platform' => $request->platform,
+                'is_active' => 1,
                 'last_used_at' => now(),
             ]
         );
@@ -138,15 +140,16 @@ class AuthController extends Controller
     public function refresh(): JsonResponse
     {
         try {
-            $newToken = auth('delivery_api')->refresh();
+            // jwt.ttl is null (0 minutes): every issued token needs an explicit TTL.
+            $newToken = auth('delivery_api')->setTTL(self::ACCESS_TTL_MINUTES)->refresh();
         } catch (\Throwable) {
             return ApiResponse::error(__('delivery.messages.auth.invalid_refresh_token'), [], 401);
         }
 
         return ApiResponse::success([
             'access_token' => $newToken,
-            'token_type'   => 'bearer',
-            'expires_in'   => self::ACCESS_TTL_MINUTES * 60,
+            'token_type' => 'bearer',
+            'expires_in' => self::ACCESS_TTL_MINUTES * 60,
         ]);
     }
 
@@ -169,17 +172,17 @@ class AuthController extends Controller
         $accessToken = auth('delivery_api')->setTTL(self::ACCESS_TTL_MINUTES)->login($agent);
 
         JWTAuth::factory()->setTTL(self::REFRESH_TTL_MINUTES);
-        
+
         $refreshToken = JWTAuth::customClaims([
-            'type'  => 'refresh',
+            'type' => 'refresh',
             'guard' => 'delivery_api',
         ])->fromUser($agent);
 
         return [
-            'access_token'  => $accessToken,
+            'access_token' => $accessToken,
             'refresh_token' => $refreshToken,
-            'token_type'    => 'bearer',
-            'expires_in'    => self::ACCESS_TTL_MINUTES * 60,
+            'token_type' => 'bearer',
+            'expires_in' => self::ACCESS_TTL_MINUTES * 60,
         ];
     }
 
@@ -192,9 +195,9 @@ class AuthController extends Controller
 
         return [
             'deliveries_today' => $todayShift?->total_deliveries ?? 0,
-            'earnings_today'   => \App\Support\Money::number($todayShift?->getRawOriginal('total_earnings') ?? 0),
+            'earnings_today' => Money::number($todayShift?->getRawOriginal('total_earnings') ?? 0),
             'shift_started_at' => $todayShift?->actual_start?->toIso8601String(),
-            'currency'         => $agent->country?->currency_code
+            'currency' => $agent->country?->currency_code
                 ?? $agent->zone?->country?->currency_code
                 ?? 'AED',
         ];

@@ -22,6 +22,6 @@
         <label class="block">{{ __('marketer.budget_max') }}<input type="number" min="0" step="0.01" name="budget_max" value="{{ old('budget_max') }}" class="mt-1 w-full border-gray-300 rounded-lg"></label>
     </div>
     <label class="block">{{ __('marketer.expires_at') }}<input type="date" name="expires_at" value="{{ old('expires_at') }}" class="mt-1 w-full border-gray-300 rounded-lg"></label>
-    <button class="px-5 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg">{{ __('marketer.save') }}</button>
+    <button class="px-5 py-2 bg-primary-600 text-white font-bold rounded-lg hover:bg-primary-700">{{ __('marketer.save') }}</button>
 </form>
 @endsection

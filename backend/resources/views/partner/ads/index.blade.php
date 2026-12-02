@@ -74,13 +74,13 @@
         <table id="ads-table" class="w-full text-sm" style="width:100%">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-500">
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('partner.ads.campaign_name') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('common.type') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('common.status') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('partner.ads.budget_total_daily') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('partner.ads.bid') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide">{{ __('common.created_at') }}</th>
-                    <th class="px-4 py-3 text-left font-semibold tracking-wide"></th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.ads.campaign_name') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.type') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.ads.budget_total_daily') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.ads.bid') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.created_at') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100"></tbody>
@@ -212,7 +212,7 @@
                         {{ __('common.next') }}
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                     </button>
-                    <button id="wiz-submit" class="hidden items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+                    <button id="wiz-submit" class="hidden items-center gap-2 rounded-lg bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-60">
                         {{ __('partner.ads.submit_for_review') }}
                     </button>
                 </div>

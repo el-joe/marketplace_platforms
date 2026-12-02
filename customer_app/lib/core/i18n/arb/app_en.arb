@@ -1,5 +1,57 @@
 {
   "@@locale": "en",
+  "aiErrorGeneric": "Something went wrong. Please try again.",
+  "aiTakePhoto": "Take a photo",
+  "aiChooseGallery": "Choose from gallery",
+  "aiImageSearchOpen": "Search by photo",
+  "aiImageSearchSubtitle": "Snap or upload a photo of a product and we'll find similar items.",
+  "aiImageSearchPrivacy": "Your photo is used only for this search and is not stored.",
+  "aiImageSearchSearching": "Looking for similar products…",
+  "aiImageSearchResultsTitle": "Similar to your photo",
+  "aiImageSearchResultsCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "@aiImageSearchResultsCount": {"placeholders": {"count": {"type": "int"}}},
+  "aiImageSearchNoResults": "We couldn't find similar products. Try another photo or search by text.",
+  "aiImageSearchRefine": "Search for “{query}”",
+  "@aiImageSearchRefine": {"placeholders": {"query": {"type": "String"}}},
+  "aiImageSearchTryAnother": "Try another photo",
+  "aiAssistantEntry": "Nawy AI",
+  "aiAssistantTitle": "Nawy AI assistant",
+  "aiAssistantSubtitle": "Tell me what you need — I'll find it on Nawy.",
+  "aiAssistantWelcome": "Hi! Describe what you're looking for, who it's for and your budget.",
+  "aiAssistantPlaceholder": "e.g. a gift for my mom under 200",
+  "aiAssistantSend": "Send",
+  "aiAssistantNewChat": "New chat",
+  "aiAssistantThinking": "Finding the best picks…",
+  "aiAssistantOverBudget": "Nothing fits the budget exactly — these are the closest options.",
+  "aiAssistantDisclaimer": "AI suggestions. Prices and stock come from the store.",
+  "aiAssistantStarter1": "Gift for my mom under 200",
+  "aiAssistantStarter2": "Wireless headphones",
+  "aiAssistantStarter3": "Kitchen essentials",
+  "aiTryOnButton": "Try it on",
+  "aiTryOnBeta": "Beta",
+  "aiTryOnTitle": "Virtual try-on",
+  "aiTryOnConsentTitle": "Before you start",
+  "aiTryOnConsentText": "Your photo is processed by AI to create this preview. It is kept for at most {hours} hours, is never used to train AI models, and you can delete it at any time.",
+  "@aiTryOnConsentText": {"placeholders": {"hours": {"type": "int"}}},
+  "aiTryOnConsentAgree": "I agree, continue",
+  "aiTryOnTipGlasses": "Use a clear, front-facing photo of your face in good light.",
+  "aiTryOnTipWatch": "Use a photo of your wrist, in good light, with the wrist visible.",
+  "aiTryOnTipApparel": "Use a full-body photo, standing straight, plain background.",
+  "aiTryOnTipShoes": "Use a photo of your feet in good light.",
+  "aiTryOnRemaining": "{count, plural, =1{1 free try-on left today} other{{count} free try-ons left today}}",
+  "@aiTryOnRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "aiTryOnNoneLeft": "You've used today's free try-ons. Come back tomorrow.",
+  "aiTryOnProcessing": "Creating your preview…",
+  "aiTryOnProcessingHint": "This can take up to a minute.",
+  "aiTryOnResultDisclaimer": "AI preview — the actual product may differ.",
+  "aiTryOnDeletePhoto": "Delete my photo",
+  "aiTryOnDeleted": "Your photo has been deleted.",
+  "aiTryOnTryAgain": "Try another photo",
+  "aiTryOnHelpful": "Helpful",
+  "aiTryOnNotHelpful": "Not helpful",
+  "aiTryOnThanks": "Thanks for your feedback!",
+  "aiTryOnLoginRequired": "Sign in to try this product on with your own photo.",
+  "aiTryOnLogin": "Sign in",
   "appName": "Nawy",
   "tabHome": "Home",
   "tabCategories": "Categories",
@@ -1169,7 +1221,8 @@
   "profileSaved": "Profile updated",
   "profileEmailLocked": "To change your email, contact support.",
   "profilePhoneChanged": "Number saved. Verify it to secure your account.",
-  "profileAvatarSoon": "Profile photos are coming soon",
+  "profileAvatarUpdated": "Profile photo updated",
+  "profileChangePhoto": "Change profile photo",
   "profileMemberSince": "Member since {date}",
   "@profileMemberSince": {
     "placeholders": {
@@ -1375,7 +1428,9 @@
   "prefsSms": "SMS",
   "prefsWhatsapp": "WhatsApp",
   "prefsSaved": "Preferences saved",
-  "prefsPushSoon": "Push notifications will arrive in a future update.",
+  "prefsPushTitle": "Push notifications",
+  "prefsPush": "Allow push notifications",
+  "prefsPushHint": "Order updates and offers sent to your devices. Your in-app notification list is kept either way.",
   "securityPassword": "Change password",
   "securityCurrentPassword": "Current password",
   "securityPasswordChanged": "Password changed. Please log in again.",
@@ -1793,7 +1848,13 @@
   },
   "gsEmpty": "No gift cards available right now",
   "gsPendingPayment": "Waiting for payment confirmation",
-  "gsRedirectSoon": "Card payment for gift cards is coming soon. Pay with your wallet.",
+  "gsPaid": "Payment received for {number}. Your gift card is sent once the payment is confirmed.",
+  "@gsPaid": {
+    "placeholders": {
+      "number": {"type": "String"}
+    }
+  },
+  "gsPaymentFailed": "The gift card payment wasn't completed. You can try again from the gift card store.",
   "gsEmailInvalid": "Enter a valid email",
   "gsCardTitle": "Your gift card",
   "gsWalletBalance": "Wallet balance: {amount}",
@@ -1842,5 +1903,314 @@
   "lvPlay": "Play",
   "lvPause": "Pause",
   "bookingUploadPassport": "Upload passport photo",
-  "bookingPassportSent": "Passport uploaded. Your booking is confirmed."
+  "bookingPassportSent": "Passport uploaded. Your booking is confirmed.",
+  "ncTitle": "Nawy card & points",
+  "ncSubtitle": "Show your card at any Nawy store to earn and spend points. Online and in-store points share one balance.",
+  "ncBrand": "Nawy",
+  "ncBalance": "Points balance",
+  "ncWorth": "Worth {value}",
+  "@ncWorth": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ncPending": "+{points} pending (available after the return window)",
+  "@ncPending": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "ncQrLabel": "Nawy membership QR code",
+  "ncQrUnavailable": "QR unavailable",
+  "ncRefresh": "Refresh",
+  "ncQrRefreshIn": "New code in {seconds}s",
+  "@ncQrRefreshIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "ncShowQr": "Show member QR",
+  "ncMemberNumber": "Member no.",
+  "ncMemberCopied": "Member number copied",
+  "ncMemberSince": "Member since {date}",
+  "@ncMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ncExpiring": "{points} pts expire on {date}",
+  "@ncExpiring": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ncToNextTier": "{points} points to {tier}",
+  "@ncToNextTier": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "ncTopTier": "You are at the top tier",
+  "ncHowItWorks": "How it works",
+  "ncEarnRule": "Earn {rate} point for every 1 {currency} you spend online or in our stores.",
+  "@ncEarnRule": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "ncRedeemRule": "100 points = {value}. Use from {min} points, up to {pct}% of a bill.",
+  "@ncRedeemRule": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "ncExpiryRule": "Points expire {months} months after you earn them (oldest first).",
+  "@ncExpiryRule": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "ncInStoreHint": "In store: open this screen and let the cashier scan your QR. The code changes every minute, so a screenshot will not work.",
+  "ncDisabled": "The Nawy card is not available in this country yet.",
+  "ncSummary": "Summary",
+  "ncSummaryAvailable": "Available",
+  "ncSummaryPending": "Pending",
+  "ncSummaryValue": "Value",
+  "ncSummaryTier": "Tier",
+  "ncHistory": "Points history",
+  "ncEmptyHistory": "No points movements yet.",
+  "ncLoadMore": "Load more",
+  "ncExpiresOn": "Expires {date}",
+  "@ncExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ncFilterAll": "All",
+  "ncFilterInStore": "In store",
+  "ncFilterOnline": "Online",
+  "ncFilterRedeemed": "Redeemed",
+  "ncFilterExpired": "Expired",
+  "ncStorePurchases": "In-store purchases",
+  "ncEmptyPurchases": "No in-store purchases yet.",
+  "ncItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@ncItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ncPointsEarned": "+{points} pts",
+  "@ncPointsEarned": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "ncPointsRedeemed": "−{points} pts",
+  "@ncPointsRedeemed": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "ncPts": "{points} pts",
+  "@ncPts": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "ncSaleCompleted": "Completed",
+  "ncSaleVoided": "Voided",
+  "ncSalePartiallyRefunded": "Partly refunded",
+  "ncSaleRefunded": "Refunded",
+  "ncTypeEarn": "Points earned",
+  "ncTypeRedeem": "Points spent",
+  "ncTypeExpire": "Points expired",
+  "ncTypeReverseEarn": "Points reversed (refund)",
+  "ncTypeReverseRedeem": "Points returned",
+  "ncTypeAdjust": "Adjustment",
+  "ncTypeSignupBonus": "Welcome bonus",
+  "ncTypeReferralBonus": "Referral bonus",
+  "ncTypeMigrationOpening": "Opening balance",
+  "ncStatusPending": "Pending",
+  "ncStatusAvailable": "Available",
+  "ncStatusVoid": "Void",
+  "ncReceipt": "Receipt {number}",
+  "@ncReceipt": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "ncSubtotal": "Subtotal",
+  "ncDiscount": "Discount",
+  "ncTax": "Tax",
+  "ncTotal": "Total",
+  "ncPayments": "Payments",
+  "ncRefundedQty": "{qty} refunded",
+  "@ncRefundedQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingLabel": "Loading",
+  "notFoundTitle": "Not found",
+  "notFoundBody": "This page doesn't exist or is no longer available.",
+  "notFoundCta": "Go to home",
+  "checkoutUsePoints": "Use Nawy points",
+  "checkoutPointsBalance": "{points} points available (worth {value})",
+  "@checkoutPointsBalance": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPointsToUse": "Points to use",
+  "checkoutPointsSave": "Points discount: {amount}",
+  "@checkoutPointsSave": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPointsChecking": "Checking your points discount…",
+  "checkoutPointsMin": "Use at least {min} points.",
+  "@checkoutPointsMin": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPointsMaxBalance": "You don't have that many points.",
+  "checkoutPointsMaxOrder": "You can use up to {max} points on this order.",
+  "@checkoutPointsMaxOrder": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPointsNeedMin": "Collect at least {min} points to start using them.",
+  "@checkoutPointsNeedMin": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPointsOrderTooSmall": "Points can't be used on this order because its value is below the redemption minimum.",
+  "checkoutPointsApplied": "{points} points · {amount} off",
+  "@checkoutPointsApplied": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerTitle": "Seller",
+  "sellerSince": "Selling on Nawy since {date}",
+  "@sellerSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerCustomers": "{count} customers in the last 90 days",
+  "@sellerCustomers": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerProducts": "Products from this seller ({count})",
+  "@sellerProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerNoProducts": "This seller has no products available in your country right now.",
+  "sellerRatingsTitle": "Seller ratings",
+  "walletWithdrawTitle": "Withdraw to bank",
+  "walletWithdrawAvailable": "Available to withdraw: {amount}",
+  "@walletWithdrawAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletWithdrawAmount": "Amount",
+  "walletWithdrawBank": "Bank name",
+  "walletWithdrawIban": "IBAN",
+  "walletWithdrawIbanHint": "e.g. AE07 0331 2345 6789 0123 456",
+  "walletWithdrawNote": "Our team reviews each request and transfers the money to your bank account. The amount is held until then.",
+  "walletWithdrawSubmit": "Request withdrawal",
+  "walletWithdrawSent": "Withdrawal request sent. We'll let you know when it's processed.",
+  "walletWithdrawAmountInvalid": "Enter a valid amount.",
+  "walletWithdrawAboveBalance": "The amount is more than your wallet balance.",
+  "clsSearchIn": "Search in {section}",
+  "@clsSearchIn": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -5,7 +5,7 @@
 @section('content')
 
 <div class="mb-6">
-    <h1 class="text-2xl font-black text-gray-900">{{ __('carrier.assignments.title') }}</h1>
+    <h1 class="text-2xl font-bold text-gray-900">{{ __('carrier.assignments.title') }}</h1>
     <p class="text-sm text-gray-500 mt-0.5">{{ __('carrier.assignments.all_assignments') }} — {{ __('carrier.assignments.including_unaccepted') }}</p>
 </div>
 
@@ -14,7 +14,7 @@
     <div>
         <label class="block text-xs font-semibold text-gray-600 mb-1">{{ __('carrier.assignments.status') }}</label>
         <select name="status" onchange="this.form.submit()"
-                class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
             <option value="">{{ __('carrier.assignments.all') }}</option>
             @foreach([
                 'assigned'  => __('carrier.assignments.status_assigned'),
@@ -38,14 +38,14 @@
         <table class="w-full text-sm">
             <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
                 <tr>
-                    <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.order_number') }}</th>
-                    <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.agent') }}</th>
-                    <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.status') }}</th>
-                    <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.assigned_date') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.order_number') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.agent') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.status') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.assigned_date') }}</th>
                     @if(auth('shipping_supervisor')->user()->hasPermission('assign_orders'))
-                    <th class="px-6 py-3 text-right font-semibold">{{ __('carrier.assignments.reassign_agent') }}</th>
+                    <th class="px-4 py-2.5 text-start font-semibold">{{ __('carrier.assignments.reassign_agent') }}</th>
                     @endif
-                    <th class="px-6 py-3"></th>
+                    <th class="px-4 py-2.5"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -63,28 +63,26 @@
                     $c = $colors[$a->status->value] ?? 'gray';
                 @endphp
                 <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-3 font-mono text-xs text-gray-600">{{ substr($a->id, 0, 8) }}…</td>
-                    <td class="px-6 py-3 font-medium text-gray-900">{{ $a->agent?->name ?? '—' }}</td>
-                    <td class="px-6 py-3">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-{{ $c }}-100 text-{{ $c }}-700">
-                            {{ $labels[$a->status->value] ?? $a->status->value }}
-                        </span>
+                    <td class="px-4 py-2.5 font-mono text-xs text-gray-600">{{ substr($a->id, 0, 8) }}…</td>
+                    <td class="px-4 py-2.5 font-medium text-gray-900">{{ $a->agent?->name ?? '—' }}</td>
+                    <td class="px-4 py-2.5">
+                        @include('carrier.partials._badge', ['tone' => $c, 'label' => $labels[$a->status->value] ?? $a->status->value, 'class' => ''])
                     </td>
-                    <td class="px-6 py-3 text-gray-500 text-xs">{{ $a->assigned_at?->format('Y-m-d H:i') }}</td>
+                    <td class="px-4 py-2.5 text-gray-500 text-xs">{{ $a->assigned_at?->format('Y-m-d H:i') }}</td>
                     @if(auth('shipping_supervisor')->user()->hasPermission('assign_orders'))
-                    <td class="px-6 py-3">
+                    <td class="px-4 py-2.5">
                         @if(in_array($a->status, [\App\Enums\DeliveryAssignmentStatus::Assigned, \App\Enums\DeliveryAssignmentStatus::Accepted], true))
                         <button
                             onclick="openReassignModal('{{ $a->id }}', '{{ addslashes($a->agent?->name) }}')"
-                            class="text-indigo-600 hover:underline text-xs font-medium">
+                            class="text-primary-700 hover:underline text-xs font-medium">
                             {{ __('carrier.assignments.reassign_agent') }}
                         </button>
                         @endif
                     </td>
                     @endif
-                    <td class="px-6 py-3 text-left">
+                    <td class="px-4 py-2.5 text-end">
                         <a href="{{ route('carrier.assignments.show', $a->id) }}"
-                           class="text-gray-400 hover:text-indigo-600 text-xs transition">{{ __('carrier.assignments.details') }} ←</a>
+                           class="text-gray-400 hover:text-primary-700 text-xs transition">{{ __('carrier.assignments.details') }} <span class="inline-block ltr:rotate-180" aria-hidden="true">←</span></a>
                     </td>
                 </tr>
                 @endforeach
@@ -112,8 +110,8 @@
         @else
         <div class="space-y-2 max-h-72 overflow-y-auto mb-5">
             @foreach($agents as $agent)
-            <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-indigo-400 transition has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
-                <input type="radio" name="reassign_agent" value="{{ $agent->id }}" class="accent-indigo-600">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 cursor-pointer hover:border-primary-400 transition has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+                <input type="radio" name="reassign_agent" value="{{ $agent->id }}" class="accent-primary-600">
                 <div class="flex-1 min-w-0">
                     <p class="text-sm font-semibold text-gray-900">{{ $agent->name }}</p>
                     <p class="text-xs text-gray-500">{{ $agent->vehicle_type->label() }}</p>
@@ -124,7 +122,7 @@
             </label>
             @endforeach
         </div>
-        <button onclick="submitReassign()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition text-sm">
+        <button onclick="submitReassign()" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-xl transition text-sm">
             {{ __('carrier.assignments.confirm_reassign') }}
         </button>
         @endif

@@ -2,13 +2,12 @@
 import React from "react";
 import { IMarketerItem } from "./helpers/types";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { useTranslations } from "next-intl";
 import { Navigation } from "swiper/modules";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { getImageURL } from "@/src/helpers/get-image-url";
+import { ArrowLeft, ChevronRight } from "lucide-react";
+import MarketerCard from "./components/marketer-card";
 
 type Props = {
   list: IMarketerItem[];
@@ -32,17 +31,29 @@ export default function MarketersList({ list, type }: Props) {
   const targetHref = `?${linkParams.toString()}`;
 
   return (
-    <div>
-      <div className="py-2 flex justify-between items-center">
-        <h2 className="text-lg font-bold">{t(type)}</h2>
+    <section className="py-2">
+      <div className="flex items-center justify-between pb-3">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <span aria-hidden className="h-5 w-1 rounded-full bg-brand-600" />
+          {t(type)}
+          <span className="rounded-full bg-gray-2 px-2 py-0.5 text-xs font-semibold text-light tabular-nums">
+            {list.length}
+          </span>
+        </h2>
 
-        <Link href={targetHref} className="flex items-center">
+        <Link
+          href={targetHref}
+          className="flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-main transition-colors hover:bg-brand-50"
+        >
           {isTypeSelected ? (
             <>
-              <ArrowLeft className="size-4" /> {t("back")}
+              <ArrowLeft className="size-4 rtl:rotate-180" /> {t("back")}
             </>
           ) : (
-            t("viewAll")
+            <>
+              {t("viewAll")}
+              <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
+            </>
           )}
         </Link>
       </div>
@@ -67,39 +78,12 @@ export default function MarketersList({ list, type }: Props) {
           // }}
         >
           {list.map((m) => (
-            <SwiperSlide key={m.id} className="w-fit!">
-              <MarketerCard data={m} />
+            <SwiperSlide key={m.id} className="w-fit! py-1">
+              <MarketerCard data={m} className="w-40 sm:w-44 lg:w-52" />
             </SwiperSlide>
           ))}
         </Swiper>
       )}
-    </div>
+    </section>
   );
 }
-
-const FALLBACK_AVATAR = {
-  male: "/images/male-avatar.webp",
-  female: "/images/female-avatar.webp",
-} as const;
-
-const MarketerCard = ({ data }: { data: IMarketerItem }) => (
-  <Link
-    href={`/marketer/${data.slug}`}
-    className="block group w-40 md:w-45 lg:w-65 xl:w-75"
-  >
-    <div className="relative aspect-square overflow-hidden mb-2 border border-border p-0.5">
-      <Image
-        src={
-          data.avatar_url
-            ? getImageURL(data.avatar_url)
-            : FALLBACK_AVATAR[data.gender === "male" ? "male" : "female"]
-        }
-        alt={data.name}
-        fill
-        sizes="(min-width: 1280px) 300px, (min-width: 1024px) 260px, 180px"
-        className="object-cover group-hover:scale-110 transition duration-500"
-      />
-    </div>
-    <p>{data.name}</p>
-  </Link>
-);

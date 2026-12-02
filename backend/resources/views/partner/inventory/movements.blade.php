@@ -67,13 +67,13 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b border-gray-100">
                         <tr class="text-xs text-gray-500 uppercase">
-                            <th class="text-right py-3 px-5 font-medium">{{ __('partner.inventory.movements_table.type') }}</th>
+                            <th class="text-start py-3 px-5 font-medium">{{ __('partner.inventory.movements_table.type') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.inventory.movements_table.change') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('partner.inventory.movements_table.stock_after') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.warehouse') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.reason') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.by') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.date') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.warehouse') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.reason') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.by') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('partner.inventory.movements_table.date') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">

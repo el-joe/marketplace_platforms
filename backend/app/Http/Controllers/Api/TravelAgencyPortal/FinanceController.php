@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Api\TravelAgencyPortal;
 
-use App\Support\Money;
 use App\Enums\TravelBookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\TravelBooking;
 use App\Models\TravelPackage;
 use App\Services\WalletService;
+use App\Support\ApiLocale;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -58,11 +59,12 @@ class FinanceController extends Controller
             ->get()
             ->map(function ($row) use ($rate) {
                 $commission = round($row->gross * $rate, 2);
+
                 return [
-                    'currency'       => $row->currency,
-                    'gross'          => \App\Support\Money::number($row->gross),
-                    'commission'     => $commission,
-                    'net_revenue'    => Money::number($row->gross - $commission),
+                    'currency' => $row->currency,
+                    'gross' => Money::number($row->gross),
+                    'commission' => $commission,
+                    'net_revenue' => Money::number($row->gross - $commission),
                     'bookings_count' => (int) $row->bookings_count,
                 ];
             });
@@ -74,22 +76,23 @@ class FinanceController extends Controller
             ->get()
             ->map(function ($row) use ($rate) {
                 $commission = round($row->revenue * $rate, 2);
+
                 return [
-                    'month'          => $row->month,
-                    'currency'       => $row->currency,
+                    'month' => $row->month,
+                    'currency' => $row->currency,
                     'bookings_count' => (int) $row->bookings_count,
-                    'revenue'        => Money::number($row->revenue),
-                    'commission'     => $commission,
-                    'net'            => Money::number($row->revenue - $commission),
+                    'revenue' => Money::number($row->revenue),
+                    'commission' => $commission,
+                    'net' => Money::number($row->revenue - $commission),
                 ];
             });
 
         return response()->json([
-            'date_from'         => $from->toDateString(),
-            'date_to'           => $to->toDateString(),
-            'summary'           => $summary,
+            'date_from' => $from->toDateString(),
+            'date_to' => $to->toDateString(),
+            'summary' => $summary,
             'monthly_breakdown' => $monthlyBreakdown,
-            'commission_rate'   => $rate,
+            'commission_rate' => $rate,
         ]);
     }
 
@@ -97,7 +100,7 @@ class FinanceController extends Controller
     public function payouts(Request $request): JsonResponse
     {
         $agencyId = $this->agencyId();
-        $rate     = $this->commissionRate();
+        $rate = $this->commissionRate();
 
         $payouts = TravelBooking::query()
             ->join('travel_packages', 'travel_packages.id', '=', 'travel_bookings.travel_package_id')
@@ -109,13 +112,14 @@ class FinanceController extends Controller
             ->get()
             ->map(function ($row) use ($rate) {
                 $commission = round($row->gross * $rate, 2);
+
                 return [
-                    'period'         => $row->period,
-                    'currency'       => $row->currency,
+                    'period' => $row->period,
+                    'currency' => $row->currency,
                     'bookings_count' => (int) $row->bookings_count,
-                    'gross'          => \App\Support\Money::number($row->gross),
-                    'commission'     => $commission,
-                    'net_payout'     => \App\Support\Money::number($row->gross - $commission),
+                    'gross' => Money::number($row->gross),
+                    'commission' => $commission,
+                    'net_payout' => Money::number($row->gross - $commission),
                 ];
             });
 
@@ -135,35 +139,35 @@ class FinanceController extends Controller
             ]);
         }
 
-        $wallet       = $this->walletService->getOrCreateWallet('travel_agency', $agencyId, $currency);
+        $wallet = $this->walletService->getOrCreateWallet('travel_agency', $agencyId, $currency);
         $transactions = $wallet->transactions()->orderByDesc('created_at')->paginate(20);
-        $withdrawals  = $wallet->withdrawalRequests()->latest()->take(10)->get();
+        $withdrawals = $wallet->withdrawalRequests()->latest()->take(10)->get();
 
         return response()->json([
             'wallet' => [
-                'balance'         => $wallet->balance,
+                'balance' => $wallet->balance,
                 'pending_balance' => $wallet->pending_balance,
-                'currency'        => $wallet->currency,
-                'is_frozen'       => $wallet->is_frozen,
+                'currency' => $wallet->currency,
+                'is_frozen' => $wallet->is_frozen,
             ],
             'transactions' => $transactions->map(fn ($t) => [
-                'id'          => $t->id,
-                'type'        => $t->type,
-                'amount'      => $t->amount,
+                'id' => $t->id,
+                'type' => $t->type,
+                'amount' => $t->amount,
                 'description' => $t->description,
                 'source_type' => $t->source_type,
-                'created_at'  => $t->created_at?->toIso8601String(),
+                'created_at' => $t->created_at?->toIso8601String(),
             ]),
             'withdrawal_requests' => $withdrawals->map(fn ($w) => [
-                'id'         => $w->id,
-                'amount'     => $w->amount,
-                'currency'   => $w->currency,
-                'status'     => $w->status,
+                'id' => $w->id,
+                'amount' => $w->amount,
+                'currency' => $w->currency,
+                'status' => $w->status,
                 'created_at' => $w->created_at?->toIso8601String(),
             ]),
             'meta' => [
                 'current_page' => $transactions->currentPage(),
-                'last_page'    => $transactions->lastPage(),
+                'last_page' => $transactions->lastPage(),
             ],
         ]);
     }
@@ -194,27 +198,30 @@ class FinanceController extends Controller
             ->paginate((int) ($request->query('per_page', 30)));
 
         return response()->json([
-            'date_from'       => $from->toDateString(),
-            'date_to'         => $to->toDateString(),
+            'date_from' => $from->toDateString(),
+            'date_to' => $to->toDateString(),
             'commission_rate' => $rate,
-            'bookings'        => $bookings->map(function ($b) use ($rate) {
+            'bookings' => $bookings->map(function ($b) use ($rate) {
                 $commission = round($b->total_price * $rate, 2);
+
                 return [
-                    'booking_number'  => $b->booking_number,
-                    'package_title'   => $b->package_title_ar ?: $b->package_title_en,
-                    'status'          => $b->status,
+                    'booking_number' => $b->booking_number,
+                    'package_title' => ApiLocale::pick($b->package_title_en, $b->package_title_ar, 'ar'),
+                    'package_title_en' => $b->package_title_en,
+                    'package_title_ar' => $b->package_title_ar,
+                    'status' => $b->status,
                     'travelers_count' => $b->travelers_count,
-                    'total_price'     => Money::number($b->total_price),
-                    'commission'      => $commission,
-                    'net'             => Money::number($b->total_price - $commission),
-                    'currency'        => $b->currency,
-                    'date'            => $b->created_at?->toDateString(),
+                    'total_price' => Money::number($b->total_price),
+                    'commission' => $commission,
+                    'net' => Money::number($b->total_price - $commission),
+                    'currency' => $b->currency,
+                    'date' => $b->created_at?->toDateString(),
                 ];
             }),
             'meta' => [
                 'current_page' => $bookings->currentPage(),
-                'last_page'    => $bookings->lastPage(),
-                'total'        => $bookings->total(),
+                'last_page' => $bookings->lastPage(),
+                'total' => $bookings->total(),
             ],
         ]);
     }

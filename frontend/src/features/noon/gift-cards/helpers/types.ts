@@ -73,6 +73,8 @@ export type GiftCardPurchaseBatch = {
   title_en: string;
   title_ar: string;
   amount: number;
+  /** M2-19: admin-uploaded promo image (or legacy image URL). */
+  image_url: string | null;
 };
 
 /** GET /gift-card-store/my-purchases — a single past gift card purchase/order line. */
@@ -88,6 +90,8 @@ export type GiftCardPurchase = {
   delivery_status: GiftCardDeliveryStatus;
   delivered_at: string | null;
   gift_card_code: string | null;
+  /** M2-19: QR (SVG data URI) of the code; null until the code is revealed. */
+  gift_card_barcode: string | null;
   batch: GiftCardPurchaseBatch;
   created_at: string;
 };

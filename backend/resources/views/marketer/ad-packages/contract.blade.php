@@ -28,7 +28,7 @@
     </div>
     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="accept_terms" value="1"> {{ __('ad_packages.accept_terms') }}</label>
     @error('accept_terms')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror
-    <button type="submit" onclick="this.form.requestSubmit ? null : null" class="bg-blue-600 text-white rounded-lg px-6 py-2"
+    <button type="submit" onclick="this.form.requestSubmit ? null : null" class="bg-primary-600 text-white rounded-lg px-6 py-2 hover:bg-primary-700"
             data-once>{{ __('ad_packages.subscribe_now') }}</button>
 </form>
 <script>

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\WarrantyPurchase;
 use App\Services\Customer\CheckoutWalletService;
 use App\Services\Customer\LoyaltyService;
+use App\Services\FlashSaleService;
 use App\Services\Inventory\InventoryService;
 use App\Services\OrderStateMachine;
 use App\Support\Money;
@@ -37,6 +38,8 @@ class CheckoutRollbackService
     public function rollback(Order $order, string $reason = 'Checkout rollback'): void
     {
         $this->releaseReservedInventory($order, $reason);
+        // M2-16: an unpaid / failed order gives its flash-sale stock back (idempotent).
+        app(FlashSaleService::class)->releaseForOrderItems($order->items()->pluck('id')->all());
         $this->couponUsageService->releaseForOrder($order);
         $this->releaseLoyaltyPoints($order);
         $this->refundWallet($order);

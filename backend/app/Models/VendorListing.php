@@ -6,6 +6,7 @@ use App\Casts\DecimalMoney;
 use App\Enums\FulfillmentModel;
 use App\Enums\GlobalSystemType;
 use App\Enums\VendorListingStatus;
+use App\Models\Concerns\GuardsCampaignLock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class VendorListing extends Model
 {
-    use SoftDeletes;
+    use GuardsCampaignLock, SoftDeletes;
 
     public $incrementing = false;
 
@@ -28,6 +29,10 @@ class VendorListing extends Model
             'global_system_type' => GlobalSystemType::class,
             'fulfillment_model' => FulfillmentModel::class,
             'vendor_covers_delivery' => 'boolean',
+            // M2-07: priced below the FBN minimum and the vendor accepted to pay delivery.
+            'fbn_below_min' => 'boolean',
+            'fbn_min_price_snapshot' => DecimalMoney::class,
+            'fbn_below_min_accepted_at' => 'datetime',
             'influencer_commission_percentage' => 'decimal:2',
             'affiliate_commission_percentage' => 'decimal:2',
             // enhancement.md P-03 task 4: price/compare_at_price/cost_price were
@@ -104,6 +109,10 @@ class VendorListing extends Model
         'declared_height_cm',
         'campaign_enabled',
         'size_guide_id',
+        'fbn_below_min',
+        'fbn_min_price_snapshot',
+        'fbn_min_rule_id',
+        'fbn_below_min_accepted_at',
     ];
 
     public function vendor(): BelongsTo

@@ -33,6 +33,50 @@
 
 @push('scripts')
     <script>
+        // M2-07: live FBN minimum price hint under the price field.
+        window.addEventListener('load', () => {
+            const form = document.querySelector('input[name="price"]')?.form;
+            if (!form) return;
+            const box = document.getElementById('fbn-min-hint');
+            const text = document.getElementById('fbn-min-hint-text');
+            const acceptWrap = document.getElementById('fbn-min-accept-wrap');
+            const url = @json(route('partner.listings.fbn-min-price'));
+            let lastKey = '';
+            let timer;
+
+            async function refresh() {
+                const variant = document.getElementById('form-product-variant-id');
+                const params = new URLSearchParams({
+                    country_id: form.querySelector('[name="country_id"]')?.value ?? '',
+                    fulfillment_model: form.querySelector('[name="fulfillment_model"]')?.value ?? '',
+                    price: form.querySelector('[name="price"]')?.value || '0',
+                });
+                if (variant?.value) params.set('product_variant_id', variant.value);
+                else if (variant?.dataset.productId) params.set('product_id', variant.dataset.productId);
+                const key = params.toString();
+                if (key === lastKey) return;
+                lastKey = key;
+                try {
+                    const res = await fetch(`${url}?${key}`, { headers: { Accept: 'application/json' } });
+                    const data = await res.json();
+                    if (!data.applies) { box.classList.add('hidden'); acceptWrap.classList.add('hidden'); return; }
+                    text.textContent = data.message;
+                    box.classList.remove('hidden', 'border-red-200', 'bg-red-50', 'text-red-800', 'border-amber-200', 'bg-amber-50', 'text-amber-900', 'border-gray-200', 'bg-gray-50', 'text-gray-600');
+                    const tone = !data.below ? ['border-gray-200', 'bg-gray-50', 'text-gray-600']
+                        : (data.policy === 'reject' ? ['border-red-200', 'bg-red-50', 'text-red-800'] : ['border-amber-200', 'bg-amber-50', 'text-amber-900']);
+                    box.classList.add(...tone);
+                    const needsAccept = data.below && data.policy !== 'reject';
+                    acceptWrap.classList.toggle('hidden', !needsAccept);
+                    acceptWrap.classList.toggle('flex', needsAccept);
+                    if (!needsAccept) acceptWrap.querySelector('input').checked = false;
+                } catch (e) { /* hint only; store() enforces the rule */ }
+            }
+
+            form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 400); });
+            form.addEventListener('change', () => { clearTimeout(timer); timer = setTimeout(refresh, 200); });
+            setInterval(refresh, 1500); // the product picker sets the hidden variant id without an event
+        });
+
         // Carry the search text to the product-request form, and honour ?q= (e.g. from an approved product request).
         window.addEventListener('load', () => {
             const searchInput = document.getElementById('product-search-input');
@@ -77,7 +121,7 @@
                 <div class="relative mb-4">
                     <input type="text" id="product-search-input" placeholder="{{ __('partner.listings.search_placeholder') }}"
                         autocomplete="off"
-                        class="w-full border border-gray-200 rounded-xl pr-4 pl-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                        class="w-full border border-gray-200 rounded-xl pr-4 pl-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                     <svg class="w-4 h-4 text-gray-400 absolute top-3 left-3 pointer-events-none" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -165,7 +209,7 @@
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('common.price') }} <span
                                         class="text-red-500">*</span></label>
                                 <input type="number" name="price" step="0.01" min="0.01" required
-                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                     placeholder="0">
                                 <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.price_decimal_hint') }}</p>
                             </div>
@@ -185,12 +229,21 @@
                             </div>
                         </div>
 
+                        {{-- M2-07: FBN minimum price hint (and the vendor's acceptance to pay delivery when below it) --}}
+                        <div id="fbn-min-hint" class="hidden rounded-xl border px-3 py-2.5 text-sm" role="status" aria-live="polite">
+                            <p id="fbn-min-hint-text"></p>
+                            <label id="fbn-min-accept-wrap" class="mt-2 hidden items-center gap-2 font-medium">
+                                <input type="checkbox" name="fbn_below_min_accepted" value="1" class="rounded border-gray-300">
+                                <span>{{ __('partner.fbn_min_price.accept_label') }}</span>
+                            </label>
+                        </div>
+
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.condition') }} <span
                                         class="text-red-500">*</span></label>
                                 <select name="condition" required
-                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                                     @foreach($conditions as $key => $label)
                                         <option value="{{ $key }}">{{ $label }}</option>
                                     @endforeach
@@ -199,10 +252,17 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.fulfillment_model') }} <span
                                         class="text-red-500">*</span></label>
-                                {{-- Fulfillment model is fixed to FBN for new listings (enforced server-side in store()). --}}
-                                <div class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-gray-100 text-gray-500 cursor-not-allowed"
-                                    aria-readonly="true">{{ $fulfillmentModels['fbn'] }}</div>
-                                <input type="hidden" name="fulfillment_model" value="fbn">
+                                {{-- Client note M2-28: FBN / FBP / FBM, limited to the models the vendor has a matching
+                                     warehouse for (validated again in store()); changing it reloads the warehouses. --}}
+                                <select name="fulfillment_model" required
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
+                                    @foreach($fulfillmentModels as $key => $label)
+                                        <option value="{{ $key }}" {{ $key === 'fbn' ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @if(count($fulfillmentModels) < 3)
+                                    <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.fulfillment_model_warehouse_hint') }}</p>
+                                @endif
                             </div>
                         </div>
 
@@ -210,13 +270,13 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.vendor_sku') }}</label>
                                 <input type="text" name="vendor_sku" maxlength="100"
-                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                     placeholder="{{ __('common.optional') }}">
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.max_order_quantity') }}</label>
                                 <input type="number" name="max_order_quantity" min="1" max="9999"
-                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                     placeholder="{{ __('partner.listings.no_limit_placeholder') }}">
                             </div>
                         </div>
@@ -224,14 +284,14 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.low_stock_threshold') }}</label>
                             <input type="number" name="low_stock_threshold" min="0" value="5"
-                                class="w-32 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-32 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.low_stock_threshold_hint') }}</p>
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('common.notes') }}</label>
                             <textarea name="vendor_notes" rows="2" maxlength="1000"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40 resize-none"
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 resize-none"
                                 placeholder="{{ __('partner.listings.internal_notes_placeholder') }}"></textarea>
                         </div>
                     </div>
@@ -256,7 +316,7 @@
                             </label>
                             <input type="number" name="declared_weight_grams" min="1" step="1" required
                                 x-model.number="actual"
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40"
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                                 placeholder="0">
                             <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.create.product_weight_hint') }}</p>
                         </div>
@@ -268,13 +328,13 @@
                             <div class="grid grid-cols-3 gap-3">
                                 <input type="number" name="declared_length_cm" min="0.1" step="0.1" x-model.number="l"
                                     placeholder="L"
-                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                                 <input type="number" name="declared_width_cm" min="0.1" step="0.1" x-model.number="w"
                                     placeholder="W"
-                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                                 <input type="number" name="declared_height_cm" min="0.1" step="0.1" x-model.number="h"
                                     placeholder="H"
-                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                    class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             </div>
                             <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.create.volumetric_hint') }}</p>
                         </div>
@@ -308,7 +368,7 @@
                                 {{ __('partner.listings.create.handling_class_label') }} <span class="text-red-500">*</span>
                             </label>
                             <select name="handling_class" required
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                                 <option value="standard">{{ __('partner.listings.create.handling_standard') }}</option>
                                 <option value="refrigerated">{{ __('partner.listings.create.handling_refrigerated') }}</option>
                                 <option value="fragile">{{ __('partner.listings.create.handling_fragile') }}</option>
@@ -321,7 +381,7 @@
                     <div class="bg-white rounded-2xl border border-gray-200 p-6 space-y-3">
                         <h4 class="font-semibold text-gray-800 text-sm mb-1">{{ __('partner.listings.preferred_shipping_method') ?? 'Primary Shipping Method (optional — overrides category default)' }}</h4>
                         <select name="primary_shipping_method_id" id="primary-shipping-method-select"
-                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                            class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <option value="">{{ __('partner.listings.shipping_method_default_option') ?? 'Use category default' }}</option>
                         </select>
                         <p class="text-xs text-gray-400">{{ __('partner.listings.preferred_shipping_method_hint') ?? "If not set, the category default method will be used automatically" }}</p>
@@ -335,7 +395,7 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.warehouse') }} <span
                                     class="text-red-500">*</span></label>
                             <select name="warehouse_id" required
-                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                                 <option value="">{{ __('partner.listings.select_warehouse_placeholder') }}</option>
                                 @foreach($warehouses as $warehouse)
                                     <option value="{{ $warehouse->id }}">
@@ -352,7 +412,7 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.initial_quantity') }} <span
                                     class="text-red-500">*</span></label>
                             <input type="number" name="initial_quantity" min="0" value="0" required
-                                class="w-40 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                                class="w-40 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.initial_quantity_hint') }}</p>
                         </div>
                     </div>
@@ -385,7 +445,7 @@
                         </label>
                         <p id="contract-error" class="hidden text-sm text-red-600"></p>
                         <button type="button" id="contract-sign-btn"
-                            class="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+                            class="w-full rounded-lg bg-primary-600 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                             {{ __('partner.contracts.sign_and_submit') }}
                         </button>
                     </div>
@@ -393,7 +453,7 @@
                     <div id="create-error" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-4"></div>
 
                     <button type="submit" id="create-submit-btn"
-                        class="w-full bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-semibold py-3 rounded-xl transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-yellow-400">
+                        class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-yellow-400">
                         {{ __('partner.listings.create_listing_button') }}
                     </button>
 

@@ -54,7 +54,7 @@
 
     <form method="GET" class="flex flex-wrap items-center gap-2">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('travel.campaigns.filter.search') }}"
-               class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-blue-300">
+               class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-primary-200">
         <select name="status" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700">
             <option value="">{{ __('travel.campaigns.filter.all_statuses') }}</option>
             @foreach (array_keys($statusClasses) as $status)
@@ -63,8 +63,8 @@
         </select>
         <button type="submit" class="rounded-lg bg-gray-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-gray-700">{{ __('travel.campaigns.filter.apply') }}</button>
         <span class="ms-auto flex gap-3 text-xs">
-            <a class="text-blue-600 hover:underline" href="{{ route('travel-agency.campaigns.export', request()->query()) }}">{{ __('travel.reports.export_csv') }}</a>
-            <a class="text-blue-600 hover:underline" href="{{ route('travel-agency.campaigns.export', array_merge(request()->query(), ['format' => 'excel'])) }}">{{ __('common.export_excel') }}</a>
+            <a class="text-primary-700 hover:underline" href="{{ route('travel-agency.campaigns.export', request()->query()) }}">{{ __('travel.reports.export_csv') }}</a>
+            <a class="text-primary-700 hover:underline" href="{{ route('travel-agency.campaigns.export', array_merge(request()->query(), ['format' => 'excel'])) }}">{{ __('common.export_excel') }}</a>
         </span>
     </form>
 
@@ -73,7 +73,7 @@
             <div class="p-10 text-center text-sm text-gray-500">
                 {{ __('travel.campaigns.no_campaigns') }}
                 @if ($canCreate)
-                    <div class="mt-3"><a href="{{ route('travel-agency.campaigns.create') }}" class="font-semibold text-blue-600 hover:underline">{{ __('travel.campaigns.create_first') }}</a></div>
+                    <div class="mt-3"><a href="{{ route('travel-agency.campaigns.create') }}" class="font-semibold text-primary-700 hover:underline">{{ __('travel.campaigns.create_first') }}</a></div>
                 @endif
             </div>
         @else
@@ -100,7 +100,7 @@
                                     {{ __('partner.marketer_campaigns_my.status.'.$campaign->status) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-end"><a href="{{ route('travel-agency.campaigns.show', $campaign->id) }}" class="font-semibold text-blue-600 hover:underline">{{ __('travel.campaigns.view') }}</a></td>
+                            <td class="px-4 py-3 text-end"><a href="{{ route('travel-agency.campaigns.show', $campaign->id) }}" class="font-semibold text-primary-700 hover:underline">{{ __('travel.campaigns.view') }}</a></td>
                         </tr>
                     @endforeach
                 </tbody>

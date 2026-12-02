@@ -22,8 +22,8 @@
             @endif
         </div>
         <div class="flex gap-2">
-            <button type="button" @click="lang = 'en'" :class="lang === 'en' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">EN</button>
-            <button type="button" @click="lang = 'ar'" :class="lang === 'ar' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">AR</button>
+            <button type="button" @click="lang = 'en'" :class="lang === 'en' ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">EN</button>
+            <button type="button" @click="lang = 'ar'" :class="lang === 'ar' ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-700'" class="rounded px-3 py-1 text-xs font-medium">AR</button>
         </div>
     </div>
 
@@ -39,7 +39,7 @@
             <input type="checkbox" name="agreed" value="1" required class="mt-1">
             <span>{{ __('partner.legal.agree_label') }}</span>
         </label>
-        <button type="submit" class="w-full rounded-lg bg-blue-600 py-2.5 font-semibold text-white transition hover:bg-blue-700">{{ __('partner.contracts.accept_button') }}</button>
+        <button type="submit" class="w-full rounded-lg bg-primary-600 py-2.5 font-semibold text-white transition hover:bg-primary-700">{{ __('partner.contracts.accept_button') }}</button>
     </form>
 </div>
 @endsection

@@ -9,6 +9,7 @@ use App\Models\ClassifiedContractTemplate;
 use App\Models\Country;
 use App\Models\File;
 use App\Services\ActivityLoggerService;
+use App\Services\Media\ImageOptimizer;
 use App\Services\Vendor\ContractAssignmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -301,16 +302,18 @@ class ClassifiedCategoryController extends Controller
 
         $uploaded = $request->file('image');
         $extension = $uploaded->getClientOriginalExtension() ?: $uploaded->guessExtension();
-        $path = $uploaded->storeAs('classified-categories/'.$category->id, 'image_'.Str::random(8).'.'.$extension, 'public');
+        $stored = app(ImageOptimizer::class)->storeUpload($uploaded, 'classified-categories/'.$category->id, 'category', 'public', 'image_'.Str::random(8));
+        $path = $stored->path;
+        $extension = $stored->extension;
 
         File::create([
             'key' => 'classified-categories/'.$category->id.'/image',
             'path' => $path,
             'storage_type' => 'public',
             'file_type' => 'classified_category_image',
-            'mime_type' => $uploaded->getMimeType(),
+            'mime_type' => $stored->mimeType,
             'extension' => $extension,
-            'size' => $uploaded->getSize(),
+            'size' => $stored->size,
             'model_type' => ClassifiedCategory::class,
             'model_id' => $category->id,
             'is_primary' => 1,

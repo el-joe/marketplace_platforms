@@ -49,18 +49,19 @@ export default function SmallScreenHeader({ product }: Props) {
   };
   return (
     <div className="md:hidden mb-1">
-      {/* brand link */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <Link
-          href={`/brands/${product.product.brand.slug}`}
-          className="flex items-center gap-1 text-blue!"
-        >
-          {/* <BadgeCheckIcon size={"18px"} /> */}
-          <p className="text-lg font-semibold">
-            {product.product.brand.name[locale]}
-          </p>
-        </Link>
-      </div>
+      {/* brand link (a product may have no brand) */}
+      {product.product.brand && (
+        <div className="flex items-center gap-3 flex-wrap">
+          <Link
+            href={`/brands/${product.product.brand.slug}`}
+            className="flex items-center gap-1 text-blue!"
+          >
+            <p className="text-lg font-semibold">
+              {product.product.brand.name[locale]}
+            </p>
+          </Link>
+        </div>
+      )}
       {/* product name + variant name */}
       <h3 className="text-lg mb-1 font-semibold">
         {product?.variant?.variant_name?.[locale] ||

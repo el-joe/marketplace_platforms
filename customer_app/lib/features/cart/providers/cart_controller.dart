@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_provider.dart';
+import '../../../core/config/app_prefs.dart';
 import '../../../core/config/site_controller.dart';
 import '../../auth/providers/auth_controller.dart';
 import '../data/cart_actions.dart';
@@ -66,6 +67,8 @@ class CartController extends AsyncNotifier<Cart> {
         suggested: cur.suggested,
         installments: cur.installments,
         cardOffers: cur.cardOffers,
+        guestToken: cur.guestToken,
+        banner: cur.banner,
       ));
     }
     return _write(() => _repo.setQuantity(item.id, qty));
@@ -119,4 +122,33 @@ class CartController extends AsyncNotifier<Cart> {
 final cartRecommendationsProvider = FutureProvider<List<RecoSection>>((ref) {
   ref.watch(siteProvider);
   return ref.watch(cartRepositoryProvider).recommendations();
+});
+
+/// M1-01: Nawy Options listings shown in the cart strip; when one then shows
+/// up in the cart it was added from the strip and is reported once
+/// (`POST /cart/upsell-events`, like the storefront's use-nawy-options-upsell).
+class CartUpsellTracker {
+  CartUpsellTracker(this._ref);
+  final Ref _ref;
+  final Set<String> _shown = {};
+  final Set<String> _reported = {};
+
+  void shown(Iterable<String> listingIds) => _shown.addAll(listingIds);
+
+  void check(Cart cart) {
+    for (final i in cart.items) {
+      if (_shown.contains(i.listingId) && _reported.add(i.listingId)) {
+        _ref.read(cartRepositoryProvider).recordUpsellAdd(i.listingId, sessionId: _ref.read(appPrefsProvider).sessionId);
+      }
+    }
+  }
+}
+
+final cartUpsellTrackerProvider = Provider<CartUpsellTracker>((ref) {
+  final tracker = CartUpsellTracker(ref);
+  ref.listen(cartProvider, (_, next) {
+    final cart = next.value;
+    if (cart != null) tracker.check(cart);
+  });
+  return tracker;
 });

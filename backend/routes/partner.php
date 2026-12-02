@@ -23,7 +23,9 @@ use App\Http\Controllers\Partner\FulfillmentController;
 use App\Http\Controllers\Partner\InventoryController;
 use App\Http\Controllers\Partner\LegalDocumentController;
 use App\Http\Controllers\Partner\ListingController;
+use App\Http\Controllers\Partner\NawyPromotionController;
 use App\Http\Controllers\Partner\MarketerCampaignController;
+use App\Http\Controllers\Partner\OffersMarketController as PartnerOffersMarketController;
 use App\Http\Controllers\Partner\OrderController;
 use App\Http\Controllers\Partner\PackagingSupplyController;
 use App\Http\Controllers\Partner\PaymentMethodController;
@@ -45,6 +47,7 @@ use App\Http\Controllers\Partner\VendorChangeRequestController;
 use App\Http\Controllers\Partner\WalletController;
 use App\Http\Controllers\Partner\WarehouseController;
 use App\Http\Controllers\Partner\WarrantyClaimController;
+use App\Http\Controllers\Partner\WarrantyPurchaseController;
 use App\Http\Middleware\VendorActive;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -147,6 +150,7 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::get('/available-shipping-methods', 'availableShippingMethods')->name('available-shipping-methods')->middleware('vendor.can:listings.view');
         Route::get('/search-marketers', 'searchMarketers')->name('search-marketers')->middleware('vendor.can:listings.view');
         Route::get('/category-samples', 'categorySamples')->name('category-samples')->middleware('vendor.can:listings.view');
+        Route::get('/fbn-min-price', 'fbnMinPrice')->name('fbn-min-price')->middleware('vendor.can:listings.view');
         Route::get('/{listing}/edit', 'edit')->name('edit')->middleware('vendor.can:listings.edit');
         Route::put('/{listing}', 'update')->name('update')->middleware('vendor.can:listings.edit');
         Route::post('/{listing}/resubmit', 'resubmit')->name('resubmit')->middleware('vendor.can:listings.create');
@@ -155,6 +159,9 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::post('/{listing}/update-shipping', 'updateShipping')->name('update-shipping')->middleware('vendor.can:listings.edit');
         Route::post('/{listing}/toggle-status', 'toggleStatus')->name('toggle-status')->middleware('vendor.can:listings.publish');
         Route::post('/{listing}/adjust-stock', 'adjustStock')->name('adjust-stock')->middleware('vendor.can:listings.stock.edit');
+        // Promotions engine: Nawy promotions opt-in (M2-12) + quantity offers (M2-03)
+        Route::put('/{listing}/promo-consent', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateVendorConsent'])->name('promo-consent.update')->middleware('vendor.can:listings.pricing.edit');
+        Route::put('/{listing}/quantity-offers', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateVendorOffers'])->name('quantity-offers.update')->middleware('vendor.can:listings.pricing.edit');
         Route::post('/{listing}/toggle-covers-delivery', 'toggleCoversDelivery')->name('toggle-covers-delivery')->middleware('vendor.can:listings.edit');
         Route::put('/{listing}/promo-badges', 'updatePromoBadges')->name('promo-badges.update')->middleware('vendor.can:listings.edit');
         Route::post('/{listing}/update-dimensions', 'updateDimensions')->name('update-dimensions')->middleware('vendor.can:listings.edit');
@@ -206,6 +213,10 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
     });
 
     // ── Payouts module ───────────────────────────────────────────────────────
+    // M2-20: Nawy promotions of this vendor's store / products (read-only, with the promotion fee).
+    Route::get('/nawy-promotions', [NawyPromotionController::class, 'index'])->name('nawy-promotions.index')
+        ->middleware(['vendor.can:finance.payouts.view', 'vendor.type:product_vendor']);
+
     Route::prefix('payouts')->name('payouts.')->controller(PayoutController::class)->group(function () {
         Route::get('/', 'index')->name('index')->middleware('vendor.can:finance.payouts.view');
         Route::get('/earnings-summary', 'earningsSummary')->name('earnings-summary')->middleware('vendor.can:finance.payouts.view');
@@ -245,6 +256,22 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
     Route::prefix('coupon-participation')->name('coupon-participation.')->controller(CouponParticipationController::class)->middleware('vendor.type:product_vendor')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/{invitation}', 'store')->name('store');
+    });
+
+    // ── Promotions engine: dashboard campaign popup (M2-17) ──────────────────
+    Route::get('/campaign-popups', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'vendorIndex'])->name('campaign-popups.index');
+    Route::get('/campaign-popups/{flashSale}/click', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'vendorClick'])->name('campaign-popups.click');
+
+    // ── Promotions engine: vendor campaign proposals (M2-18) ──────────────────
+    Route::prefix('campaign-proposals')->name('campaign-proposals.')->controller(\App\Http\Controllers\Partner\CampaignProposalController::class)->middleware(['vendor.type:product_vendor', 'vendor.can:campaigns.manage'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{proposal}', 'show')->name('show')->whereUuid('proposal');
+        Route::get('/{proposal}/edit', 'edit')->name('edit')->whereUuid('proposal');
+        Route::put('/{proposal}', 'update')->name('update')->whereUuid('proposal');
+        Route::post('/{proposal}/withdraw', 'withdraw')->name('withdraw')->whereUuid('proposal');
+        Route::post('/{proposal}/messages', 'message')->name('messages')->whereUuid('proposal');
     });
 
     // ── Flash Sales module ────────────────────────────────────────────────────
@@ -398,6 +425,19 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::post('/weight-calculator/calculate', 'calculate')->name('weight-calculator.calculate');
     });
 
+    // ── AI assist in forms (M2-09 writing/translation, M2-35 category/price suggestions, insights) ──
+    Route::prefix('ai-assist')->name('ai-assist.')->middleware('throttle:60,60')->controller(\App\Http\Controllers\Ai\AiAssistController::class)->group(function () {
+        Route::get('/status', 'status')->name('status');
+        Route::post('/write', 'write')->name('write')->middleware('vendor.can:listings.create');
+        Route::post('/translate', 'translate')->name('translate')->middleware('vendor.can:listings.create');
+        Route::post('/improve', 'improve')->name('improve')->middleware('vendor.can:listings.create');
+        Route::post('/images/review', 'reviewImages')->name('images.review')->middleware('vendor.can:listings.create');
+        Route::post('/categorise', 'categorise')->name('categorise')->middleware('vendor.can:listings.create');
+        Route::post('/pricing', 'pricing')->name('pricing')->middleware('vendor.can:listings.pricing.edit');
+        Route::post('/suggestions/{suggestion}/resolve', 'resolve')->whereUuid('suggestion')->name('resolve');
+        Route::match(['get', 'post'], '/insights', 'insights')->name('insights')->middleware('vendor.can:finance.view');
+    });
+
     // ── AI Tools ──────────────────────────────────────────────────────────
     Route::prefix('ai')->name('ai.')->controller(AiToolsController::class)->middleware('vendor.type:product_vendor')->group(function () {
         Route::get('/credits', 'credits')->name('credits');
@@ -430,6 +470,11 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
             Route::get('/{claim}', 'show')->name('show');
             Route::post('/{claim}/respond', 'respond')->name('respond');
         });
+
+    // ─── Warranty Purchases (read-only, M2-23) ────────────────────────────────
+    Route::get('warranty-purchases', [WarrantyPurchaseController::class, 'index'])
+        ->middleware('vendor.type:product_vendor')
+        ->name('warranty-purchases.index');
 
     // ─── Warehouses (My Warehouse module) ────────────────────────────────────────
     Route::prefix('warehouses')->name('warehouses.')->middleware('vendor.type:product_vendor')->group(function () {
@@ -485,6 +530,8 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::get('{returnNumber}', [ReturnController::class, 'show'])->name('show')->middleware('vendor.can:returns.view');
         Route::post('{returnNumber}/approve', [ReturnController::class, 'approve'])->name('approve')->middleware('vendor.can:returns.process');
         Route::post('{returnNumber}/reject', [ReturnController::class, 'reject'])->name('reject')->middleware('vendor.can:returns.process');
+        // Seller reply on the return conversation (session + CSRF). Same handler as the partner API route.
+        Route::post('{returnNumber}/messages', [\App\Http\Controllers\Vendor\ReturnController::class, 'addMessage'])->name('messages.store')->middleware('vendor.can:returns.process');
     });
 
     // ─── Finance / Transactions ───────────────────────────────────────────────
@@ -492,6 +539,14 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::get('/transactions', [FinanceController::class, 'transactions'])->name('transactions')->middleware('vendor.can:finance.view');
         Route::get('/sales-report', [FinanceController::class, 'salesReport'])->name('sales-report')->middleware('vendor.can:finance.view');
         Route::get('/sales-report/export', [FinanceController::class, 'exportSalesReport'])->name('sales-report.export')->middleware('vendor.can:finance.view');
+    });
+
+    // ─── M2-01: offers market (open affiliate pool) ──────────────────────────────
+    Route::prefix('offers-market')->name('offers-market.')->middleware('vendor.type:product_vendor')->group(function () {
+        Route::get('/', [PartnerOffersMarketController::class, 'index'])->name('index')->middleware('vendor.can:marketer_campaigns.view');
+        Route::post('/', [PartnerOffersMarketController::class, 'store'])->name('store')->middleware('vendor.can:marketer_campaigns.create');
+        Route::post('/{campaign}/materials', [PartnerOffersMarketController::class, 'storeMaterial'])->name('materials.store')->middleware('vendor.can:marketer_campaigns.edit');
+        Route::post('/samples/{sample}', [PartnerOffersMarketController::class, 'decideSample'])->name('samples.decide')->middleware('vendor.can:marketer_campaigns.edit');
     });
 
     // ─── Marketer Campaigns (My Campaigns — vendor's own influencer/affiliate campaigns) ──

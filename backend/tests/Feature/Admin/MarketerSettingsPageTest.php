@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Enums\CommissionVertical;
 use App\Models\Admin;
 use App\Models\Category;
+use App\Models\ClassifiedCategory;
 use App\Models\Country;
 use App\Models\Marketer;
 use App\Models\MarketerCommissionRule;
@@ -13,6 +14,7 @@ use App\Models\Setting;
 use App\Services\Marketer\CommissionFeeService;
 use App\Services\Marketer\MarketerDefaultCommissionResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -54,6 +56,17 @@ class MarketerSettingsPageTest extends TestCase
                 ->assertSee(__('marketer_settings.tabs.influencer'))
                 ->assertDontSee('promotion-targets', false);
         }
+    }
+
+    public function test_classified_override_options_show_the_full_category_path(): void
+    {
+        $parent = ClassifiedCategory::factory()->create(['name_en' => 'Real Estate', 'name_ar' => 'عقارات', 'parent_id' => null, 'is_active' => true]);
+        ClassifiedCategory::factory()->create(['name_en' => 'Apartments', 'name_ar' => 'شقق', 'parent_id' => $parent->id, 'is_active' => true]);
+
+        app()->setLocale('en');
+        $this->actingAs($this->admin(), 'admin')->get(route('admin.marketer-settings.index'))
+            ->assertOk()
+            ->assertSee('Real Estate › Apartments');
     }
 
     public function test_influencer_defaults_are_saved_per_country_and_vertical_without_touching_fees(): void
@@ -117,7 +130,7 @@ class MarketerSettingsPageTest extends TestCase
 
         $resolver = new MarketerDefaultCommissionResolver;
         $this->assertEquals(300, $resolver->influencerFixedAmount($this->country->id, 'product', $category->id));
-        $this->assertEquals(200, $resolver->influencerFixedAmount($this->country->id, 'product', (string) \Illuminate\Support\Str::uuid()));
+        $this->assertEquals(200, $resolver->influencerFixedAmount($this->country->id, 'product', (string) Str::uuid()));
         $this->assertEquals(200, $resolver->influencerFixedAmount($this->country->id, CommissionVertical::Product));
         $this->assertEquals(0, $resolver->influencerFixedAmount($this->country->id, 'travel'));
         // The category row has no fee of its own, so the vertical-wide fee applies.

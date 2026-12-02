@@ -105,13 +105,14 @@ class VendorApplicationController extends Controller
             $vendor->store_name,
             $vendor->country?->name_en ?? '—',
             $vendor->global_status?->value,
-            admin_tz($vendor->created_at)?->format('d M Y'),
+            admin_tz($vendor->created_at)?->translatedFormat('d M Y'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('vendor_applications', $headers, $rows),
             'csv' => $this->exportCsv('vendor_applications', $headers, $rows),
             'word' => $this->exportWord('vendor_applications', 'Vendor Applications', $rows),
+            'pdf' => $this->exportPdf('vendor_applications', 'Vendor Applications', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -183,7 +184,7 @@ class VendorApplicationController extends Controller
                 'docs_status' => "<span class=\"text-sm {$docsColor}\">{$docsStatus}</span>",
                 'bank_status' => $bankBadge,
                 'days_waiting' => "<span class=\"{$urgencyClass}\">{$daysWaiting}d</span>",
-                'created_at' => admin_tz($vendor->created_at)?->format('d M Y'),
+                'created_at' => admin_tz($vendor->created_at)?->translatedFormat('d M Y'),
                 'actions' => $actions,
                 'DT_RowData' => ['id' => $vendor->id, 'status' => $vendor->global_status->value],
             ];

@@ -49,6 +49,7 @@ class VendorDocumentTypeController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
+        $data = $this->withoutEmptyDefaults($data);
         $data['is_active'] = true;
 
         $type = VendorDocumentType::create($data);
@@ -90,6 +91,7 @@ class VendorDocumentTypeController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
+        $data = $this->withoutEmptyDefaults($data);
         $codeChanged = $data['code'] !== $type->code;
 
         $type->update($data);
@@ -100,6 +102,25 @@ class VendorDocumentTypeController extends Controller
             'code_changed' => $codeChanged,
             'data' => $type->fresh(),
         ]);
+    }
+
+    /**
+     * An empty "max file size" or "sort order" means "use the default", not NULL: both columns are NOT NULL,
+     * so a blank field used to fail with an SQL error. Dropping them lets create use the column default and
+     * update keep the current value.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withoutEmptyDefaults(array $data): array
+    {
+        foreach (['max_file_size_kb', 'sort_order'] as $field) {
+            if (array_key_exists($field, $data) && $data[$field] === null) {
+                unset($data[$field]);
+            }
+        }
+
+        return $data;
     }
 
     public function destroy(VendorDocumentType $type): JsonResponse

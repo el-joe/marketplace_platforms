@@ -20,7 +20,7 @@ class UnauthenticatedApiResponseTest extends TestCase
         return [
             'customer order (JWT customer guard)' => ['/api/customer/v1/uae/orders/NAWY-TEST-ORDER'],
             'customer profile' => ['/api/customer/v1/uae/profile'],
-            'vendor api' => ['/api/vendor/v1/orders'],
+            'partner seller api (vendor guard)' => ['/api/partner/v1/onboarding/status'],
             'partner app api' => ['/api/partner/v1/auth/me'],
             'delivery api' => ['/api/delivery/v1/assignments'],
             'marketer api' => ['/api/marketer/ad-bookings'],

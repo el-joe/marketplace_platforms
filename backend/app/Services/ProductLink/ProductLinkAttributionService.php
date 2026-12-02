@@ -2,11 +2,14 @@
 
 namespace App\Services\ProductLink;
 
+use App\Models\Category;
 use App\Models\Country;
 use App\Models\ProductLinkCommissionRule;
+use App\Models\ShareLinkClick;
 use App\Models\VendorListing;
 use App\Services\Checkout\CartLineSource;
 use App\Services\LastClickAttributionService;
+use App\Support\Scope\ScopeMatcher;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -19,11 +22,12 @@ use Illuminate\Support\Facades\Cache;
  * the latest click on that vendor's product link wins (last touch).
  *
  * A line qualifies when ALL of these hold:
- *  - the country has an active rule covering the line's sale model (fbm / fbn / cross_dock);
+ *  - the country has an active rule for the line's section (M2-22: nearest ancestor section, else the country
+ *    default) covering the line's sale model (fbm / fbn / cross_dock);
  *  - the customer buys the vendor's own listing (not a marketer's listing of it, not a platform listing);
  *  - this session clicked THAT vendor's link for THAT product inside the rule's window;
  *  - no marketer referral link was clicked after it (precedence: the most recent link wins; a newer marketer link
- *    means the marketer brought the customer, so no vendor discount).
+ *    means the marketer brought the customer, so no vendor discount); a newer Nawy promotion link (M2-20) likewise.
  */
 class ProductLinkAttributionService
 {
@@ -43,6 +47,18 @@ class ProductLinkAttributionService
             'channel' => $channel === ProductShareLinkService::CHANNEL_QR ? ProductShareLinkService::CHANNEL_QR : ProductShareLinkService::CHANNEL_LINK,
             'clicked_at' => now()->toISOString(),
         ], now()->addDays(self::retentionDays()));
+
+        // M2-22: persistent stats (section, seller, channel).
+        ShareLinkClick::record([
+            'subject_type' => 'vendor_listing',
+            'subject_id' => (string) $listing->id,
+            'owner_type' => 'vendor',
+            'owner_id' => (string) $listing->vendor_id,
+            'country_id' => $listing->country_id,
+            'category_type' => ProductLinkCommissionRule::CATEGORY_PRODUCT,
+            'category_id' => $listing->productVariant?->product?->category_id,
+            'channel' => $channel === ProductShareLinkService::CHANNEL_QR ? ProductShareLinkService::CHANNEL_QR : ProductShareLinkService::CHANNEL_LINK,
+        ], $sessionId);
     }
 
     /**
@@ -55,20 +71,32 @@ class ProductLinkAttributionService
             return [];
         }
 
-        $rule = ProductLinkCommissionRule::query()->where('country_id', $country->id)->where('is_active', true)->first();
-        if (! $rule) {
+        // M2-22: rules per section — the nearest section with a rule wins, else the country default.
+        $rules = ProductLinkCommissionRule::query()
+            ->where('country_id', $country->id)
+            ->where('category_type', ProductLinkCommissionRule::CATEGORY_PRODUCT)
+            ->where('is_active', true)
+            ->get();
+        if ($rules->isEmpty()) {
             return [];
         }
 
         $marketerClickedAt = $this->latestMarketerClick($sessionId);
-        $attributions = [];
+        $platformPromo = app(PlatformPromoAttributionService::class);
 
+        $attributions = [];
         foreach ($cartLineSources as $cartItemId => $source) {
-            if (! $source->sellable instanceof VendorListing || ! $rule->appliesTo($source->fulfillmentModel)) {
+            if (! $source->sellable instanceof VendorListing) {
                 continue;
             }
 
-            $productId = $source->sellable->productVariant?->product_id;
+            $product = $source->sellable->productVariant?->product;
+            $rule = ProductLinkCommissionRule::resolveFrom($rules, ScopeMatcher::chain(Category::class, $product?->category_id), $source->fulfillmentModel);
+            if (! $rule) {
+                continue;
+            }
+
+            $productId = $product?->id ?? $source->sellable->productVariant?->product_id;
             $click = $productId ? Cache::get(self::key($sessionId, (string) $source->sellable->vendor_id, (string) $productId)) : null;
             if (! is_array($click) || empty($click['clicked_at'])) {
                 continue;
@@ -83,10 +111,32 @@ class ProductLinkAttributionService
                 continue;
             }
 
+            // M2-20: a newer Nawy promotion link on this vendor / product means the platform brought the buyer.
+            $platformClickedAt = $platformPromo->latestClickAt($sessionId, (string) $source->sellable->vendor_id, (string) $productId);
+            if ($platformClickedAt && $platformClickedAt->gt($clickedAt)) {
+                continue;
+            }
+
             $attributions[(string) $cartItemId] = ['rule' => $rule, 'channel' => (string) $click['channel'], 'clicked_at' => $clickedAt];
         }
 
         return $attributions;
+    }
+
+    /** M2-22: the active rule that covers this listing (its section, nearest ancestor first, else the country default). */
+    public function ruleForListing(VendorListing $listing): ?ProductLinkCommissionRule
+    {
+        $rules = ProductLinkCommissionRule::query()
+            ->where('country_id', $listing->country_id)
+            ->where('category_type', ProductLinkCommissionRule::CATEGORY_PRODUCT)
+            ->where('is_active', true)
+            ->get();
+
+        return ProductLinkCommissionRule::resolveFrom(
+            $rules,
+            ScopeMatcher::chain(Category::class, $listing->productVariant?->product?->category_id),
+            $listing->fulfillment_model?->value,
+        );
     }
 
     /** Cache lifetime of a click: the longest active window (never shorter than the default). */

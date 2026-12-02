@@ -14,27 +14,28 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
 {
-    private const ACCESS_TTL_MINUTES  = 60;
+    private const ACCESS_TTL_MINUTES = 60;
+
     private const REFRESH_TTL_MINUTES = 43200; // 30 days
 
     public function login(Request $request): JsonResponse
     {
         $request->validate([
-            'email'    => ['required', 'email'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        $throttleKey = Str::lower($request->input('email')) . '|' . $request->ip();
+        $throttleKey = Str::lower($request->input('email')).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
 
-            return ApiResponse::error('Too many login attempts. Try again in ' . $seconds . ' seconds.', [], 429);
+            return ApiResponse::error('Too many login attempts. Try again in '.$seconds.' seconds.', [], 429);
         }
 
         $credentials = $request->only('email', 'password');
 
-        if (!$token = auth('shipping_supervisor_api')->setTTL(self::ACCESS_TTL_MINUTES)->attempt($credentials)) {
+        if (! $token = auth('shipping_supervisor_api')->setTTL(self::ACCESS_TTL_MINUTES)->attempt($credentials)) {
             RateLimiter::hit($throttleKey, 900);
 
             return ApiResponse::error('Invalid credentials.', [], 401);
@@ -45,7 +46,7 @@ class AuthController extends Controller
         /** @var ShippingCompanySupervisor $supervisor */
         $supervisor = auth('shipping_supervisor_api')->user();
 
-        if (!$supervisor->is_active) {
+        if (! $supervisor->is_active) {
             auth('shipping_supervisor_api')->logout();
 
             return ApiResponse::error('Your account is inactive. Contact your company administrator.', [], 403);
@@ -55,12 +56,12 @@ class AuthController extends Controller
             DeviceToken::updateOrCreate(
                 [
                     'tokenable_type' => ShippingCompanySupervisor::class,
-                    'tokenable_id'   => $supervisor->id,
+                    'tokenable_id' => $supervisor->id,
                 ],
                 [
-                    'token'        => $request->input('fcm_token'),
-                    'platform'     => $request->input('platform'),
-                    'is_active'    => 1,
+                    'token' => $request->input('fcm_token'),
+                    'platform' => $request->input('platform'),
+                    'is_active' => 1,
                     'last_used_at' => now(),
                 ]
             );
@@ -77,15 +78,16 @@ class AuthController extends Controller
     public function refresh(): JsonResponse
     {
         try {
-            $newToken = auth('shipping_supervisor_api')->refresh();
+            // jwt.ttl is null (0 minutes): every issued token needs an explicit TTL.
+            $newToken = auth('shipping_supervisor_api')->setTTL(self::ACCESS_TTL_MINUTES)->refresh();
         } catch (\Throwable) {
             return ApiResponse::error('Invalid or expired refresh token.', [], 401);
         }
 
         return ApiResponse::success([
             'access_token' => $newToken,
-            'token_type'   => 'bearer',
-            'expires_in'   => self::ACCESS_TTL_MINUTES * 60,
+            'token_type' => 'bearer',
+            'expires_in' => self::ACCESS_TTL_MINUTES * 60,
         ]);
     }
 
@@ -108,7 +110,7 @@ class AuthController extends Controller
     public function registerDeviceToken(Request $request): JsonResponse
     {
         $request->validate([
-            'token'    => ['required', 'string', 'max:255'],
+            'token' => ['required', 'string', 'max:255'],
             'platform' => ['required', 'string', 'in:ios,android'],
         ]);
 
@@ -118,12 +120,12 @@ class AuthController extends Controller
         DeviceToken::updateOrCreate(
             [
                 'tokenable_type' => ShippingCompanySupervisor::class,
-                'tokenable_id'   => $supervisor->id,
+                'tokenable_id' => $supervisor->id,
             ],
             [
-                'token'        => $request->input('token'),
-                'platform'     => $request->input('platform'),
-                'is_active'    => 1,
+                'token' => $request->input('token'),
+                'platform' => $request->input('platform'),
+                'is_active' => 1,
                 'last_used_at' => now(),
             ]
         );
@@ -150,36 +152,36 @@ class AuthController extends Controller
         JWTAuth::factory()->setTTL(self::REFRESH_TTL_MINUTES);
 
         $refreshToken = JWTAuth::customClaims([
-            'type'  => 'refresh',
+            'type' => 'refresh',
             'guard' => 'shipping_supervisor_api',
         ])->fromUser($supervisor);
 
         return [
-            'access_token'  => $accessToken,
+            'access_token' => $accessToken,
             'refresh_token' => $refreshToken,
-            'token_type'    => 'bearer',
-            'expires_in'    => self::ACCESS_TTL_MINUTES * 60,
+            'token_type' => 'bearer',
+            'expires_in' => self::ACCESS_TTL_MINUTES * 60,
         ];
     }
 
     private function profile(ShippingCompanySupervisor $supervisor): array
     {
         return [
-            'id'                          => $supervisor->id,
-            'name'                        => $supervisor->name,
-            'email'                       => $supervisor->email,
-            'phone'                       => $supervisor->phone,
-            'is_active'                   => $supervisor->is_active,
-            'permissions'                 => $supervisor->permissions ?? [],
-            'is_owner'                    => $supervisor->hasPermission('manage_agents'),
-            'receives_all_notifications'  => $supervisor->receives_all_notifications,
-            'company'                     => $supervisor->company ? [
-                'id'     => $supervisor->company->id,
-                'name'   => $supervisor->company->name,
+            'id' => $supervisor->id,
+            'name' => $supervisor->name,
+            'email' => $supervisor->email,
+            'phone' => $supervisor->phone,
+            'is_active' => $supervisor->is_active,
+            'permissions' => $supervisor->permissions ?? [],
+            'is_owner' => $supervisor->hasPermission('manage_agents'),
+            'receives_all_notifications' => $supervisor->receives_all_notifications,
+            'company' => $supervisor->company ? [
+                'id' => $supervisor->company->id,
+                'name' => $supervisor->company->name,
                 'status' => $supervisor->company->status?->value,
             ] : null,
             'country' => $supervisor->country ? [
-                'id'   => $supervisor->country->id,
+                'id' => $supervisor->country->id,
                 'name' => $supervisor->country->name_en,
             ] : null,
         ];

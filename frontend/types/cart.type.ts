@@ -71,8 +71,8 @@ export interface ApplicableCoupon {
 }
 
 export interface Terms {
-  ar: string[];
-  en: string[];
+  ar: string[] | null;
+  en: string[] | null;
 }
 
 export interface Name {
@@ -191,6 +191,15 @@ export interface ShippingGroupItem {
   id: string;
   quantity: number;
   unit_price: number;
+  /** Regular price struck through while the line is charged a live flash-sale price; null otherwise. */
+  compare_at_price?: number | null;
+  is_flash_price?: boolean;
+  /** M2-16: live campaign pricing the line (flash price or quantity campaign). */
+  campaign?: { id: string; name_en: string; name_ar: string; type: string; ends_at: string | null } | null;
+  campaign_discount?: number;
+  /** M2-03: quantity offer reached by the line quantity. */
+  quantity_offer?: { id: string; label: string; saving: number } | null;
+  quantity_offer_discount?: number;
   line_total: number;
   product_url: string;
   product_name_en: string;

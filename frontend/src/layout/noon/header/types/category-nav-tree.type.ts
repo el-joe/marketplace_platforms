@@ -12,6 +12,9 @@ export interface ICategoryNavTree {
   brands?: Brand[];
   children: ICategoryNavTree[];
   icon?: string;
+  /** M1-11 product categories: sections the category is placed in (general, global, nawy_options). */
+  scopes?: string[];
+  created_at?: string;
   /** Classified sections only: surfaces the admin placed the section on (nav, landing, home). */
   placements?: string[];
 }

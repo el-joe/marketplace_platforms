@@ -36,8 +36,10 @@ class FlashSaleSchedulerJob implements ShouldQueue
                 try {
                     $sale->update(['status' => FlashSaleStatus::SubmissionOpen->value]);
                     Log::info("FlashSale {$sale->id}: draft → submission_open");
+                    // M2-12 / M2-03: enrol opted-in listings and pull quantity offers.
+                    FlashSaleAutoEnrolJob::dispatch($sale->id);
                 } catch (\Throwable $e) {
-                    Log::error("FlashSale {$sale->id} auto-transition failed: " . $e->getMessage());
+                    Log::error("FlashSale {$sale->id} auto-transition failed: ".$e->getMessage());
                 }
             });
 
@@ -49,7 +51,7 @@ class FlashSaleSchedulerJob implements ShouldQueue
                     $sale->update(['status' => FlashSaleStatus::SubmissionClosed->value]);
                     Log::info("FlashSale {$sale->id}: submission_open → submission_closed");
                 } catch (\Throwable $e) {
-                    Log::error("FlashSale {$sale->id} auto-transition failed: " . $e->getMessage());
+                    Log::error("FlashSale {$sale->id} auto-transition failed: ".$e->getMessage());
                 }
             });
 
@@ -64,7 +66,7 @@ class FlashSaleSchedulerJob implements ShouldQueue
                         ->update(['status' => FlashSaleSubmissionStatus::Live->value]);
                     Log::info("FlashSale {$sale->id}: approved → live");
                 } catch (\Throwable $e) {
-                    Log::error("FlashSale {$sale->id} auto-transition failed: " . $e->getMessage());
+                    Log::error("FlashSale {$sale->id} auto-transition failed: ".$e->getMessage());
                 }
             });
 
@@ -75,12 +77,12 @@ class FlashSaleSchedulerJob implements ShouldQueue
                 try {
                     $sale->update(['status' => FlashSaleStatus::Ended->value]);
                     FlashSaleSubmission::where('flash_sale_id', $sale->id)
-                        ->where('status', FlashSaleSubmissionStatus::Live->value)
+                        ->whereIn('status', [FlashSaleSubmissionStatus::Live->value, FlashSaleSubmissionStatus::Active->value])
                         ->update(['status' => FlashSaleSubmissionStatus::Ended->value]);
                     FlashSaleAnalyticsJob::dispatch($sale);
                     Log::info("FlashSale {$sale->id}: live → ended");
                 } catch (\Throwable $e) {
-                    Log::error("FlashSale {$sale->id} auto-transition failed: " . $e->getMessage());
+                    Log::error("FlashSale {$sale->id} auto-transition failed: ".$e->getMessage());
                 }
             });
     }

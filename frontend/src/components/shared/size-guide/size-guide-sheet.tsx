@@ -24,7 +24,7 @@ export default function SizeGuideSheet({ guide }: { guide: SizeGuide }) {
         render={
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-100 md:text-sm"
           />
         }
       >
@@ -35,14 +35,17 @@ export default function SizeGuideSheet({ guide }: { guide: SizeGuide }) {
         side={locale === "ar" ? "left" : "right"}
         className="w-full sm:max-w-xl overflow-y-auto p-4"
       >
-        <SheetHeader className="p-0">
-          <SheetTitle>{guide.title[locale] || guide.title.en}</SheetTitle>
+        <SheetHeader className="-mx-4 -mt-4 mb-1 border-b border-border-color bg-brand-50 px-4 py-4">
+          <SheetTitle className="flex items-center gap-2 text-brand-900">
+            <RulerIcon aria-hidden className="size-5 text-brand-600" />
+            {guide.title[locale] || guide.title.en}
+          </SheetTitle>
         </SheetHeader>
         <SizeGuideView guide={guide} />
         <Link
           href={`/size-guide/${guide.id}`}
           target="_blank"
-          className="text-sm text-blue underline underline-offset-4 self-start"
+          className="self-start text-sm font-semibold text-main underline underline-offset-4"
         >
           {t("openFullPage")}
         </Link>

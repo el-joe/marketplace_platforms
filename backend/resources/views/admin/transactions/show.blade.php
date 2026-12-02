@@ -69,7 +69,7 @@
                         <dt class="text-xs font-medium text-gray-400 uppercase mb-0.5">{{ __('admin.transactions.gateway') }}</dt>
                         <dd>
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-700">
-                                {{ $transaction->gateway }}
+                                {{ \App\Models\PaymentTransaction::gatewayLabel($transaction->gateway) }}
                             </span>
                         </dd>
                     </div>
@@ -90,7 +90,7 @@
                                     'succeeded' => __('admin.transactions.succeeded'),
                                     'failed'    => __('admin.finance.failed'),
                                     'cancelled' => __('common.cancelled'),
-                                    default     => $transaction->status->value,
+                                    default     => $transaction->status->label(),
                                 };
                             @endphp
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium {{ $statusBadge }}">
@@ -139,12 +139,12 @@
 
                     <div>
                         <dt class="text-xs font-medium text-gray-400 uppercase mb-0.5">{{ __('admin.transactions.processed_at') }}</dt>
-                        <dd class="text-sm text-gray-700">{{ admin_tz($transaction->processed_at)?->format('M d, Y H:i:s') ?? '—' }}</dd>
+                        <dd class="text-sm text-gray-700">{{ admin_tz($transaction->processed_at)?->translatedFormat('M d, Y H:i:s') ?? '—' }}</dd>
                     </div>
 
                     <div>
                         <dt class="text-xs font-medium text-gray-400 uppercase mb-0.5">{{ __('common.created_at') }}</dt>
-                        <dd class="text-sm text-gray-700">{{ admin_tz($transaction->created_at)?->format('M d, Y H:i:s') }}</dd>
+                        <dd class="text-sm text-gray-700">{{ admin_tz($transaction->created_at)?->translatedFormat('M d, Y H:i:s') }}</dd>
                     </div>
 
                 </dl>
@@ -157,7 +157,7 @@
                         <div class="space-y-3">
                             <p class="text-xs text-gray-500">
                                 {{ __('admin.transactions.proof_uploaded_at') }}:
-                                {{ admin_tz($transaction->proof_uploaded_at)?->format('M d, Y H:i:s') }}
+                                {{ admin_tz($transaction->proof_uploaded_at)?->translatedFormat('M d, Y H:i:s') }}
                             </p>
                             @if(str_ends_with($transaction->proof_file_path, '.pdf'))
                                 <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($transaction->proof_file_path) }}"
@@ -282,12 +282,12 @@
                                                 'approved'   => __('admin.transactions.refund_status_approved'),
                                                 'completed'  => __('admin.transactions.refund_status_completed'),
                                                 'rejected'   => __('admin.transactions.refund_status_rejected'),
-                                                default      => $refund->status->value,
+                                                default      => $refund->status->label(),
                                             };
                                         @endphp
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $rsBadge }}">{{ $rsLabel }}</span>
                                     </td>
-                                    <td class="py-2 text-gray-500">{{ admin_tz($refund->created_at)?->format('M d, Y') }}</td>
+                                    <td class="py-2 text-gray-500">{{ admin_tz($refund->created_at)?->translatedFormat('M d, Y') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

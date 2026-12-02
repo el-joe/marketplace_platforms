@@ -29,6 +29,12 @@
                 @if($category->slug)
                     <span class="text-xs text-gray-300">/{{ $category->slug }}</span>
                 @endif
+                @if($category->in_global)
+                    <x-badge color="primary">{{ __('admin.categories.scopes.global') }}</x-badge>
+                @endif
+                @if($category->in_nawy_options)
+                    <x-badge color="success">{{ __('admin.categories.scopes.nawy_options') }}</x-badge>
+                @endif
             </div>
         </div>
     </td>
@@ -119,6 +125,13 @@
     <td class="px-4 py-2 text-end">
         <div class="flex items-center justify-end gap-1">
             <a href="{{ route('admin.categories.edit', $category->id) }}" class="btn btn-ghost btn-xs">{{ __('common.edit') }}</a>
+            @if(auth('admin')->user()?->can('categories.merge'))
+                <button type="button" class="btn btn-ghost btn-xs merge-cat-btn"
+                    data-id="{{ $category->id }}" data-name="{{ localized($category) }}"
+                    data-name-en="{{ $category->name_en }}" data-name-ar="{{ $category->name_ar }}">
+                    {{ __('admin.categories.merge.action') }}
+                </button>
+            @endif
             <button type="button" class="btn btn-ghost btn-xs text-red-600 hover:bg-red-50 delete-cat-btn"
                 data-id="{{ $category->id }}" data-name="{{ addslashes(localized($category)) }}"
                 data-url="{{ route('admin.categories.destroy', $category->id) }}">

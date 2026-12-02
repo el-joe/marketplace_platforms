@@ -15,28 +15,28 @@ class AssignmentsRepository {
     );
   }
 
-  Future<Assignment> show(int id) {
+  Future<Assignment> show(String id) {
     return _client.request<Assignment>(
       (dio) => dio.get('/assignments/$id'),
       parse: (data) => Assignment.fromJson((data as Map<String, dynamic>)['assignment'] as Map<String, dynamic>),
     );
   }
 
-  Future<Assignment> accept(int id) {
+  Future<Assignment> accept(String id) {
     return _client.request<Assignment>(
       (dio) => dio.post('/assignments/$id/accept'),
       parse: (data) => Assignment.fromJson((data as Map<String, dynamic>)['assignment'] as Map<String, dynamic>),
     );
   }
 
-  Future<Assignment> pickedUp(int id, {required double latitude, required double longitude}) {
+  Future<Assignment> pickedUp(String id, {required double latitude, required double longitude}) {
     return _client.request<Assignment>(
       (dio) => dio.post('/assignments/$id/picked-up', data: {'latitude': latitude, 'longitude': longitude}),
       parse: (data) => Assignment.fromJson((data as Map<String, dynamic>)['assignment'] as Map<String, dynamic>),
     );
   }
 
-  Future<Assignment> verifyOtp(int id, String otpCode) {
+  Future<Assignment> verifyOtp(String id, String otpCode) {
     return _client.request<Assignment>(
       (dio) => dio.post('/assignments/$id/verify-otp', data: {'otp_code': otpCode}),
       parse: (data) => Assignment.fromJson((data as Map<String, dynamic>)['assignment'] as Map<String, dynamic>),
@@ -44,12 +44,12 @@ class AssignmentsRepository {
   }
 
   Future<Assignment> deliver(
-    int id, {
+    String id, {
     required String otpCode,
     required double latitude,
     required double longitude,
     File? proofImage,
-    int? codAmountCollected,
+    num? codAmountCollected,
     String? discrepancyNote,
   }) async {
     final formData = FormData.fromMap({
@@ -68,7 +68,7 @@ class AssignmentsRepository {
   }
 
   Future<Assignment> fail(
-    int id, {
+    String id, {
     required String failureReason,
     String? failureNotes,
     required double latitude,

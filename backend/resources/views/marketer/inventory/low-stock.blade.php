@@ -33,9 +33,9 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b border-gray-100">
                         <tr class="text-xs text-gray-500 uppercase">
-                            <th class="text-right py-3 px-5 font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.product') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.variant') }}</th>
-                            <th class="text-right py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.warehouse') }}</th>
+                            <th class="text-start py-3 px-5 font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.product') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.variant') }}</th>
+                            <th class="text-start py-3 px-4 font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.warehouse') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.in_warehouse') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.reserved') }}</th>
                             <th class="py-3 px-4 text-center font-medium">{{ __('marketer.static_text.marketer_inventory_low_stock.available') }}</th>
@@ -64,9 +64,9 @@
                                     <span class="font-bold {{ $available <= 0 ? 'text-red-600' : 'text-orange-500' }}">{{ $available }}</span>
                                 </td>
                                 <td class="py-3 px-4 text-center text-gray-400 text-xs">{{ $row->low_stock_threshold ?? 5 }}</td>
-                                <td class="py-3 px-4 text-right">
+                                <td class="py-3 px-4 text-start">
                                     <a href="{{ route('marketer.listings.show', $row->listing_id) }}"
-                                       class="text-xs text-blue-600 hover:underline whitespace-nowrap">{{ __('marketer.static_text.marketer_inventory_low_stock.view_listing') }}</a>
+                                       class="text-xs text-primary-700 hover:underline whitespace-nowrap">{{ __('marketer.static_text.marketer_inventory_low_stock.view_listing') }}</a>
                                 </td>
                             </tr>
                         @endforeach

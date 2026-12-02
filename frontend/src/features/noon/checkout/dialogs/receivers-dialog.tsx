@@ -267,7 +267,7 @@ export default function ReceiversDialog({
                 placeholder={t("namePlaceholder")}
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none transition-colors"
+                className="w-full h-11 px-3.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-600 focus:outline-none transition-colors"
               />
             </div>
 
@@ -278,7 +278,7 @@ export default function ReceiversDialog({
                 <button
                   type="button"
                   onClick={() => setIsCountryDropdownOpen((prev) => !prev)}
-                  className="h-11 px-3 min-w-[96px] rounded-lg border border-gray-200 bg-white flex items-center justify-between gap-1.5 text-sm text-gray-800 hover:bg-gray-50 focus:border-blue-600 focus:outline-none transition-colors"
+                  className="h-11 px-3 min-w-[96px] rounded-lg border border-gray-200 bg-white flex items-center justify-between gap-1.5 text-sm text-gray-800 hover:bg-gray-50 focus:border-brand-600 focus:outline-none transition-colors"
                 >
                   <span className="truncate">
                     {selectedCountryCode || t("selectCountry")}
@@ -299,9 +299,9 @@ export default function ReceiversDialog({
                         type="button"
                         onClick={() => handleSelectCountry(item.code)}
                         className={cn(
-                          "w-full text-left px-3 py-2 text-xs hover:bg-blue-50 transition-colors flex items-center justify-between",
+                          "w-full text-left px-3 py-2 text-xs hover:bg-brand-50 transition-colors flex items-center justify-between",
                           selectedCountryCode === item.code &&
-                            "bg-blue-50 font-semibold text-blue-600",
+                            "bg-brand-50 font-semibold text-brand-600",
                         )}
                       >
                         <span>{item.label}</span>
@@ -318,7 +318,7 @@ export default function ReceiversDialog({
                   placeholder={t("phonePlaceholder")}
                   value={phone}
                   onChange={(e) => handlePhoneChange(e.target.value)}
-                  className="w-full h-11 ps-3.5 pe-9 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:outline-none transition-colors"
+                  className="w-full h-11 ps-3.5 pe-9 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-600 focus:outline-none transition-colors"
                 />
                 {phone.length > 0 && (
                   <button
@@ -372,7 +372,7 @@ export default function ReceiversDialog({
                     className={cn(
                       "flex items-center justify-between p-2.5 rounded-xl border transition-colors cursor-pointer select-none",
                       isSelected
-                        ? "border-blue-500 bg-blue-50/25"
+                        ? "border-brand-500 bg-brand-50/25"
                         : "border-transparent hover:bg-gray-50",
                     )}
                   >
@@ -391,7 +391,7 @@ export default function ReceiversDialog({
 
                     <div className="flex items-center gap-3 shrink-0">
                       {contact.is_default && (
-                        <span className="text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full">
+                        <span className="text-xs font-semibold text-brand-600 bg-brand-50 border border-brand-100 px-2 py-0.5 rounded-full">
                           {t("primaryBadge")}
                         </span>
                       )}
@@ -399,11 +399,11 @@ export default function ReceiversDialog({
                       <div
                         className={cn(
                           "size-4 rounded-full border-2 flex items-center justify-center transition-colors bg-white",
-                          isSelected ? "border-blue-600" : "border-gray-300",
+                          isSelected ? "border-brand-600" : "border-gray-300",
                         )}
                       >
                         {isSelected && (
-                          <div className="size-2 rounded-full bg-blue-600" />
+                          <div className="size-2 rounded-full bg-brand-600" />
                         )}
                       </div>
                     </div>
@@ -421,7 +421,7 @@ export default function ReceiversDialog({
               type="checkbox"
               checked={saveForFutureOrders}
               onChange={(e) => setSaveForFutureOrders(e.target.checked)}
-              className="size-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-blue-600"
+              className="size-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer accent-brand-600"
             />
             <span className="text-xs sm:text-sm text-gray-700 font-medium">
               {t("saveForFutureOrders")}
@@ -438,7 +438,7 @@ export default function ReceiversDialog({
             className={cn(
               "h-12 w-full rounded-xl font-bold uppercase tracking-wider text-sm transition-colors",
               canSave && !isSubmitting
-                ? "bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+                ? "bg-brand-600 hover:bg-brand-700 text-white shadow-sm"
                 : "bg-[#f0f2f5] text-gray-400 cursor-not-allowed hover:bg-[#f0f2f5]",
             )}
           >

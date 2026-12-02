@@ -1,5 +1,6 @@
 "use client";
 
+import NawyOptionsUpsell from "@/src/features/noon/cart/nawy-options-upsell";
 import { Link } from "@/i18n/navigation";
 import Price from "@/src/components/shared/Price";
 import { Button } from "@/src/components/ui/button";
@@ -181,6 +182,9 @@ export default function AddedToCartSheet({ productData }: Props) {
             </section>
           )}
 
+          {/* M1-01: Nawy Options upsell (the cart now has items) */}
+          <NawyOptionsUpsell variant="sheet" />
+
           {/* Frequently Bought Together Section */}
           {hasBoughtTogether && (
             <BoughtTogether
@@ -193,7 +197,7 @@ export default function AddedToCartSheet({ productData }: Props) {
         <div className="border-t border-border bg-white p-4 pt-3 flex flex-col gap-2.5 shrink-0 shadow-lg">
           <Link
             href="/cart"
-            className="w-full bg-blue hover:bg-blue-600 text-white font-bold h-11 rounded-xl uppercase text-sm tracking-wider flex items-center justify-center transition-colors"
+            className="w-full bg-blue hover:bg-blue-3 text-white font-bold h-11 rounded-xl uppercase text-sm tracking-wider flex items-center justify-center transition-colors"
           >
             {t("viewCart")}
           </Link>
@@ -201,7 +205,7 @@ export default function AddedToCartSheet({ productData }: Props) {
             variant="outline"
             size="lg"
             onClick={() => setIsSheetOpen({ state: false, cartItemId: null })}
-            className="w-full border-blue text-blue hover:bg-blue-50 font-bold h-11 rounded-xl uppercase text-sm tracking-wider justify-center"
+            className="w-full border-blue text-blue hover:bg-brand-50 font-bold h-11 rounded-xl uppercase text-sm tracking-wider justify-center"
           >
             {t("continueShopping")}
           </Button>

@@ -107,13 +107,13 @@
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('partner.support.ticket_number') }}</th>
-                            <th class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-5 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('partner.support.ticket_number') }}</th>
+                            <th class="px-5 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 {{ __('partner.support.subject') }}</th>
                             <th
                                 class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
                                 {{ __('partner.support.category') }}</th>
-                            <th class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-5 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 {{ __('common.status') }}</th>
                             <th
                                 class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
@@ -199,10 +199,10 @@
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('partner.support.dispute_number') }}</th>
-                            <th class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-5 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('partner.support.dispute_number') }}</th>
+                            <th class="px-5 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 {{ __('partner.support.reason') }}</th>
-                            <th class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-5 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">
                                 {{ __('common.status') }}</th>
                             <th
                                 class="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">

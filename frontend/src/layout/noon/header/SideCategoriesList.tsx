@@ -1,7 +1,12 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Button } from "@/src/components/ui/button";
-import { ChevronLeft, ChevronRight, MenuIcon } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  MenuIcon,
+} from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -16,25 +21,19 @@ import { useTranslations } from "next-intl";
 import useLocale from "@/src/hooks/use-locale";
 import { Skeleton } from "@/src/components/ui/skeleton";
 import { cn } from "@/src/lib/utils";
-import { Type } from "@/src/layout/noon/header/types/category-nav-tree.type";
 import { useRouter } from "../../../../i18n/navigation";
 import { getCategoriesTreeService } from "./api/get";
 import { ICategoryNavTree } from "./types";
+import { categoryHref as subCategoryHref } from "@/src/features/noon/categories/helpers/category-href";
+import {
+  buildNavTree,
+  isVirtualGroup,
+  VIRTUAL_CLASSIFIED_ID,
+} from "./helpers/build-nav-tree";
 
-function subCategoryHref(
-  child: ICategoryNavTree,
-  parent?: ICategoryNavTree,
-): string {
-  switch (child.type ?? parent?.type) {
-    case Type.ClassiFied:
-      return `/classified/${child.slug}`;
-    case Type.Travel:
-      return child.slug ? `/travel?category=${child.slug}` : "/travel";
-    case Type.Product:
-    default:
-      return `/${child.slug}`;
-  }
-}
+/** Landing page of a virtual nav group. */
+const groupHref = (group: ICategoryNavTree) =>
+  group.id === VIRTUAL_CLASSIFIED_ID ? "/classified" : "/travel";
 
 const SideCategoriesList = () => {
   const [selectedCategory, setSelectedCategory] = useState<ICategoryNavTree[]>(
@@ -47,8 +46,17 @@ const SideCategoriesList = () => {
     queryKey: ["categoriesTree"],
     queryFn: getCategoriesTreeService,
   });
+  // Same grouping as the desktop nav: products, then Classifieds, Travel, Marketers.
+  const navTree = useMemo(() => (data ? buildNavTree(data) : []), [data]);
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  // Close the drawer when a category is opened, so the new page is visible.
+  const go = (href: string) => {
+    setOpen(false);
+    router.push(href);
+  };
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
           <Button variant={"ghost"} className={"p-0"}>
@@ -56,7 +64,11 @@ const SideCategoriesList = () => {
           </Button>
         }
       />
-      <SheetContent side="left" className="overflow-auto">
+      {/* Drawer opens from the reading-start edge: right in Arabic (RTL), left in LTR. */}
+      <SheetContent
+        side={locale === "ar" ? "right" : "left"}
+        className="overflow-auto"
+      >
         <SheetHeader>
           <SheetTitle className={"w-24"}>
             <Logo />
@@ -67,7 +79,8 @@ const SideCategoriesList = () => {
           <div
             className={cn(
               "transition duration-500",
-              !!selectedCategory.length && "translate-x-[calc(-100%_-20px)]",
+              !!selectedCategory.length &&
+                "translate-x-[calc(-100%_-20px)] rtl:translate-x-[calc(100%_+20px)]",
             )}
           >
             <p className="text-base font-bold mb-3">{t("categories")}</p>
@@ -78,13 +91,52 @@ const SideCategoriesList = () => {
                     <Skeleton className="w-full h-6 my-3" />
                   </li>
                 ))}
-              {data
-                ?.filter(
-                  (category) =>
-                    category.type !== Type.ClassiFied ||
-                    (category.placements ?? ["nav"]).includes("nav"),
-                )
-                .map((category) => (
+              {navTree.map((category) =>
+                isVirtualGroup(category) ? (
+                  // Classifieds / Travel: the sections open directly beneath the
+                  // group row (not on a separate panel after the other entries).
+                  <li key={category.id} className="border-b border-border">
+                    <button
+                      type="button"
+                      aria-expanded={expandedGroup === category.id}
+                      className="w-full py-3 flex justify-between items-center font-semibold text-start"
+                      onClick={() =>
+                        setExpandedGroup((current) =>
+                          current === category.id ? null : category.id,
+                        )
+                      }
+                    >
+                      {category.name[locale]}
+                      <ChevronDown
+                        className={cn(
+                          "size-4 transition-transform",
+                          expandedGroup === category.id && "rotate-180",
+                        )}
+                      />
+                    </button>
+                    {expandedGroup === category.id && (
+                      <ul className="pb-2 ps-3">
+                        <li
+                          className="py-2.5 text-sm font-semibold text-blue cursor-pointer"
+                          onClick={() => go(groupHref(category))}
+                        >
+                          {t("viewAllSection")}
+                        </li>
+                        {category.children.map((child) => (
+                          <li
+                            key={child.id}
+                            className="py-2.5 text-sm border-t border-border/60 cursor-pointer"
+                            onClick={() =>
+                              go(subCategoryHref(child, category))
+                            }
+                          >
+                            {child.name[locale]}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ) : (
                   <li
                     key={category.id}
                     className="py-3 border-b border-border flex justify-between items-center"
@@ -92,7 +144,7 @@ const SideCategoriesList = () => {
                       if (!!category.children.length) {
                         setSelectedCategory([category]);
                       } else {
-                        router.push(subCategoryHref(category));
+                        go(subCategoryHref(category));
                       }
                     }}
                   >
@@ -104,7 +156,8 @@ const SideCategoriesList = () => {
                         <ChevronRight className="size-3" />
                       ))}
                   </li>
-                ))}
+                ),
+              )}
             </ul>
           </div>
           {/* chields category */}
@@ -114,8 +167,9 @@ const SideCategoriesList = () => {
               className={cn(
                 "transition duration-500 absolute top-0 px-3 inset-x-0",
                 i < selectedCategory.length - 1 &&
-                  "translate-x-[calc(-100%_-20px)]",
-                i > selectedCategory.length && "translate-x-[calc(100%_+20px)]",
+                  "translate-x-[calc(-100%_-20px)] rtl:translate-x-[calc(100%_+20px)]",
+                i > selectedCategory.length &&
+                  "translate-x-[calc(100%_+20px)] rtl:translate-x-[calc(-100%_-20px)]",
               )}
             >
               <p
@@ -144,7 +198,7 @@ const SideCategoriesList = () => {
                       if (!!category.children.length) {
                         setSelectedCategory((p) => [...p, category]);
                       } else {
-                        router.push(
+                        go(
                           subCategoryHref(
                             category,
                             selectedCategory.slice(-1)[0],

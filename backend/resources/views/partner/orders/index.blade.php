@@ -28,7 +28,7 @@
             {{-- All tab --}}
             <a href="{{ route('partner.orders.index') }}" @class([
                 'flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
-                'border-yellow-400 text-yellow-600' => !request('status'),
+                'border-primary-600 text-primary-700' => !request('status'),
                 'border-transparent text-gray-500 hover:text-gray-700' => request('status'),
             ])>
                 {{ __('common.all') }}
@@ -65,7 +65,7 @@
             @foreach($tabMap as $statusKey => $label)
                 <a href="{{ route('partner.orders.index', ['status' => $statusKey]) }}" @class([
                     'flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors',
-                    'border-yellow-400 text-yellow-600' => request('status') === $statusKey,
+                    'border-primary-600 text-primary-700' => request('status') === $statusKey,
                     'border-transparent text-gray-500 hover:text-gray-700' => request('status') !== $statusKey,
                 ])>
                     {{ $label }}
@@ -83,12 +83,12 @@
         <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">{{ __('common.from') }}</label>
             <input type="date" id="filter-date-from" value="{{ request('date_from') }}"
-                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
         </div>
         <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">{{ __('common.to') }}</label>
             <input type="date" id="filter-date-to" value="{{ request('date_to') }}"
-                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/40">
+                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
         </div>
         <button id="apply-date-filter"
             class="bg-gray-900 hover:bg-gray-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors">
@@ -108,13 +108,13 @@
         <table id="orders-table" class="w-full text-sm" style="width:100%">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-500">
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('partner.orders.order_number') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('common.status') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('common.amount') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('common.city') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.orders.order_number') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.status') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.amount') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.city') }}</th>
                     <th class="px-4 py-3 font-semibold tracking-wide text-center">{{ __('partner.orders.items') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('partner.orders.ship_by') }}</th>
-                    <th class="px-4 py-3 text-right font-semibold tracking-wide">{{ __('common.date') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('partner.orders.ship_by') }}</th>
+                    <th class="px-4 py-3 text-start font-semibold tracking-wide">{{ __('common.date') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100"></tbody>

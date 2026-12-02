@@ -44,7 +44,12 @@ const SpotlightCard = ({ data }: { data: Product }) => {
         <h3 className="text-sm lg:text-base line-clamp-2">
           {locale === "ar" ? data.name_ar : data?.name_en}
         </h3>
-        <Price currentPrice={data.price} currency={data?.currency} size="lg" />
+        <Price
+          currentPrice={data.price}
+          oldPrice={Number(data.compare_at_price) || undefined}
+          currency={data?.currency}
+          size="lg"
+        />
       </div>
     </Link>
   );

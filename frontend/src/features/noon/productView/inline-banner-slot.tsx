@@ -96,7 +96,7 @@ export default function InlineBannerSlot({ banner }: Props) {
             )}
           </div>
           {cta && (
-            <span className="hidden sm:inline-block shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            <span className="hidden sm:inline-block shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">
               {cta}
             </span>
           )}

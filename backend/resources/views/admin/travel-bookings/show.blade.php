@@ -10,7 +10,7 @@
         <div>
             <a href="{{ route('admin.travel.bookings.index') }}" class="text-xs text-gray-400 hover:text-gray-600 mb-1 inline-block">{{ __('admin.travel.back_to_bookings') }}</a>
             <h1 class="text-2xl font-bold text-gray-900 font-mono">{{ $travelBooking->booking_number }}</h1>
-            <p class="text-sm text-gray-500 mt-0.5">{{ __('admin.travel.booked_at', ['date' => admin_tz($travelBooking->created_at)?->format('d M Y H:i')]) }}</p>
+            <p class="text-sm text-gray-500 mt-0.5">{{ __('admin.travel.booked_at', ['date' => admin_tz($travelBooking->created_at)?->translatedFormat('d M Y H:i')]) }}</p>
         </div>
         @php
         $statusColors = [
@@ -60,7 +60,7 @@
                 <div class="flex justify-between">
                     <dt class="text-gray-500">{{ __('admin.travel.contract_signed') }}</dt>
                     <dd class="text-gray-900">
-                        {{ $travelBooking->contract_signed_at ? admin_tz($travelBooking->contract_signed_at)?->format('d M Y H:i') : '—' }}
+                        {{ $travelBooking->contract_signed_at ? admin_tz($travelBooking->contract_signed_at)?->translatedFormat('d M Y H:i') : '—' }}
                     </dd>
                 </div>
                 @if($travelBooking->passport_file_path)
@@ -87,8 +87,8 @@
                 <p class="font-semibold text-gray-900">{{ $package->title_en }}</p>
                 <p class="text-sm text-gray-500 mt-0.5">{{ $package->agency?->name }}</p>
                 <dl class="mt-2 grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
-                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('admin.travel.departure') }}</dt><dd class="text-gray-900">{{ admin_tz($package->departure_date)?->format('d M Y') }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('admin.travel.return') }}</dt><dd class="text-gray-900">{{ admin_tz($package->return_date)?->format('d M Y') }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('admin.travel.departure') }}</dt><dd class="text-gray-900">{{ admin_tz($package->departure_date)?->translatedFormat('d M Y') }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-gray-500">{{ __('admin.travel.return') }}</dt><dd class="text-gray-900">{{ admin_tz($package->return_date)?->translatedFormat('d M Y') }}</dd></div>
                     <div class="flex justify-between"><dt class="text-gray-500">{{ __('admin.travel.duration') }}</dt><dd class="text-gray-900">{{ $package->duration_days }}d / {{ $package->duration_nights }}n</dd></div>
                     <div class="flex justify-between"><dt class="text-gray-500">{{ __('admin.travel.price_per_seat') }}</dt><dd class="text-gray-900">{{ $package->priceFormatted() }}</dd></div>
                 </dl>
@@ -117,7 +117,7 @@
                 <tbody class="divide-y divide-gray-50">
                     @foreach($travelBooking->unitDays as $day)
                     <tr>
-                        <td class="px-4 py-2 text-gray-900">{{ $day->date->format('d M Y') }}</td>
+                        <td class="px-4 py-2 text-gray-900">{{ $day->date->translatedFormat('d M Y') }}</td>
                         <td class="px-4 py-2 text-gray-700">{{ $day->includes_overnight ? 'Yes' : 'No' }}</td>
                         <td class="px-4 py-2 text-gray-700">{{ $day->timeSlot?->slot_type ?? '—' }}</td>
                         <td class="px-4 py-2 text-gray-900 text-right">{{ number_format($day->price / 100, 2) }}</td>

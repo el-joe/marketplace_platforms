@@ -37,7 +37,7 @@ export default function ProductCard({ item }: Props) {
   return (
     <div className="flex flex-col h-auto gap-1 w-[calc((100%-12px)/2)] md:w-40 lg:w-48 xl:w-72">
       <div
-        className="border border-border-color w-full rounded-lg overflow-hidden flex-1 flex flex-col gap-2"
+        className="card-product w-full flex-1 flex flex-col gap-2"
         onMouseEnter={() => handleAutoplay("start")}
         onMouseLeave={() => handleAutoplay("stop")}
       >

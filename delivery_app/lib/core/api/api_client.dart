@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../auth/token_storage.dart';
+import '../i18n/locale_controller.dart';
 import 'api_exception.dart';
 
 class ApiClient {
@@ -17,6 +18,9 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          // Server messages/validation errors follow the app language.
+          options.headers['X-Locale'] = AppLanguage.code;
+          options.headers['Accept-Language'] = AppLanguage.code;
           if (!options.path.contains('/auth/login') && !options.path.contains('/auth/refresh-token')) {
             final token = await TokenStorage.instance.accessToken;
             if (token != null) {
@@ -47,7 +51,13 @@ class ApiClient {
 
   static final ApiClient instance = ApiClient._internal();
 
-  static const String baseUrl = 'https://api.example.com/api/delivery/v1';
+  /// Was a placeholder host (api.example.com). Same default host as the other
+  /// apps; override per build:
+  /// `--dart-define=DELIVERY_API_BASE_URL=http://admin.noon.loc/api/delivery/v1`.
+  static const String baseUrl = String.fromEnvironment(
+    'DELIVERY_API_BASE_URL',
+    defaultValue: 'https://api.noon.codefanz.com/api/delivery/v1',
+  );
 
   late final Dio _dio;
   Dio get dio => _dio;
@@ -56,7 +66,11 @@ class ApiClient {
     final refreshToken = await TokenStorage.instance.refreshToken;
     if (refreshToken == null) return null;
 
-    final freshDio = Dio(BaseOptions(baseUrl: baseUrl, headers: {'Accept': 'application/json'}));
+    final freshDio = Dio(BaseOptions(baseUrl: baseUrl, headers: {
+      'Accept': 'application/json',
+      'X-Locale': AppLanguage.code,
+      'Accept-Language': AppLanguage.code,
+    }));
     final response = await freshDio.post(
       '/auth/refresh-token',
       options: Options(headers: {'Authorization': 'Bearer $refreshToken'}),
@@ -82,7 +96,8 @@ class ApiClient {
 
   ApiException _toApiException(DioException e) {
     final data = e.response?.data;
-    String message = 'Something went wrong. Please try again.';
+    final strings = AppLanguage.strings;
+    String message = strings.errorGeneric;
     Map<String, dynamic>? errors;
 
     if (data is Map<String, dynamic>) {
@@ -92,9 +107,9 @@ class ApiClient {
     } else if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.sendTimeout) {
-      message = 'Connection timed out.';
+      message = strings.errorTimeout;
     } else if (e.type == DioExceptionType.connectionError) {
-      message = 'No internet connection.';
+      message = strings.errorNetwork;
     }
 
     return ApiException(message, statusCode: e.response?.statusCode, errors: errors);

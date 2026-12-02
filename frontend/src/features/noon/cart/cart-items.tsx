@@ -12,10 +12,10 @@ export default function CartItems() {
 
   return (
     <>
-      {cart?.shipping_groups?.map((group) => (
+      {cart?.shipping_groups?.map((group, index) => (
         <div
           className="relative rounded-[16px] overflow-hidden"
-          key={group.shipping_method?.id}
+          key={group.shipping_method?.id ?? `group-${index}`}
         >
           <div
             className="z-0 absolute inset-x-0 top-0 h-17 bg-white "

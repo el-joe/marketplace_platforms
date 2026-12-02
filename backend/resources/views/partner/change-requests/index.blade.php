@@ -71,12 +71,12 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 border-b border-gray-100">
                     <tr class="text-xs text-gray-500 uppercase">
-                        <th class="text-right py-3 px-5 font-medium">{{ __('partner.change_requests.column_section') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('partner.change_requests.column_changes') }}</th>
+                        <th class="text-start py-3 px-5 font-medium">{{ __('partner.change_requests.column_section') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('partner.change_requests.column_changes') }}</th>
                         <th class="text-center py-3 px-4 font-medium">{{ __('partner.change_requests.column_status') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('partner.change_requests.column_submitted') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('partner.change_requests.column_reviewed') }}</th>
-                        <th class="text-right py-3 px-4 font-medium">{{ __('partner.change_requests.column_admin_note') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('partner.change_requests.column_submitted') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('partner.change_requests.column_reviewed') }}</th>
+                        <th class="text-start py-3 px-4 font-medium">{{ __('partner.change_requests.column_admin_note') }}</th>
                         <th class="py-3 px-4"></th>
                     </tr>
                 </thead>

@@ -290,13 +290,13 @@
                 <table class="mt-3 min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.marketer') }}</th>
-                            <th class="px-4 py-2 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.quantity') }}</th>
-                            <th class="px-4 py-2 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.status') }}</th>
-                            <th class="px-4 py-2 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.stock_deducted') }}</th>
-                            <th class="px-4 py-2 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.commission_charged') }}</th>
-                            <th class="px-4 py-2 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.dispatched_at') }}</th>
-                            <th class="px-4 py-2 text-right font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.delivered_at') }}</th>
+                            <th class="px-4 py-2 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.marketer') }}</th>
+                            <th class="px-4 py-2 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.quantity') }}</th>
+                            <th class="px-4 py-2 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.status') }}</th>
+                            <th class="px-4 py-2 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.stock_deducted') }}</th>
+                            <th class="px-4 py-2 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.commission_charged') }}</th>
+                            <th class="px-4 py-2 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.dispatched_at') }}</th>
+                            <th class="px-4 py-2 text-start font-semibold text-gray-600">{{ __('partner.marketer_campaigns_my.field.delivered_at') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">

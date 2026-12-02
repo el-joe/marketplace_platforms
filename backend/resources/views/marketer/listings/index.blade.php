@@ -3,6 +3,10 @@
 @section('page-title', __('marketer.listings.index_title'))
 
 @section('content')
+@if($errors->has('price') || $errors->has('fbn_below_min_accepted') || $errors->has('status'))
+    {{-- M2-07: FBN minimum price messages from the inline price / status forms --}}
+    <div class="mb-4 p-4 bg-red-100 text-red-800 rounded-lg text-sm">{{ $errors->first('price') ?: ($errors->first('fbn_below_min_accepted') ?: $errors->first('status')) }}</div>
+@endif
 <div class="space-y-4">
 
     {{-- Header + Add button --}}
@@ -31,7 +35,7 @@
                 {{ __('product_requests.panel.new_request') }}
             </a>
             <a href="{{ route('marketer.listings.create') }}"
-               class="px-4 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm hover:bg-yellow-500">
+               class="px-4 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">
                 {{ __('marketer.listings.add_listing_button') }}
             </a>
         </div>
@@ -43,7 +47,7 @@
             <h3 class="font-bold text-gray-700">{{ __('marketer.listings.no_listings') }}</h3>
             <p class="text-gray-400 text-sm mt-1">{{ __('marketer.listings.no_listings_hint') }}</p>
             <a href="{{ route('marketer.listings.create') }}"
-               class="inline-block mt-4 px-5 py-2 bg-yellow-400 text-gray-900 font-bold rounded-lg text-sm">
+               class="inline-block mt-4 px-5 py-2 bg-primary-600 text-white font-bold rounded-lg text-sm hover:bg-primary-700">
                 {{ __('marketer.listings.add_product_button') }}
             </a>
         </div>
@@ -174,7 +178,10 @@
                                                @if($isClassified && $listingPrice?->min_price) min="{{ $listingPrice->min_price }}" @endif
                                                @if($isClassified && $listingPrice?->max_price) max="{{ $listingPrice->max_price }}" @endif
                                                placeholder="{{ __('marketer.listings.price_placeholder') }}" class="w-full border rounded px-2 py-1 text-xs">
-                                        <button type="submit" class="w-full bg-yellow-400 text-gray-900 text-xs font-bold py-1 rounded">{{ __('marketer.listings.save_button') }}</button>
+                                        @unless($isClassified)
+                                            <label class="flex items-start gap-1 text-[11px] text-gray-600"><input type="checkbox" name="fbn_below_min_accepted" value="1" class="mt-0.5 rounded border-gray-300" @checked($listing->fbn_below_min)> {{ __('partner.fbn_min_price.accept_label') }}</label>
+                                        @endunless
+                                        <button type="submit" class="w-full bg-primary-600 text-white text-xs font-bold py-1 rounded hover:bg-primary-700">{{ __('marketer.listings.save_button') }}</button>
                                     </div>
                                 </form>
                                 @endif

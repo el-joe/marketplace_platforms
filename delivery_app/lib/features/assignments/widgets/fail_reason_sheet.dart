@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/i18n/locale_controller.dart';
+import '../../../core/i18n/status_labels.dart';
 import '../../../shared/models/assignment.dart';
 import '../../../shared/widgets/primary_button.dart';
 
@@ -17,12 +19,7 @@ Future<FailResult?> showFailReasonSheet(BuildContext context) {
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (context) => Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
+      padding: EdgeInsetsDirectional.fromSTEB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
       child: const _FailSheetContent(),
     ),
   );
@@ -55,18 +52,19 @@ class _FailSheetContentState extends State<_FailSheetContent> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Mark Delivery as Failed', style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+          Text(l10n.failSheetTitle, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
           const SizedBox(height: 20),
           DropdownButtonFormField<String>(
             initialValue: _reason,
-            decoration: const InputDecoration(labelText: 'Reason'),
+            decoration: InputDecoration(labelText: l10n.reason),
             items: failureReasons
-                .map((r) => DropdownMenuItem(value: r, child: Text(failureReasonLabel(r))))
+                .map((r) => DropdownMenuItem(value: r, child: Text(failureReasonLabel(l10n, r))))
                 .toList(),
             onChanged: (value) => setState(() => _reason = value),
           ),
@@ -76,18 +74,18 @@ class _FailSheetContentState extends State<_FailSheetContent> {
               controller: _rejectionController,
               maxLines: 2,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'Customer rejection reason'),
+              decoration: InputDecoration(labelText: l10n.customerRejectionReason),
             ),
           ],
           const SizedBox(height: 16),
           TextField(
             controller: _notesController,
             maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Additional notes (optional)'),
+            decoration: InputDecoration(labelText: l10n.additionalNotesOptional),
           ),
           const SizedBox(height: 20),
           PrimaryButton(
-            label: 'Confirm Failure',
+            label: l10n.confirmFailure,
             onPressed: _canSubmit
                 ? () => Navigator.of(context).pop(
                       FailResult(

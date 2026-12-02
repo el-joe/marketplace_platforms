@@ -10,6 +10,183 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get aiErrorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get aiTakePhoto => 'Take a photo';
+
+  @override
+  String get aiChooseGallery => 'Choose from gallery';
+
+  @override
+  String get aiImageSearchOpen => 'Search by photo';
+
+  @override
+  String get aiImageSearchSubtitle =>
+      'Snap or upload a photo of a product and we\'ll find similar items.';
+
+  @override
+  String get aiImageSearchPrivacy =>
+      'Your photo is used only for this search and is not stored.';
+
+  @override
+  String get aiImageSearchSearching => 'Looking for similar products…';
+
+  @override
+  String get aiImageSearchResultsTitle => 'Similar to your photo';
+
+  @override
+  String aiImageSearchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiImageSearchNoResults =>
+      'We couldn\'t find similar products. Try another photo or search by text.';
+
+  @override
+  String aiImageSearchRefine(String query) {
+    return 'Search for “$query”';
+  }
+
+  @override
+  String get aiImageSearchTryAnother => 'Try another photo';
+
+  @override
+  String get aiAssistantEntry => 'Nawy AI';
+
+  @override
+  String get aiAssistantTitle => 'Nawy AI assistant';
+
+  @override
+  String get aiAssistantSubtitle =>
+      'Tell me what you need — I\'ll find it on Nawy.';
+
+  @override
+  String get aiAssistantWelcome =>
+      'Hi! Describe what you\'re looking for, who it\'s for and your budget.';
+
+  @override
+  String get aiAssistantPlaceholder => 'e.g. a gift for my mom under 200';
+
+  @override
+  String get aiAssistantSend => 'Send';
+
+  @override
+  String get aiAssistantNewChat => 'New chat';
+
+  @override
+  String get aiAssistantThinking => 'Finding the best picks…';
+
+  @override
+  String get aiAssistantOverBudget =>
+      'Nothing fits the budget exactly — these are the closest options.';
+
+  @override
+  String get aiAssistantDisclaimer =>
+      'AI suggestions. Prices and stock come from the store.';
+
+  @override
+  String get aiAssistantStarter1 => 'Gift for my mom under 200';
+
+  @override
+  String get aiAssistantStarter2 => 'Wireless headphones';
+
+  @override
+  String get aiAssistantStarter3 => 'Kitchen essentials';
+
+  @override
+  String get aiTryOnButton => 'Try it on';
+
+  @override
+  String get aiTryOnBeta => 'Beta';
+
+  @override
+  String get aiTryOnTitle => 'Virtual try-on';
+
+  @override
+  String get aiTryOnConsentTitle => 'Before you start';
+
+  @override
+  String aiTryOnConsentText(int hours) {
+    return 'Your photo is processed by AI to create this preview. It is kept for at most $hours hours, is never used to train AI models, and you can delete it at any time.';
+  }
+
+  @override
+  String get aiTryOnConsentAgree => 'I agree, continue';
+
+  @override
+  String get aiTryOnTipGlasses =>
+      'Use a clear, front-facing photo of your face in good light.';
+
+  @override
+  String get aiTryOnTipWatch =>
+      'Use a photo of your wrist, in good light, with the wrist visible.';
+
+  @override
+  String get aiTryOnTipApparel =>
+      'Use a full-body photo, standing straight, plain background.';
+
+  @override
+  String get aiTryOnTipShoes => 'Use a photo of your feet in good light.';
+
+  @override
+  String aiTryOnRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count free try-ons left today',
+      one: '1 free try-on left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiTryOnNoneLeft =>
+      'You\'ve used today\'s free try-ons. Come back tomorrow.';
+
+  @override
+  String get aiTryOnProcessing => 'Creating your preview…';
+
+  @override
+  String get aiTryOnProcessingHint => 'This can take up to a minute.';
+
+  @override
+  String get aiTryOnResultDisclaimer =>
+      'AI preview — the actual product may differ.';
+
+  @override
+  String get aiTryOnDeletePhoto => 'Delete my photo';
+
+  @override
+  String get aiTryOnDeleted => 'Your photo has been deleted.';
+
+  @override
+  String get aiTryOnTryAgain => 'Try another photo';
+
+  @override
+  String get aiTryOnHelpful => 'Helpful';
+
+  @override
+  String get aiTryOnNotHelpful => 'Not helpful';
+
+  @override
+  String get aiTryOnThanks => 'Thanks for your feedback!';
+
+  @override
+  String get aiTryOnLoginRequired =>
+      'Sign in to try this product on with your own photo.';
+
+  @override
+  String get aiTryOnLogin => 'Sign in';
+
+  @override
   String get appName => 'Nawy';
 
   @override
@@ -1901,7 +2078,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Number saved. Verify it to secure your account.';
 
   @override
-  String get profileAvatarSoon => 'Profile photos are coming soon';
+  String get profileAvatarUpdated => 'Profile photo updated';
+
+  @override
+  String get profileChangePhoto => 'Change profile photo';
 
   @override
   String profileMemberSince(String date) {
@@ -2363,8 +2543,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefsSaved => 'Preferences saved';
 
   @override
-  String get prefsPushSoon =>
-      'Push notifications will arrive in a future update.';
+  String get prefsPushTitle => 'Push notifications';
+
+  @override
+  String get prefsPush => 'Allow push notifications';
+
+  @override
+  String get prefsPushHint =>
+      'Order updates and offers sent to your devices. Your in-app notification list is kept either way.';
 
   @override
   String get securityPassword => 'Change password';
@@ -3153,8 +3339,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gsPendingPayment => 'Waiting for payment confirmation';
 
   @override
-  String get gsRedirectSoon =>
-      'Card payment for gift cards is coming soon. Pay with your wallet.';
+  String gsPaid(String number) {
+    return 'Payment received for $number. Your gift card is sent once the payment is confirmed.';
+  }
+
+  @override
+  String get gsPaymentFailed =>
+      'The gift card payment wasn\'t completed. You can try again from the gift card store.';
 
   @override
   String get gsEmailInvalid => 'Enter a valid email';
@@ -3245,4 +3436,370 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bookingPassportSent =>
       'Passport uploaded. Your booking is confirmed.';
+
+  @override
+  String get ncTitle => 'Nawy card & points';
+
+  @override
+  String get ncSubtitle =>
+      'Show your card at any Nawy store to earn and spend points. Online and in-store points share one balance.';
+
+  @override
+  String get ncBrand => 'Nawy';
+
+  @override
+  String get ncBalance => 'Points balance';
+
+  @override
+  String ncWorth(String value) {
+    return 'Worth $value';
+  }
+
+  @override
+  String ncPending(String points) {
+    return '+$points pending (available after the return window)';
+  }
+
+  @override
+  String get ncQrLabel => 'Nawy membership QR code';
+
+  @override
+  String get ncQrUnavailable => 'QR unavailable';
+
+  @override
+  String get ncRefresh => 'Refresh';
+
+  @override
+  String ncQrRefreshIn(int seconds) {
+    return 'New code in ${seconds}s';
+  }
+
+  @override
+  String get ncShowQr => 'Show member QR';
+
+  @override
+  String get ncMemberNumber => 'Member no.';
+
+  @override
+  String get ncMemberCopied => 'Member number copied';
+
+  @override
+  String ncMemberSince(String date) {
+    return 'Member since $date';
+  }
+
+  @override
+  String ncExpiring(String points, String date) {
+    return '$points pts expire on $date';
+  }
+
+  @override
+  String ncToNextTier(String points, String tier) {
+    return '$points points to $tier';
+  }
+
+  @override
+  String get ncTopTier => 'You are at the top tier';
+
+  @override
+  String get ncHowItWorks => 'How it works';
+
+  @override
+  String ncEarnRule(String rate, String currency) {
+    return 'Earn $rate point for every 1 $currency you spend online or in our stores.';
+  }
+
+  @override
+  String ncRedeemRule(String value, String min, String pct) {
+    return '100 points = $value. Use from $min points, up to $pct% of a bill.';
+  }
+
+  @override
+  String ncExpiryRule(String months) {
+    return 'Points expire $months months after you earn them (oldest first).';
+  }
+
+  @override
+  String get ncInStoreHint =>
+      'In store: open this screen and let the cashier scan your QR. The code changes every minute, so a screenshot will not work.';
+
+  @override
+  String get ncDisabled =>
+      'The Nawy card is not available in this country yet.';
+
+  @override
+  String get ncSummary => 'Summary';
+
+  @override
+  String get ncSummaryAvailable => 'Available';
+
+  @override
+  String get ncSummaryPending => 'Pending';
+
+  @override
+  String get ncSummaryValue => 'Value';
+
+  @override
+  String get ncSummaryTier => 'Tier';
+
+  @override
+  String get ncHistory => 'Points history';
+
+  @override
+  String get ncEmptyHistory => 'No points movements yet.';
+
+  @override
+  String get ncLoadMore => 'Load more';
+
+  @override
+  String ncExpiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get ncFilterAll => 'All';
+
+  @override
+  String get ncFilterInStore => 'In store';
+
+  @override
+  String get ncFilterOnline => 'Online';
+
+  @override
+  String get ncFilterRedeemed => 'Redeemed';
+
+  @override
+  String get ncFilterExpired => 'Expired';
+
+  @override
+  String get ncStorePurchases => 'In-store purchases';
+
+  @override
+  String get ncEmptyPurchases => 'No in-store purchases yet.';
+
+  @override
+  String ncItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ncPointsEarned(String points) {
+    return '+$points pts';
+  }
+
+  @override
+  String ncPointsRedeemed(String points) {
+    return '−$points pts';
+  }
+
+  @override
+  String ncPts(String points) {
+    return '$points pts';
+  }
+
+  @override
+  String get ncSaleCompleted => 'Completed';
+
+  @override
+  String get ncSaleVoided => 'Voided';
+
+  @override
+  String get ncSalePartiallyRefunded => 'Partly refunded';
+
+  @override
+  String get ncSaleRefunded => 'Refunded';
+
+  @override
+  String get ncTypeEarn => 'Points earned';
+
+  @override
+  String get ncTypeRedeem => 'Points spent';
+
+  @override
+  String get ncTypeExpire => 'Points expired';
+
+  @override
+  String get ncTypeReverseEarn => 'Points reversed (refund)';
+
+  @override
+  String get ncTypeReverseRedeem => 'Points returned';
+
+  @override
+  String get ncTypeAdjust => 'Adjustment';
+
+  @override
+  String get ncTypeSignupBonus => 'Welcome bonus';
+
+  @override
+  String get ncTypeReferralBonus => 'Referral bonus';
+
+  @override
+  String get ncTypeMigrationOpening => 'Opening balance';
+
+  @override
+  String get ncStatusPending => 'Pending';
+
+  @override
+  String get ncStatusAvailable => 'Available';
+
+  @override
+  String get ncStatusVoid => 'Void';
+
+  @override
+  String ncReceipt(String number) {
+    return 'Receipt $number';
+  }
+
+  @override
+  String get ncSubtotal => 'Subtotal';
+
+  @override
+  String get ncDiscount => 'Discount';
+
+  @override
+  String get ncTax => 'Tax';
+
+  @override
+  String get ncTotal => 'Total';
+
+  @override
+  String get ncPayments => 'Payments';
+
+  @override
+  String ncRefundedQty(String qty) {
+    return '$qty refunded';
+  }
+
+  @override
+  String get loadingLabel => 'Loading';
+
+  @override
+  String get notFoundTitle => 'Not found';
+
+  @override
+  String get notFoundBody =>
+      'This page doesn\'t exist or is no longer available.';
+
+  @override
+  String get notFoundCta => 'Go to home';
+
+  @override
+  String get checkoutUsePoints => 'Use Nawy points';
+
+  @override
+  String checkoutPointsBalance(String points, String value) {
+    return '$points points available (worth $value)';
+  }
+
+  @override
+  String get checkoutPointsToUse => 'Points to use';
+
+  @override
+  String checkoutPointsSave(String amount) {
+    return 'Points discount: $amount';
+  }
+
+  @override
+  String get checkoutPointsChecking => 'Checking your points discount…';
+
+  @override
+  String checkoutPointsMin(String min) {
+    return 'Use at least $min points.';
+  }
+
+  @override
+  String get checkoutPointsMaxBalance => 'You don\'t have that many points.';
+
+  @override
+  String checkoutPointsMaxOrder(String max) {
+    return 'You can use up to $max points on this order.';
+  }
+
+  @override
+  String checkoutPointsNeedMin(String min) {
+    return 'Collect at least $min points to start using them.';
+  }
+
+  @override
+  String get checkoutPointsOrderTooSmall =>
+      'Points can\'t be used on this order because its value is below the redemption minimum.';
+
+  @override
+  String checkoutPointsApplied(String points, String amount) {
+    return '$points points · $amount off';
+  }
+
+  @override
+  String get sellerTitle => 'Seller';
+
+  @override
+  String sellerSince(String date) {
+    return 'Selling on Nawy since $date';
+  }
+
+  @override
+  String sellerCustomers(String count) {
+    return '$count customers in the last 90 days';
+  }
+
+  @override
+  String sellerProducts(int count) {
+    return 'Products from this seller ($count)';
+  }
+
+  @override
+  String get sellerNoProducts =>
+      'This seller has no products available in your country right now.';
+
+  @override
+  String get sellerRatingsTitle => 'Seller ratings';
+
+  @override
+  String get walletWithdrawTitle => 'Withdraw to bank';
+
+  @override
+  String walletWithdrawAvailable(String amount) {
+    return 'Available to withdraw: $amount';
+  }
+
+  @override
+  String get walletWithdrawAmount => 'Amount';
+
+  @override
+  String get walletWithdrawBank => 'Bank name';
+
+  @override
+  String get walletWithdrawIban => 'IBAN';
+
+  @override
+  String get walletWithdrawIbanHint => 'e.g. AE07 0331 2345 6789 0123 456';
+
+  @override
+  String get walletWithdrawNote =>
+      'Our team reviews each request and transfers the money to your bank account. The amount is held until then.';
+
+  @override
+  String get walletWithdrawSubmit => 'Request withdrawal';
+
+  @override
+  String get walletWithdrawSent =>
+      'Withdrawal request sent. We\'ll let you know when it\'s processed.';
+
+  @override
+  String get walletWithdrawAmountInvalid => 'Enter a valid amount.';
+
+  @override
+  String get walletWithdrawAboveBalance =>
+      'The amount is more than your wallet balance.';
+
+  @override
+  String clsSearchIn(String section) {
+    return 'Search in $section';
+  }
 }

@@ -13,6 +13,7 @@ import '../../categories/data/categories_repository.dart';
 import '../../search/data/search_repository.dart';
 import '../data/home_repository.dart';
 import 'blocks.dart';
+import 'home_extras.dart';
 import 'home_header.dart';
 
 /// Home tab (Figma 03 `11:86`, collapsed `11:1540`): collapsing teal header +
@@ -32,6 +33,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // Site-wide featured ad popup, once per app session (web SeriousFeaturedPopup).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowFeaturedPopup(context, ref);
+    });
     _scroll.addListener(() {
       final show = _scroll.offset > 1400;
       if (show != _showTop) setState(() => _showTop = show);
@@ -47,6 +52,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _refresh() async {
     ref.invalidate(popularSearchesProvider);
     ref.invalidate(currenciesProvider);
+    ref.invalidate(featuredMarketersProvider);
     try {
       ref.invalidate(homeProvider);
       await ref.read(homeProvider.future);
@@ -67,8 +73,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       skipLoadingOnReload: true,
       data: (d) {
         final pb = d.pageBuilder;
-        if (pb == null || pb.isEmpty) return const SliverToBoxAdapter(child: _FallbackHome());
-        return SliverToBoxAdapter(child: PageBuilderView(page: pb));
+        if (pb == null || pb.isEmpty) {
+          return SliverToBoxAdapter(
+            child: Column(children: [?placementsAfter(d.placements, const [], -1), const _FallbackHome(), const FeaturedMarketersSection()]),
+          );
+        }
+        return SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageBuilderView(page: pb, after: (i) => placementsAfter(d.placements, pb.sections, i)),
+              const FeaturedMarketersSection(),
+            ],
+          ),
+        );
       },
       loading: () => const SliverToBoxAdapter(child: _HomeSkeleton()),
       error: (e, _) => SliverFillRemaining(

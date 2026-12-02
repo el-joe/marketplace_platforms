@@ -9,6 +9,7 @@ import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import 'finance_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class TransactionsScreen extends ConsumerWidget {
   const TransactionsScreen({super.key});
@@ -18,11 +19,11 @@ class TransactionsScreen extends ConsumerWidget {
     final transactionsAsync = ref.watch(transactionsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Transactions')),
+      appBar: AppBar(title: Text(context.l10n.transactions)),
       body: transactionsAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load transactions.',
+          message: e is ApiException ? e.message : context.l10n.transactionsLoadFailed,
           onRetry: () => ref.invalidate(transactionsProvider),
         ),
         data: (body) {
@@ -30,9 +31,9 @@ class TransactionsScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(transactionsProvider),
             child: items.isEmpty
-                ? ListView(children: const [
-                    SizedBox(height: 120),
-                    EmptyState(message: 'No transactions yet.', icon: Icons.receipt_outlined),
+                ? ListView(children: [
+                    const SizedBox(height: 120),
+                    EmptyState(message: context.l10n.noTransactions, icon: Icons.receipt_outlined),
                   ])
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),

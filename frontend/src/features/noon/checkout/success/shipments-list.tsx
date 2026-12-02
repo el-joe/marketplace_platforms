@@ -6,6 +6,7 @@ import { Badge } from "@/src/components/ui/badge";
 import { Package, Store, Truck, Zap } from "lucide-react";
 import { SubOrder } from "../types/place-order.type";
 import Price from "@/src/components/shared/Price";
+import { toAmount } from "@/src/helpers/to-amount";
 import { CurrencyCode } from "@/src/helpers/get-currency-symbol";
 
 interface Props {
@@ -110,11 +111,11 @@ function ShipmentCard({
         <div className="flex items-center gap-1">
           <span>{t("deliveryFee")}:</span>
           <span className="font-bold text-emerald-600">
-            {subOrder.is_free_delivery || subOrder.delivery_fee === 0 ? (
+            {subOrder.is_free_delivery || toAmount(subOrder.delivery_fee) === 0 ? (
               t("freeDelivery")
             ) : (
               <Price
-                currentPrice={subOrder.delivery_fee}
+                currentPrice={toAmount(subOrder.delivery_fee)}
                 size="xs"
                 currency={currency}
               />
@@ -126,8 +127,8 @@ function ShipmentCard({
       {/* Items List */}
       <div className="divide-y divide-border/60 p-2 sm:p-4">
         {subOrder.items.map((item, itemIdx) => {
-          const unitPrice = item.unit_price;
-          const lineTotal = item.line_total;
+          const unitPrice = toAmount(item.unit_price);
+          const lineTotal = toAmount(item.line_total);
 
           return (
             <div
@@ -169,7 +170,7 @@ function ShipmentCard({
                 <Price currentPrice={lineTotal} size="sm" currency={currency} />
                 {item.quantity > 1 && (
                   <p className="text-[11px] text-gray-500 mt-0.5">
-                    {item.quantity} x {unitPrice}
+                    {item.quantity} x {unitPrice.toLocaleString()}
                   </p>
                 )}
               </div>

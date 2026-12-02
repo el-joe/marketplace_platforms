@@ -117,7 +117,7 @@ class LedgerController extends Controller
 
             return [
                 'DT_RowId' => 'ledger-'.$entry->id,
-                'created_at' => admin_tz($entry->created_at)?->format('M d, Y H:i'),
+                'created_at' => admin_tz($entry->created_at)?->translatedFormat('M d, Y H:i'),
                 'transaction_group_id' => $groupHtml,
                 'account_type' => '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium '.$badgeClass.'">'.e(str_replace('_', ' ', $entry->account_type)).'</span>',
                 'account_holder' => $holderHtml,
@@ -173,7 +173,7 @@ class LedgerController extends Controller
                 'reference_type' => $e->reference_type,
                 'reference_id' => $e->reference_id,
                 'description' => $e->description,
-                'created_at' => admin_tz($e->created_at)?->format('M d, Y H:i:s'),
+                'created_at' => admin_tz($e->created_at)?->translatedFormat('M d, Y H:i:s'),
             ]),
         ]);
     }

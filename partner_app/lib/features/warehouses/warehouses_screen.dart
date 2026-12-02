@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/status_labels.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/p_card.dart';
 import 'warehouses_provider.dart';
+import '../../core/i18n/locale_controller.dart';
 
 class WarehousesScreen extends ConsumerWidget {
   const WarehousesScreen({super.key});
@@ -17,19 +19,19 @@ class WarehousesScreen extends ConsumerWidget {
     final warehousesAsync = ref.watch(warehousesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Warehouses')),
+      appBar: AppBar(title: Text(context.l10n.warehouses)),
       body: warehousesAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
-          message: e is ApiException ? e.message : 'Failed to load warehouses.',
+          message: e is ApiException ? e.message : context.l10n.warehousesLoadFailed,
           onRetry: () => ref.invalidate(warehousesProvider),
         ),
         data: (warehouses) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(warehousesProvider),
           child: warehouses.isEmpty
-              ? ListView(children: const [
-                  SizedBox(height: 120),
-                  EmptyState(message: 'No warehouses assigned to your store.', icon: Icons.warehouse_outlined),
+              ? ListView(children: [
+                  const SizedBox(height: 120),
+                  EmptyState(message: context.l10n.noWarehouses, icon: Icons.warehouse_outlined),
                 ])
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -57,7 +59,7 @@ class WarehousesScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text('${w['code'] ?? '-'} · ${w['type'] ?? '-'}', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                          Text('${w['code'] ?? '-'} · ${w['type'] != null ? statusLabel(context.l10n, '${w['type']}') : '-'}', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                           if (address['area'] != null || country['name'] != null) ...[
                             const SizedBox(height: 4),
                             Text([address['area'], country['name']].where((e) => e != null).join(', '),

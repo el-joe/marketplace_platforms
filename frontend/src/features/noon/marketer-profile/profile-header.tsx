@@ -5,6 +5,7 @@ import { getImageURL } from "@/src/helpers/get-image-url";
 import ProfileActions from "./profile-actions";
 import StartChatButton from "@/src/features/noon/chat/components/start-chat-button";
 import { IMarketer } from "./helpers/types";
+import { findRedesignArt } from "@/src/helpers/redesign-art";
 
 const FALLBACK_AVATAR = {
   male: "/images/male-avatar.webp",
@@ -43,6 +44,18 @@ export default async function ProfileHeader({ data }: { data: IMarketer }) {
         .filter((label): label is string => !!label),
     ),
   );
+  const followers = profile.contact_details?.followers_count ?? 0;
+  const productCount =
+    data.facets?.kinds?.find((k) => k.key === "products")?.count ?? 0;
+  const coverArt = profile.banner_url
+    ? null
+    : findRedesignArt(["celebrit", "marketer", "influencer"], isAr ? "rtl" : "ltr");
+  const stats = [
+    followers > 0 && { value: followers, label: t("followers") },
+    { value: productCount, label: t("tabProducts") },
+    { value: marketer.total_campaigns, label: t("campaigns") },
+    { value: marketer.total_conversions, label: t("sales") },
+  ].filter((s): s is { value: number; label: string } => !!s);
   const avatar = profile.avatar_url
     ? getImageURL(profile.avatar_url)
     : FALLBACK_AVATAR[profile.gender === "male" ? "male" : "female"];
@@ -60,15 +73,24 @@ export default async function ProfileHeader({ data }: { data: IMarketer }) {
             sizes="100vw"
             className="object-cover"
           />
+        ) : coverArt ? (
+          <Image
+            src={coverArt}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
         ) : (
-          <div className="h-full w-full bg-linear-to-br from-gray-200 to-gray-300" />
+          <div className="h-full w-full bg-linear-to-br from-brand-700 via-brand-600 to-badge-1" />
         )}
         <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
       </div>
 
       {/* identity card, overlapping the cover */}
       <div className="container">
-        <div className="relative -mt-14 flex flex-col gap-4 rounded-2xl border border-border-color bg-white p-4 shadow-sm sm:-mt-16 sm:flex-row sm:items-end sm:gap-6 sm:p-6">
+        <div className="relative -mt-14 flex flex-col gap-4 rounded-xl bg-white p-4 shadow-e2 sm:-mt-16 sm:flex-row sm:items-end sm:gap-6 sm:p-6">
           <div className="-mt-16 h-28 w-28 shrink-0 overflow-hidden rounded-full border-4 border-white bg-gray-2 shadow-lg sm:-mt-20 sm:h-36 sm:w-36">
             <Image
               src={avatar}
@@ -86,7 +108,7 @@ export default async function ProfileHeader({ data }: { data: IMarketer }) {
                 {marketer.name}
               </h1>
               {badge && (
-                <span className="rounded-full bg-gray-2 px-2.5 py-1 text-xs font-bold">
+                <span className="rounded-full bg-[#f3e8ff] px-2.5 py-1 text-xs font-bold text-badge-1">
                   {badge}
                 </span>
               )}
@@ -120,18 +142,21 @@ export default async function ProfileHeader({ data }: { data: IMarketer }) {
           </div>
 
           <div className="flex shrink-0 flex-col gap-3 sm:items-end">
-            <div className="flex gap-6">
-              <div className="text-center">
-                <p className="text-lg font-bold">{marketer.total_campaigns}</p>
-                <p className="text-xs text-gray-500">{t("campaigns")}</p>
-              </div>
-              <div className="text-center">
-                <p className="text-lg font-bold">
-                  {marketer.total_conversions}
-                </p>
-                <p className="text-xs text-gray-500">{t("sales")}</p>
-              </div>
-            </div>
+            <dl className="flex divide-x divide-border-color">
+              {stats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="flex flex-col-reverse px-3 text-center first:ps-0 last:pe-0 sm:px-4"
+                >
+                  <dt className="text-xs text-gray-500">{stat.label}</dt>
+                  <dd className="text-lg font-bold tabular-nums">
+                    {new Intl.NumberFormat(isAr ? "ar-AE" : "en-AE", {
+                      notation: "compact",
+                    }).format(stat.value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
             <ProfileActions
               marketerName={marketer.name}
               profileUrl={profile.profile_url}

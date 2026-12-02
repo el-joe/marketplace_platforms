@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\ShippingCompanyStatus;
+use App\Support\ApiLocale;
 use App\Support\GuestRedirect;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class ShippingCompanySupervisorAuth
     {
         if (! auth()->guard('shipping_supervisor')->check()) {
             if ($request->expectsJson() || GuestRedirect::isApiRequest($request)) {
-                return response()->json(['message' => 'Unauthenticated.'], 401);
+                return response()->json(['message' => ApiLocale::trans('api.unauthenticated')], 401);
             }
 
             return redirect()->route('carrier.login');

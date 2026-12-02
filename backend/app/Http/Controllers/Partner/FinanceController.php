@@ -382,6 +382,7 @@ class FinanceController extends Controller
         return match ($format) {
             'excel' => $this->exportExcel($filename, $headers, $rows),
             'word' => $this->exportWord($filename, 'Sales Report', $rows),
+            'pdf' => $this->exportPdf($filename, 'Sales Report', $rows, $headers ?? []),
             'csv' => $this->exportCsv($filename, $headers, $rows),
             default => abort(400, __('common.invalid_export_format')),
         };

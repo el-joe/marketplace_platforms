@@ -117,7 +117,7 @@ class ActivityLogController extends Controller
                 'DT_RowId' => 'al-'.$row->id,
                 'id' => $row->id,
                 'created_at' => $row->created_at,
-                'created_at_formatted' => admin_tz(Carbon::parse($row->created_at))->format('M d, Y H:i'),
+                'created_at_formatted' => admin_tz(Carbon::parse($row->created_at))->translatedFormat('M d, Y H:i'),
                 'time_ago' => admin_tz(Carbon::parse($row->created_at))->diffForHumans(),
                 'causer_name' => $row->causer_name,
                 'causer_type_label' => $causerLabel,
@@ -190,7 +190,7 @@ class ActivityLogController extends Controller
                 $row->description,
                 $causerLabel,
                 $subjectLabel,
-                admin_tz(Carbon::parse($row->created_at))->format('d M Y H:i'),
+                admin_tz(Carbon::parse($row->created_at))->translatedFormat('d M Y H:i'),
             ];
         });
 
@@ -198,6 +198,7 @@ class ActivityLogController extends Controller
             'excel' => $this->exportExcel('activity_log', $headers, $rows),
             'csv' => $this->exportCsv('activity_log', $headers, $rows),
             'word' => $this->exportWord('activity_log', 'Activity Log', $rows),
+            'pdf' => $this->exportPdf('activity_log', 'Activity Log', $rows, $headers ?? []),
             default => abort(400, __('admin.common.invalid_export_format')),
         };
     }
@@ -272,7 +273,7 @@ class ActivityLogController extends Controller
             'batch_uuid' => $entry->batch_uuid,
             'ip_address' => $entry->ip_address,
             'user_agent' => $entry->user_agent,
-            'created_at_formatted' => admin_tz($entry->created_at)?->format('M d, Y H:i:s T'),
+            'created_at_formatted' => admin_tz($entry->created_at)?->translatedFormat('M d, Y H:i:s T'),
             'time_ago' => admin_tz($entry->created_at)?->diffForHumans(),
             'causer_name' => $causerName,
             'causer_email' => $causerEmail,

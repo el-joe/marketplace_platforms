@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Public\AdPopupController;
 use App\Http\Controllers\Api\Public\FooterController;
+use App\Http\Controllers\Api\Public\LinkResolveController;
 use App\Http\Controllers\Api\Public\MarketerProfileController;
 use App\Http\Controllers\Api\Public\SellerController;
 use App\Http\Controllers\Api\PublicSettingsController;
@@ -42,7 +43,7 @@ Route::prefix('v1')->group(function (): void {
     // ── Public footer (categories + footer settings, cached) ────────────────────
     Route::get('footer', [FooterController::class, 'index'])
         ->name('public.footer')
-        ->middleware('throttle:60,1');
+        ->middleware('throttle:public-content');
 
     // ── Marketer public profile (country-scoped — controller reads the
     //    resolved country from `detect.country` to filter/localize results) ──
@@ -50,12 +51,12 @@ Route::prefix('v1')->group(function (): void {
         // Footer with the resolved country's static pages (About, Terms, Contact, ...)
         Route::get('footer', [FooterController::class, 'index'])
             ->name('public.country.footer')
-            ->middleware('throttle:60,1');
+            ->middleware('throttle:public-content');
 
         // Nawi Ads popup — only bookings made for the resolved country
         Route::get('active-popup', [AdPopupController::class, 'show'])
             ->name('public.active-popup')
-            ->middleware('throttle:60,1');
+            ->middleware('throttle:public-content');
 
         Route::get('marketers', [MarketerProfileController::class, 'index'])
             ->name('public.marketers.index')
@@ -65,6 +66,12 @@ Route::prefix('v1')->group(function (): void {
             ->name('public.marketers.show')
             ->middleware('throttle:60,1');
     });
+
+    // ── App short-link resolver (/r, /s, /n, /c): records the visit through the same
+    //    tracking actions as api/r|s|n|cl, returns the in-app target as JSON ──────
+    Route::get('links/resolve', [LinkResolveController::class, 'resolve'])
+        ->name('public.links.resolve')
+        ->middleware('throttle:60,1');
 
     // ── Public seller profile (ratings & reviews) ────────────────────────────
     Route::get('sellers/{sellerId}', [SellerController::class, 'show'])

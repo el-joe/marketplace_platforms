@@ -51,7 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/assignments/:id',
         builder: (context, state) =>
-            AssignmentDetailScreen(assignmentId: int.parse(state.pathParameters['id']!)),
+            AssignmentDetailScreen(assignmentId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/wallet', builder: (context, state) => const WalletScreen()),
       GoRoute(path: '/wallet/withdraw', builder: (context, state) => const WithdrawScreen()),

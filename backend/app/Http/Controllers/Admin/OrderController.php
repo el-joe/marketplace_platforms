@@ -18,6 +18,7 @@ use App\Models\ShippingRate;
 use App\Models\ShippingZone;
 use App\Models\SubOrder;
 use App\Models\Warehouse;
+use App\Services\Customer\CodNonReceiptFeeService;
 use App\Services\OrderInterventionService;
 use App\Services\Shipping\ShipmentService;
 use App\Support\Bilingual;
@@ -131,13 +132,14 @@ class OrderController extends Controller
             (int) $row->items_count,
             number_format($row->total, 2),
             strtoupper($row->currency),
-            optional(admin_tz($row->placed_at))->format('d M Y H:i'),
+            optional(admin_tz($row->placed_at))->translatedFormat('d M Y H:i'),
         ]);
 
         return match ($request->input('export')) {
             'excel' => $this->exportExcel('orders', $headers, $rows),
             'csv' => $this->exportCsv('orders', $headers, $rows),
             'word' => $this->exportWord('orders', 'Orders', $rows),
+            'pdf' => $this->exportPdf('orders', 'Orders', $rows, $headers ?? []),
             default => abort(400, 'Invalid export format.'),
         };
     }
@@ -214,8 +216,19 @@ class OrderController extends Controller
             ? collect()
             : Warehouse::whereIn('id', $distanceOriginWarehouseIds)->pluck('name', 'id');
 
+        // Client note M1-3: COD non-receipt wallet deduction (shown for COD orders only).
+        $codNonReceiptFee = null;
+        if ($order->payment_method === 'cod') {
+            $feeService = app(CodNonReceiptFeeService::class);
+            $codNonReceiptFee = [
+                'fee' => $feeService->configuredFee($order),
+                'blocked_reason' => $feeService->ineligibilityReason($order),
+            ];
+        }
+
         return view('admin.orders.show', [
             'order' => $order,
+            'codNonReceiptFee' => $codNonReceiptFee,
             'distanceOriginWarehouses' => $distanceOriginWarehouses,
             'breadcrumbs' => [
                 ['label' => __('admin.nav.dashboard'), 'url' => route('admin.dashboard')],
@@ -488,6 +501,29 @@ class OrderController extends Controller
 
             return response()->json(['message' => __('admin.orders.flag_failed')], 500);
         }
+    }
+
+    /**
+     * Client note M1-3: deduct the country's COD non-receipt fee from the customer's wallet for a
+     * refused / not-received cash-on-delivery order. Once per order; see CodNonReceiptFeeService.
+     */
+    public function chargeCodNonReceiptFee(string $id, CodNonReceiptFeeService $feeService): JsonResponse
+    {
+        $order = Order::findOrFail($id);
+
+        try {
+            $transaction = $feeService->charge($order, auth('admin')->id());
+        } catch (\DomainException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => __('admin.orders.cod_non_receipt_fee_charged', [
+                'amount' => Money::format($transaction->amount),
+                'currency' => $order->currency,
+            ]),
+        ]);
     }
 
     // ─────────────────────────────────────────────────────────────────────────

@@ -97,9 +97,9 @@ class DeliveryAssignmentController extends Controller
                 'zone_name' => e($row->zone_name ?? '—'),
                 'status' => $row->status,
                 'assigned_at' => $row->assigned_at
-                    ? admin_tz(Carbon::parse($row->assigned_at))->format('d M Y H:i') : '—',
+                    ? admin_tz(Carbon::parse($row->assigned_at))->translatedFormat('d M Y H:i') : '—',
                 'delivered_at' => $row->delivered_at
-                    ? admin_tz(Carbon::parse($row->delivered_at))->format('d M Y H:i') : '—',
+                    ? admin_tz(Carbon::parse($row->delivered_at))->translatedFormat('d M Y H:i') : '—',
                 'duration_minutes' => $duration,
                 'customer_rating' => $row->customer_rating,
                 'failure_reason' => $row->failure_reason,

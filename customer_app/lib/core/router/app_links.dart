@@ -89,9 +89,15 @@ abstract final class AppLinks {
           if (type == 'travel') return const InternalLink(Routes.travel);
         }
         return null;
+      // WP4: tracked short links (web pages r/[code], s/[token], n/[token], c/[token]).
+      // The API records the visit for this session, then the app opens the target.
+      case 'r':
+      case 's':
+      case 'n':
+      case 'c':
+        return rest == null ? const InternalLink(Routes.home, tab: true) : InternalLink(Routes.shortLink(first, rest, channel: q['c']));
       case 'category':
       case 'categories':
-      case 'c':
         return rest == null ? const InternalLink(Routes.categories, tab: true) : InternalLink(Routes.listing(category: rest));
       case 'brands':
       case 'brand':
@@ -103,11 +109,20 @@ abstract final class AppLinks {
       case 'classified':
       case 'classifieds':
         if (rest == null) return const InternalLink(Routes.classifieds);
+        // Web ad page: /classified/find/{slug}.
+        if (rest == 'find') return segs.length >= 3 ? InternalLink(Routes.classified(segs[2])) : const InternalLink(Routes.classifieds);
         return InternalLink(Routes.classifiedSection(rest));
       case 'travel':
         return rest == null ? const InternalLink(Routes.travel) : InternalLink(Routes.travelPackage(rest));
+      case 'flights':
+        // Web trip page: /flights/packages/{slug}.
+        return rest == 'packages' && segs.length >= 3 ? InternalLink(Routes.travelPackage(segs[2])) : const InternalLink(Routes.travel);
       case 'marketers':
+      case 'marketer':
         return rest == null ? const InternalLink(Routes.marketers) : InternalLink(Routes.marketer(rest));
+      case 'special-requests':
+        if (rest == 'create') return const InternalLink(Routes.specialRequestNew);
+        return rest == null ? const InternalLink(Routes.specialRequests) : InternalLink(Routes.specialRequest(rest));
       case 'live':
       case 'live-streams':
         return rest == null ? const InternalLink(Routes.live) : InternalLink(Routes.liveStream(rest));
@@ -115,6 +130,7 @@ abstract final class AppLinks {
         return const InternalLink(Routes.giftCardStore);
       case 'vendors':
       case 'sellers':
+      case 'seller':
       case 'store':
         return rest == null ? null : InternalLink(Routes.vendor(rest));
       case 'pages':
@@ -123,6 +139,17 @@ abstract final class AppLinks {
         // Bare `/{slug}` = category (or custom page) listing.
         return InternalLink(Routes.listing(category: segs.first));
     }
+  }
+
+  /// Incoming OS deep link / app link (`https://nawyweb.com/...`) whose path is
+  /// not an app route: the in-app location for the matching web page, or null.
+  /// Called by the router's redirect only for unmatched locations.
+  static String? incoming(Uri uri) {
+    final path = Uri(path: uri.path, query: uri.query.isEmpty ? null : uri.query).toString();
+    return switch (resolve(path)) {
+      InternalLink(:final location) when location != path => location,
+      _ => null,
+    };
   }
 
   /// Resolves and navigates. Returns false when the link was empty.

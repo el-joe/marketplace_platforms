@@ -117,14 +117,16 @@ export default function ClassifiedsPageClient({
   return (
     <>
       {/* View toggle */}
-      <div className="flex items-center justify-end mb-3 gap-2">
+      <div className="mb-3 flex justify-end">
+      <div className="inline-flex gap-1 rounded-lg border border-border-color bg-white p-1">
         <button
           type="button"
           onClick={() => setViewMode("list")}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+          aria-pressed={viewMode === "list"}
+          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
             viewMode === "list"
-              ? "bg-blue-600 text-white border-blue-600"
-              : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+              ? "bg-brand-600 text-white"
+              : "text-gray-700 hover:bg-gray-2"
           }`}
         >
           <LayoutList className="w-4 h-4" />
@@ -133,15 +135,17 @@ export default function ClassifiedsPageClient({
         <button
           type="button"
           onClick={openMap}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+          aria-pressed={viewMode === "map"}
+          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
             viewMode === "map"
-              ? "bg-blue-600 text-white border-blue-600"
-              : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+              ? "bg-brand-600 text-white"
+              : "text-gray-700 hover:bg-gray-2"
           }`}
         >
           <MapIcon className="w-4 h-4" />
           <span>{t("mapView")}</span>
         </button>
+      </div>
       </div>
 
       {viewMode === "list" ? (
@@ -154,7 +158,7 @@ export default function ClassifiedsPageClient({
           <main className="flex-1 w-full min-w-0">
             <ActiveFiltersBar selectedCtg={selectedCategory || null} />
             {total === 0 && (
-              <div className="py-6 text-center">
+              <div className="rounded-xl border border-border-color bg-white py-8 text-center">
                 <Image
                   src="/images/no_products.jpg"
                   alt={t("noProductsFound")}
