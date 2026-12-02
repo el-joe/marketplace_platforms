@@ -10,6 +10,235 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get acctSrTitle => 'Special requests';
+
+  @override
+  String get acctSrNew => 'New request';
+
+  @override
+  String get acctSrEmpty => 'No special requests yet';
+
+  @override
+  String get acctSrEmptyBody =>
+      'Can\'t find what you need? Post a request and matching brokers will contact you.';
+
+  @override
+  String get acctSrIntro =>
+      'Tell us what you\'re looking for. We\'ll notify the brokers who deal in that category.';
+
+  @override
+  String get acctSrStatusOpen => 'Open';
+
+  @override
+  String get acctSrStatusInProgress => 'In progress';
+
+  @override
+  String get acctSrStatusClosed => 'Closed';
+
+  @override
+  String get acctSrClose => 'Close request';
+
+  @override
+  String get acctSrCloseConfirm => 'Close this request?';
+
+  @override
+  String get acctSrClosed => 'Request closed';
+
+  @override
+  String get acctSrAllCities => 'All cities';
+
+  @override
+  String get acctSrCategory => 'Category';
+
+  @override
+  String get acctSrSelectCategory => 'Select a category';
+
+  @override
+  String get acctSrCity => 'City';
+
+  @override
+  String get acctSrFieldTitle => 'What are you looking for?';
+
+  @override
+  String get acctSrDescription => 'Description';
+
+  @override
+  String get acctSrDescriptionHint =>
+      'Model, condition, quantity and any details that help';
+
+  @override
+  String get acctSrBudget => 'Budget';
+
+  @override
+  String get acctSrOptional => 'optional';
+
+  @override
+  String get acctSrCurrency => 'Currency';
+
+  @override
+  String get acctSrSubmit => 'Post request';
+
+  @override
+  String get acctSrPosted => 'Request posted';
+
+  @override
+  String acctSrBrokersNotified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brokers have been notified.',
+      one: '1 broker has been notified.',
+      zero: 'We\'ll notify matching brokers as soon as they\'re available.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get acctSrViewMine => 'View my requests';
+
+  @override
+  String get acctSrBrokersLabel => 'Brokers notified';
+
+  @override
+  String get acctSrCategoryRequired => 'Choose a category';
+
+  @override
+  String get acctSrTitleRequired => 'Enter at least 3 characters';
+
+  @override
+  String get acctSrDescriptionShort =>
+      'Describe your request in at least 10 characters';
+
+  @override
+  String get acctSrBudgetInvalid => 'Enter a whole number';
+
+  @override
+  String get linkOpening => 'Opening link…';
+
+  @override
+  String get vertCalSelectDates => 'Select dates';
+
+  @override
+  String get vertCalPrevMonth => 'Previous month';
+
+  @override
+  String get vertCalNextMonth => 'Next month';
+
+  @override
+  String get vertCalUnavailable => 'Availability couldn\'t be loaded';
+
+  @override
+  String get vertCalNoDates => 'No available dates this month';
+
+  @override
+  String get vertCalTimeSlot => 'Time slot';
+
+  @override
+  String get vertCalFullDay => 'Full day';
+
+  @override
+  String get vertCalSlotMorning => 'Morning';
+
+  @override
+  String get vertCalSlotEvening => 'Evening';
+
+  @override
+  String get vertCalSlotCustom => 'Slot';
+
+  @override
+  String get vertCalOvernight => 'Include overnight stay';
+
+  @override
+  String get vertCalRangeUnavailable =>
+      'Some of these dates aren\'t available. Pick another range.';
+
+  @override
+  String get vertCalSubtotal => 'Unit subtotal';
+
+  @override
+  String get vertCalIncluded => 'Added to the trip total';
+
+  @override
+  String get discCampaignNotAvailable => 'This campaign is not available.';
+
+  @override
+  String get discCampaignNoProducts => 'No products in this campaign yet.';
+
+  @override
+  String get discStartsIn => 'Starts in';
+
+  @override
+  String get discEndsIn => 'Ends in';
+
+  @override
+  String discCountdown(int d, String h, String m, String s) {
+    return '${d}d $h:$m:$s';
+  }
+
+  @override
+  String discOfferFree(int qty, int free) {
+    return 'Buy $qty, get $free free';
+  }
+
+  @override
+  String discOfferAmount(int qty, String value, String currency) {
+    return 'Buy $qty, save $value $currency each';
+  }
+
+  @override
+  String discOfferPercent(int qty, String value) {
+    return 'Buy $qty, save $value%';
+  }
+
+  @override
+  String get discNawyOptions => 'Nawy Options';
+
+  @override
+  String get discJustForYou => 'Just for you';
+
+  @override
+  String get discNawyTopPicks => 'Nawy top picks';
+
+  @override
+  String get discScopeTabsLabel => 'Category sections';
+
+  @override
+  String get discScopeAll => 'All';
+
+  @override
+  String get discScopeGeneral => 'General';
+
+  @override
+  String get discScopeGlobal => 'Global';
+
+  @override
+  String get discSortLabel => 'Sort';
+
+  @override
+  String get discSortDefault => 'Recommended';
+
+  @override
+  String get discSortName => 'A–Z';
+
+  @override
+  String get discSortNewest => 'Newest';
+
+  @override
+  String get discSortOldest => 'Oldest';
+
+  @override
+  String get discCategoriesEmpty => 'No categories in this section yet.';
+
+  @override
+  String get discFeaturedMarketers => 'Featured marketers';
+
+  @override
+  String get discViewProduct => 'View product';
+
+  @override
+  String get discClose => 'Close';
+
+  @override
   String get aiErrorGeneric => 'Something went wrong. Please try again.';
 
   @override

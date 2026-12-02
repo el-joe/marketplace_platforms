@@ -249,6 +249,7 @@ class CheckoutPreview {
     this.shipments = const [],
     this.itemsQty = 0,
     this.contractGate,
+    this.contractGates = const [],
     this.deliveryInstructions = const [],
     this.addressLine,
     this.loyalty,
@@ -268,6 +269,10 @@ class CheckoutPreview {
 
   /// First marketer contract not yet accepted (blocks place-order).
   final Map<String, dynamic>? contractGate;
+
+  /// Every marketer in the cart whose contract must be accepted
+  /// (`marketer_contract_gates`; older payloads: the single gate).
+  final List<ContractGate> contractGates;
   final List<(String, Translated)> deliveryInstructions;
   final String? addressLine;
 
@@ -297,6 +302,10 @@ class CheckoutPreview {
       shipments: asMapList(d['shipment_groups']).map(ShipmentPreview.fromJson).toList(),
       itemsQty: asInt(d['total_items_qty']) ?? 0,
       contractGate: asMap(d['marketer_contract_gate']),
+      contractGates: [
+        for (final g in (d['marketer_contract_gates'] is List ? asMapList(d['marketer_contract_gates']) : [?asMap(d['marketer_contract_gate'])]))
+          if (ContractGate.tryParse(g) case final gate?) gate,
+      ],
       deliveryInstructions: [
         for (final i in asMapList(d['delivery_instructions'])) (asString(i['key']) ?? '', Translated.parse(i['value'])),
       ],
@@ -398,6 +407,56 @@ class ShipmentPreview {
         group: ShippingGroup.fromJson(j),
         images: [for (final i in asMapList(j['items'])) asString(i['primary_image']) ?? asString(asMap(i['image'])?['url'])],
       );
+}
+
+/// `prepare.marketer_contract_gates[]` = `{marketer_id, is_required, accepted}`.
+/// `accepted` = an acceptance of the active version not yet used by an order.
+class ContractGate {
+  const ContractGate({required this.marketerId, this.isRequired = true, this.accepted = false});
+  final String marketerId;
+  final bool isRequired;
+  final bool accepted;
+
+  static ContractGate? tryParse(Map<String, dynamic> j) {
+    final id = asString(j['marketer_id']);
+    if (id == null || id.isEmpty) return null;
+    return ContractGate(marketerId: id, isRequired: asBool(j['is_required'], true), accepted: asBool(j['accepted']));
+  }
+}
+
+/// `GET /marketers/{id}/contract` → `contract` (null when the marketer has none).
+class MarketerContract {
+  const MarketerContract({
+    required this.versionId,
+    this.title = Translated.empty,
+    this.isPdf = false,
+    this.fileUrl,
+    this.text,
+    this.isRequired = true,
+  });
+
+  final String versionId;
+  final Translated title;
+  final bool isPdf;
+
+  /// Auth-only download route of the active PDF.
+  final String? fileUrl;
+  final String? text;
+  final bool isRequired;
+
+  static MarketerContract? tryParse(Object? v) {
+    final j = asMap(asMap(v)?['contract']);
+    final id = asString(j?['version_id']);
+    if (j == null || id == null) return null;
+    return MarketerContract(
+      versionId: id,
+      title: Translated.field(j, 'title'),
+      isPdf: asString(j['content_type']) == 'pdf',
+      fileUrl: asString(j['file_url']),
+      text: asString(j['text_content']),
+      isRequired: asBool(j['is_required'], true),
+    );
+  }
 }
 
 /// `POST /checkout/place-order` → 201.

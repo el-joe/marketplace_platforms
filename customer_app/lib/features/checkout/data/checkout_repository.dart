@@ -1,6 +1,11 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/api/api_exception.dart';
+import '../../../core/api/api_interceptors.dart' show ApiExtra;
 import '../../../core/api/api_provider.dart';
 import '../../../core/config/site_controller.dart';
 import '../../../core/utils/json.dart';
@@ -60,6 +65,7 @@ class CheckoutRepository {
     num loyaltyPoints = 0,
     String? deliveryInstruction,
     String? notes,
+    List<String> contractAcceptanceIds = const [],
   }) =>
       _api.post(
         '/checkout/place-order',
@@ -72,8 +78,47 @@ class CheckoutRepository {
           if (loyaltyPoints > 0) 'loyalty_points_to_use': loyaltyPoints,
           'delivery_instruction': ?deliveryInstruction,
           if (notes != null && notes.trim().isNotEmpty) 'customer_notes': notes.trim(),
+          if (contractAcceptanceIds.isNotEmpty) ...{
+            'contract_acceptance_id': contractAcceptanceIds.first,
+            'contract_acceptance_ids': contractAcceptanceIds,
+          },
         },
         parse: PlaceOrderResult.fromJson,
+      );
+
+  // Marketer contracts (review + accept before placing the order)
+  Future<MarketerContract?> marketerContract(String marketerId) =>
+      _api.get('/marketers/$marketerId/contract', parse: MarketerContract.tryParse);
+
+  /// Records the acceptance (or returns the one not yet used by an order) → its id.
+  Future<String> acceptMarketerContract(String marketerId, String versionId) => _api.post(
+        '/marketers/$marketerId/contract/accept',
+        body: {'version_id': versionId},
+        parse: (d) => asString(asMap(d)?['acceptance_id']) ?? '',
+      );
+
+  /// The active contract PDF (auth-only `…/contract/download`; built from the
+  /// API base rather than `file_url`, whose host is the server's own).
+  Future<Uint8List> contractPdf(String marketerId) async {
+    try {
+      final res = await _api.dio.get<List<int>>(
+        _api.url('/marketers/$marketerId/contract/download'),
+        options: Options(responseType: ResponseType.bytes, extra: {ApiExtra.site: _api.site()}),
+      );
+      return Uint8List.fromList(res.data ?? const []);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Bank-transfer receipt (jpg/png/pdf ≤ 10 MB) for an order paid by transfer.
+  Future<void> uploadBankTransferProof(String orderNumber, {required String fileName, required List<int> bytes, String? note}) => _api.post(
+        '/orders/$orderNumber/bank-transfer-proof',
+        body: FormData.fromMap({
+          'file': MultipartFile.fromBytes(bytes, filename: fileName),
+          if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+        }),
+        parse: (_) {},
       );
 
   /// Gift card → wallet (then pay with wallet credit). API_CONTRACT §6.2.

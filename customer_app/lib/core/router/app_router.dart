@@ -30,7 +30,9 @@ import '../../features/orders/ui/order_action_screens.dart';
 import '../../features/orders/ui/order_detail_screen.dart';
 import '../../features/orders/ui/order_tracking_screen.dart';
 import '../../features/orders/ui/orders_screen.dart';
+import '../../features/campaigns/ui/campaign_screen.dart';
 import '../../features/categories/ui/categories_screen.dart';
+import '../../features/categories/ui/nawy_options_screen.dart';
 import '../../features/deals/ui/deals_screen.dart';
 import '../../features/debug/ui/widget_gallery_screen.dart';
 import '../../features/home/ui/home_screen.dart';
@@ -148,7 +150,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.categories, builder: (_, _) => const CategoriesScreen()),
+            GoRoute(
+              path: Routes.categories,
+              builder: (_, s) => CategoriesScreen(initialScope: s.uri.queryParameters['scope'], initialSort: s.uri.queryParameters['sort']),
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.deals, builder: (_, _) => const DealsScreen()),
@@ -298,6 +303,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.aiAssistant,
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, _) => const AssistantScreen(),
+      ),
+      // WP2 — discovery
+      GoRoute(
+        path: '/campaigns/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, s) => CampaignScreen(campaignId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.nawyOptions,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const NawyOptionsScreen(),
       ),
       GoRoute(
         path: '/products',

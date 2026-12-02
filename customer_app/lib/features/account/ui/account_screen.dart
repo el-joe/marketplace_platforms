@@ -344,6 +344,7 @@ class _SignedInBody extends ConsumerWidget {
             ListRow(id: 'account.contracts', icon: LucideIcons.fileText, title: l10n.acctContracts, onTap: () => context.go(Routes.contracts)),
             ListRow(id: 'account.bookings', icon: LucideIcons.calendar, title: l10n.acctBookings, onTap: () => context.go(Routes.bookings)),
             ListRow(id: 'account.myads', icon: LucideIcons.layoutList, title: l10n.acctMyAds, onTap: () => context.go(Routes.myAds)),
+            ListRow(id: 'account.specialrequests', icon: LucideIcons.messageSquarePlus, title: l10n.acctSrTitle, onTap: () => context.go(Routes.specialRequests)),
             ListRow(id: 'account.qrcode', icon: LucideIcons.qrCode, title: l10n.acctQr, onTap: () => context.go(Routes.qrCode)),
             ListRow(
               id: 'account.notifications',

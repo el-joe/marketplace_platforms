@@ -132,6 +132,12 @@ abstract final class Routes {
   static String giftCardBatch(String id) => '/gift-cards/$id';
   static const giftCardPurchases = '/gift-cards/purchases';
 
+  // WP2 — discovery (campaign landing, Nawy Options, category sections)
+  static String campaign(String id) => '/campaigns/${Uri.encodeComponent(id)}';
+  static const nawyOptions = '/nawy-options';
+  /// Categories tab on a section (`all|nawy_options|general|global`) and order.
+  static String categoriesWith({String? scope, String? sort}) => _q(categories, {'scope': scope, 'sort': sort});
+
   // Debug
   static const widgetGallery = '/debug/widgets';
 

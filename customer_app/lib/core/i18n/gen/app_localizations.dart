@@ -98,6 +98,420 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @acctSrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Special requests'**
+  String get acctSrTitle;
+
+  /// No description provided for @acctSrNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New request'**
+  String get acctSrNew;
+
+  /// No description provided for @acctSrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No special requests yet'**
+  String get acctSrEmpty;
+
+  /// No description provided for @acctSrEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find what you need? Post a request and matching brokers will contact you.'**
+  String get acctSrEmptyBody;
+
+  /// No description provided for @acctSrIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what you\'re looking for. We\'ll notify the brokers who deal in that category.'**
+  String get acctSrIntro;
+
+  /// No description provided for @acctSrStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get acctSrStatusOpen;
+
+  /// No description provided for @acctSrStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get acctSrStatusInProgress;
+
+  /// No description provided for @acctSrStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get acctSrStatusClosed;
+
+  /// No description provided for @acctSrClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close request'**
+  String get acctSrClose;
+
+  /// No description provided for @acctSrCloseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this request?'**
+  String get acctSrCloseConfirm;
+
+  /// No description provided for @acctSrClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Request closed'**
+  String get acctSrClosed;
+
+  /// No description provided for @acctSrAllCities.
+  ///
+  /// In en, this message translates to:
+  /// **'All cities'**
+  String get acctSrAllCities;
+
+  /// No description provided for @acctSrCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get acctSrCategory;
+
+  /// No description provided for @acctSrSelectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a category'**
+  String get acctSrSelectCategory;
+
+  /// No description provided for @acctSrCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get acctSrCity;
+
+  /// No description provided for @acctSrFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you looking for?'**
+  String get acctSrFieldTitle;
+
+  /// No description provided for @acctSrDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get acctSrDescription;
+
+  /// No description provided for @acctSrDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Model, condition, quantity and any details that help'**
+  String get acctSrDescriptionHint;
+
+  /// No description provided for @acctSrBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get acctSrBudget;
+
+  /// No description provided for @acctSrOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get acctSrOptional;
+
+  /// No description provided for @acctSrCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get acctSrCurrency;
+
+  /// No description provided for @acctSrSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Post request'**
+  String get acctSrSubmit;
+
+  /// No description provided for @acctSrPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request posted'**
+  String get acctSrPosted;
+
+  /// No description provided for @acctSrBrokersNotified.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{We\'ll notify matching brokers as soon as they\'re available.} =1{1 broker has been notified.} other{{count} brokers have been notified.}}'**
+  String acctSrBrokersNotified(int count);
+
+  /// No description provided for @acctSrViewMine.
+  ///
+  /// In en, this message translates to:
+  /// **'View my requests'**
+  String get acctSrViewMine;
+
+  /// No description provided for @acctSrBrokersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Brokers notified'**
+  String get acctSrBrokersLabel;
+
+  /// No description provided for @acctSrCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get acctSrCategoryRequired;
+
+  /// No description provided for @acctSrTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 3 characters'**
+  String get acctSrTitleRequired;
+
+  /// No description provided for @acctSrDescriptionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your request in at least 10 characters'**
+  String get acctSrDescriptionShort;
+
+  /// No description provided for @acctSrBudgetInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number'**
+  String get acctSrBudgetInvalid;
+
+  /// No description provided for @linkOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening link…'**
+  String get linkOpening;
+
+  /// No description provided for @vertCalSelectDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Select dates'**
+  String get vertCalSelectDates;
+
+  /// No description provided for @vertCalPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get vertCalPrevMonth;
+
+  /// No description provided for @vertCalNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get vertCalNextMonth;
+
+  /// No description provided for @vertCalUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability couldn\'t be loaded'**
+  String get vertCalUnavailable;
+
+  /// No description provided for @vertCalNoDates.
+  ///
+  /// In en, this message translates to:
+  /// **'No available dates this month'**
+  String get vertCalNoDates;
+
+  /// No description provided for @vertCalTimeSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Time slot'**
+  String get vertCalTimeSlot;
+
+  /// No description provided for @vertCalFullDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Full day'**
+  String get vertCalFullDay;
+
+  /// No description provided for @vertCalSlotMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get vertCalSlotMorning;
+
+  /// No description provided for @vertCalSlotEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get vertCalSlotEvening;
+
+  /// No description provided for @vertCalSlotCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot'**
+  String get vertCalSlotCustom;
+
+  /// No description provided for @vertCalOvernight.
+  ///
+  /// In en, this message translates to:
+  /// **'Include overnight stay'**
+  String get vertCalOvernight;
+
+  /// No description provided for @vertCalRangeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these dates aren\'t available. Pick another range.'**
+  String get vertCalRangeUnavailable;
+
+  /// No description provided for @vertCalSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit subtotal'**
+  String get vertCalSubtotal;
+
+  /// No description provided for @vertCalIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the trip total'**
+  String get vertCalIncluded;
+
+  /// No description provided for @discCampaignNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign is not available.'**
+  String get discCampaignNotAvailable;
+
+  /// No description provided for @discCampaignNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products in this campaign yet.'**
+  String get discCampaignNoProducts;
+
+  /// No description provided for @discStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in'**
+  String get discStartsIn;
+
+  /// No description provided for @discEndsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends in'**
+  String get discEndsIn;
+
+  /// No description provided for @discCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{d}d {h}:{m}:{s}'**
+  String discCountdown(int d, String h, String m, String s);
+
+  /// No description provided for @discOfferFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {qty}, get {free} free'**
+  String discOfferFree(int qty, int free);
+
+  /// No description provided for @discOfferAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {qty}, save {value} {currency} each'**
+  String discOfferAmount(int qty, String value, String currency);
+
+  /// No description provided for @discOfferPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {qty}, save {value}%'**
+  String discOfferPercent(int qty, String value);
+
+  /// No description provided for @discNawyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy Options'**
+  String get discNawyOptions;
+
+  /// No description provided for @discJustForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Just for you'**
+  String get discJustForYou;
+
+  /// No description provided for @discNawyTopPicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Nawy top picks'**
+  String get discNawyTopPicks;
+
+  /// No description provided for @discScopeTabsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category sections'**
+  String get discScopeTabsLabel;
+
+  /// No description provided for @discScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get discScopeAll;
+
+  /// No description provided for @discScopeGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get discScopeGeneral;
+
+  /// No description provided for @discScopeGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get discScopeGlobal;
+
+  /// No description provided for @discSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get discSortLabel;
+
+  /// No description provided for @discSortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get discSortDefault;
+
+  /// No description provided for @discSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get discSortName;
+
+  /// No description provided for @discSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get discSortNewest;
+
+  /// No description provided for @discSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get discSortOldest;
+
+  /// No description provided for @discCategoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories in this section yet.'**
+  String get discCategoriesEmpty;
+
+  /// No description provided for @discFeaturedMarketers.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured marketers'**
+  String get discFeaturedMarketers;
+
+  /// No description provided for @discViewProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'View product'**
+  String get discViewProduct;
+
+  /// No description provided for @discClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get discClose;
+
   /// No description provided for @aiErrorGeneric.
   ///
   /// In en, this message translates to:

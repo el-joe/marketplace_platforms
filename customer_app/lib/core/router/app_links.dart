@@ -98,7 +98,18 @@ abstract final class AppLinks {
         return rest == null ? const InternalLink(Routes.home, tab: true) : InternalLink(Routes.shortLink(first, rest, channel: q['c']));
       case 'category':
       case 'categories':
-        return rest == null ? const InternalLink(Routes.categories, tab: true) : InternalLink(Routes.listing(category: rest));
+        if (rest == null) {
+          // Web `/category?scope=&sort=` = Categories tab on that section.
+          final scoped = q['scope'] != null || q['sort'] != null;
+          return InternalLink(scoped ? Routes.categoriesWith(scope: q['scope'], sort: q['sort']) : Routes.categories, tab: true);
+        }
+        return InternalLink(Routes.listing(category: rest));
+      case 'campaigns':
+      case 'campaign':
+        // Campaign landing (PROMO-ENGINE §9), not a category listing.
+        return rest == null ? const InternalLink(Routes.deals, tab: true) : InternalLink(Routes.campaign(rest));
+      case 'nawy-options':
+        return const InternalLink(Routes.nawyOptions);
       case 'brands':
       case 'brand':
         return rest == null ? null : InternalLink(Routes.listing(brand: rest));

@@ -25,6 +25,47 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- WP4: Android App Links for the storefront. Short links (/r /s /n /c) and the
+                 product / classified / trip / marketer / store pages open in the app
+                 (AppLinks.incoming maps the web path). Verification needs
+                 https://nawyweb.com/.well-known/assetlinks.json on the web host. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="nawyweb.com"/>
+                <data android:host="www.nawyweb.com"/>
+                <data android:pathPrefix="/r/"/>
+                <data android:pathPrefix="/s/"/>
+                <data android:pathPrefix="/n/"/>
+                <data android:pathPrefix="/c/"/>
+                <data android:pathPrefix="/en/r/"/>
+                <data android:pathPrefix="/en/s/"/>
+                <data android:pathPrefix="/en/n/"/>
+                <data android:pathPrefix="/en/c/"/>
+                <data android:pathPrefix="/en/products/"/>
+                <data android:pathPrefix="/en/classified/find/"/>
+                <data android:pathPrefix="/en/flights/packages/"/>
+                <data android:pathPrefix="/en/marketers/"/>
+                <data android:pathPrefix="/en/marketer/"/>
+                <data android:pathPrefix="/en/seller/"/>
+                <data android:pathPrefix="/en/vendors/"/>
+                <data android:pathPrefix="/en/special-requests"/>
+                <data android:pathPrefix="/ar/r/"/>
+                <data android:pathPrefix="/ar/s/"/>
+                <data android:pathPrefix="/ar/n/"/>
+                <data android:pathPrefix="/ar/c/"/>
+                <data android:pathPrefix="/ar/products/"/>
+                <data android:pathPrefix="/ar/classified/find/"/>
+                <data android:pathPrefix="/ar/flights/packages/"/>
+                <data android:pathPrefix="/ar/marketers/"/>
+                <data android:pathPrefix="/ar/marketer/"/>
+                <data android:pathPrefix="/ar/seller/"/>
+                <data android:pathPrefix="/ar/vendors/"/>
+                <data android:pathPrefix="/ar/special-requests"/>
+            </intent-filter>
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

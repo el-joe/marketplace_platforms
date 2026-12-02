@@ -11,6 +11,7 @@ import '../../../core/widgets/widgets.dart';
 import '../../auth/providers/auth_controller.dart';
 import '../../checkout/data/price_breakdown.dart';
 import '../../checkout/ui/commerce_widgets.dart';
+import '../../product/ui/pdp_promos.dart';
 import '../../product/ui/shop_product_card.dart';
 import '../data/cart_models.dart';
 import '../providers/cart_controller.dart';
@@ -90,6 +91,7 @@ class _CartTabScreenState extends ConsumerState<CartTabScreen> {
     final c = context.colors;
     final l10n = context.l10n;
     final async = ref.watch(cartProvider);
+    ref.watch(cartUpsellTrackerProvider); // reports Nawy Options adds (M1-01)
     final cart = async.value;
 
     Widget body;
@@ -107,6 +109,10 @@ class _CartTabScreenState extends ConsumerState<CartTabScreen> {
           key: const PageStorageKey('cart.list'),
           padding: const EdgeInsets.fromLTRB(NawySpace.gutter, NawySpace.s12, NawySpace.gutter, NawySpace.s24),
           children: [
+            if (cart.banner != null) ...[
+              PlacementBannerView(banner: cart.banner!, id: 'cart.banner'),
+              const SizedBox(height: NawySpace.s12),
+            ],
             if (cart.expiresAt != null && cart.expiresAt!.difference(DateTime.now()).inDays < 3)
               _InfoStrip(id: 'cart.expiry', icon: LucideIcons.clock, text: l10n.cartExpires(shortDate(context, cart.expiresAt!))),
             if (cart.offers.isNotEmpty && cart.coupon == null) ...[
@@ -475,20 +481,52 @@ class _Recommendations extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final sections = ref.watch(cartRecommendationsProvider).value ?? const [];
+    // Nawy Options are an upsell for a filled cart only (storefront M1-01).
+    final hasItems = exclude.isNotEmpty;
     return Column(children: [
       for (final (i, s) in sections.indexed)
         Builder(builder: (context) {
+          if (s.isNawyOptions && !hasItems) return const SizedBox.shrink();
           final products = <ProductSummary>[for (final p in s.products) if (!exclude.contains(p.listingId)) p];
           if (products.isEmpty) return const SizedBox.shrink();
+          if (s.isNawyOptions) ref.read(cartUpsellTrackerProvider).shown(products.map((p) => p.listingId));
+          final heading = s.title.isNotEmpty ? context.tr(s.title) : title;
+          final subtitle = context.tr(s.subtitle);
           return Padding(
             padding: const EdgeInsets.only(bottom: NawySpace.s16),
             child: SurfaceCard(
+              id: s.isNawyOptions ? 'cart.upsell' : null,
+              border: s.isNawyOptions ? c.borderSelected : null,
               padding: const EdgeInsets.symmetric(vertical: NawySpace.s12),
               child: ProductRail(
                 id: 'cart.reco.$i',
-                title: s.title.isNotEmpty ? context.tr(s.title) : title,
+                title: heading,
                 products: products,
+                header: !s.isNawyOptions
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(NawySpace.gutter, 0, NawySpace.gutter, NawySpace.s12),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: NawySpace.s8, vertical: 2),
+                            decoration: BoxDecoration(color: c.brandPrimary, borderRadius: BorderRadius.circular(NawyRadius.full)),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              BoltIcon(size: 11, color: c.textOnBrand),
+                              const SizedBox(width: 2),
+                              Text(context.l10n.cartNawyOptionsLabel, style: NawyText.labelSm.copyWith(color: c.textOnBrand)),
+                            ]),
+                          ),
+                          const SizedBox(width: NawySpace.s8),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(heading, style: NawyText.titleSm.copyWith(color: c.textPrimary)),
+                              if (subtitle.isNotEmpty) Text(subtitle, style: NawyText.bodySm.copyWith(color: c.textSecondary)),
+                            ]),
+                          ),
+                        ]),
+                      ),
               ),
             ),
           );

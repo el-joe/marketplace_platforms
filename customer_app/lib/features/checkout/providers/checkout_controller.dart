@@ -15,6 +15,7 @@ class CheckoutState {
     this.deliveryInstruction,
     this.notes = '',
     this.idempotencyKey,
+    this.contractAcceptances = const {},
   });
 
   final int? addressId;
@@ -35,6 +36,9 @@ class CheckoutState {
   /// definite rejection gets a new one.
   final String? idempotencyKey;
 
+  /// marketer id → acceptance id of their contract, sent with place-order.
+  final Map<String, String> contractAcceptances;
+
   CheckoutState copyWith({
     int? addressId,
     String? receiverId,
@@ -46,6 +50,7 @@ class CheckoutState {
     String? notes,
     String? idempotencyKey,
     bool clearKey = false,
+    Map<String, String>? contractAcceptances,
   }) =>
       CheckoutState(
         addressId: addressId ?? this.addressId,
@@ -56,6 +61,7 @@ class CheckoutState {
         deliveryInstruction: deliveryInstruction ?? this.deliveryInstruction,
         notes: notes ?? this.notes,
         idempotencyKey: clearKey ? null : (idempotencyKey ?? this.idempotencyKey),
+        contractAcceptances: contractAcceptances ?? this.contractAcceptances,
       );
 }
 
@@ -70,6 +76,10 @@ class CheckoutController extends Notifier<CheckoutState> {
   void setLoyaltyPoints(num points) => state = state.copyWith(loyaltyPoints: points < 0 ? 0 : points, clearKey: true);
   void setInstruction(String key) => state = state.copyWith(deliveryInstruction: key);
   void setNotes(String v) => state = state.copyWith(notes: v);
+
+  /// The body of place-order changes with the acceptances: a new attempt key.
+  void acceptContract(String marketerId, String acceptanceId) =>
+      state = state.copyWith(contractAcceptances: {...state.contractAcceptances, marketerId: acceptanceId}, clearKey: true);
 
   /// The key for this attempt (created on first use).
   String attemptKey() {

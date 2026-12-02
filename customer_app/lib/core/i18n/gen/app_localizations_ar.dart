@@ -10,6 +10,236 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get acctSrTitle => 'الطلبات الخاصة';
+
+  @override
+  String get acctSrNew => 'طلب جديد';
+
+  @override
+  String get acctSrEmpty => 'لا توجد طلبات خاصة بعد';
+
+  @override
+  String get acctSrEmptyBody =>
+      'لم تجد ما تبحث عنه؟ أرسل طلبًا وسيتواصل معك الوسطاء المناسبون.';
+
+  @override
+  String get acctSrIntro =>
+      'أخبرنا بما تبحث عنه، وسنُبلغ الوسطاء المتخصصين في هذه الفئة.';
+
+  @override
+  String get acctSrStatusOpen => 'مفتوح';
+
+  @override
+  String get acctSrStatusInProgress => 'قيد التنفيذ';
+
+  @override
+  String get acctSrStatusClosed => 'مغلق';
+
+  @override
+  String get acctSrClose => 'إغلاق الطلب';
+
+  @override
+  String get acctSrCloseConfirm => 'هل تريد إغلاق هذا الطلب؟';
+
+  @override
+  String get acctSrClosed => 'تم إغلاق الطلب';
+
+  @override
+  String get acctSrAllCities => 'كل المدن';
+
+  @override
+  String get acctSrCategory => 'الفئة';
+
+  @override
+  String get acctSrSelectCategory => 'اختر فئة';
+
+  @override
+  String get acctSrCity => 'المدينة';
+
+  @override
+  String get acctSrFieldTitle => 'ما الذي تبحث عنه؟';
+
+  @override
+  String get acctSrDescription => 'الوصف';
+
+  @override
+  String get acctSrDescriptionHint => 'الطراز والحالة والكمية وأي تفاصيل مفيدة';
+
+  @override
+  String get acctSrBudget => 'الميزانية';
+
+  @override
+  String get acctSrOptional => 'اختياري';
+
+  @override
+  String get acctSrCurrency => 'العملة';
+
+  @override
+  String get acctSrSubmit => 'إرسال الطلب';
+
+  @override
+  String get acctSrPosted => 'تم إرسال طلبك';
+
+  @override
+  String acctSrBrokersNotified(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إبلاغ $count وسيط.',
+      many: 'تم إبلاغ $count وسيطًا.',
+      few: 'تم إبلاغ $count وسطاء.',
+      two: 'تم إبلاغ وسيطَين.',
+      one: 'تم إبلاغ وسيط واحد.',
+      zero: 'سنُبلغ الوسطاء المناسبين فور توفرهم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get acctSrViewMine => 'عرض طلباتي';
+
+  @override
+  String get acctSrBrokersLabel => 'الوسطاء المُبلَّغون';
+
+  @override
+  String get acctSrCategoryRequired => 'اختر الفئة';
+
+  @override
+  String get acctSrTitleRequired => 'أدخل 3 أحرف على الأقل';
+
+  @override
+  String get acctSrDescriptionShort => 'صِف طلبك في 10 أحرف على الأقل';
+
+  @override
+  String get acctSrBudgetInvalid => 'أدخل رقمًا صحيحًا';
+
+  @override
+  String get linkOpening => 'جارٍ فتح الرابط…';
+
+  @override
+  String get vertCalSelectDates => 'اختر التواريخ';
+
+  @override
+  String get vertCalPrevMonth => 'الشهر السابق';
+
+  @override
+  String get vertCalNextMonth => 'الشهر التالي';
+
+  @override
+  String get vertCalUnavailable => 'تعذّر تحميل التوفّر';
+
+  @override
+  String get vertCalNoDates => 'لا توجد تواريخ متاحة هذا الشهر';
+
+  @override
+  String get vertCalTimeSlot => 'الفترة الزمنية';
+
+  @override
+  String get vertCalFullDay => 'يوم كامل';
+
+  @override
+  String get vertCalSlotMorning => 'صباحية';
+
+  @override
+  String get vertCalSlotEvening => 'مسائية';
+
+  @override
+  String get vertCalSlotCustom => 'فترة';
+
+  @override
+  String get vertCalOvernight => 'يشمل المبيت';
+
+  @override
+  String get vertCalRangeUnavailable =>
+      'بعض هذه التواريخ غير متاحة. اختر فترة أخرى.';
+
+  @override
+  String get vertCalSubtotal => 'المجموع الفرعي للوحدة';
+
+  @override
+  String get vertCalIncluded => 'يُضاف إلى إجمالي الرحلة';
+
+  @override
+  String get discCampaignNotAvailable => 'هذه الحملة غير متاحة.';
+
+  @override
+  String get discCampaignNoProducts => 'لا توجد منتجات في هذه الحملة بعد.';
+
+  @override
+  String get discStartsIn => 'تبدأ خلال';
+
+  @override
+  String get discEndsIn => 'تنتهي خلال';
+
+  @override
+  String discCountdown(int d, String h, String m, String s) {
+    return '$dي $h:$m:$s';
+  }
+
+  @override
+  String discOfferFree(int qty, int free) {
+    return 'اشترِ $qty واحصل على $free مجانًا';
+  }
+
+  @override
+  String discOfferAmount(int qty, String value, String currency) {
+    return 'اشترِ $qty ووفّر $value $currency للقطعة';
+  }
+
+  @override
+  String discOfferPercent(int qty, String value) {
+    return 'اشترِ $qty ووفّر $value%';
+  }
+
+  @override
+  String get discNawyOptions => 'ناوي أوبشن';
+
+  @override
+  String get discJustForYou => 'مختارة لك';
+
+  @override
+  String get discNawyTopPicks => 'أفضل اختيارات ناوي';
+
+  @override
+  String get discScopeTabsLabel => 'أقسام الفئات';
+
+  @override
+  String get discScopeAll => 'الكل';
+
+  @override
+  String get discScopeGeneral => 'عامة';
+
+  @override
+  String get discScopeGlobal => 'عالمي';
+
+  @override
+  String get discSortLabel => 'الترتيب';
+
+  @override
+  String get discSortDefault => 'المقترح';
+
+  @override
+  String get discSortName => 'أبجديًا';
+
+  @override
+  String get discSortNewest => 'الأحدث';
+
+  @override
+  String get discSortOldest => 'الأقدم';
+
+  @override
+  String get discCategoriesEmpty => 'لا توجد فئات في هذا القسم بعد.';
+
+  @override
+  String get discFeaturedMarketers => 'مسوقون مميزون';
+
+  @override
+  String get discViewProduct => 'عرض المنتج';
+
+  @override
+  String get discClose => 'إغلاق';
+
+  @override
   String get aiErrorGeneric => 'حدث خطأ ما. حاول مرة أخرى.';
 
   @override

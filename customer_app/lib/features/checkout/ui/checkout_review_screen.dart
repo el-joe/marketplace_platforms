@@ -19,6 +19,7 @@ import '../providers/preview_providers.dart';
 import 'checkout_address_screen.dart';
 import 'checkout_payment_screen.dart';
 import 'commerce_widgets.dart';
+import 'marketer_contract_sheet.dart';
 
 /// Step 4 — review & place order (Figma 09e `19:3838`): address, payment,
 /// items/shipments, full price breakdown from `prepare`, notes, terms, sticky
@@ -36,10 +37,56 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
   String? _error;
   late final _notes = TextEditingController(text: ref.read(checkoutProvider).notes);
 
+  /// Gates already accepted earlier (unused acceptance on the server) whose
+  /// acceptance id is being fetched.
+  final Set<String> _resolving = {};
+  bool _reviewing = false;
+
   @override
   void dispose() {
     _notes.dispose();
     super.dispose();
+  }
+
+  /// Required marketer contracts without an acceptance id yet.
+  List<ContractGate> _pending(CheckoutPreview p) {
+    final acc = ref.read(checkoutProvider).contractAcceptances;
+    return [for (final g in p.contractGates) if (g.isRequired && !acc.containsKey(g.marketerId)) g];
+  }
+
+  /// A contract accepted before (not used by an order yet): the accept call
+  /// returns that same acceptance, so the customer isn't asked again.
+  void _resolveAccepted(List<ContractGate> pending) {
+    for (final g in pending) {
+      if (!g.accepted || !_resolving.add(g.marketerId)) continue;
+      () async {
+        final repo = ref.read(checkoutRepositoryProvider);
+        try {
+          final contract = await repo.marketerContract(g.marketerId);
+          if (contract == null) return;
+          final id = await repo.acceptMarketerContract(g.marketerId, contract.versionId);
+          if (id.isNotEmpty) ref.read(checkoutProvider.notifier).acceptContract(g.marketerId, id);
+        } catch (_) {
+          // Falls back to the review sheet.
+        }
+      }();
+    }
+  }
+
+  /// Opens the contract sheet for each pending marketer in turn.
+  Future<void> _reviewContracts(CheckoutPreview p) async {
+    if (_reviewing) return;
+    _reviewing = true;
+    try {
+      for (final g in _pending(p)) {
+        if (!mounted) return;
+        final id = await MarketerContractSheet.show(context, g.marketerId);
+        if (id == null || id.isEmpty) return;
+        ref.read(checkoutProvider.notifier).acceptContract(g.marketerId, id);
+      }
+    } finally {
+      _reviewing = false;
+    }
   }
 
   Future<void> _place(CheckoutPreview p, PriceBreakdown b, num points) async {
@@ -68,6 +115,9 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
             loyaltyPoints: points,
             deliveryInstruction: st.deliveryInstruction,
             notes: _notes.text,
+            contractAcceptanceIds: [
+              for (final g in p.contractGates) ?st.contractAcceptances[g.marketerId],
+            ],
           );
       ctl.reset();
       ref.invalidate(cartProvider);
@@ -125,6 +175,9 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
           shipping: p.shipping, couponCode: p.couponCode, walletToUse: gateway.isWallet ? 0 : wallet, gatewayFee: fee);
     }
 
+    final pending = p == null ? const <ContractGate>[] : _pending(p);
+    if (pending.isNotEmpty) _resolveAccepted(pending);
+
     Widget body;
     if (p == null && async.hasError) {
       body = ErrorState(error: async.error!, onRetry: retry);
@@ -154,11 +207,30 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
             ),
             const SizedBox(height: NawySpace.s12),
           ],
-          if (p.contractGate != null) ...[
+          if (pending.isNotEmpty) ...[
             SurfaceCard(
               id: 'checkout.contract',
               color: c.statusWarningSubtle,
-              child: Text(l10n.checkoutContractRequired, style: NawyText.bodyMd.copyWith(color: c.statusWarning)),
+              child: Row(children: [
+                Icon(LucideIcons.fileSignature, color: c.statusWarning),
+                const SizedBox(width: NawySpace.s12),
+                Expanded(child: Text(l10n.checkoutContractRequired, style: NawyText.bodyMd.copyWith(color: c.statusWarning))),
+                TestId(
+                  id: 'checkout.contract.review',
+                  child: TextButton(onPressed: () => _reviewContracts(p), child: Text(l10n.ckContractReview)),
+                ),
+              ]),
+            ),
+            const SizedBox(height: NawySpace.s12),
+          ] else if (p.contractGates.isNotEmpty) ...[
+            SurfaceCard(
+              id: 'checkout.contract.accepted',
+              color: c.statusSuccessSubtle,
+              child: Row(children: [
+                Icon(LucideIcons.circleCheck, color: c.statusSuccess),
+                const SizedBox(width: NawySpace.s12),
+                Expanded(child: Text(l10n.ckContractAccepted, style: NawyText.bodyMd.copyWith(color: c.statusSuccess))),
+              ]),
             ),
             const SizedBox(height: NawySpace.s12),
           ],
@@ -211,7 +283,9 @@ class _CheckoutReviewScreenState extends ConsumerState<CheckoutReviewScreen> {
         total: b?.total,
         currency: p?.currency,
         subline: (b?.savings ?? 0) > 0 ? l10n.checkoutYouSave(moneyStr(context, b!.savings, p!.currency)) : null,
-        onPressed: p == null || b == null || p.contractGate != null || _placing ? null : () => _place(p, b!, points),
+        onPressed: p == null || b == null || _placing
+            ? null
+            : (pending.isNotEmpty ? () => _reviewContracts(p) : () => _place(p, b!, points)),
       ),
     );
   }
