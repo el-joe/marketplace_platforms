@@ -210,11 +210,15 @@
                                 <a href="{{ route('admin.contracts.templates.signatures', $template) }}" class="text-xs font-medium text-primary-600 hover:underline">{{ __('admin.contracts.signatures') }}</a>
                                 <a href="{{ route('admin.contracts.templates.edit', $template) }}" class="text-xs font-medium text-primary-600 hover:underline">{{ __('common.edit') }}</a>
                                 @if (! $template->is_published && $template->is_active)
-                                    <form method="POST" action="{{ route('admin.contracts.templates.publish', $template) }}" class="inline"
-                                          onsubmit="return confirm(@js(__('admin.contracts.publish_confirm')))">
-                                        @csrf
-                                        <button type="submit" class="text-xs font-medium text-emerald-700 hover:underline">{{ __('admin.contracts.publish') }}</button>
-                                    </form>
+                                    <button type="button" class="text-xs font-medium text-emerald-700 hover:underline"
+                                            data-modal-open="template-action-modal"
+                                            data-template-action="{{ route('admin.contracts.templates.publish', $template) }}"
+                                            data-template-method="POST"
+                                            data-template-title="{{ __('admin.contracts.publish') }} — {{ $template->name }} v{{ $template->version }}"
+                                            data-template-message="{{ __('admin.contracts.publish_confirm') }}"
+                                            data-template-confirm="{{ __('admin.contracts.publish') }}"
+                                            data-template-confirm-class="btn-primary"
+                                            data-template-signatures="0">{{ __('admin.contracts.publish') }}</button>
                                 @endif
                                 @if ($template->is_published && $template->country_id && ! $template->isPlatformScope())
                                     <form method="POST" action="{{ route('admin.contracts.templates.default', $template) }}" class="inline">
@@ -225,12 +229,14 @@
                                 @endif
                                 @if ($template->is_published)
                                     @php($signatureCount = (int) ($signatureCounts[$template->id] ?? 0))
-                                    <form method="POST" action="{{ route('admin.contracts.templates.retire', $template) }}" class="inline"
-                                          onsubmit="return confirm(@js($signatureCount > 0 ? __('contracts.admin.retire_confirm_signed', ['count' => $signatureCount]) : __('contracts.admin.retire_confirm')))">
-                                        @csrf
-                                        @if ($signatureCount > 0)<input type="hidden" name="confirm_signatures" value="1">@endif
-                                        <button type="submit" class="text-xs font-medium text-amber-700 hover:underline">{{ __('contracts.admin.retire') }}</button>
-                                    </form>
+                                    <button type="button" class="text-xs font-medium text-amber-700 hover:underline"
+                                            data-modal-open="template-action-modal"
+                                            data-template-action="{{ route('admin.contracts.templates.retire', $template) }}"
+                                            data-template-method="POST"
+                                            data-template-title="{{ __('contracts.admin.retire') }} — {{ $template->name }} v{{ $template->version }}"
+                                            data-template-message="{{ $signatureCount > 0 ? __('contracts.admin.retire_confirm_signed', ['count' => $signatureCount]) : __('contracts.admin.retire_confirm') }}"
+                                            data-template-confirm="{{ __('contracts.admin.retire') }}"
+                                            data-template-signatures="{{ $signatureCount > 0 ? 1 : 0 }}">{{ __('contracts.admin.retire') }}</button>
                                 @elseif (! $template->is_active)
                                     <form method="POST" action="{{ route('admin.contracts.templates.reactivate', $template) }}" class="inline">
                                         @csrf
@@ -238,12 +244,14 @@
                                     </form>
                                 @endif
                                 @if (! $template->is_published && (int) ($signatureCounts[$template->id] ?? 0) === 0)
-                                    <form method="POST" action="{{ route('admin.contracts.templates.destroy', $template) }}" class="inline"
-                                          onsubmit="return confirm(@js(__('admin.contracts.delete_confirm')))">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-medium text-red-600 hover:underline">{{ __('common.delete') }}</button>
-                                    </form>
+                                    <button type="button" class="text-xs font-medium text-red-600 hover:underline"
+                                            data-modal-open="template-action-modal"
+                                            data-template-action="{{ route('admin.contracts.templates.destroy', $template) }}"
+                                            data-template-method="DELETE"
+                                            data-template-title="{{ __('common.delete') }} — {{ $template->name }} v{{ $template->version }}"
+                                            data-template-message="{{ __('admin.contracts.delete_confirm') }}"
+                                            data-template-confirm="{{ __('common.delete') }}"
+                                            data-template-signatures="0">{{ __('common.delete') }}</button>
                                 @endif
                             </td>
                         </tr>
@@ -259,4 +267,41 @@
 
     <div>{{ $templates->links() }}</div>
 </div>
+
+{{-- One in-page confirmation for "publish", "withdraw" and "delete" (a native confirm() can be silently suppressed by the browser). --}}
+<x-modal id="template-action-modal" :title="__('common.are_you_sure')" size="sm">
+    <p class="text-sm font-semibold text-gray-900" data-template-modal-title></p>
+    <p class="mt-2 text-sm text-gray-600" data-template-modal-message></p>
+
+    <x-slot:footer>
+        <button type="button" data-modal-close class="btn-secondary">{{ __('common.cancel') }}</button>
+        <form method="POST" action="#" class="inline" data-template-modal-form>
+            @csrf
+            <input type="hidden" name="_method" value="POST" data-template-modal-method>
+            <input type="hidden" name="confirm_signatures" value="1" disabled data-template-modal-signatures>
+            <button type="submit" class="btn-danger" data-template-modal-confirm>{{ __('common.confirm') }}</button>
+        </form>
+    </x-slot:footer>
+</x-modal>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('click', function (event) {
+        const trigger = event.target.closest('[data-template-action]');
+        if (! trigger) {
+            return;
+        }
+        const modal = document.getElementById('template-action-modal');
+        const form = modal.querySelector('[data-template-modal-form]');
+        form.action = trigger.dataset.templateAction;
+        modal.querySelector('[data-template-modal-method]').value = trigger.dataset.templateMethod || 'POST';
+        modal.querySelector('[data-template-modal-signatures]').disabled = trigger.dataset.templateSignatures !== '1';
+        modal.querySelector('[data-template-modal-title]').textContent = trigger.dataset.templateTitle || '';
+        modal.querySelector('[data-template-modal-message]').textContent = trigger.dataset.templateMessage || '';
+        const confirmButton = modal.querySelector('[data-template-modal-confirm]');
+        confirmButton.textContent = trigger.dataset.templateConfirm || '';
+        confirmButton.className = trigger.dataset.templateConfirmClass || 'btn-danger';
+    }, true);
+</script>
+@endpush

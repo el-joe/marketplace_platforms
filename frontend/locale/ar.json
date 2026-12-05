@@ -1773,7 +1773,8 @@
     "ariaLabel": "تسوق ناوي أوبشن",
     "justForYou": "فقط من أجلك",
     "nawyToPPicks": "اختيارات Nawy Options",
-    "recentlyViewedCategories": "الفئات التي تم عرضها مؤخرًا"
+    "recentlyViewedCategories": "الفئات التي تم عرضها مؤخرًا",
+    "noCategories": "لا توجد فئات ناوي أوبشن حالياً."
   },
   "liveStreams": {
     "onAir": "على الهواء",

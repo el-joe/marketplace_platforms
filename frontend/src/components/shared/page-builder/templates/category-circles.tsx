@@ -47,7 +47,8 @@ export default function CategoryCircles({ section, locale, t }: TemplateProps) {
                   href={`/${category.slug}`}
                   className="group flex flex-col items-center gap-1.5 text-center lg:gap-2"
                 >
-                  {/* Figma "Category Circle": photo in a 3px white ring with the e1 shadow. */}
+                  {/* Figma "Category Circle": photo in a 3px white ring with the e1 shadow. The image is
+                      contained (not cropped) so non-square category uploads show in full (client QA, Dec 2026). */}
                   <span className="rounded-full bg-white p-[3px] shadow-e1 transition group-hover:shadow-e2">
                     <span className="relative flex size-[68px] items-center justify-center overflow-hidden rounded-full bg-gray-2 lg:size-[104px]">
                       {category.image_url ? (
@@ -56,7 +57,7 @@ export default function CategoryCircles({ section, locale, t }: TemplateProps) {
                           alt=""
                           fill
                           sizes="(min-width: 1024px) 104px, 68px"
-                          className="object-cover"
+                          className="object-contain p-[12%]"
                         />
                       ) : (
                         <span aria-hidden className="text-xl font-bold uppercase text-gray">

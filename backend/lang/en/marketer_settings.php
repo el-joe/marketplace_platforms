@@ -79,5 +79,7 @@ return [
         'attribution_hint' => 'How long after clicking a referral link a purchase or booking is still credited to the marketer.',
         'peer_min_stock_label' => 'Peer promotion: minimum available units',
         'peer_min_stock_hint' => 'An influencer\'s own listing can be promoted by another influencer only while it holds at least this many available units.',
+        'pool_min_stock_label' => 'Offers market: minimum seller stock',
+        'pool_min_stock_hint' => 'A seller\'s product stays in the offers market (open affiliate pool) and can be claimed by marketers only while it holds at least this many available units. A category\'s own "minimum stock for campaigns" applies when it is higher.',
     ],
 ];

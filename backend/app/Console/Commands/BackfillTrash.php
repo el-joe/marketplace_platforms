@@ -7,6 +7,7 @@ use App\Services\Trash\TrashRegistry;
 use App\Services\Trash\TrashService;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -46,7 +47,7 @@ class BackfillTrash extends Command
                         'risk_class' => $definition['risk'],
                         'deleted_by_type' => 'system',
                         'deleted_at' => $model->getAttribute('deleted_at'),
-                        'purge_after' => $definition['risk'] === TrashEntry::RISK_SAFE && $days > 0 ? now()->addDays($days) : null,
+                        'purge_after' => $definition['risk'] === TrashEntry::RISK_SAFE && $days > 0 ? $this->purgeAfter($model, $days) : null,
                     ]);
                     $created++;
                 }
@@ -56,5 +57,17 @@ class BackfillTrash extends Command
         $this->info("Created {$created} trash entr(y/ies).");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Retention counts from the real deletion date (like TrashService::updateRetention), never less than 24 hours
+     * from now, so an old deletion does not show a full retention period it does not really have.
+     */
+    private function purgeAfter(Model $model, int $days): Carbon
+    {
+        $deletedAt = $model->getAttribute('deleted_at');
+        $purgeAfter = ($deletedAt ? Carbon::parse($deletedAt) : now())->copy()->addDays($days);
+
+        return $purgeAfter->max(now()->addDay());
     }
 }

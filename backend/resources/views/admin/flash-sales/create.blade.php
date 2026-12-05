@@ -12,6 +12,10 @@
 
 @section('content')
 
+    <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900" data-testid="campaign-engine-notice">
+        {{ __('promotions.admin.engine_after_create') }}
+    </div>
+
     <form id="flash-sale-form" class="flex flex-col lg:flex-row gap-6 items-start" novalidate>
         @csrf
 

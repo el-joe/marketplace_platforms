@@ -21,7 +21,7 @@
 
     {{-- ─── Left column ───────────────────────────────────────────────────── --}}
     <div class="flex-1 min-w-0"
-         x-data="{ tab: '{{ $sale->status->value === 'live' ? 'live-monitor' : ($sale->status->value === 'ended' ? 'analytics' : 'details') }}' }">
+         x-data="{ tab: '{{ request('tab') === 'campaign-engine' ? 'campaign-engine' : ($sale->status->value === 'live' ? 'live-monitor' : ($sale->status->value === 'ended' ? 'analytics' : 'details')) }}' }">
 
         {{-- Tab nav --}}
         <div class="border-b border-gray-200 mb-6">

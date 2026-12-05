@@ -30,6 +30,10 @@ const APP_STORE_ICONS: Record<string, string> = {
 
 const isNoonCdn = (url: string) => /(^|\/\/)[a-z0-9.-]*nooncdn\.com\//i.test(url);
 
+// Keeps the footer short however large the category tree grows.
+const MAX_CATEGORIES = 8;
+const MAX_LINKS_PER_CATEGORY = 6;
+
 type FooterColumn = {
   id: string;
   linksType: string;
@@ -48,10 +52,12 @@ const Footer = async () => {
     static_pages = [],
   } = await getFooterData();
 
-  const footerLinks: FooterColumn[] = categories.map((category) => ({
+  const footerLinks: FooterColumn[] = categories
+    .slice(0, MAX_CATEGORIES)
+    .map((category) => ({
     id: category.id,
     linksType: category.name[locale] ?? category.name.en ?? "",
-    links: category.children.map((child) => ({
+    links: category.children.slice(0, MAX_LINKS_PER_CATEGORY).map((child) => ({
       id: child.id,
       link: child.link,
       label: child.name[locale] ?? child.name.en ?? "",
@@ -81,14 +87,15 @@ const Footer = async () => {
       {/* upper footer */}
       <div className="container pt-3 pb-6">
         {/* links */}
-        <div className="hidden md:flex items-start gap-4 justify-between mb-8">
+        {/* flowing columns: any number of groups wraps instead of overflowing */}
+        <div className="hidden md:block columns-[11rem] gap-6 mb-2">
           {footerLinks.map((linksG) => (
-            <div key={linksG.id}>
+            <div key={linksG.id} className="break-inside-avoid mb-6">
               <h5 className="font-bold text-light">{linksG.linksType}</h5>
               <ul className="flex flex-col gap-1">
                 {linksG.links.map((link) => (
                   <li key={link.id}>
-                    <Link href={link.link} className="text-gray text-sm">
+                    <Link href={link.link} className="text-gray text-sm wrap-break-word">
                       {link.label}
                     </Link>
                   </li>

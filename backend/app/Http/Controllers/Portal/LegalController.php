@@ -42,8 +42,8 @@ class LegalController extends Controller
             'inForce' => $inForce,
             'upcoming' => $upcoming,
             'notConfigured' => ! $inForce && ! $upcoming && $this->resolver->anyPlatformAgreementPublished(),
-            'inForceDoc' => $inForce ? $this->contracts->presentPublic($inForce) : null,
-            'upcomingDoc' => $upcoming ? $this->contracts->presentPublic($upcoming) : null,
+            'inForceDoc' => $inForce ? $this->contracts->presentPublic($inForce, $country) : null,
+            'upcomingDoc' => $upcoming ? $this->contracts->presentPublic($upcoming, $country) : null,
         ]);
     }
 

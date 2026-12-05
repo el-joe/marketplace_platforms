@@ -6,7 +6,7 @@ import SideList from "./side-list";
 import MainContent from "./main-content";
 
 export default async function NawyOptions() {
-  const t = await getTranslations("nawy-options");
+  const t = await getTranslations("nawyOptions");
   const categories = await getCategoriesTreeService();
   if (categories.length === 0) {
     return (

@@ -177,6 +177,7 @@ return [
         'saved' => 'Campaign settings saved.',
         'save' => 'Save campaign settings',
         'categories_moved' => 'Category, fulfillment and vendor targeting are set in the "Campaign engine" tab.',
+        'engine_after_create' => 'After you save, the "Campaign engine" tab opens: there you choose the campaign type (price discounts, quantity & bundles, or both), the categories / fulfillment models / sellers (all, selected or all except), the minimum discount per category, the listing lock while the campaign runs and the seller popup.',
         'section_type' => 'Campaign type',
         'type_price_discount' => 'Price discount',
         'type_price_discount_hint' => 'Sellers submit a lower campaign price.',

@@ -206,7 +206,8 @@ class FlashSaleController extends Controller
         return response()->json([
             'success' => true,
             'message' => __('admin.flash_sales.created_message'),
-            'redirect' => route('admin.flash-sales.edit', $sale->id),
+            // Campaign type, per-category minimum discounts, targeting, lock and popup live on the Campaign engine tab.
+            'redirect' => route('admin.flash-sales.edit', ['flashSale' => $sale->id, 'tab' => 'campaign-engine']),
         ], 201);
     }
 

@@ -70,6 +70,7 @@ class MarketerSettingsController extends Controller
             'marketer_classified_approval_days' => max(0, (int) setting('marketer_classified_approval_days', ApproveMarketerConversionsJob::DEFAULT_CLASSIFIED_APPROVAL_DAYS)),
             'marketer_attribution_window_days' => max(1, (int) setting('marketer_attribution_window_days', LastClickAttributionService::DEFAULT_ATTRIBUTION_WINDOW_DAYS)),
             'marketer_peer_campaign_min_stock' => max(1, (int) setting('marketer_peer_campaign_min_stock', 1)),
+            'affiliate_pool_min_stock' => max(0, (int) setting('affiliate_pool_min_stock', 10)),
         ];
 
         $tab = $request->query('tab', session('tab'));
@@ -177,7 +178,7 @@ class MarketerSettingsController extends Controller
         return $this->back('fees', __('marketer_settings.fees.saved'));
     }
 
-    /** Tab 4: referral grace, payout clearing, attribution window and peer-promotion minimum stock. */
+    /** Tab 4: referral grace, payout clearing, attribution window, peer-promotion and offers-market minimum stock. */
     public function updateGeneral(Request $request): RedirectResponse
     {
         $this->authorizeEdit();
@@ -188,6 +189,7 @@ class MarketerSettingsController extends Controller
             'marketer_classified_approval_days' => ['nullable', 'integer', 'min:0', 'max:60'],
             'marketer_attribution_window_days' => ['required', 'integer', 'min:1', 'max:365'],
             'marketer_peer_campaign_min_stock' => ['required', 'integer', 'min:1', 'max:100000'],
+            'affiliate_pool_min_stock' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
 
         // Optional fields left blank keep their current value.

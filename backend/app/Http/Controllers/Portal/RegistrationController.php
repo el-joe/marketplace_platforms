@@ -154,7 +154,7 @@ class RegistrationController extends Controller
             $agreementByCountry[$country->id] = $template?->id;
 
             if ($template && ! isset($agreementDocs[$template->id])) {
-                $agreementDocs[$template->id] = ['template' => $template, 'doc' => $this->contracts->presentPublic($template)];
+                $agreementDocs[$template->id] = ['template' => $template, 'doc' => $this->contracts->presentPublic($template, $country)];
             }
         }
 
@@ -169,7 +169,7 @@ class RegistrationController extends Controller
                 $categoryContractByCountry[$country->id] = $template?->id;
 
                 if ($template && ! isset($categoryContractDocs[$template->id])) {
-                    $categoryContractDocs[$template->id] = ['template' => $template, 'doc' => $this->contracts->presentPublic($template)];
+                    $categoryContractDocs[$template->id] = ['template' => $template, 'doc' => $this->contracts->presentPublic($template, $country)];
                 }
             }
         }

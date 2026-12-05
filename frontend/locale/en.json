@@ -1773,7 +1773,8 @@
     "ariaLabel": "Shop Nawy Options",
     "justForYou": "Just for you",
     "nawyToPPicks": "Nawy top picks",
-    "recentlyViewedCategories": "Recently viewed categories"
+    "recentlyViewedCategories": "Recently viewed categories",
+    "noCategories": "No Nawy Options categories yet."
   },
   "liveStreams": {
     "onAir": "On Air",

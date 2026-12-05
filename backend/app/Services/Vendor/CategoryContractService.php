@@ -439,11 +439,12 @@ class CategoryContractService
 
     /**
      * The same payload for readers who are not vendors yet (registration, public terms page). Vendor-specific
-     * variables stay as written because there is no vendor to fill them from.
+     * variables stay as written because there is no vendor to fill them from; the country variables are filled
+     * when the reader's country is known.
      *
      * @return array{template_id: string, name: string, version: int, content_mode: string, content_en: string, content_ar: string, files: array<string, array{name: string, mime: string, size: int, url: string, inline: bool}>}
      */
-    public function presentPublic(ClassifiedContractTemplate $template): array
+    public function presentPublic(ClassifiedContractTemplate $template, ?Country $country = null): array
     {
         $payload = [
             'template_id' => $template->id,
@@ -468,7 +469,7 @@ class CategoryContractService
             'platform.name_ar' => (string) config('app.name'),
             'contract.version' => (string) $template->version,
             'contract.date' => ($template->effective_at ?? now())->format('d/m/Y'),
-        ];
+        ] + $this->countryVariables($country);
         $payload['content_en'] = $this->renderContent($template->content_en, $variables);
         $payload['content_ar'] = $this->renderContent($template->content_ar, $variables);
 
@@ -625,6 +626,8 @@ class CategoryContractService
             'vendor.contact_phone' => (string) ($vendor->contact_phone ?? $vendor->phone),
             'vendor.address' => $this->formatAddress($vendor),
             'vendor.country' => (string) ($vendor->country?->name_en ?? ''),
+            'country.name_en' => (string) ($vendor->country?->name_en ?? ''),
+            'country.name_ar' => (string) ($vendor->country?->name_ar ?? $vendor->country?->name_en ?? ''),
             'vendor.signer_name' => $signerName,
             'platform.name_en' => (string) config('app.name'),
             'platform.name_ar' => (string) config('app.name'),
@@ -632,6 +635,25 @@ class CategoryContractService
             'category.name_ar' => (string) ($category?->name_ar ?? ''),
             'contract.version' => (string) $template->version,
             'contract.date' => now()->format('d/m/Y'),
+        ];
+    }
+
+    /**
+     * Country variables for readers who are not vendors yet, so one "all countries" text can name the reader's
+     * own country (its governing law, authority, etc.). Nothing is filled when the country is unknown.
+     *
+     * @return array<string, string>
+     */
+    private function countryVariables(?Country $country): array
+    {
+        if (! $country) {
+            return [];
+        }
+
+        return [
+            'vendor.country' => (string) $country->name_en,
+            'country.name_en' => (string) $country->name_en,
+            'country.name_ar' => (string) ($country->name_ar ?: $country->name_en),
         ];
     }
 

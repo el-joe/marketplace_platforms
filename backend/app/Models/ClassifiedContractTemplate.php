@@ -81,6 +81,8 @@ class ClassifiedContractTemplate extends Model
             '{{vendor.contact_phone}}' => 'Contact phone',
             '{{vendor.address}}' => 'Business address',
             '{{vendor.country}}' => 'Country',
+            '{{country.name_en}}' => 'Seller country name (English) — also filled on the registration and public terms pages',
+            '{{country.name_ar}}' => 'Seller country name (Arabic) — also filled on the registration and public terms pages',
             '{{vendor.signer_name}}' => 'Name typed by the signer (filled at signing)',
             '{{platform.name_en}}' => 'Platform name (English)',
             '{{platform.name_ar}}' => 'Platform name (Arabic)',

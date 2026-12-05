@@ -357,6 +357,7 @@
                             'marketer_classified_approval_days' => ['min' => 0, 'max' => 60, 'key' => 'classified_approval'],
                             'marketer_attribution_window_days' => ['min' => 1, 'max' => 365, 'key' => 'attribution'],
                             'marketer_peer_campaign_min_stock' => ['min' => 1, 'max' => 100000, 'key' => 'peer_min_stock'],
+                            'affiliate_pool_min_stock' => ['min' => 0, 'max' => 100000, 'key' => 'pool_min_stock'],
                         ] as $name => $cfg)
                             <div>
                                 <label for="{{ $name }}" class="block text-sm font-semibold text-gray-800">{{ __('marketer_settings.general.'.$cfg['key'].'_label') }}</label>
