@@ -63,7 +63,7 @@ export default function ClassifiedCard({ listing }: ClassifiedCardProps) {
             src={listing.images[0]?.url}
             alt={title}
             fill
-            className="object-contain transition-transform duration-300 group-hover:scale-105"
+            className="object-fill transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 640px) 112px, 256px"
           />
           {/* R12 (owner-approved): the hard-coded "Verified user" badge was

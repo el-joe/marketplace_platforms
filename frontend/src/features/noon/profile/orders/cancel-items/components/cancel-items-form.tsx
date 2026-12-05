@@ -60,7 +60,7 @@ export default function CancelItemsForm({ orderNumber, items }: Props) {
                 alt={name}
                 width={72}
                 height={72}
-                className="size-16 shrink-0 rounded-[10px] bg-gray-2 object-contain md:size-18"
+                className="size-16 shrink-0 rounded-[10px] bg-gray-2 object-fill md:size-18"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-primary md:text-base">{name}</p>

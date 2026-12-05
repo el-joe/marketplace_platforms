@@ -61,7 +61,7 @@ export const QuickEntries = ({ data }: { data: Block }) => {
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 33vw, 33vw"
-                    className="object-contain transition-transform duration-300 group-hover:scale-105"
+                    className="object-fill transition-transform duration-300 group-hover:scale-105"
                   />
                   <span className="absolute inset-0 bg-black/35" aria-hidden />
                 </>

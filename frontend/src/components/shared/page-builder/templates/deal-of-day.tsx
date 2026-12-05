@@ -66,7 +66,7 @@ export default function DealOfDay({ section, locale, t }: TemplateProps) {
               alt={name}
               fill
               sizes="(min-width: 768px) 300px, calc(100vw - 56px)"
-              className="object-contain"
+              className="object-fill"
             />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2 md:gap-2.5">

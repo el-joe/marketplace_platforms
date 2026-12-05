@@ -65,7 +65,7 @@ export function PromoTile({
               alt={tile.alt}
               fill
               sizes={sizes}
-              className="object-contain transition-transform duration-300 group-hover:scale-105"
+              className="object-fill transition-transform duration-300 group-hover:scale-105"
             />
           </span>
         </span>
@@ -97,7 +97,7 @@ export function PromoTile({
             alt={tile.alt}
             fill
             sizes={sizes}
-            className="object-contain transition-transform duration-300 group-hover:scale-105"
+            className="object-fill transition-transform duration-300 group-hover:scale-105"
           />
         </span>
       </span>

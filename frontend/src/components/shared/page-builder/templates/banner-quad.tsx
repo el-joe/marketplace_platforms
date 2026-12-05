@@ -40,7 +40,7 @@ export default function BannerQuad({ section, locale, t }: TemplateProps) {
                     alt={tile.alt}
                     fill
                     sizes="(min-width: 1800px) 430px, (min-width: 1280px) 25vw, 50vw"
-                    className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-fill transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </span>
                 {tile.showCaption && tile.title && (

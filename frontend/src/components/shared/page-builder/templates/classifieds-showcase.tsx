@@ -37,7 +37,7 @@ function ClassifiedCard({ listing, locale }: { listing: ClassifiedItem; locale: 
             alt={title}
             fill
             sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 200px"
-            className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+            className="object-fill transition-transform duration-500 group-hover:scale-[1.03]"
           />
         )}
         {condition && (

@@ -37,7 +37,7 @@ export default async function OrderItemRow({
         alt={name}
         width={72}
         height={72}
-        className="rounded-[10px] bg-gray-2 object-contain size-16 md:size-18 shrink-0"
+        className="rounded-[10px] bg-gray-2 object-fill size-16 md:size-18 shrink-0"
       />
 
       <div className="flex-1 min-w-0">

@@ -86,7 +86,7 @@ export default function AppDownload({ section, locale, t }: TemplateProps) {
               alt=""
               fill
               sizes="(min-width: 1024px) 440px, (min-width: 768px) 40vw, calc(100vw - 32px)"
-              className="object-contain object-[50%_12%] md:object-[50%_6%]"
+              className="object-fill object-[50%_12%] md:object-[50%_6%]"
             />
             {/* 160px blend of the band colour over the image's inner edge */}
             <span

@@ -80,7 +80,7 @@ const FlashSaleCard = ({ p }: { p: Product }) => {
             alt={locale === "ar" ? p.name_ar : p.name_en}
             width={140}
             height={110}
-            className="h-27.5 w-full object-contain"
+            className="h-27.5 w-full object-fill"
           />
           {/* cart button */}
           <AddToCartButton

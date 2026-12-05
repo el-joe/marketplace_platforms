@@ -41,7 +41,7 @@ export default function HeroSlider({ data }: Props) {
           src={imageUrl || "/images/no-image-available-icon.jpg"}
           alt={t("announcement")}
           fill
-          className="object-contain object-center"
+          className="object-fill object-center"
           sizes="100vw"
           priority
         />

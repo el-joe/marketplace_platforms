@@ -32,7 +32,7 @@ export default function BookingCard({ booking }: Props) {
           alt={booking.package.title?.[locale]}
           fill
           sizes="(max-width: 768px) 100vw, 400px"
-          className="object-contain"
+          className="object-fill"
         />
       </div>
 

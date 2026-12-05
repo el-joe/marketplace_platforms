@@ -43,7 +43,7 @@ export default function ClassifiedMapCard({
           alt={pin.title}
           fill
           sizes="112px"
-          className="object-contain"
+          className="object-fill"
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">

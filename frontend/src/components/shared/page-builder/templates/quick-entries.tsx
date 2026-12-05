@@ -115,7 +115,7 @@ export default function QuickEntries({ section, locale, t }: TemplateProps) {
                       alt=""
                       fill
                       sizes="(min-width: 1280px) 25vw, 50vw"
-                      className="object-contain transition-transform duration-300 group-hover:scale-105"
+                      className="object-fill transition-transform duration-300 group-hover:scale-105"
                     />
                     <span className="absolute inset-0 bg-black/40" aria-hidden />
                   </>

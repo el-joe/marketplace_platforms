@@ -327,7 +327,7 @@ const SearchField = () => {
                               alt={product.name}
                               width={50}
                               height={60}
-                              className="border border-border rounded-lg object-contain h-14 w-12"
+                              className="border border-border rounded-lg object-fill h-14 w-12"
                             />
                             <p className="line-clamp-1 font-medium">
                               {product.name}

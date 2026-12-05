@@ -148,7 +148,7 @@ export function HeroCarousel({
                   sizes={sizes}
                   priority={priority && index === 0 && copy === 0}
                   className={cn(
-                    "object-contain max-md:object-bottom md:object-[right_center] md:rtl:object-[left_center]",
+                    "object-fill max-md:object-bottom md:object-[right_center] md:rtl:object-[left_center]",
                     variant === "tall" &&
                       "md:object-[right_20%] md:rtl:object-[left_20%]",
                   )}

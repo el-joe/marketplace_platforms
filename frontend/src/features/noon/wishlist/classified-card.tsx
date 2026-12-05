@@ -53,7 +53,7 @@ export default function ClassifiedCard({ item }: Props) {
             alt={item.listing?.title?.[locale] as string}
             width={500}
             height={600}
-            className="h-full w-full object-contain"
+            className="h-full w-full object-fill"
           />
         </div>
         {/* card body (title, rate, price, bottom badge) */}
