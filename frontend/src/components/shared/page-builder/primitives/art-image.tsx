@@ -12,7 +12,7 @@ type Props = {
 };
 
 /**
- * Cover image that fills its (relative, sized) parent. With a mobile variant it
+ * Image that fills its (relative, sized) parent. With a mobile variant it
  * is art-directed through `<picture>`, so only the artwork of the current
  * breakpoint is downloaded.
  */

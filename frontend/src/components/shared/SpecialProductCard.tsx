@@ -45,7 +45,7 @@ const SpecialProductCard = ({ productData }: Props) => {
             src={getImageURL(imageUrl)}
             alt={locale === "ar" ? productData.name_ar : productData.name_en}
             fill
-            className="object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+            className="object-contain group-hover:scale-105 transition-transform duration-300"
             sizes="(max-width: 768px) 50vw, 25vw"
           />
         ) : (

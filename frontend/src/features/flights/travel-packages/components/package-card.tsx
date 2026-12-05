@@ -34,7 +34,7 @@ export default function TravelPackageCard({ pkg }: Props) {
           alt={locale === "ar" ? pkg.title_ar : pkg.title_en}
           fill
           sizes="(max-width: 768px) 100vw, 400px"
-          className="object-cover"
+          className="object-contain"
         />
       </div>
 

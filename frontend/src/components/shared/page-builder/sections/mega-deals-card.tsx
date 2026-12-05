@@ -23,7 +23,7 @@ const MegaDealsCard = ({ data }: { data: Product }) => {
           alt={(locale === "ar" ? data?.name_ar : data?.name_en) ?? ""}
           width={900}
           height={600}
-          className="h-46 lg:h-18 xl:h-22 2xl:h-40 object-contain"
+          className="h-46 lg:h-18 xl:h-22 2xl:h-40 w-full object-contain"
         />
         {/* add to cat button */}
         <AddToCartButton

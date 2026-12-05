@@ -70,7 +70,7 @@ export default function ProductCard({ item }: Props) {
                   }
                   width={500}
                   height={600}
-                  className="max-h-full"
+                  className="h-full w-full object-contain"
                 />
               </SwiperSlide>
             ))}

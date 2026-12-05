@@ -78,7 +78,7 @@ const ListingCard = ({ listingData }: Props) => {
                 alt={listingData.title}
                 width={500}
                 height={600}
-                className="max-h-full object-cover"
+                className="h-full w-full object-contain"
               />
             </SwiperSlide>
           ))}

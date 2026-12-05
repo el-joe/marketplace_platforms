@@ -63,7 +63,7 @@ export function ProductTile({ product, sizes, className }: Props) {
             alt={name}
             fill
             sizes={sizes}
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </Link>
         {badgeText && (

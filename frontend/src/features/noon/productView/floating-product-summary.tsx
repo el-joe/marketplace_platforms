@@ -46,6 +46,7 @@ export default function FloatingProductSummary({ product }: Props) {
         alt={product.product.name.en as string}
         width={60}
         height={60}
+        className="size-15 object-contain"
       />
       <div>
         <h3 className="line-clamp-1 text-base font-semibold">

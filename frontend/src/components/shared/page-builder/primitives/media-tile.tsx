@@ -152,7 +152,7 @@ export function MediaTile({
         sizes={sizes}
         priority={priority}
         className={cn(
-          "object-cover object-[right_center] transition-transform duration-500 group-hover:scale-[1.03] rtl:object-[left_center]",
+          "object-contain object-[right_center] transition-transform duration-500 group-hover:scale-[1.03] rtl:object-[left_center]",
           imageClassName,
         )}
       />

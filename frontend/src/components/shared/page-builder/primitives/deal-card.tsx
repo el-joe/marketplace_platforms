@@ -47,7 +47,7 @@ export function DealCard({ product, locale, sizes, t, fill }: Props) {
           alt={name}
           fill
           sizes={sizes}
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="object-contain transition-transform duration-300 group-hover:scale-105"
         />
         {discount > 0 && (
           <span className="absolute start-2 top-2 rounded-[6px] bg-orange px-2 py-1 text-sm leading-[22px] font-semibold text-white">

@@ -57,7 +57,7 @@ export function QuadCard({
                   alt={tile.alt}
                   fill
                   sizes="(min-width: 1280px) 11vw, (min-width: 768px) 22vw, 110px"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </span>
               {tile.title && (

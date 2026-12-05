@@ -36,7 +36,7 @@ const SpotlightCard = ({ data }: { data: Product }) => {
           alt={locale === "ar" ? data.name_ar : data?.name_en}
           width={400}
           height={700}
-          className="h-36 lg:h-44 object-contain"
+          className="h-36 lg:h-44 w-full object-contain"
         />
       </div>
       {/* card body (title, price) */}

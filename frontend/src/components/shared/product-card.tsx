@@ -279,7 +279,7 @@ const ProductImage = ({
       alt={image?.alt?.[locale] || ("" as string)}
       width={500}
       height={300}
-      className="h-full"
+      className="h-full w-full object-contain"
     />
   );
 };

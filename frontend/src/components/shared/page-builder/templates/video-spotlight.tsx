@@ -34,7 +34,7 @@ export default function VideoSpotlight({ section, locale, t }: TemplateProps) {
           alt={title}
           fill
           sizes="(min-width: 1800px) 1768px, calc(100vw - 32px)"
-          className="object-cover"
+          className="object-contain"
         />
       )}
       <span aria-hidden className="absolute inset-0 bg-brand-950/38" />
