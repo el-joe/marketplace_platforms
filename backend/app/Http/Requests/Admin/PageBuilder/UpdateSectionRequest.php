@@ -25,6 +25,11 @@ class UpdateSectionRequest extends FormRequest
         return app(SectionInstanceService::class)->settingsRules($this->route('section'));
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->replace(Field::normalizeLinks($this->all(), $this->rules()));
+    }
+
     /**
      * @return array<string, string>
      */

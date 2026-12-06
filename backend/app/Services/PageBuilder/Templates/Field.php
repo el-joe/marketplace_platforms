@@ -2,6 +2,8 @@
 
 namespace App\Services\PageBuilder\Templates;
 
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -324,6 +326,47 @@ final class Field
         }
 
         return $rules;
+    }
+
+    /**
+     * A full URL on the storefront's own domain (FRONTEND_URL host, http or https, with or without www)
+     * is saved as its path, so it works on every environment and the storefront opens it internally.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     */
+    public static function normalizeLinks(array $input, array $rules): array
+    {
+        $ownHost = self::bareHost((string) config('app.frontend_url'));
+        if ($ownHost === null) {
+            return $input;
+        }
+
+        $linkKeys = array_keys(array_filter($rules, fn ($keyRules) => collect((array) $keyRules)
+            ->contains(fn ($rule) => is_string($rule) && str_starts_with($rule, 'regex:#^(/'))));
+
+        foreach (Arr::dot($input) as $key => $value) {
+            if (! is_string($value) || ! Str::is($linkKeys, (string) $key) || self::bareHost($value) !== $ownHost) {
+                continue;
+            }
+
+            $parts = parse_url(trim($value));
+            $path = ($parts['path'] ?? '') === '' ? '/' : $parts['path'];
+            Arr::set($input, (string) $key, $path.(isset($parts['query']) ? '?'.$parts['query'] : '').(isset($parts['fragment']) ? '#'.$parts['fragment'] : ''));
+        }
+
+        return $input;
+    }
+
+    private static function bareHost(string $url): ?string
+    {
+        if (! preg_match('#^https?://#i', trim($url))) {
+            return null;
+        }
+        $host = parse_url(trim($url), PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? preg_replace('/^www\./i', '', strtolower($host)) : null;
     }
 
     /**

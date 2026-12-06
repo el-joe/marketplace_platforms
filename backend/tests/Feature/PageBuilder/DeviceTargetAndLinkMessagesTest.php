@@ -56,6 +56,22 @@ class DeviceTargetAndLinkMessagesTest extends PageBuilderV2TestCase
             ->assertJsonPath('errors', fn ($e) => $e['config.app_store_url'][0] === __('admin.page_builder.invalid_link'));
     }
 
+    public function test_links_on_the_storefront_domain_are_saved_as_paths(): void
+    {
+        config(['app.frontend_url' => 'https://nawyweb.com']);
+        $section = app(SectionInstanceService::class)->create($this->homePage(), 'quick_entries', null, $this->admin);
+        $block = $section->blocks()->sole();
+        $items = $block->config['items'];
+        $items[0] = ['key' => 'custom', 'link_url' => 'http://www.nawyweb.com/uae-ar/category/phones?sort=new'] + $items[0];
+        $items[1] = ['key' => 'custom', 'link_url' => 'https://example.org/promo'] + $items[1];
+
+        $this->actingAsAdmin()->postJson(route('admin.page-builder.blocks.content', $block), ['items' => $items])->assertOk();
+
+        $saved = $block->fresh()->config['items'];
+        $this->assertSame('/uae-ar/category/phones?sort=new', $saved[0]['link_url']);
+        $this->assertSame('https://example.org/promo', $saved[1]['link_url'], 'Other domains stay absolute.');
+    }
+
     public function test_quick_entry_alt_text_is_saved_and_returned_to_the_storefront(): void
     {
         $page = $this->homePage();

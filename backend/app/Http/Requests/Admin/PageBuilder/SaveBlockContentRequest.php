@@ -25,6 +25,11 @@ class SaveBlockContentRequest extends FormRequest
         return app(BlockContentService::class)->rules($this->route('block')) + ['confirm' => ['nullable', 'boolean']];
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->replace(Field::normalizeLinks($this->all(), $this->rules()));
+    }
+
     /**
      * @return array<string, string>
      */
