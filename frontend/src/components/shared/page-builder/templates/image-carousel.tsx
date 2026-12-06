@@ -49,7 +49,7 @@ export default function ImageCarousel({ section, locale, t }: TemplateProps) {
                     alt={tile.alt}
                     fill
                     sizes="(min-width: 1280px) 12vw, (min-width: 768px) 16vw, 104px"
-                    className="object-fill transition-transform duration-500 group-hover:scale-105"
+                    className="object-contain transition-transform duration-500 group-hover:scale-105"
                   />
                 </span>
                 {tile.title && (

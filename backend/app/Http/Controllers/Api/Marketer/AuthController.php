@@ -75,7 +75,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:marketer_admins,email',
             'password' => 'required|min:8',
-            'marketer_type' => ['required', Rule::in(MarketerType::values())],
+            'marketer_type' => ['required', Rule::in(MarketerType::activeValues())],
             'country_id' => ['required', Country::availableForVendorsRule()],
             'gender' => ['required', Rule::enum(MarketerGender::class)],
             'phone' => 'nullable|string|max:30',

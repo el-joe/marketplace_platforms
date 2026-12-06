@@ -642,7 +642,9 @@
         <p class="text-sm text-gray-500">{{ __('admin.flash_sales.enter_vendor_ids') }}</p>
         <div>
             <label class="form-label">{{ __('admin.flash_sales.vendor_ids') }}</label>
-            <textarea id="manual-invite-ids" rows="5" class="form-textarea w-full font-mono text-sm" placeholder="{{ __('admin.flash_sales.vendor_ids_placeholder') }}"></textarea>
+            <select id="manual-invite-ids" multiple data-async-select
+                data-config='@json(['url' => route('admin.flash-sales.search.vendors'), 'param' => 'q', 'minLength' => 0, 'delay' => 300])'
+                class="form-select w-full"></select>
         </div>
     </div>
     <x-slot:footer>

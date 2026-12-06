@@ -80,6 +80,21 @@
                 </div>
 
                 <div>
+                    <h3 class="text-xs font-semibold text-gray-700 mb-1">{{ __('affiliate_pool.partner.claimers_title') }}</h3>
+                    <ul class="text-xs text-gray-600 space-y-1" data-offer-claimers>
+                        @forelse($offer->invitations as $claim)
+                            <li class="flex flex-wrap gap-2">
+                                <span class="font-medium text-gray-800">{{ $claim->marketer?->name }}</span>
+                                @if($claim->referral_link)<span class="text-gray-400 break-all" dir="ltr">{{ $claim->referral_link }}</span>@endif
+                                <span class="text-gray-500">· {{ __('affiliate_pool.partner.claim_sales', ['count' => (int) $claim->total_conversions]) }}</span>
+                            </li>
+                        @empty
+                            <li class="text-gray-400">{{ __('affiliate_pool.partner.no_claimers') }}</li>
+                        @endforelse
+                    </ul>
+                </div>
+
+                <div>
                     <h3 class="text-xs font-semibold text-gray-700 mb-1">{{ __('affiliate_pool.partner.materials_title') }}</h3>
                     <ul class="text-xs text-gray-600 space-y-1">
                         @foreach($offer->materials as $material)

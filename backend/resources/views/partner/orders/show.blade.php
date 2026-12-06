@@ -108,6 +108,9 @@
                                     <p class="text-xs text-gray-500 mt-0.5">{{ $variant }}</p>
                                 @endif
                                 <p class="text-xs text-gray-400 mt-0.5 font-mono">{{ $item->sku }}</p>
+                                @if($item->flashSale)
+                                    <p class="text-xs text-amber-700 mt-0.5" data-testid="order-item-campaign">{{ __('promotions.statement.campaign_sale', ['campaign' => localized($item->flashSale)]) }}</p>
+                                @endif
                                 @if($item->customAttributeValues->isNotEmpty())
                                     <div class="mt-1 space-y-0.5">
                                         @foreach($item->customAttributeValues as $customValue)

@@ -26,6 +26,8 @@ class FbnInboundFee extends Model
 
     public const WAIVE_FREE_WINDOW = 'free_window';
 
+    public const WAIVE_FREE_PERIOD = 'free_period';
+
     public const WAIVE_ZERO_RATE = 'zero_rate';
 
     protected $fillable = [
@@ -136,6 +138,9 @@ class FbnInboundFee extends Model
 
     public function statusLabel(): string
     {
+        if ($this->waived && $this->waive_reason === self::WAIVE_FREE_PERIOD) {
+            return __('admin.fbn_inbound_fees.status_free_period');
+        }
         if ($this->waived && $this->waive_reason === self::WAIVE_FREE_WINDOW) {
             return __('admin.fbn_inbound_fees.status_free_window');
         }

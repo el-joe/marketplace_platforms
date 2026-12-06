@@ -88,7 +88,21 @@
                     <tr class="hover:bg-gray-50">
                         <td class="px-4 py-3 font-mono text-xs text-gray-500" dir="ltr">{{ $job->key }}</td>
                         <td class="px-4 py-3">{{ $job->name_ar }}</td>
-                        <td class="px-4 py-3">{{ localized($job) }}</td>
+                        @php($coreType = \App\Enums\MarketerType::tryFrom($job->key))
+                        <td class="px-4 py-3">
+                            {{ localized($job) }}
+                            @if($coreType)
+                                <span class="ms-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">{{ __('admin.marketer_jobs.core_type') }}</span>
+                                <p class="text-xs text-gray-500 mt-1">{{ __('admin.marketer_jobs.core_hint_'.$coreType->value) }}
+                                    @can('marketer_commission_settings.view')
+                                        <a href="{{ route('admin.marketer-settings.index') }}" class="text-blue-600 hover:underline">{{ __('admin.marketer_jobs.commission_settings') }}</a>
+                                    @endcan
+                                </p>
+                                @unless($job->is_active)
+                                    <p class="text-xs text-amber-700 mt-1">{{ __('admin.marketer_jobs.core_inactive_hint') }}</p>
+                                @endunless
+                            @endif
+                        </td>
                         <td class="px-4 py-3 text-center text-gray-500">{{ $job->sort_order }}</td>
                         <td class="px-4 py-3 text-center text-gray-500">{{ $job->marketers_count }}</td>
                         <td class="px-4 py-3 text-center">
@@ -105,7 +119,7 @@
                                         {{ $job->is_active ? __('admin.marketer_jobs.deactivate') : __('admin.marketer_jobs.activate') }}
                                     </button>
                                 </form>
-                                @if($job->marketers_count === 0)
+                                @if($job->marketers_count === 0 && ! $coreType)
                                 <form method="POST" action="{{ route('admin.marketer-jobs.destroy', $job) }}" class="inline" onsubmit="return confirm('{{ __('admin.marketer_jobs.delete_confirm') }}');">
                                     @csrf
                                     @method('DELETE')

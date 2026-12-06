@@ -11,6 +11,7 @@ use App\Models\AffiliatePromoCode;
 use App\Models\Category;
 use App\Models\ClassifiedCategory;
 use App\Models\ClassifiedInquiry;
+use App\Models\ClassifiedListing;
 use App\Models\Coupon;
 use App\Models\Marketer;
 use App\Models\MarketerCampaign;
@@ -220,7 +221,7 @@ class AffiliatePoolService
      * M2-05: classified listings of the marketer's country that he may promote now: their campaign is open to all
      * affiliates (joinable) or already invited him. Sorted by the commission he would earn at the listed price
      * (same calculator as the real sale), by demand (inquiries + views in 30 days; a classified item sells once),
-     * by newest or by section.
+     * by best-selling section (items of the section sold in 90 days), by newest or by section.
      *
      * @param  array{q?: ?string, category_id?: ?string, sort?: ?string}  $filters
      */
@@ -253,12 +254,21 @@ class AffiliatePoolService
             ->groupBy('classified_listing_id')
             ->pluck('total', 'classified_listing_id');
 
+        // NW-20 "best-selling": a classified item sells once, so rank by how many items of its section sold in 90 days.
+        $soldBySection = ClassifiedListing::query()
+            ->where('status', ClassifiedListingStatus::Sold->value)
+            ->where('sold_at', '>=', now()->subDays(90))
+            ->whereIn('classified_category_id', $campaigns->pluck('classifiedListing.classified_category_id')->filter()->unique())
+            ->selectRaw('classified_category_id, count(*) as total')
+            ->groupBy('classified_category_id')
+            ->pluck('total', 'classified_category_id');
+
         $rows = $campaigns
             ->filter(fn (MarketerCampaign $c) => $c->classifiedListing && $this->scope->allowsCampaign($marketer, $c))
             ->when($filters['category_id'] ?? null, fn (Collection $rows, string $categoryId) => $rows->filter(
                 fn (MarketerCampaign $c) => in_array($categoryId, ScopeMatcher::chain(ClassifiedCategory::class, $c->classifiedListing->classified_category_id), true)
             ))
-            ->map(function (MarketerCampaign $c) use ($marketer, $invitedCampaignIds, $inquiries) {
+            ->map(function (MarketerCampaign $c) use ($marketer, $invitedCampaignIds, $inquiries, $soldBySection) {
                 $listing = $c->classifiedListing;
                 $invitationId = $invitedCampaignIds[$c->id] ?? null;
                 $invitation = $invitationId ? MarketerCampaignInvitation::find($invitationId) : null;
@@ -274,6 +284,7 @@ class AffiliatePoolService
                     'commission_per_campaign' => $result->perCampaign,
                     'demand' => (int) ($inquiries[$listing->id] ?? 0) * 10 + (int) $listing->views_count,
                     'inquiries_30d' => (int) ($inquiries[$listing->id] ?? 0),
+                    'section_sold_90d' => (int) ($soldBySection[$listing->classified_category_id] ?? 0),
                     'invitation_id' => $invitationId,
                     'joinable' => (bool) $c->open_to_affiliates && $this->mayClaim($marketer, $c),
                     'section' => $this->classifiedPath($listing->classifiedCategory),
@@ -281,7 +292,8 @@ class AffiliatePoolService
             });
 
         $rows = match ($filters['sort'] ?? 'commission') {
-            'demand', 'best_selling' => $rows->sortByDesc('demand'),
+            'demand' => $rows->sortByDesc('demand'),
+            'best_selling' => $rows->sortByDesc(fn ($r) => [$r['section_sold_90d'], $r['demand']]),
             'newest' => $rows->sortByDesc(fn ($r) => $r['listing']->created_at),
             'category' => $rows->sortBy('section'),
             default => $rows->sortByDesc('commission'),

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\PageBuilder;
 
 use App\Services\PageBuilder\SectionInstanceService;
+use App\Services\PageBuilder\Templates\Field;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -22,6 +23,14 @@ class UpdateSectionRequest extends FormRequest
     public function rules(): array
     {
         return app(SectionInstanceService::class)->settingsRules($this->route('section'));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return Field::linkMessages($this->rules());
     }
 
     /**

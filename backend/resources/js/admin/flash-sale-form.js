@@ -10,6 +10,7 @@
  */
 
 import flatpickr from 'flatpickr';
+import '../components/flatpickr-locale.js';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

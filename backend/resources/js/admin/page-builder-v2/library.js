@@ -49,12 +49,16 @@ function close() {
     if (opener?.isConnected) opener.focus();
 }
 
-function templates() {
+/** Templates matching the search; the category counters are computed from these. */
+function searchMatches() {
     const query = view.query.trim().toLowerCase();
 
     return (state.library?.templates || []).filter((template) => !template.is_legacy
-        && (view.category === 'all' || template.category === view.category)
         && (query === '' || `${template.name} ${template.description} ${template.key} ${template.origin_label}`.toLowerCase().includes(query)));
+}
+
+function templates() {
+    return searchMatches().filter((template) => view.category === 'all' || template.category === view.category);
 }
 
 function insertLabel() {
@@ -146,10 +150,13 @@ function draw({ focus = null } = {}) {
     const library = state.library;
     const list = library ? templates() : [];
     const selected = (library?.templates || []).find((template) => template.key === view.selected) || null;
+    const matches = library ? searchMatches() : [];
     const categories = library ? [
-        { key: 'all', label: t('library.all'), count: library.templates.filter((template) => !template.is_legacy).length },
-        ...library.categories.filter((category) => category.in_library && category.count > 0),
+        { key: 'all', label: t('library.all'), count: matches.length },
+        ...library.categories.filter((category) => category.in_library && category.count > 0)
+            .map((category) => ({ ...category, count: matches.filter((template) => template.category === category.key).length })),
     ] : [];
+    const searching = view.query.trim() !== '';
     const keepSearchFocus = modal && document.activeElement?.classList.contains('pb2-lib-search-input');
     const gridScroll = modal?.querySelector('.pb2-lib-main')?.scrollTop || 0;
 
@@ -195,6 +202,7 @@ function draw({ focus = null } = {}) {
                     library ? categories.map((category) => h('button', {
                         type: 'button',
                         class: `pb2-lib-cat${view.category === category.key ? ' is-active' : ''}`,
+                        disabled: category.count === 0 && view.category !== category.key,
                         'aria-current': view.category === category.key ? 'true' : null,
                         dataset: { category: category.key },
                         onClick: () => {
@@ -206,7 +214,7 @@ function draw({ focus = null } = {}) {
                 ),
                 h('div', { class: 'pb2-lib-main' },
                     library && !view.error ? h('div', { class: 'pb2-lib-mainhead' },
-                        h('strong', {}, categories.find((category) => category.key === view.category)?.label || ''),
+                        h('strong', {}, searching ? t('library.search_results') : (categories.find((category) => category.key === view.category)?.label || '')),
                         h('span', { class: 'pb2-muted' }, t('library.count', { count: list.length })),
                     ) : null,
                     main,

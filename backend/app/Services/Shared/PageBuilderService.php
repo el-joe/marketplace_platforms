@@ -222,7 +222,10 @@ class PageBuilderService
         $now = now();
         $allBlocks = (bool) ($options['all_blocks'] ?? false);
         $includeHiddenSections = $allBlocks || (bool) ($options['hidden_sections'] ?? false);
-        $devices = array_values(array_unique(['all', $deviceTarget, ...(($options['app'] ?? false) ? ['app'] : [])]));
+        // `web` = every website device, `app` = the mobile app only; the app also counts as `mobile`; a tablet follows the desktop.
+        $devices = ($options['app'] ?? false)
+            ? ['all', 'mobile', 'app']
+            : ['all', $deviceTarget === 'tablet' ? 'desktop' : $deviceTarget, 'web'];
 
         $this->flashSales = [];
         $this->featuredMarketers = null;

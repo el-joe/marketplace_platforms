@@ -974,7 +974,7 @@ class ListingController extends Controller
             'product_id' => ['nullable', 'required_without:product_variant_id', 'uuid', 'exists:products,id'],
             'country_id' => ['required', Country::availableForVendorsRule()],
             'fulfillment_model' => ['required', Rule::in($allowedFulfillmentModels)],
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999999'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:1', 'max:999999999'],
             'condition' => ['required', 'in:new,like_new,good,acceptable,refurbished'],
             'vendor_sku' => ['nullable', 'string', 'max:100'],
             'vendor_notes' => ['nullable', 'string', 'max:1000'],
@@ -1100,7 +1100,7 @@ class ListingController extends Controller
                 'vendor_id' => $vendorId,
                 'product_variant_id' => $resolvedVariantId,
                 'country_id' => $request->country_id,
-                'price' => round((float) $request->price, 2),
+                'price' => round((float) $request->price, 3),
                 'currency' => $currency,
                 'condition' => $request->condition,
                 'fulfillment_model' => $request->fulfillment_model,
@@ -1232,7 +1232,7 @@ class ListingController extends Controller
         }
 
         $validated = $request->validate([
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999999'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:1', 'max:999999999'],
             'condition' => ['required', 'in:new,like_new,good,acceptable,refurbished'],
             'fulfillment_model' => ['required', 'in:fbm,fbn,cross_dock'],
             'vendor_sku' => ['nullable', 'string', 'max:100'],
@@ -1278,7 +1278,7 @@ class ListingController extends Controller
 
         DB::transaction(function () use ($listing, $validated, $weightClass, $fbnMinAttributes) {
             $listing->update($fbnMinAttributes + [
-                'price' => round((float) $validated['price'], 2),
+                'price' => round((float) $validated['price'], 3),
                 'condition' => $validated['condition'],
                 'fulfillment_model' => $validated['fulfillment_model'],
                 'vendor_sku' => $validated['vendor_sku'] ?? null,
@@ -1344,7 +1344,7 @@ class ListingController extends Controller
         $this->authoriseListing($listing);
 
         $request->validate([
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999999'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:1', 'max:999999999'],
         ]);
 
         // M2-07: FBN minimum price check on a direct price change.
@@ -1355,7 +1355,7 @@ class ListingController extends Controller
         );
 
         $listing->update($fbnMinAttributes + [
-            'price' => round((float) $request->price, 2),
+            'price' => round((float) $request->price, 3),
         ]);
 
         return response()->json([

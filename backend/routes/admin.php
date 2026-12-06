@@ -592,6 +592,7 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::put('/pages/{page}', [PageBuilderController::class, 'updatePage'])->name('pages.update');
         Route::delete('/pages/{page}', [PageBuilderController::class, 'deletePage'])->name('pages.delete');
         Route::post('/pages/{page}/duplicate', [PageBuilderController::class, 'duplicatePage'])->name('pages.duplicate');
+        Route::get('/pages/{page}/copy-check', [PageBuilderController::class, 'copyPageCheck'])->name('pages.copy-check');
         Route::post('/pages/{page}/copy-to-countries', [PageBuilderController::class, 'copyPageToCountries'])->name('pages.copy-to-countries');
         Route::post('/pages/{page}/publish', [PageBuilderController::class, 'publishPage'])->name('pages.publish');
         Route::post('/pages/{page}/clear-cache', [PageBuilderController::class, 'clearPageCache'])->name('pages.clear-cache');
@@ -2158,6 +2159,8 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::post('/credits/allocate', [AiDashboardController::class, 'allocateCredits'])->name('credits.allocate')->middleware('admin.permission:ai.manage');
         Route::post('/embeddings/backfill', [AiDashboardController::class, 'backfillEmbeddings'])->name('embeddings.backfill')->middleware('admin.permission:ai.manage');
         Route::post('/prices', [AiDashboardController::class, 'updatePrices'])->name('prices.update')->middleware('admin.permission:ai.manage');
+        Route::post('/tryon-types', [AiDashboardController::class, 'updateTryonTypes'])->name('tryon-types.update')->middleware('admin.permission:settings.edit');
+        Route::post('/storefront-settings', [AiDashboardController::class, 'updateStorefrontSettings'])->name('storefront-settings.update')->middleware('admin.permission:settings.edit');
     });
 
     // ── Radio ─────────────────────────────────────────────────────────────────

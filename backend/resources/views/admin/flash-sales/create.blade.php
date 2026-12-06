@@ -52,6 +52,10 @@
                             <div class="sm:col-span-2">
                                 <x-form-textarea name="description_ar" label="{{ __('admin.flash_sales.description_ar') }}" dir="rtl" rows="3" />
                             </div>
+                            {{-- NW-24: the campaign type is chosen here; the rest of the engine opens after saving. --}}
+                            <x-form-select name="campaign_type" label="{{ __('promotions.admin.section_type') }}" required
+                                :options="collect(\App\Models\FlashSale::CAMPAIGN_TYPES)->mapWithKeys(fn ($t) => [$t => __('promotions.admin.type_'.$t)])->toArray()"
+                                value="{{ \App\Models\FlashSale::TYPE_PRICE_DISCOUNT }}" />
                             <x-form-select name="country_id" label="{{ __('admin.flash_sales.country') }}" :options="$countries->mapWithKeys(fn($c) => [$c->id => localized($c)])->toArray()" :nullable="true" placeholder="{{ __('admin.flash_sales.all_countries') }}" />
                             <div class="flex items-end gap-6 pb-1">
                                 <x-form-toggle name="is_featured" label="{{ __('admin.flash_sales.featured_on_homepage') }}" />
@@ -84,6 +88,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <x-form-input name="min_discount_pct" label="{{ __('admin.flash_sales.minimum_discount_pct') }}" type="number" step="0.01"
                                 min="0" max="100" required suffix="%" hint="{{ __('admin.flash_sales.minimum_discount_hint') }}" />
+                            <p class="sm:col-span-2 text-xs text-gray-500">{{ __('admin.flash_sales.category_minimums_after_create') }}</p>
                             <x-form-input name="max_products_per_seller" label="{{ __('admin.flash_sales.max_products_per_vendor') }}" type="number"
                                 min="1" hint="{{ __('admin.flash_sales.max_products_per_vendor_hint') }}" />
                             <div class="sm:col-span-2">

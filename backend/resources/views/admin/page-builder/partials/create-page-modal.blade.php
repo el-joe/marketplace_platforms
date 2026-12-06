@@ -1,6 +1,6 @@
 {{-- Create new page modal --}}
 <x-modal id="create-page-modal" title="{{ __('admin.page_builder.create_page_modal.title') }}" size="md">
-    <form id="create-page-form" class="px-6 py-4 space-y-4">
+    <form id="create-page-form" novalidate class="px-6 py-4 space-y-4">
         @csrf
 
         <x-form.input name="name" label="{{ __('admin.page_builder.create_page_modal.page_name') }}" required placeholder="{{ __('admin.page_builder.create_page_modal.page_name_placeholder') }}" />
@@ -32,7 +32,7 @@
         </div>
 
         <div data-reference-field="custom_page" class="hidden">
-            <x-form.async-select name="reference_custom_page_id" label="{{ __('admin.page_builder.create_page_modal.types.custom_page') }}"
+            <x-form.async-select name="reference_custom_page_id" label="{{ __('admin.page_builder.create_page_modal.parent_page') }}"
                 search-url="{{ route('admin.page-builder.search.custom-pages') }}" :min-length="0" />
         </div>
     </form>

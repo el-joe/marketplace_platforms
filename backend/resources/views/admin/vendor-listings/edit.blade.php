@@ -8,6 +8,7 @@
 
 @section('content')
 <div class="p-6">
+    @include('shared.promotions.admin-lock-banner', ['lockListing' => $listing])
     <form method="POST" action="{{ route('admin.vendor-listings.update', $listing) }}" novalidate>
         @csrf
         @method('PUT')

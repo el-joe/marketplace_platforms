@@ -1016,6 +1016,9 @@ function showValidationErrors(xhr, T) {
         const errors = xhr.responseJSON?.errors ?? {};
         const msgs = Object.values(errors).flat();
         window.Toast && window.Toast.error(msgs[0] || T.validationError || 'Validation error.');
+        // Also show every error inline above the submit button so none is missed.
+        $('#product-form-errors').remove();
+        $('#submit-btn').before(`<div id="product-form-errors" class="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700 space-y-1">${msgs.map((m) => `<p>${$('<div>').text(m).html()}</p>`).join('')}</div>`);
     } else {
         window.Toast && window.Toast.error(xhr.responseJSON?.message || T.saveFailedRetry || 'Save failed. Please try again.');
     }
@@ -1032,7 +1035,7 @@ function initFormSubmit() {
         e.preventDefault();
 
         const T = window.TRANSLATIONS || {};
-        const $btn = $('#submit-btn').prop('disabled', true).text(T.validatingEllipsis || 'Validating…');
+        const $btn = $('#submit-btn').data('label', $('#submit-btn').text().trim()).prop('disabled', true).text(T.validatingEllipsis || 'Validating…');
         const validateData = new FormData(this);
         validateData.append('_method', 'POST'); // ensure it's POST for validation
         $.ajax({
@@ -1049,11 +1052,11 @@ function initFormSubmit() {
                 }
 
                 validated = true;
-                $btn.prop('disabled', false).text(T.saveChangesBtn || 'Save changes');
+                $btn.prop('disabled', false).text($btn.data('label'));
                 $form.trigger('submit');
             })
             .fail(function (xhr) {
-                $btn.prop('disabled', false).text(T.saveChangesBtn || 'Save changes');
+                $btn.prop('disabled', false).text($btn.data('label'));
                 showValidationErrors(xhr, T);
             });
     });

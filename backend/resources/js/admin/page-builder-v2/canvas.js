@@ -2,7 +2,7 @@
  * Page Builder v2 — center canvas: every section drawn from its template `layout[device]`
  * with real images where set and role-styled placeholders otherwise. Clicking a cell selects that block.
  */
-import { PB, h, icon, t } from './util';
+import { PB, h, icon, t, isBlocking } from './util';
 import { state, on, select } from './store';
 import { layoutFor, canvasGrid } from './wireframe';
 import { openLibrary } from './library';
@@ -207,6 +207,8 @@ function schematicBody(slot, cell) {
 
 function cellBody(slot, cell) {
     if (!slot) return placeholder(cell.role, t('canvas.missing_block'));
+    const empty = (cell.item === undefined || cell.item === null) && slot.issues.find((issue) => issue.empty);
+    if (empty) return placeholder('image', slot.label, empty.message, h('span', { class: 'pb2-cv-emptycta' }, t('canvas.empty_setup_cta')));
     if (cell.item !== undefined && cell.item !== null) return tileBody(slot, (slot.items || [])[cell.item], cell);
     if (cell.role === 'slider' || slot.item_store === 'slides') return sliderBody(slot);
     if (slot.kind === 'full_banner') return bannerBody(slot);
@@ -225,19 +227,24 @@ function isCellSelected(section, cell) {
     return cell.item === undefined || cell.item === null || selection.item === null || selection.item === cell.item;
 }
 
+/** Device targets shown on the previewed device: a tablet follows the desktop; the phone preview also stands for the app. */
+const TARGETS_ON = { desktop: ['all', 'desktop', 'web'], tablet: ['all', 'desktop', 'web'], mobile: ['all', 'mobile', 'web', 'app'] };
+const hiddenOnDevice = (section) => !(TARGETS_ON[state.device] || TARGETS_ON.desktop).includes(section.device_target || 'all');
+
 function sectionCard(section, index) {
+    const offDevice = hiddenOnDevice(section);
     const grid = layoutFor(section.layout, state.device);
     const slots = Object.fromEntries(section.slots.map((slot) => [slot.key, slot]));
     const heading = localized(section.settings, 'title');
     const subtitle = localized(section.settings, 'subtitle');
     const selected = state.selection.sectionId === section.id;
-    const errors = section.issues.filter((issue) => issue.level === 'error');
+    const errors = section.issues.filter(isBlocking);
 
     const body = grid.cells.length
         ? canvasGrid(grid, ROW_HEIGHT[state.device] || 54, (cell) => {
             const slot = slots[cell.slot];
             const label = slot ? (cell.item !== undefined && cell.item !== null ? `${slot.label} · ${slot.items?.[cell.item]?.label || cell.item + 1}` : slot.label) : t('canvas.missing_block');
-            const incomplete = slot && slot.issues.some((issue) => issue.level === 'error') && !(cell.item !== undefined && cell.item !== null && itemImage(slot, slot.items?.[cell.item]));
+            const incomplete = slot && slot.issues.some(isBlocking) && !(cell.item !== undefined && cell.item !== null && itemImage(slot, slot.items?.[cell.item]));
 
             return h('button', {
                 type: 'button',
@@ -255,7 +262,7 @@ function sectionCard(section, index) {
         : h('div', { class: 'pb2-cv-emptysec' }, t('canvas.empty_section'));
 
     return h('section', {
-        class: `pb2-cv-section${selected ? ' is-selected' : ''}${section.is_visible ? '' : ' is-hidden'}`,
+        class: `pb2-cv-section${selected ? ' is-selected' : ''}${section.is_visible ? '' : ' is-hidden'}${offDevice ? ' is-off-device' : ''}`,
         dataset: { sectionId: section.id },
         'aria-label': section.label || section.template_name || '',
         style: section.background_color ? { '--pb2-section-bg': section.background_color } : null,
@@ -266,6 +273,7 @@ function sectionCard(section, index) {
             h('span', { class: 'pb2-cv-secname' }, section.label || section.template_name),
             h('span', { class: 'pb2-cv-seckey' }, section.template_name && section.template_name !== section.label ? section.template_name : (section.template || '')),
             h('span', { class: 'pb2-cv-secflags' },
+                offDevice ? h('span', { class: 'pb2-ribbon' }, icon('eye-off'), t('canvas.hidden_on_device')) : null,
                 section.is_visible ? null : h('span', { class: 'pb2-ribbon' }, icon('eye-off'), t(state.page?.is_published ? 'canvas.hidden_until' : 'chips.hidden')),
                 section.chips.filter((chip) => chip.key !== 'hidden' && chip.key !== 'incomplete').map((chip) => h('span', { class: 'badge badge-secondary pb2-chip' }, chip.label)),
                 errors.length ? h('span', { class: 'badge badge-warning pb2-chip', title: errors.map((issue) => issue.message).join('\n') }, t('canvas.incomplete', { count: errors.length })) : null,

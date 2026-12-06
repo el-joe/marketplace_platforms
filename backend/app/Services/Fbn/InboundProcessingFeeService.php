@@ -51,6 +51,14 @@ class InboundProcessingFeeService
      * Whether a date is inside the monthly free window. A `to` day past the month's last day is clamped to it
      * (29 → 31 in February = 29 → end of month); a `from` day past the month's end means no free day that month.
      */
+    /** NW-16: inside the admin's one-off free period (from → to, inclusive, dates in the country timezone). */
+    public function isInFreePeriod(FbnInboundFeeSetting $setting, CarbonInterface $date): bool
+    {
+        return $setting->hasFreePeriod()
+            && $date->toDateString() >= $setting->free_period_from->toDateString()
+            && $date->toDateString() <= $setting->free_period_to->toDateString();
+    }
+
     public function isInFreeWindow(FbnInboundFeeSetting $setting, CarbonInterface $date): bool
     {
         if (! $setting->hasFreeWindow()) {
@@ -100,7 +108,7 @@ class InboundProcessingFeeService
     /**
      * Price a receipt without saving anything.
      *
-     * @return array{applies: bool, free: bool, basis: string, quantity_basis: float, rate: float, amount: float, currency: string}|null
+     * @return array{applies: bool, free: bool, free_reason: string|null, basis: string, quantity_basis: float, rate: float, amount: float, currency: string}|null
      */
     public function quote(FbnInboundFeeSetting $setting, FbnInboundRequest $request, int $quantity, CarbonInterface $windowDate): ?array
     {
@@ -123,11 +131,13 @@ class InboundProcessingFeeService
             $amount = min($amount, (float) $setting->max_fee);
         }
 
-        $free = $this->isInFreeWindow($setting, $windowDate);
+        $freePeriod = $this->isInFreePeriod($setting, $windowDate);
+        $free = $freePeriod || $this->isInFreeWindow($setting, $windowDate);
 
         return [
             'applies' => true,
             'free' => $free,
+            'free_reason' => $freePeriod ? FbnInboundFee::WAIVE_FREE_PERIOD : ($free ? FbnInboundFee::WAIVE_FREE_WINDOW : null),
             'basis' => $setting->fee_basis,
             'quantity_basis' => $quantityBasis,
             'rate' => $rate,
@@ -164,7 +174,7 @@ class InboundProcessingFeeService
             return null;
         }
 
-        $waiveReason = $quote['free'] ? FbnInboundFee::WAIVE_FREE_WINDOW : ($quote['amount'] <= 0 ? FbnInboundFee::WAIVE_ZERO_RATE : null);
+        $waiveReason = $quote['free'] ? $quote['free_reason'] : ($quote['amount'] <= 0 ? FbnInboundFee::WAIVE_ZERO_RATE : null);
 
         $fee = FbnInboundFee::create([
             'charge_key' => $request->id,
@@ -188,6 +198,7 @@ class InboundProcessingFeeService
                 'free_day_from' => $setting->free_day_from,
                 'free_day_to' => $setting->free_day_to,
                 'free_window_date' => $setting->free_window_date,
+                'free_period' => $setting->hasFreePeriod() ? [$setting->free_period_from->toDateString(), $setting->free_period_to->toDateString()] : null,
                 'window_date' => $windowDate->toDateString(),
                 'quantity_received' => (int) $request->quantity_received,
             ],
@@ -283,6 +294,9 @@ class InboundProcessingFeeService
         }
         if ($setting->max_fee !== null && (float) $setting->max_fee > 0) {
             $text .= ' · '.__('partner.fbn_inbound_fee.max', ['amount' => Money::format($setting->max_fee), 'currency' => $setting->currency]);
+        }
+        if ($setting->hasFreePeriod()) {
+            $text .= ' · '.__('partner.fbn_inbound_fee.free_period', ['from' => $setting->free_period_from->toDateString(), 'to' => $setting->free_period_to->toDateString()]);
         }
         if ($setting->hasFreeWindow()) {
             $text .= ' · '.__('partner.fbn_inbound_fee.free_window', ['from' => $setting->free_day_from, 'to' => $setting->free_day_to]);

@@ -109,6 +109,25 @@
                         <p class="mt-3 text-sm text-emerald-800" data-window-helper aria-live="polite"></p>
                     </fieldset>
 
+                    <fieldset class="mt-4 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4">
+                        <legend class="px-1 text-sm font-semibold text-emerald-800">{{ __('admin.fbn_inbound_fees.free_period') }}</legend>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <input type="checkbox" name="free_period_enabled" value="1" @checked((bool) $val('free_period_enabled', false)) @disabled(! $canEdit)>
+                                {{ __('admin.fbn_inbound_fees.free_period_enabled') }}
+                            </label>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700" for="pfrom-{{ $country->id }}">{{ __('admin.fbn_inbound_fees.free_period_from') }}</label>
+                                <input type="date" name="free_period_from" id="pfrom-{{ $country->id }}" value="{{ substr((string) $val('free_period_from'), 0, 10) }}" class="form-input mt-1 w-full text-sm" dir="ltr" @disabled(! $canEdit)>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700" for="pto-{{ $country->id }}">{{ __('admin.fbn_inbound_fees.free_period_to') }}</label>
+                                <input type="date" name="free_period_to" id="pto-{{ $country->id }}" value="{{ substr((string) $val('free_period_to'), 0, 10) }}" class="form-input mt-1 w-full text-sm" dir="ltr" @disabled(! $canEdit)>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-500">{{ __('admin.fbn_inbound_fees.free_period_hint') }}</p>
+                    </fieldset>
+
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                         <p class="text-xs text-gray-400">
                             @if($setting?->updated_at)

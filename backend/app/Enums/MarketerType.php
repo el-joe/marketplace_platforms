@@ -4,6 +4,7 @@ namespace App\Enums;
 
 use App\Enums\Concerns\EnumHelpers;
 use App\Models\Marketer;
+use App\Models\MarketerJob;
 
 /**
  * The three marketer types. The value equals the `marketer_jobs.key` of the matching job row.
@@ -55,6 +56,19 @@ enum MarketerType: string
             [self::Influencer, self::Broker, self::Affiliate],
             fn (self $t) => in_array($t->value, $keys, true)
         ));
+    }
+
+    /**
+     * The roles a new marketer may register as: every type whose marketer_jobs row the admin has not deactivated
+     * (admin → Marketer jobs). A missing row does not hide the type.
+     *
+     * @return list<string>
+     */
+    public static function activeValues(): array
+    {
+        $inactive = MarketerJob::where('is_active', false)->pluck('key')->all();
+
+        return array_values(array_diff(self::values(), $inactive));
     }
 
     /** @return list<string> */

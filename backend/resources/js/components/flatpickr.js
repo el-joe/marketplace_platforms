@@ -17,24 +17,10 @@ import 'flatpickr/dist/flatpickr.min.css';
 import monthSelectPlugin from 'flatpickr/dist/plugins/monthSelect';
 import 'flatpickr/dist/plugins/monthSelect/style.css';
 import $ from 'jquery';
+import './flatpickr-locale.js';
 
-// Locale map — add more as needed
-const LOCALES = {};
-
-async function loadLocale(lang) {
-    if (lang === 'en' || !lang) return null;
-    try {
-        const mod = await import(`flatpickr/dist/l10n/${lang}.js`);
-        return mod.default[lang] ?? null;
-    } catch {
-        return null;
-    }
-}
-
-async function initDatePicker(el) {
+function initDatePicker(el) {
     const $el = $(el);
-    const lang = document.documentElement.lang || 'en';
-    const locale = await loadLocale(lang);
     const timeOnly = $el.data('time-only') === true || $el.data('time-only') === 'true';
     const enableTime = timeOnly || $el.data('enable-time') === true || $el.data('enable-time') === 'true';
     const mode = $el.data('mode') || 'single';
@@ -54,7 +40,6 @@ async function initDatePicker(el) {
         mode: isMonthMode ? 'single' : mode,
         minDate: minDate || undefined,
         maxDate: maxDate || undefined,
-        ...(locale ? { locale } : {}),
         dateFormat: isMonthMode ? 'Y-m' : (timeOnly ? 'H:i' : (enableTime ? 'Y-m-d H:i' : 'Y-m-d')),
         time_24hr: true,
         allowInput: false,

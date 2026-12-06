@@ -56,6 +56,32 @@ class Bilingual
     }
 
     /**
+     * Picker label: the localized name, tagged when the admin works in Arabic
+     * and the record has no Arabic name (so the English fallback is explained).
+     */
+    public static function pickerLabel(mixed $source, string $field = 'name'): string
+    {
+        $label = static::localized($source, $field);
+
+        if (app()->getLocale() === 'ar' && trim((string) static::get($source, $field.'_ar')) === '') {
+            $label .= ' ('.__('admin.page_builder.create_page_modal.missing_ar_name').')';
+        }
+
+        return $label;
+    }
+
+    /**
+     * "Name — SKU" for product pickers: other-language name as fallback, and an explicit
+     * "no name" marker when the catalog record has no name in either language.
+     */
+    public static function skuLabel(mixed $product, ?string $sku): string
+    {
+        $name = trim(static::localized($product, 'name'));
+
+        return trim($name !== '' ? $name.' — '.$sku : $sku.' — '.__('admin.page_builder.create_page_modal.no_name'), ' —');
+    }
+
+    /**
      * SQL expression yielding {column}_{locale} with fallback to the other
      * language, e.g. COALESCE(NULLIF(products.name_ar, ''), products.name_en).
      * Use it in select/orderBy so sorting matches what the admin sees.

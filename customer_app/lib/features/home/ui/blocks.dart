@@ -106,6 +106,7 @@ class PbBlockView extends StatelessWidget {
       AdImagesBlock() => AdImagesView(block: b, padded: !inColumn),
       BrandStripBlock() => BrandStripView(block: b),
       SearchTrendsBlock() => SearchTrendsView(block: b),
+      QuickEntriesBlock() => QuickEntriesView(block: b),
     };
     final bg = colorFromHex(b.backgroundColor);
     final keyed = TestId(id: 'home.block.${b.type}', child: child);
@@ -781,5 +782,96 @@ class SearchTrendsView extends StatelessWidget {
         ]),
       ),
     ]);
+  }
+}
+
+// ------------------------------------------------------------- quick_entries
+
+/// NW-17: two-up entry cards (image, or the admin's icon on a tinted tile) to celebrity stores, the global
+/// store, classifieds and custom links — same tiles and links as the storefront.
+class QuickEntriesView extends ConsumerWidget {
+  const QuickEntriesView({super.key, required this.block});
+
+  final QuickEntriesBlock block;
+
+  static IconData _icon(QuickEntry e) => switch (e.icon ?? e.key) {
+        'store' || 'celebrity_stores' => Icons.storefront_outlined,
+        'globe' || 'global_categories' => Icons.public,
+        'tag' || 'classifieds' => Icons.sell_outlined,
+        'clock' => Icons.schedule,
+        'bolt' => Icons.bolt,
+        'gift' => Icons.card_giftcard,
+        'star' => Icons.star_outline,
+        'heart' => Icons.favorite_border,
+        _ => Icons.arrow_outward,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final title = context.tr(block.title);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title.isNotEmpty) ...[SectionHeader(title: title), const SizedBox(height: NawySpace.s8)],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: NawySpace.gutter),
+          child: LayoutBuilder(builder: (context, cons) {
+            final w = (cons.maxWidth - NawySpace.gridGap) / 2;
+            return Wrap(
+              spacing: NawySpace.gridGap,
+              runSpacing: NawySpace.gridGap,
+              children: [
+                for (var i = 0; i < block.entries.length; i++)
+                  TestId(
+                    id: 'home.quick_entry.${block.entries[i].key}',
+                    child: Semantics(
+                      button: true,
+                      label: context.tr(block.entries[i].title),
+                      child: GestureDetector(
+                        onTap: () => _openLink(context, ref, block.id, PbLink(url: block.entries[i].href)),
+                        child: Container(
+                          width: w,
+                          height: 72,
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            color: c.bgSurface,
+                            borderRadius: BorderRadius.circular(NawyRadius.lg),
+                            border: Border.all(color: c.borderDefault),
+                          ),
+                          child: Row(children: [
+                            if (block.entries[i].imageUrl.isNotEmpty)
+                              NawyNetworkImage(url: context.tr(block.entries[i].imageUrl), width: 72, height: 72, fit: BoxFit.cover)
+                            else
+                              Container(
+                                width: 56,
+                                height: 72,
+                                color: c.brandAccentSubtle,
+                                child: Icon(_icon(block.entries[i]), color: c.iconBrand),
+                              ),
+                            const SizedBox(width: NawySpace.s8),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(context.tr(block.entries[i].title), maxLines: 1, overflow: TextOverflow.ellipsis, style: NawyText.titleSm.copyWith(color: c.textPrimary)),
+                                  if (block.entries[i].subtitle.isNotEmpty)
+                                    Text(context.tr(block.entries[i].subtitle), maxLines: 2, overflow: TextOverflow.ellipsis, style: NawyText.bodySm.copyWith(color: c.textSecondary)),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: NawySpace.s8),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          }),
+        ),
+      ],
+    );
   }
 }

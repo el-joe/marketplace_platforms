@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Checkout;
 
+use App\Models\Activity;
 use App\Models\Admin;
 use App\Models\CartItem;
 use App\Models\DeliveryAssignment;
@@ -245,6 +246,8 @@ class CodWalletGuaranteeAndCodOnlyTest extends TestCase
 
         $this->assertEquals(0, $this->scenario->customerWallet->fresh()->balance);
         $this->assertEquals(10, $order->fresh()->cod_non_receipt_fee_amount);
+        $log = Activity::where('event', 'cod_non_receipt_shortfall')->sole();
+        $this->assertEquals(15, $log->properties['shortfall']);
     }
 
     public function test_non_receipt_fee_is_refused_without_a_customer_caused_failed_delivery_or_a_configured_fee(): void
@@ -273,6 +276,14 @@ class CodWalletGuaranteeAndCodOnlyTest extends TestCase
 
         $this->assertEquals(50000, $this->scenario->customerWallet->fresh()->balance);
         $this->assertNull($order->fresh()->cod_non_receipt_fee_charged_at);
+    }
+
+    public function test_settings_orders_tab_points_to_the_cod_rules(): void
+    {
+        $this->actingAs($this->adminWith(['settings.view']), 'admin')
+            ->get(route('admin.settings.index', ['tab' => 'orders']))
+            ->assertOk()
+            ->assertSee(route('admin.payment-gateways.index'), false);
     }
 
     public function test_non_receipt_fee_requires_the_orders_edit_permission(): void

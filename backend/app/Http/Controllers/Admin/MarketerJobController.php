@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\MarketerType;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\ClassifiedCategory;
@@ -84,6 +85,11 @@ class MarketerJobController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
+        // Core type keys are referenced by MarketerType and commission code; renaming one would orphan it.
+        if (MarketerType::tryFrom($marketerJob->key) && $validated['key'] !== $marketerJob->key) {
+            return back()->withErrors(['key' => __('admin.marketer_jobs.core_locked')])->withInput();
+        }
+
         $marketerJob->update([
             'key' => $validated['key'],
             'name_ar' => $validated['name_ar'],
@@ -107,6 +113,10 @@ class MarketerJobController extends Controller
     public function destroy(MarketerJob $marketerJob)
     {
         abort_unless(auth('admin')->user()->can('marketers.manage'), 403);
+
+        if (MarketerType::tryFrom($marketerJob->key)) {
+            return back()->with('error', __('admin.marketer_jobs.core_locked'));
+        }
 
         if ($marketerJob->marketers()->exists()) {
             return back()->with('error', 'لا يمكن حذف وظيفة مرتبطة بماركترز، يمكنك تعطيلها بدلاً من ذلك.');

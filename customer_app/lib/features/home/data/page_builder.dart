@@ -244,6 +244,7 @@ sealed class PbBlock {
     'sponsored_grid',
     'brand_strip',
     'search_trends',
+    'quick_entries',
   };
 
   static PbBlock? parse(Map<String, dynamic> j) {
@@ -267,6 +268,7 @@ sealed class PbBlock {
         'ad_images_2col' || 'ad_images_3col' || 'ad_images_4col' => AdImagesBlock._(j, id, type, pos, bg, cfg),
         'brand_strip' => BrandStripBlock._(j, id, pos, bg),
         'search_trends' => SearchTrendsBlock._(j, id, pos, bg),
+        'quick_entries' => QuickEntriesBlock._(j, id, pos, bg),
         _ => null,
       };
       if (b == null || b.isEmpty) return null;
@@ -638,4 +640,39 @@ double? parseAspectRatio(String? s) {
   final h = double.tryParse(parts[1].trim());
   if (w == null || h == null || w <= 0 || h <= 0) return null;
   return w / h;
+}
+
+/// NW-17: prominent home entry tiles (celebrity stores, global store, classifieds, custom) — admin shows/hides
+/// each tile in the Page Builder; the server sends visible, available tiles only.
+class QuickEntry {
+  const QuickEntry({required this.key, required this.title, required this.href, this.subtitle = Translated.empty, this.imageUrl = Translated.empty, this.icon});
+  final String key;
+  final Translated title;
+  final String href;
+  final Translated subtitle;
+  final Translated imageUrl;
+  final String? icon;
+}
+
+class QuickEntriesBlock extends PbBlock {
+  QuickEntriesBlock._(Map<String, dynamic> j, String id, int pos, String? bg)
+      : title = _t(j['title']),
+        entries = asMapList(j['entries'])
+            .map((e) => QuickEntry(
+                  key: asString(e['key']) ?? 'custom',
+                  title: _t(e['title']),
+                  href: asString(e['href']) ?? '',
+                  subtitle: _t(e['subtitle']),
+                  imageUrl: Translated.parse(e['image_url']),
+                  icon: asString(e['icon']),
+                ))
+            .where((e) => e.href.isNotEmpty && e.title.isNotEmpty)
+            .toList(),
+        super(id: id, type: 'quick_entries', position: pos, backgroundColor: bg);
+
+  final Translated title;
+  final List<QuickEntry> entries;
+
+  @override
+  bool get isEmpty => entries.isEmpty;
 }

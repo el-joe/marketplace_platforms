@@ -63,6 +63,8 @@ class QuickEntriesBlock
             'config.items.*.key' => ['required', 'string', 'in:'.implode(',', [...self::STANDARD_KEYS, 'custom'])],
             'config.items.*.title_en' => ['nullable', 'string', 'max:60'],
             'config.items.*.title_ar' => ['nullable', 'string', 'max:60'],
+            'config.items.*.alt_text_en' => ['nullable', 'string', 'max:120'],
+            'config.items.*.alt_text_ar' => ['nullable', 'string', 'max:120'],
             'config.items.*.link_override' => $link,
             'config.items.*.link_url' => $link,
         ];
@@ -126,6 +128,8 @@ class QuickEntriesBlock
         $imageAr = trim((string) ($item['image_url_ar'] ?? ''));
         $subtitleEn = trim((string) ($item['subtitle_en'] ?? ''));
         $subtitleAr = trim((string) ($item['subtitle_ar'] ?? ''));
+        $altEn = trim((string) ($item['alt_text_en'] ?? ''));
+        $altAr = trim((string) ($item['alt_text_ar'] ?? ''));
         $icon = (string) ($item['icon'] ?? '');
 
         return [
@@ -136,6 +140,7 @@ class QuickEntriesBlock
             'image_url' => ['en' => ($imageEn ?: $imageAr) ?: null, 'ar' => ($imageAr ?: $imageEn) ?: null],
             'subtitle' => ['en' => ($subtitleEn ?: $subtitleAr) ?: null, 'ar' => ($subtitleAr ?: $subtitleEn) ?: null],
             'icon' => in_array($icon, self::ICONS, true) ? $icon : null,
+            'alt' => ['en' => ($altEn ?: $altAr) ?: null, 'ar' => ($altAr ?: $altEn) ?: null],
         ];
     }
 

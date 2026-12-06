@@ -44,7 +44,13 @@ class FlashSaleService
             'updated_by_admin_id' => $admin->id,
             'approved_slots_count' => 0,
             'eligible_categories' => $data['eligible_categories'] ?? null,
+            // Categories ticked on the create form limit the campaign (the engine reads the scope mode).
+            'category_scope_mode' => empty($data['eligible_categories']) ? 'all' : 'selected',
             'eligible_seller_tiers' => $data['eligible_seller_tiers'] ?? null,
+            // NW-25 (client M2-17): a new campaign announces itself on every vendor's dashboard by default;
+            // the admin narrows or turns it off, and sets the image, on the Campaign engine tab.
+            'popup_enabled' => $data['popup_enabled'] ?? true,
+            'popup_vendor_mode' => $data['popup_vendor_mode'] ?? 'all',
         ]);
     }
 

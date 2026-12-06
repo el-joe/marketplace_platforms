@@ -238,18 +238,23 @@ class CartRecommendationService
         $inCart = $cartItems->pluck('admin_listing_id')->filter()->unique()->values()->all();
 
         $listings = Cache::remember(CartUpsellItem::cacheKey($countryId), self::CACHE_TTL, function () use ($countryId) {
-            $order = CartUpsellItem::where('country_id', $countryId)->live()->orderBy('sort_order')->pluck('admin_listing_id')->all();
-            if ($order === []) {
-                return [];
-            }
-
-            return AdminListing::whereIn('id', $order)
-                ->where('country_id', $countryId)
+            $available = fn () => AdminListing::where('country_id', $countryId)
                 ->where('status', 'active')
-                ->whereHas('warehouseInventories', fn ($q) => $q->where('quantity_available', '>', 0))
-                ->pluck('id')
+                ->whereHas('warehouseInventories', fn ($q) => $q->where('quantity_available', '>', 0));
+
+            $order = CartUpsellItem::where('country_id', $countryId)->live()->orderBy('sort_order')->pluck('admin_listing_id')->all();
+            $picked = $order === [] ? [] : $available()->whereIn('id', $order)->pluck('id')
                 ->sortBy(fn ($id) => array_search($id, $order, true))
                 ->values()
+                ->all();
+
+            // NW-15 (client: the upsell always shows): with nothing picked or nothing picked still sellable,
+            // fall back to the country's most-rated Nawy Options so the cart strip never disappears.
+            return $picked !== [] ? $picked : $available()
+                ->orderByDesc('rating_count')
+                ->orderByDesc('rating_avg')
+                ->limit(24)
+                ->pluck('id')
                 ->all();
         });
 

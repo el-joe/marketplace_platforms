@@ -188,6 +188,7 @@ class OrderController extends Controller
             'subOrders.items.adminListing' => fn ($q) => $q->withTrashed(),
             'subOrders.items.adminListing.productVariant' => fn ($q) => $q->withTrashed(),
             'subOrders.items.customAttributeValues',
+            'subOrders.items.flashSale:id,name_en,name_ar',
             'subOrders.items.vendor',
             'subOrders.items.warrantyPurchase',
             'subOrders.vendor',

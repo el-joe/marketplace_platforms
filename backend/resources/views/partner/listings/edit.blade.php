@@ -111,7 +111,7 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('common.price') }} <span class="text-red-500">*</span></label>
-                            <input type="number" name="price" step="0.01" min="0.01" required
+                            <input type="number" name="price" step="0.001" min="0.001" required
                                 value="{{ old('price', $listing->price) }}"
                                 class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.price_decimal_hint') }}</p>

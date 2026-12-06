@@ -15,13 +15,18 @@ use App\Models\AiModelPrice;
 use App\Models\AiUsageEvent;
 use App\Models\AiVideoGenerationJob;
 use App\Models\AssistantConversation;
+use App\Models\Category;
 use App\Models\ImageSearchQuery;
 use App\Models\Product;
 use App\Models\ProductEmbedding;
+use App\Models\Setting;
 use App\Models\VirtualTryonSession;
 use App\Services\Ai\AiBudgetService;
 use App\Services\Ai\Exceptions\AiUnavailableException;
 use App\Services\Ai\Features\ProductEmbeddingService;
+use App\Services\Ai\TryOnPrompt;
+use App\Services\SettingsService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -30,6 +35,15 @@ use Illuminate\View\View;
 
 class AiDashboardController extends Controller
 {
+    /**
+     * QA NW-26/27: the storefront AI switches and limits, editable on /ai as well as Settings → Integrations
+     * (same rows; tryon_retention_hours lives in the `customers` category).
+     */
+    public const STOREFRONT_SETTINGS = [
+        'ai_feature_tryon', 'ai_guests_tryon', 'ai_tryon_daily_limit', 'tryon_retention_hours', 'ai_model_image_edit',
+        'ai_feature_assistant', 'ai_guests_assistant', 'ai_assistant_daily_limit', 'ai_model_assistant',
+    ];
+
     public function index(): View
     {
         $imageStats = [
@@ -69,8 +83,20 @@ class AiDashboardController extends Controller
 
         $platform = $this->platformOverview();
 
+        $liveTypes = array_map('trim', explode(',', (string) config('ai.tryon_types', 'glasses,watch')));
+        $categoryCounts = Category::where('supports_virtual_tryon', true)
+            ->selectRaw("COALESCE(tryon_type, 'apparel') as type, COUNT(*) as total")->groupBy('type')->pluck('total', 'type');
+        $tryonTypes = collect(TryOnPrompt::TYPES)->map(fn (string $type) => [
+            'type' => $type,
+            'live' => in_array($type, $liveTypes, true),
+            'categories' => (int) ($categoryCounts[$type] ?? 0),
+        ]);
+
+        $storefrontSettings = Setting::whereIn('key', self::STOREFRONT_SETTINGS)->get()
+            ->sortBy(fn (Setting $setting) => array_search($setting->key, self::STOREFRONT_SETTINGS, true))->values();
+
         return view('admin.ai-dashboard.index', compact(
-            'imageStats', 'tryonStats', 'videoStats', 'recentFailures', 'creditSummary', 'platform'
+            'imageStats', 'tryonStats', 'videoStats', 'recentFailures', 'creditSummary', 'platform', 'tryonTypes', 'storefrontSettings'
         ));
     }
 
@@ -185,5 +211,46 @@ class AiDashboardController extends Controller
             'amount' => $validated['amount'],
             'feature' => $validated['feature'],
         ]));
+    }
+
+    /** Which try-on types (category groups) are live on the storefront — setting ai_tryon_types. */
+    public function updateTryonTypes(Request $request, SettingsService $settingsService): RedirectResponse
+    {
+        $data = $request->validate([
+            'types' => ['array'],
+            'types.*' => [Rule::in(TryOnPrompt::TYPES)],
+        ]);
+
+        $settingsService->saveGroup('integrations', ['ai_tryon_types' => implode(',', array_values(array_unique($data['types'] ?? [])))], auth('admin')->user());
+
+        return back()->with('success', __('ai.dashboard.tryon_types_saved'));
+    }
+
+    /** Saves the storefront AI settings card (same validation/storage as Admin → Settings). */
+    public function updateStorefrontSettings(Request $request, SettingsService $settingsService): JsonResponse
+    {
+        $data = array_intersect_key((array) $request->input('settings', []), array_flip(self::STOREFRONT_SETTINGS));
+        $categories = Setting::whereIn('key', array_keys($data))->get()->mapWithKeys(fn (Setting $setting) => [$setting->key => $setting->category instanceof \BackedEnum ? $setting->category->value : (string) $setting->category]);
+
+        $grouped = [];
+        foreach ($data as $key => $value) {
+            if ($categories->has($key)) {
+                $grouped[$categories[$key]][$key] = $value;
+            }
+        }
+
+        $errors = [];
+        foreach ($grouped as $category => $values) {
+            $errors += $settingsService->validateGroup($category, $values);
+        }
+        if ($errors !== []) {
+            return response()->json(['message' => __('admin.service_credentials.invalid'), 'errors' => $errors], 422);
+        }
+
+        foreach ($grouped as $category => $values) {
+            $settingsService->saveGroup($category, $values, auth('admin')->user());
+        }
+
+        return response()->json(['message' => __('admin.service_credentials.saved')]);
     }
 }

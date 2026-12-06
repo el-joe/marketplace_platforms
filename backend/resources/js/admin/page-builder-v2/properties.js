@@ -3,7 +3,7 @@
  * and Section (settings, background, device, schedule, admin label). Explicit Save, dirty state, Ctrl/⌘+S.
  */
 import Sortable from 'sortablejs';
-import { PB, h, icon, t, api, route, toast, errorMessage, confirmDialog, withBookingConfirm, clone, spinner, ApiError } from './util';
+import { PB, h, icon, t, api, route, toast, errorMessage, confirmDialog, withBookingConfirm, clone, spinner, ApiError, isBlocking } from './util';
 import { state, on, emit, findSection, findSlot, replaceSection, setDirty, select } from './store';
 import { renderField, applyShowWhen, showErrors, clearErrors } from './fields';
 import { loadLibrary } from './actions';
@@ -147,7 +147,13 @@ function refreshDirty() {
 
 /* ───────────────────────────── rendering ───────────────────────────── */
 
+/** An item is named by its own title when it has one, otherwise "Block N" (slides: "Slide N"). */
 function itemLabel(slot, index) {
+    const values = form?.content?.items?.[index]?.values || {};
+    const mine = PB.locale === 'ar' ? 'ar' : 'en';
+    const title = String(values[`title_${mine}`] || values[`title_${mine === 'ar' ? 'en' : 'ar'}`] || '').trim();
+    if (title) return title.length > 28 ? `${title.slice(0, 27)}…` : title;
+
     return t(slot.item_store === 'slides' ? 'props.slide_n' : 'props.block_n', { number: index + 1 });
 }
 
@@ -157,6 +163,7 @@ function fieldCtx(values, extra) {
         images: extra.images || {},
         labels: extra.labels || {},
         lists: extra.lists || {},
+        visibleMax: extra.visibleMax || {},
         prefix: extra.prefix || '',
         upload: { url: route(extra.upload.route), context: extra.upload.context },
         readOnly: !PB.canManage,
@@ -315,7 +322,7 @@ function contentTab(mount) {
             },
                 h('span', { class: `pb2-slotbtn-ico pb2-role-${row.role}` }, icon('grid')),
                 h('span', { class: 'pb2-slotbtn-text' }, h('strong', {}, row.label), h('small', {}, row.kind_label + (row.items.length ? ` · ${row.items.length}` : ''))),
-                row.issues.some((issue) => issue.level === 'error') ? h('span', { class: 'badge badge-warning pb2-chip' }, t('chips.incomplete')) : null,
+                row.issues.some(isBlocking) ? h('span', { class: 'badge badge-warning pb2-chip' }, t('chips.incomplete')) : null,
                 icon('chevron-right', 'pb2-ico pb2-flip'),
             )))),
         );
@@ -345,7 +352,7 @@ function contentTab(mount) {
     const blockFields = slot.fields || [];
     if (blockFields.length) {
         const scope = h('div', { class: 'pb2-fields pb2-fields--block' });
-        const ctx = fieldCtx(draft.config, { images: draft.images, labels: draft.labels, lists: draft.lists, prefix: 'config.', upload: UPLOADS.config, mount, bannerImage: slot.banner?.image_url || slot.banner?.mobile_image_url, scope: () => scope });
+        const ctx = fieldCtx(draft.config, { images: draft.images, labels: draft.labels, lists: draft.lists, visibleMax: { products: slot.products?.visible_max }, prefix: 'config.', upload: UPLOADS.config, mount, bannerImage: slot.banner?.image_url || slot.banner?.mobile_image_url, scope: () => scope });
         scope.append(...blockFields.map((field) => renderField(field, ctx)));
         applyShowWhen(scope, draft.config);
 

@@ -15,7 +15,7 @@
                 @endforeach
             </select>
             <select name="sort" class="border border-gray-300 rounded-lg px-3 py-2">
-                @foreach(['commission', 'demand', 'newest', 'category'] as $sort)
+                @foreach(['commission', 'best_selling', 'demand', 'newest', 'category'] as $sort)
                     <option value="{{ $sort }}" @selected($filters['sort'] === $sort)>{{ __('affiliate_pool.classified.sorts.'.$sort) }}</option>
                 @endforeach
             </select>

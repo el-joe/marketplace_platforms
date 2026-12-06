@@ -37,8 +37,9 @@ class AuthController extends Controller
 
         // Optional preselection handed over from the public portal /join page.
         // Unknown values are ignored rather than trusted.
+        $activeTypes = MarketerType::activeValues();
         $selectedType = $request->query('type');
-        if (! is_string($selectedType) || ! in_array($selectedType, MarketerType::values(), true)) {
+        if (! is_string($selectedType) || ! in_array($selectedType, $activeTypes, true)) {
             $selectedType = null;
         }
 
@@ -47,7 +48,7 @@ class AuthController extends Controller
             $selectedCountryId = null;
         }
 
-        return view('marketer.auth.register', compact('countries', 'selectedType', 'selectedCountryId'));
+        return view('marketer.auth.register', compact('countries', 'selectedType', 'selectedCountryId', 'activeTypes'));
     }
 
     public function register(Request $request): RedirectResponse
@@ -56,7 +57,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:marketer_admins,email'],
             'password' => ['required', 'confirmed', PasswordRule::min(8)],
-            'marketer_type' => ['required', Rule::in(MarketerType::values())],
+            'marketer_type' => ['required', Rule::in(MarketerType::activeValues())],
             'phone' => ['nullable', 'string', 'max:30'],
             'whatsapp_for_campaigns' => ['nullable', 'string', 'max:30'],
             'country_id' => ['required', Country::availableForVendorsRule()],

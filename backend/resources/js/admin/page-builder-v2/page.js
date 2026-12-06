@@ -3,7 +3,7 @@
  * (create / settings / copy / delete / publish / clear cache / version history / reset to default).
  * The create, edit and copy modals and the version drawer are the existing Blade partials.
  */
-import { PB, h, t, api, route, toast, errorMessage, confirmDialog, withBookingConfirm, escapeHtml } from './util';
+import { PB, h, t, api, route, toast, errorMessage, confirmDialog, withBookingConfirm, escapeHtml, isBlocking } from './util';
 import { state, on, emit, setDirty } from './store';
 import { loadStructure, applyStructure, clearPage } from './actions';
 import { openPreview } from './preview';
@@ -113,9 +113,13 @@ function drawDevice() {
 
 async function publish() {
     if (!state.page || !(await state.guard())) return;
+    const problems = state.sections.filter((section) => section.is_visible && section.issues.some(isBlocking));
+    const list = problems.length
+        ? `<p>${escapeHtml(t('confirm.incomplete_title', { count: problems.length }))}</p><ul class="pb2-swal-list">${problems.map((section) => `<li><strong>${escapeHtml(section.label || section.template_name || '')}</strong>: ${escapeHtml(section.issues.filter(isBlocking).map((issue) => issue.message).join(' '))}</li>`).join('')}</ul>`
+        : '';
     const ok = await confirmDialog({
         title: t('confirm.publish_title'),
-        text: t(state.page.is_published ? 'confirm.republish_text' : 'confirm.publish_text'),
+        html: `${list}<p>${escapeHtml(t(state.page.is_published ? 'confirm.republish_text' : 'confirm.publish_text'))}</p>`,
         confirmText: t('topbar.publish'),
     });
     if (!ok) return;
@@ -208,6 +212,23 @@ function submitting(form, work) {
     });
 }
 
+// Inline Arabic/English messages instead of the browser's native validation bubbles.
+function validateRequired(form) {
+    form.querySelectorAll('.form-error-message').forEach((node) => node.remove());
+    let first = null;
+    form.querySelectorAll('[required]').forEach((field) => {
+        if (field.value.trim() || field.closest('.hidden')) return;
+        const p = h('p', { class: 'form-error-message text-xs text-danger-600 mt-1', role: 'alert' }, t(field.tagName === 'SELECT' ? 'messages.field_select_required' : 'messages.field_required'));
+        (field.closest('.space-y-1') || field.parentElement).append(p);
+        field.setAttribute('aria-invalid', 'true');
+        field.addEventListener('input', () => { p.remove(); field.setAttribute('aria-invalid', 'false'); }, { once: true });
+        field.addEventListener('change', () => { p.remove(); field.setAttribute('aria-invalid', 'false'); }, { once: true });
+        first = first || field;
+    });
+    first?.focus();
+    return !first;
+}
+
 function initModals() {
     if (!$) return;
 
@@ -224,6 +245,7 @@ function initModals() {
 
     $('#create-page-form').on('submit', function (event) {
         event.preventDefault();
+        if (!validateRequired(this)) return;
         const raw = Object.fromEntries(new FormData(this).entries());
         const body = { name: raw.name, page_type: raw.page_type, country_id: raw.country_id };
         if (raw.page_type && raw.page_type !== 'home') body.reference_id = raw[`reference_${raw.page_type}_id`] || null;
@@ -254,6 +276,8 @@ function initModals() {
         $('#edit_page_type').val(page.page_type || '');
         $('#edit_country_id').val(page.country_id || '');
         $('#edit-page-modal [data-reference-field] select').empty().trigger('change');
+        // Type and country are fixed once the page exists (moving a page to another store is a separate action).
+        $('#edit_page_type, #edit_country_id').prop('disabled', true).trigger('change');
         toggleReference($('#edit-page-modal'), '#edit_page_type');
         $('#edit-page-modal').modal('open');
 
@@ -269,10 +293,10 @@ function initModals() {
 
     $('#edit-page-form').on('submit', function (event) {
         event.preventDefault();
-        if (!state.page) return;
+        if (!state.page || !validateRequired(this)) return;
         const raw = Object.fromEntries(new FormData(this).entries());
-        const type = raw.edit_page_type;
-        const body = { name: raw.edit_name, page_type: type, country_id: raw.edit_country_id, reference_id: type && type !== 'home' ? raw[`edit_reference_${type}_id`] || null : null };
+        const type = state.page.page_type;
+        const body = { name: raw.edit_name, page_type: type, country_id: state.page.country_id, reference_id: type && type !== 'home' ? raw[`edit_reference_${type}_id`] || null : null };
 
         submitting(this, async () => {
             try {
@@ -297,8 +321,43 @@ function initModals() {
         $('#copy-country-list label').each(function () {
             $(this).toggleClass('hidden', String($(this).data('country-id')) === String(state.page.country_id));
         });
+        $('#copy-select-all').prop('checked', false);
+        refreshCopyCheck();
         $('#copy-page-modal').modal('open');
     });
+
+    // Select all (only the countries that are shown) and the "same name already exists" pre-check.
+    $('#copy-select-all').on('change', function () {
+        $('#copy-country-list label:not(.hidden) input[type="checkbox"]').prop('checked', this.checked);
+    });
+    $('#copy-country-list').on('change', 'input', () => {
+        const boxes = $('#copy-country-list label:not(.hidden) input[type="checkbox"]');
+        $('#copy-select-all').prop('checked', boxes.length > 0 && boxes.filter(':checked').length === boxes.length);
+    });
+    let copyCheckTimer = null;
+    $('#copy_name').on('input', () => {
+        clearTimeout(copyCheckTimer);
+        copyCheckTimer = setTimeout(refreshCopyCheck, 400);
+    });
+
+    async function refreshCopyCheck() {
+        const warning = $('#copy-exists-warning').addClass('hidden');
+        $('#copy-country-list .copy-exists-badge').addClass('hidden');
+        if (!state.page) return;
+        try {
+            const response = await api('GET', `${route('pageCopyCheck', state.pageId)}?name=${encodeURIComponent($('#copy_name').val() || '')}`);
+            const ids = (response.data?.existing_country_ids || []).map(String);
+            const names = [];
+            $('#copy-country-list label').each(function () {
+                const found = ids.includes(String($(this).data('country-id')));
+                $(this).find('.copy-exists-badge').toggleClass('hidden', !found);
+                if (found) names.push($(this).find('span').first().text().trim());
+            });
+            if (names.length) warning.text(String(warning.data('template')).replace(':countries', names.join('، '))).removeClass('hidden');
+        } catch (error) {
+            // The pre-check is advisory; copying still works without it.
+        }
+    }
 
     $('#copy-page-form').on('submit', function (event) {
         event.preventDefault();

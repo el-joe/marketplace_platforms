@@ -178,6 +178,9 @@ export function confirmDialog({ title, text, html, confirmText, danger = false, 
     });
 }
 
+/** Single definition of "blocks the section" (mirrors the server `blocking` flag; errors always block). */
+export const isBlocking = (issue) => !!(issue.blocking ?? issue.level === 'error');
+
 export function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }

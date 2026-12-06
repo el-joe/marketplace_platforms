@@ -46,6 +46,9 @@ final class Field
 
     private bool $required = false;
 
+    /** @var array{0: int, 1: int}|null recommended image size in px (width, height), image_i18n only */
+    private ?array $recommended = null;
+
     private function __construct(
         public readonly string $name,
         public readonly string $type,
@@ -212,6 +215,13 @@ final class Field
         return $this;
     }
 
+    public function recommend(int $width, int $height): self
+    {
+        $this->recommended = [$width, $height];
+
+        return $this;
+    }
+
     public function required(bool $required = true): self
     {
         $this->required = $required;
@@ -290,7 +300,9 @@ final class Field
         $presence = $this->required ? 'required' : 'nullable';
 
         $base = match ($this->type) {
-            'text_i18n', 'textarea_i18n', 'richtext_i18n', 'text', 'textarea', 'link' => ['string', "max:{$this->max}"],
+            'text_i18n', 'textarea_i18n', 'richtext_i18n', 'text', 'textarea' => ['string', "max:{$this->max}"],
+            // A storefront path (/deals) or a full https:// address; the shared message lives in SaveBlockContentRequest.
+            'link' => ['string', "max:{$this->max}", 'regex:#^(/(?!/)|https://)#'],
             'image_i18n' => $this->storage === 'file'
                 ? ['integer', Rule::exists('files', 'id')]
                 : ['string', 'max:500'],
@@ -315,6 +327,28 @@ final class Field
     }
 
     /**
+     * One clear message for every link rule (`url` or the path/https regex) of a rules array.
+     *
+     * @param  array<string, mixed>  $rules
+     * @return array<string, string>
+     */
+    public static function linkMessages(array $rules): array
+    {
+        $messages = [];
+        foreach ($rules as $key => $keyRules) {
+            foreach ((array) $keyRules as $rule) {
+                if ($rule === 'url') {
+                    $messages["{$key}.url"] = __('admin.page_builder.invalid_link');
+                } elseif (is_string($rule) && str_starts_with($rule, 'regex:#^(/')) {
+                    $messages["{$key}.regex"] = __('admin.page_builder.invalid_link');
+                }
+            }
+        }
+
+        return $messages;
+    }
+
+    /**
      * Schema for the admin UI, labels resolved in the current locale.
      *
      * @return array<string, mixed>
@@ -333,6 +367,7 @@ final class Field
             'help' => $this->help ? __($this->help) : null,
             'keys' => $this->type === 'image_i18n' ? $this->keys : $this->inputKeys(),
             'storage' => $this->imageStorage(),
+            'recommended' => $this->recommended,
             'required' => $this->required,
             'max_length' => in_array($this->type, ['text_i18n', 'textarea_i18n', 'richtext_i18n', 'text', 'textarea', 'link'], true) ? $this->max : null,
             'rules' => array_values(array_filter(array_map(

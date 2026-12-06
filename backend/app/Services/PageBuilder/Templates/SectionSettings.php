@@ -18,7 +18,8 @@ final class SectionSettings
         'container' => 'boxed',
     ];
 
-    public const DEVICE_TARGETS = ['all', 'desktop', 'mobile', 'app'];
+    /** `web` = the website on every device (desktop, tablet, mobile web) but not the mobile app; `tablet` follows `desktop`. */
+    public const DEVICE_TARGETS = ['all', 'desktop', 'mobile', 'web', 'app'];
 
     /**
      * Title, subtitle, call to action and look of the heading.
@@ -63,7 +64,7 @@ final class SectionSettings
             Field::color('background_color'),
             Field::imageUrls('background_image', ['en' => 'background_image_url_en', 'ar' => 'background_image_url_ar']),
             Field::select('background_image_type', ['section', 'header'])->default('section'),
-            Field::select('device_target', self::DEVICE_TARGETS)->default('all'),
+            Field::select('device_target', self::DEVICE_TARGETS)->default('all')->help('admin.page_builder.fields.help.device_target'),
             Field::datetime('visible_from'),
             Field::datetime('visible_until')->rules(['after_or_equal:visible_from']),
         ];

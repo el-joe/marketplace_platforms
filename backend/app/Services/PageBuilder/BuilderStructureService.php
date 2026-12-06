@@ -22,6 +22,7 @@ use App\Services\PageBuilder\Templates\SectionTemplate;
 use App\Services\PageBuilder\Templates\SectionTemplateRegistry;
 use App\Services\PageBuilder\Templates\SlotDefinition;
 use App\Services\Shared\PageBuilderService as PageResolver;
+use App\Support\Bilingual;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -41,6 +42,21 @@ class BuilderStructureService
 
     /** @var Collection<string, Banner> */
     private Collection $banners;
+
+    /** Currency tokens (symbols, codes, names) per currency code, used to spot amounts of another country's currency. */
+    private const CURRENCY_TOKENS = [
+        'AED' => ['د.إ', 'AED', 'درهم', 'Dh'],
+        'SAR' => ['ر.س', 'SAR', 'ريال سعودي'],
+        'OMR' => ['ر.ع', 'OMR', 'ريال عماني'],
+        'KWD' => ['د.ك', 'KWD', 'دينار كويتي'],
+        'QAR' => ['ر.ق', 'QAR', 'ريال قطري'],
+        'BHD' => ['د.ب', 'BHD', 'دينار بحريني'],
+        'EGP' => ['ج.م', 'EGP', 'جنيه'],
+        'JOD' => ['د.أ', 'JOD', 'دينار أردني'],
+    ];
+
+    /** Base currency of the page's country (null = unknown, no currency check). */
+    private ?string $currencyCode = null;
 
     /** @var array<string, array<string, mixed>> hydrated storefront block per block id */
     private array $hydrated = [];
@@ -94,7 +110,7 @@ class BuilderStructureService
      */
     public function structure(Page $page): array
     {
-        $page->loadMissing('country:id,site_code,name_en,name_ar');
+        $page->loadMissing('country:id,site_code,name_en,name_ar,currency_code');
 
         $sections = PageSection::where('page_id', $page->id)->orderBy('position')->orderBy('created_at')->get();
         $blocks = $this->loadBlocks(PageBlock::where('page_id', $page->id));
@@ -252,7 +268,7 @@ class BuilderStructureService
         $scheduled = $section->visible_from !== null && $section->visible_from > $now;
         $expired = $section->visible_until !== null && $section->visible_until <= $now;
         $device = $section->device_target ?: 'all';
-        $incomplete = collect($issues)->contains(fn (array $issue) => $issue['level'] === 'error');
+        $incomplete = collect($issues)->contains(fn (array $issue) => $issue['blocking']);
         $isLegacy = $template === null || $template->isLegacy();
 
         $chips = [];
@@ -359,6 +375,10 @@ class BuilderStructureService
         $kind = $this->kinds->get($block->block_type);
         $config = $block->config ?? [];
         $label = $slot?->resolvedLabel() ?? __($kind->labelKey());
+        // A numbered slot ("Card 2") is named by its own title once the editor has typed one.
+        if ($slot !== null && preg_match('/_\d+$/', $slot->key) && ($title = $this->titleOf($config)) !== null) {
+            $label = $title;
+        }
         $hydrated = $this->hydrated[$block->id] ?? null;
         $issues = [];
 
@@ -392,12 +412,27 @@ class BuilderStructureService
             'extra_items' => $slot?->fixedItems !== null ? max(0, count($items) - $slot->fixedItems) : 0,
         ];
 
+        $this->checkCurrency($config, $items, $label, $issues);
         $payload += $this->childListsPayload($block, $kind, $hydrated, $label, $issues);
         $payload['banner'] = $block->block_type === 'full_banner' ? $this->bannerPayload($config, $label, $issues) : null;
         $payload['preview'] = $this->previewPayload($block, $config, $hydrated, $label, $issues);
         $payload['issues'] = $issues;
 
         return $payload;
+    }
+
+    /**
+     * The `title_en` / `title_ar` of a config or item in the admin language (other language as fallback), null when empty.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function titleOf(array $values): ?string
+    {
+        $locale = app()->getLocale() === 'ar' ? 'ar' : 'en';
+        $other = $locale === 'ar' ? 'en' : 'ar';
+        $title = trim((string) ($values["title_{$locale}"] ?? '')) ?: trim((string) ($values["title_{$other}"] ?? ''));
+
+        return $title !== '' ? $title : null;
     }
 
     /**
@@ -444,7 +479,7 @@ class BuilderStructureService
             $items[] = [
                 'id' => $row instanceof Model ? $row->getKey() : null,
                 'index' => $index,
-                'label' => __($labelKey, ['number' => $index + 1]),
+                'label' => $this->titleOf($values) ?? __($labelKey, ['number' => $index + 1]),
                 'values' => (object) $values,
                 'images' => (object) $images,
                 'thumbnail' => collect($images)->filter()->first(),
@@ -453,7 +488,8 @@ class BuilderStructureService
                 'is_extra' => $isExtra,
             ];
 
-            if ($isExtra) {
+            // A switched-off config tile (quick entries) is not rendered, so it cannot be incomplete.
+            if ($isExtra || ($kind->itemStore() === BlockKind::STORE_CONFIG_ITEMS && ! $items[$index]['is_active'])) {
                 continue;
             }
 
@@ -492,6 +528,16 @@ class BuilderStructureService
      * @param  list<array<string, mixed>>  $issues
      * @return array<string, mixed>
      */
+    /** How many of the chosen products the storefront really renders (null = all). */
+    private function visibleProductsMax(PageBlock $block, string $source): ?int
+    {
+        return match (true) {
+            $block->block_type === 'product_row' && $source !== 'flash_sale' => (int) ($block->config['max_products'] ?? 12),
+            $block->block_type === 'mega_deals' && $block->section?->template_key === 'deals_cluster' => 4, // deals-cluster.tsx slices to 4
+            default => null,
+        };
+    }
+
     private function childListsPayload(PageBlock $block, BlockKind $kind, ?array $hydrated, string $slotLabel, array &$issues): array
     {
         $payload = ['products' => null, 'categories' => null, 'brands' => null];
@@ -505,19 +551,24 @@ class BuilderStructureService
             $payload['products'] = [
                 'source' => $source,
                 'count' => count($resolved),
+                'visible_max' => $this->visibleProductsMax($block, $source),
                 'thumbnails' => collect($resolved)->map(fn ($card) => $card['thumbnail'] ?? ($card['image']['url'] ?? null))->filter()->take(6)->values()->all(),
                 'manual' => $block->blockProducts->map(fn ($row) => [
                     'id' => $row->id,
                     'product_variant_id' => $row->product_variant_id,
-                    'name' => trim(localized($row->productVariant?->product).' — '.($row->productVariant?->sku ?? ''), ' —'),
+                    'name' => Bilingual::skuLabel($row->productVariant?->product, $row->productVariant?->sku),
                     'position' => (int) $row->position,
                 ])->values()->all(),
             ];
 
             if ($hydrated !== null && $resolved === [] && $block->block_type !== 'flash_sale') {
-                $issues[] = $source === 'manual'
-                    ? $this->issue('products_manual_empty', 'error', ['slot' => $slotLabel])
-                    : $this->issue('products_empty', 'warning', ['slot' => $slotLabel]);
+                $issues[] = match (true) {
+                    $source === 'manual' && $block->blockProducts->isNotEmpty() => $this->issue('products_manual_unavailable', 'error', ['slot' => $slotLabel, 'count' => $block->blockProducts->count()]),
+                    $source === 'manual' => $this->issue('products_manual_empty', 'error', ['slot' => $slotLabel]),
+                    default => $this->issue('products_empty', 'warning', ['slot' => $slotLabel]),
+                };
+            } elseif ($hydrated !== null && $source === 'manual' && $block->blockProducts->count() > count($resolved) && $resolved !== []) {
+                $issues[] = $this->issue('products_manual_partial', 'warning', ['slot' => $slotLabel, 'count' => $block->blockProducts->count() - count($resolved)]);
             }
         }
 
@@ -550,7 +601,7 @@ class BuilderStructureService
                 'manual' => $block->blockBrands->map(fn ($row) => [
                     'id' => $row->id,
                     'brand_id' => $row->brand_id,
-                    'name' => localized($row->brand),
+                    'name' => Bilingual::pickerLabel($row->brand),
                     'logo_url' => $row->brand?->logo_url,
                     'position' => (int) $row->position,
                 ])->values()->all(),
@@ -619,7 +670,7 @@ class BuilderStructureService
             case 'flash_sale':
                 $preview['sale'] = $hydrated['sale'] ?? null;
                 if ($hydrated !== null && ($hydrated['sale'] ?? null) === null) {
-                    $issues[] = $this->issue('flash_sale_none', 'warning', ['slot' => $slotLabel]);
+                    $issues[] = $this->issue('flash_sale_none', 'warning', ['slot' => $slotLabel], true, true);
                 }
                 break;
             case 'countdown_timer':
@@ -645,7 +696,7 @@ class BuilderStructureService
                 break;
             case 'app_download_banner':
                 if ($empty('app_store_url', 'play_store_url')) {
-                    $issues[] = $this->issue('store_links_missing', 'warning', ['slot' => $slotLabel]);
+                    $issues[] = $this->issue('store_links_missing', 'warning', ['slot' => $slotLabel], true, true);
                 }
                 break;
             case 'search_trends':
@@ -654,6 +705,9 @@ class BuilderStructureService
             case 'featured_marketers':
                 $preview['count'] = count((array) ($hydrated['marketers'] ?? []));
                 $preview['avatars'] = collect((array) ($hydrated['marketers'] ?? []))->pluck('avatar_url')->filter()->take(8)->values()->all();
+                if ($hydrated !== null && $preview['count'] === 0) {
+                    $issues[] = $this->issue('marketers_empty', 'warning', ['slot' => $slotLabel], true, true);
+                }
                 break;
             case 'classified_showcase':
                 $preview['count'] = count((array) ($hydrated['sections'] ?? []));
@@ -661,6 +715,9 @@ class BuilderStructureService
                     'name' => $section['name'][app()->getLocale()] ?? ($section['name']['en'] ?? null),
                     'total' => $section['total'] ?? 0,
                 ])->all();
+                if ($hydrated !== null && $preview['count'] === 0) {
+                    $issues[] = $this->issue('classified_empty', 'warning', ['slot' => $slotLabel], true, true);
+                }
                 break;
             case 'quick_entries':
                 $preview['entries'] = (array) ($hydrated['entries'] ?? []);
@@ -803,6 +860,7 @@ class BuilderStructureService
     private function loadPreview(Page $page): void
     {
         $this->hydrated = [];
+        $this->currencyCode = $page->loadMissing('country:id,site_code,currency_code')->country?->currency_code;
 
         try {
             $skeleton = $this->resolver->previewSkeleton($page, 'desktop', 'guest', ['all_blocks' => true]);
@@ -830,11 +888,53 @@ class BuilderStructureService
     }
 
     /**
-     * @param  array<string, mixed>  $replace
-     * @return array{code: string, level: string, message: string}
+     * Warn when a text of the block names a currency that is not the page country's (e.g. "100 د.إ" on an Omani page).
+     *
+     * @param  array<string, mixed>  $config
+     * @param  list<array<string, mixed>>  $items
+     * @param  list<array<string, mixed>>  $issues
      */
-    private function issue(string $code, string $level, array $replace = []): array
+    private function checkCurrency(array $config, array $items, string $slotLabel, array &$issues): void
     {
-        return ['code' => $code, 'level' => $level, 'message' => __("admin.page_builder.v2.issues.{$code}", $replace)];
+        $expected = strtoupper((string) $this->currencyCode);
+        if ($expected === '' || ! isset(self::CURRENCY_TOKENS[$expected])) {
+            return;
+        }
+
+        $texts = collect([$config, ...array_map(fn (array $item) => (array) $item['values'], $items)])
+            ->flatMap(fn (array $values) => array_filter($values, fn ($value, $key) => is_string($value) && preg_match('/(title|subtitle|label|badge|text|content)/', (string) $key), ARRAY_FILTER_USE_BOTH))
+            ->implode(' ');
+
+        foreach (self::CURRENCY_TOKENS as $code => $tokens) {
+            if ($code === $expected) {
+                continue;
+            }
+            foreach ($tokens as $token) {
+                $pattern = preg_match('/^[A-Za-z]+$/', $token) ? '/\b'.preg_quote($token, '/').'\b/' : '/'.preg_quote($token, '/').'/u';
+                if (preg_match($pattern, $texts)) {
+                    $issues[] = $this->issue('currency_mismatch', 'warning', ['slot' => $slotLabel, 'currency' => $token, 'expected' => $expected]);
+
+                    return;
+                }
+            }
+        }
+    }
+
+    /**
+     * `blocking` is the single definition of "the section would render nothing useful": every error is
+     * blocking, and a warning can opt in (`$blocking`). `empty` additionally asks the canvas for an empty-state.
+     *
+     * @param  array<string, mixed>  $replace
+     * @return array{code: string, level: string, message: string, blocking: bool, empty: bool}
+     */
+    private function issue(string $code, string $level, array $replace = [], bool $blocking = false, bool $empty = false): array
+    {
+        return [
+            'code' => $code,
+            'level' => $level,
+            'message' => __("admin.page_builder.v2.issues.{$code}", $replace),
+            'blocking' => $blocking || $level === 'error',
+            'empty' => $empty,
+        ];
     }
 }

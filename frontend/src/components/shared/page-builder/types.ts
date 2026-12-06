@@ -249,6 +249,8 @@ export interface QuickEntry {
   href: string;
   image_url: { ar: string | null; en: string | null };
   subtitle?: { ar: string | null; en: string | null };
+  /** Image alt text (admin-written, both languages); null = decorative. */
+  alt?: { ar: string | null; en: string | null };
   /** Glyph chosen by the admin (store, globe, tag, clock, …); null = the key's own. */
   icon?: string | null;
 }

@@ -4,6 +4,7 @@
 
 @section('content')
 <div class="p-6 space-y-5">
+    @include('shared.promotions.admin-lock-banner', ['lockListing' => $listing])
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-xl font-bold text-gray-900">{{ localized($listing->productVariant->product) }}</h1>

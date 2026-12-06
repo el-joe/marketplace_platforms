@@ -233,6 +233,7 @@ class OrderController extends Controller
                 'carrier',
                 'shippingMethod',
                 'items.customAttributeValues',
+                'items.flashSale:id,name_en,name_ar',
             ])
             ->firstOrFail();
 

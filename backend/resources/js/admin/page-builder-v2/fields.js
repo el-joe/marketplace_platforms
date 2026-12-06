@@ -13,7 +13,7 @@ import { PB, h, icon, t, api, route, toast, errorMessage, spinner } from './util
 const $ = window.jQuery;
 const LANGS = ['en', 'ar'];
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_BYTES = (PB.media?.max_mb || 8) * 1024 * 1024;
 let uid = 0;
 
 const emptyToNull = (value) => (value === '' || value === undefined ? null : value);
@@ -99,6 +99,26 @@ function imageBox(field, ctx, key, role) {
         draw();
     };
 
+    const rec = field.recommended;
+    const ratioNote = h('p', { class: 'pb2-help pb2-image-ratio', role: 'status', hidden: true });
+
+    /** After an upload: warn when the picture's shape is far from the recommended one. */
+    const warnRatio = async (file) => {
+        ratioNote.hidden = true;
+        if (!rec || !window.createImageBitmap) return;
+        try {
+            const bitmap = await createImageBitmap(file);
+            const actual = bitmap.width / bitmap.height;
+            const wanted = rec[0] / rec[1];
+            const far = Math.abs(actual - wanted) / wanted > 0.25;
+            ratioNote.textContent = far ? t('fields.ratio_warning', { actual: `${bitmap.width}×${bitmap.height}`, wanted: `${(wanted).toFixed(1)}:1`, size: `${rec[0]}×${rec[1]}` }) : '';
+            ratioNote.hidden = !far;
+            bitmap.close?.();
+        } catch (error) {
+            // Formats the browser cannot decode (e.g. AVIF on old browsers) are simply not checked.
+        }
+    };
+
     const upload = async (file) => {
         if (!file) return;
         if (!IMAGE_TYPES.includes(file.type)) return toast.error(t('fields.image_type'));
@@ -114,6 +134,7 @@ function imageBox(field, ctx, key, role) {
             const response = await api('POST', ctx.upload.url, body);
             set(isFile ? response.file_id : response.url, response.url);
             toast.success(t('fields.image_uploaded'));
+            await warnRatio(file);
         } catch (error) {
             toast.error(errorMessage(error));
         } finally {
@@ -175,6 +196,13 @@ function imageBox(field, ctx, key, role) {
                 ),
             ),
             actions,
+            ctx.readOnly ? null : h('p', { class: 'pb2-help pb2-image-hint' }, t(rec ? 'fields.hint_size' : 'fields.hint_plain', {
+                size: rec ? `${rec[0]}×${rec[1]}` : '',
+                formats: (PB.media?.formats || []).join(', '),
+                max: PB.media?.max_mb || 8,
+                px: PB.media?.max_px || 2400,
+            })),
+            ratioNote,
             input,
             h('span', { class: 'pb2-image-busy' }, spinner()),
         );
@@ -287,9 +315,13 @@ function listPicker(field, ctx) {
     const list = h('ul', { class: 'pb2-picklist' });
     const max = name === 'products' ? 50 : 40;
     const counter = h('span', { class: 'pb2-pane-meta' });
+    const note = h('p', { class: 'pb2-help' });
 
     const draw = () => {
         counter.textContent = `${rows().length} / ${max}`;
+        const visible = ctx.visibleMax?.[name];
+        note.textContent = visible && rows().length > visible ? t('fields.visible_max', { max: visible }) : '';
+        note.hidden = !note.textContent;
         list.replaceChildren(...(rows().length ? rows().map((row, index) => h('li', { class: 'pb2-pick', dataset: { id: row.id } },
             ctx.readOnly ? null : h('span', { class: 'pb2-pick-handle', 'aria-hidden': 'true' }, icon('grip')),
             h('span', { class: 'pb2-pick-text', title: row.text }, row.text),
@@ -347,7 +379,7 @@ function listPicker(field, ctx) {
     }
     draw();
 
-    const el = wrap(field, ctx, [name], [ctx.readOnly ? null : h('div', { class: 'pb2-control' }, select), h('div', { class: 'pb2-picklist-head' }, h('span', { class: 'pb2-muted' }, t(`fields.chosen.${name}`)), counter), list]);
+    const el = wrap(field, ctx, [name], [ctx.readOnly ? null : h('div', { class: 'pb2-control' }, select), h('div', { class: 'pb2-picklist-head' }, h('span', { class: 'pb2-muted' }, t(`fields.chosen.${name}`)), counter), list, note]);
     // Child lists are top-level keys of the payload (`products`, `products.0`), not config keys.
     el.dataset.keys = name;
 

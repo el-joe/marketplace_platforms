@@ -5,12 +5,19 @@ namespace Tests\Feature;
 use App\Models\VirtualTryonSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\MarketplaceScenario;
 use Tests\TestCase;
 
 /** Virtual try-on privacy: owner-only status/result, private storage, retention purge. */
 class TryOnPrivacyTest extends TestCase
 {
     use RefreshDatabase;
+
+    /** Sessions must point at exactly one listing (DB check chk_vts_listing_xor). */
+    private function listingId(): string
+    {
+        return MarketplaceScenario::make()->build()->vendorListingFbp->id;
+    }
 
     private function completedGuestSession(): VirtualTryonSession
     {
@@ -19,7 +26,7 @@ class TryOnPrivacyTest extends TestCase
 
         return VirtualTryonSession::create([
             'customer_id' => null,
-            'vendor_listing_id' => null,
+            'vendor_listing_id' => $this->listingId(),
             'customer_photo_path' => null,
             'result_image_path' => 'tryon/results/result.jpg',
             'status' => 'completed',
@@ -55,6 +62,7 @@ class TryOnPrivacyTest extends TestCase
     public function test_failed_try_on_shows_a_generic_message_not_the_provider_error(): void
     {
         $session = VirtualTryonSession::create([
+            'vendor_listing_id' => $this->listingId(),
             'customer_photo_path' => null,
             'status' => 'failed',
             'error_message' => 'Provider 500: internal stack details',
@@ -73,6 +81,7 @@ class TryOnPrivacyTest extends TestCase
         Storage::disk('private')->put('tryon/results/old.jpg', 'result');
 
         $old = VirtualTryonSession::create([
+            'vendor_listing_id' => $this->listingId(),
             'customer_photo_path' => 'tryon/uploads/me.jpg',
             'result_image_path' => 'tryon/results/old.jpg',
             'status' => 'completed',

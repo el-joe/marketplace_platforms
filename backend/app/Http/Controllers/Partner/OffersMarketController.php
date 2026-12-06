@@ -49,7 +49,7 @@ class OffersMarketController extends Controller
         $offers = MarketerCampaign::query()
             ->where('vendor_id', $vendor->id)
             ->where('listed_in_pool', true)
-            ->with(['vendorListing.productVariant.product', 'materials', 'samples' => fn ($q) => $q->whereNotNull('request_status')->with('invitation.marketer')])
+            ->with(['vendorListing.productVariant.product', 'materials', 'invitations' => fn ($q) => $q->where('status', 'accepted')->with('marketer:id,name'), 'samples' => fn ($q) => $q->whereNotNull('request_status')->with('invitation.marketer')])
             ->withCount(['invitations as claims_count' => fn ($q) => $q->where('status', 'accepted')])
             ->latest()
             ->get();

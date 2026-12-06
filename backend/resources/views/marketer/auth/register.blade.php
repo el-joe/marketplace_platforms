@@ -8,6 +8,8 @@
         'affiliate' => ['icon' => '🔗', 'label' => __('marketer.auth.type_affiliate'), 'hint' => __('marketer.auth.type_affiliate_hint')],
         'broker' => ['icon' => '🤝', 'label' => __('marketer.auth.type_broker'), 'hint' => __('marketer.auth.type_broker_hint')],
     ];
+    // Only roles the admin has activated under Marketer jobs.
+    $marketerTypes = array_intersect_key($marketerTypes, array_flip($activeTypes ?? array_keys($marketerTypes)));
 
     // When a type is handed over from the public portal (e.g. /marketers?type=broker)
     // only that type is shown, so the visitor cannot pick a different one here.

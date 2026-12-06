@@ -82,7 +82,7 @@ function initSubmissionsTable() {
             {
                 data: 'product_name',
                 title: T().product || 'Product',
-                render: (d, t, row) => {
+                render: (d, _type, row) => {
                     const img = row.product_image_url
                         ? `<img src="${row.product_image_url}" class="w-8 h-8 rounded object-cover flex-shrink-0">`
                         : `<div class="w-8 h-8 rounded bg-gray-100"></div>`;
@@ -497,7 +497,7 @@ function initInvitationsTable() {
                 title: '',
                 orderable: false,
                 className: 'text-right',
-                render: (d, t, row) => {
+                render: (d, _type, row) => {
                     if (!row.can_resend) return '';
                     return `<button type="button" class="btn btn-ghost btn-xs btn-resend-invitation"
                         data-id="${row.id}" title="${t('admin.flash_sale_detail.resend_notification_label')}">
@@ -629,10 +629,7 @@ function buildCriteriaHint() {
 
 function initManualInvite() {
     document.getElementById('btn-confirm-manual-invite')?.addEventListener('click', () => {
-        const raw = document.getElementById('manual-invite-ids').value.trim();
-        if (!raw) return;
-
-        const ids = raw.split('\n').map(s => s.trim()).filter(Boolean);
+        const ids = $('#manual-invite-ids').val() || [];
         if (!ids.length) return;
 
         $.ajax({
@@ -645,6 +642,7 @@ function initManualInvite() {
             },
             success(res) {
                 $('#manual-invite-modal').modal('close');
+                $('#manual-invite-ids').val(null).trigger('change');
                 window.Toast.success(res.message || t('admin.flash_sale_detail.vendors_invited'));
                 if ($.fn.DataTable.isDataTable('#invitations-table')) {
                     $('#invitations-table').DataTable().ajax.reload(null, false);

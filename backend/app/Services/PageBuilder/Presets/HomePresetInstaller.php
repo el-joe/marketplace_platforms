@@ -5,6 +5,7 @@ namespace App\Services\PageBuilder\Presets;
 use App\Models\Admin;
 use App\Models\Banner;
 use App\Models\Brand;
+use App\Models\Category;
 use App\Models\File;
 use App\Models\Page;
 use App\Models\PageBlock;
@@ -193,6 +194,12 @@ class HomePresetInstaller
      */
     private function resolveItem(BlockKind $kind, array $item): array
     {
+        foreach ($item as $field => $value) {
+            if (is_array($value) && isset($value['@category'])) {
+                $item[$field] = $this->categoryPath($value['@category']);
+            }
+        }
+
         $imageKey = $item['@image'] ?? null;
         unset($item['@image']);
 
@@ -214,6 +221,24 @@ class HomePresetInstaller
         }
 
         return $item;
+    }
+
+    /**
+     * Storefront path of the first active category matching a slug or English name; empty when none exists,
+     * so the editor picks one and the section reads "incomplete" until then.
+     *
+     * @param  list<string>  $needles
+     */
+    private function categoryPath(array $needles): string
+    {
+        $needles = array_map('strtolower', $needles);
+        $category = Category::query()
+            ->where('is_active', true)
+            ->where(fn ($query) => $query->whereIn(DB::raw('LOWER(slug)'), $needles)->orWhereIn(DB::raw('LOWER(name_en)'), $needles))
+            ->orderBy('sort_order')
+            ->first(['slug']);
+
+        return $category?->slug ? '/'.ltrim((string) $category->slug, '/') : '';
     }
 
     /**

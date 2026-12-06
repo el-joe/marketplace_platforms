@@ -58,7 +58,7 @@ class OffersMarketController extends Controller
         $filters = [
             'q' => $request->query('q'),
             'category_id' => $request->query('category_id') ?: null,
-            'sort' => in_array($request->query('sort'), ['commission', 'demand', 'newest', 'category'], true) ? $request->query('sort') : 'commission',
+            'sort' => in_array($request->query('sort'), ['commission', 'best_selling', 'demand', 'newest', 'category'], true) ? $request->query('sort') : 'commission',
         ];
 
         $items = $this->pool->classifiedOpportunities($marketer, $filters, 24, max(1, (int) $request->query('page', 1)));

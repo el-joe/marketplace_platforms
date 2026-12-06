@@ -129,7 +129,7 @@ return [
         'supports' => 'Virtual try-on',
         'supports_hint' => 'Customers can try products of this category on their own photo (AI preview).',
         'type' => 'Try-on type',
-        'type_hint' => 'Glasses and watches are live by default; apparel, abaya and shoes need to be added to the live types in Settings → Integrations → AI.',
+        'type_hint' => 'Glasses and watches are live by default; switch other types on in Admin → AI → Virtual try-on.',
         'types' => [
             'glasses' => 'Glasses',
             'watch' => 'Watches',
@@ -140,6 +140,19 @@ return [
     ],
 
     'dashboard' => [
+        'storefront_title' => 'Storefront AI: virtual try-on and Nawy AI assistant',
+        'storefront_hint' => 'Switches and limits for the customer-facing AI features. Same values as Settings → Integrations → AI.',
+        'storefront_mock_warning' => 'Provider is Mock: try-on shows a sample composite and the assistant uses sample answers. Choose OpenAI and add the key for real results.',
+        'storefront_not_configured' => 'OpenAI is not configured (key missing): try-on and the assistant answer "temporarily unavailable" and nothing is stored.',
+        'tryon_types_title' => 'Virtual try-on by category group',
+        'tryon_types_hint' => 'A product shows the "Try it on" button when its category has Virtual try-on switched on (category form) and its try-on type is live here.',
+        'tryon_type_col' => 'Type',
+        'tryon_live_col' => 'Live',
+        'tryon_categories_col' => 'Categories with try-on',
+        'tryon_no_categories' => 'No category uses this type yet: open Categories, edit the category and switch on Virtual try-on.',
+        'tryon_types_save' => 'Save live types',
+        'tryon_types_saved' => 'Virtual try-on types saved.',
+        'manage_categories' => 'Manage categories',
         'title' => 'AI control centre',
         'provider' => 'Provider',
         'provider_mock' => 'Mock (sample output, no cost)',

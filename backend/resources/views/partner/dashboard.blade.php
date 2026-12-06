@@ -126,6 +126,19 @@
                         </div>
                     </a>
                 @endif
+                @if(auth('vendor')->user()?->vendor?->isProductVendor() && auth('vendor')->user()?->can('marketer_campaigns.view'))
+                    {{-- NW-19: shortcut to the open affiliate market (publish an offer, see who claimed it). --}}
+                    <a href="{{ route('partner.offers-market.index') }}"
+                        class="group flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center shrink-0">
+                            <x-heroicon name="gift" class="w-5 h-5 text-primary-600" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-gray-800">{{ __('affiliate_pool.partner.button') }}</p>
+                            <p class="text-xs text-gray-500">{{ __('affiliate_pool.partner.dashboard_hint') }}</p>
+                        </div>
+                    </a>
+                @endif
                 @if(Route::has('partner.payouts.index'))
                     <a href="{{ route('partner.payouts.index') }}"
                         class="group flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-50 transition-colors">

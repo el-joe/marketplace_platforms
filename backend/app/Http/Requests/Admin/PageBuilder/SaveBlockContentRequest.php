@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\PageBuilder;
 
 use App\Services\PageBuilder\BlockContentService;
+use App\Services\PageBuilder\Templates\Field;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -22,6 +23,14 @@ class SaveBlockContentRequest extends FormRequest
     public function rules(): array
     {
         return app(BlockContentService::class)->rules($this->route('block')) + ['confirm' => ['nullable', 'boolean']];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return Field::linkMessages($this->rules());
     }
 
     /**

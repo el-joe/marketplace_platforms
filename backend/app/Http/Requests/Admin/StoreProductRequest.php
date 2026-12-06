@@ -27,6 +27,17 @@ class StoreProductRequest extends FormRequest
         return (bool) $this->user('admin')?->can(ProductRequestService::REVIEW_PERMISSION);
     }
 
+    /**
+     * The form auto-fills the slug from the English name, so two products with the same name collide.
+     * A taken slug is dropped and the controller generates a unique one instead of rejecting silently.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('slug') && Product::where('slug', $this->input('slug'))->exists()) {
+            $this->merge(['slug' => null]);
+        }
+    }
+
     public function rules(): array
     {
         return [

@@ -16,6 +16,17 @@ class HomePagePreset
 {
     public const KEY = 'home_default';
 
+    /**
+     * A link to a real category, looked up by slug / English name at install time (HomePresetInstaller);
+     * stays empty when no such category exists, so the editor sets it and the section reads "incomplete".
+     *
+     * @return array{'@category': list<string>}
+     */
+    private static function category(string ...$needles): array
+    {
+        return ['@category' => $needles];
+    }
+
     /** Caption colours: white on dark art, deep teal on the light / yellow art (trio-2, mosaic-2, side banner). */
     private const LIGHT_TEXT = '#ffffff';
 
@@ -164,7 +175,7 @@ class HomePagePreset
      */
     private function hero(): array
     {
-        $slide = fn (string $image, array $copy, string $url): array => [
+        $slide = fn (string $image, array $copy, string|array $url): array => [
             '@image' => $image,
             'badge_label_en' => $copy['badge'][0] ?? null, 'badge_label_ar' => $copy['badge'][1] ?? null,
             'title_en' => $copy['title'][0], 'title_ar' => $copy['title'][1],
@@ -189,19 +200,19 @@ class HomePagePreset
                         'title' => ['The new season is here', 'الموسم الجديد وصل'],
                         'subtitle' => ['Bags, sneakers and accessories you will love.', 'حقائب وأحذية رياضية وإكسسوارات ستعجبك.'],
                         'cta' => ['Shop now', 'تسوّق الآن'],
-                    ], '/category'),
+                    ], self::category('fashion', 'womens-fashion', 'mens-fashion')),
                     $slide('hero-3', [
                         'title' => ['Everything for your home', 'كل ما يحتاجه منزلك'],
                         'subtitle' => ['Kitchen and home essentials, delivered to your door.', 'مستلزمات المطبخ والمنزل تصلك إلى باب بيتك.'],
                         'cta' => ['Shop now', 'تسوّق الآن'],
-                    ], '/category'),
+                    ], self::category('home', 'home-kitchen', 'home-furniture')),
                 ]],
                 'banner' => [
                     // The copy lives on the block (it overrides the banner's own), so a reset refreshes it
                     // even when the country's default banner already exists.
                     'config' => [
                         'badge_label_en' => 'FRAGRANCE WEEK', 'badge_label_ar' => 'أسبوع العطور',
-                        'title_en' => 'Scents from AED 79', 'title_ar' => 'عطور ابتداءً من 79 د.إ',
+                        'title_en' => 'Fragrance deals', 'title_ar' => 'عروض العطور',
                         'subtitle_en' => 'Perfumes, oud and gift sets', 'subtitle_ar' => 'عطور وعود وأطقم هدايا',
                         'cta_label_en' => 'Shop beauty', 'cta_label_ar' => 'تسوّق الجمال',
                         'text_color' => self::DARK_TEXT, 'text_position' => 'left',
@@ -209,7 +220,7 @@ class HomePagePreset
                     'banner' => [
                         '@image' => 'side-banner',
                         'name' => 'Home side banner (default)',
-                        'title_en' => 'Scents from AED 79', 'title_ar' => 'عطور ابتداءً من 79 د.إ',
+                        'title_en' => 'Fragrance deals', 'title_ar' => 'عروض العطور',
                         'subtitle_en' => 'Perfumes, oud and gift sets', 'subtitle_ar' => 'عطور وعود وأطقم هدايا',
                         'cta_label_en' => 'Shop beauty', 'cta_label_ar' => 'تسوّق الجمال',
                         'cta_url' => '/deals',
@@ -264,9 +275,9 @@ class HomePagePreset
                     'config' => ['title_en' => 'In focus', 'title_ar' => 'في دائرة الضوء'],
                     'items' => [
                         $tile('cluster-1', ['Headphones', 'سماعات'], ['Up to 40% off', 'خصم حتى 40%']),
-                        $tile('cluster-2', ['Sneakers', 'أحذية رياضية'], ['From AED 99', 'ابتداءً من 99 د.إ']),
+                        $tile('cluster-2', ['Sneakers', 'أحذية رياضية'], ['Special prices', 'أسعار مميزة']),
                         $tile('cluster-3', ['Fragrance', 'عطور'], ['Up to 50% off', 'خصم حتى 50%']),
-                        $tile('cluster-4', ['Blenders', 'خلاطات'], ['From AED 149', 'ابتداءً من 149 د.إ']),
+                        $tile('cluster-4', ['Blenders', 'خلاطات'], ['Special prices', 'أسعار مميزة']),
                     ],
                 ],
                 'center' => [
@@ -277,7 +288,7 @@ class HomePagePreset
                     'config' => ['title_en' => 'Top picks', 'title_ar' => 'اختياراتنا لك'],
                     'items' => [
                         $tile('cluster-5', ['Smartwatches', 'ساعات ذكية'], ['Up to 35% off', 'خصم حتى 35%'], true),
-                        $tile('cluster-6', ['Backpacks', 'حقائب ظهر'], ['From AED 59', 'ابتداءً من 59 د.إ'], true),
+                        $tile('cluster-6', ['Backpacks', 'حقائب ظهر'], ['Special prices', 'أسعار مميزة'], true),
                     ],
                 ],
             ],
@@ -289,21 +300,21 @@ class HomePagePreset
      */
     private function bannerTrio(): array
     {
-        $tile = fn (string $image, array $title, array $subtitle, array $cta, string $color): array => [
+        $tile = fn (string $image, array $title, array $subtitle, array $cta, string $color, array $link): array => [
             '@image' => $image,
             'title_en' => $title[0], 'title_ar' => $title[1],
             'subtitle_en' => $subtitle[0], 'subtitle_ar' => $subtitle[1],
             'cta_label_en' => $cta[0], 'cta_label_ar' => $cta[1],
-            'link_url' => '/category', 'text_color' => $color, 'text_position' => 'left',
+            'link_url' => $link, 'text_color' => $color, 'text_position' => 'left',
         ];
 
         return [
             'template' => 'banner_trio',
             'name' => ['en' => 'Featured offers', 'ar' => 'عروض مميزة'],
             'slots' => ['tiles' => ['items' => [
-                $tile('trio-1', ['Latest mobiles', 'أحدث الجوالات'], ['From AED 399', 'ابتداءً من 399 د.إ'], ['Shop now', 'تسوّق الآن'], self::LIGHT_TEXT),
-                $tile('trio-2', ['Fresh grocery', 'بقالة طازجة'], ['Delivered in 60 minutes', 'توصيل خلال 60 دقيقة'], ['Order now', 'اطلب الآن'], self::DARK_TEXT),
-                $tile('trio-3', ['Sports & fitness', 'الرياضة واللياقة'], ['Gear up from AED 29', 'تجهّز ابتداءً من 29 د.إ'], ['Shop sports', 'تسوّق الرياضة'], self::LIGHT_TEXT),
+                $tile('trio-1', ['Latest mobiles', 'أحدث الجوالات'], ['Top brands, great prices', 'أفضل الماركات بأسعار مميزة'], ['Shop now', 'تسوّق الآن'], self::LIGHT_TEXT, self::category('mobiles', 'mobile-phones', 'phones')),
+                $tile('trio-2', ['Fresh grocery', 'بقالة طازجة'], ['Delivered in 60 minutes', 'توصيل خلال 60 دقيقة'], ['Order now', 'اطلب الآن'], self::DARK_TEXT, self::category('grocery', 'groceries', 'supermarket')),
+                $tile('trio-3', ['Sports & fitness', 'الرياضة واللياقة'], ['Gear up for less', 'تجهّز بأقل الأسعار'], ['Shop sports', 'تسوّق الرياضة'], self::LIGHT_TEXT, self::category('sports', 'sports-fitness', 'sports-outdoors')),
             ]]],
         ];
     }
@@ -321,7 +332,7 @@ class HomePagePreset
             'items' => array_map(fn (int $i): array => [
                 '@image' => "{$prefix}-".($i + 1),
                 'label_en' => $labels[$i][0], 'label_ar' => $labels[$i][1],
-                'link_url' => '/category',
+                'link_url' => self::category($labels[$i][0]),
             ], [0, 1, 2, 3]),
         ];
 
@@ -342,22 +353,22 @@ class HomePagePreset
      */
     private function mosaic(): array
     {
-        $tile = fn (string $image, array $title, array $subtitle, array $cta, string $color, array $badge = []): array => [
+        $tile = fn (string $image, array $title, array $subtitle, array $cta, string $color, array $link, array $badge = []): array => [
             '@image' => $image,
             'badge_label_en' => $badge[0] ?? null, 'badge_label_ar' => $badge[1] ?? null,
             'title_en' => $title[0], 'title_ar' => $title[1],
             'subtitle_en' => $subtitle[0], 'subtitle_ar' => $subtitle[1],
             'cta_label_en' => $cta[0], 'cta_label_ar' => $cta[1],
-            'link_url' => '/category', 'text_color' => $color, 'text_position' => 'left',
+            'link_url' => $link, 'text_color' => $color, 'text_position' => 'left',
         ];
 
         return [
             'template' => 'featured_mosaic',
             'name' => ['en' => 'Featured collections', 'ar' => 'مجموعات مميزة'],
             'slots' => ['tiles' => ['items' => [
-                $tile('mosaic-1', ['Furniture & decor', 'الأثاث والديكور'], ['Sofas, lighting and rugs up to 35% off', 'كنب وإضاءة وسجاد بخصم حتى 35%'], ['Shop home', 'تسوّق المنزل'], self::LIGHT_TEXT, ['HOME MAKEOVER', 'جدّد منزلك']),
-                $tile('mosaic-2', ['Toys & kids', 'الألعاب والأطفال'], ['Play more for less', 'متعة أكثر بسعر أقل'], ['Shop toys', 'تسوّق الألعاب'], self::DARK_TEXT),
-                $tile('mosaic-3', ['Watches & accessories', 'الساعات والإكسسوارات'], ['Up to 60% off', 'خصم حتى 60%'], ['Shop now', 'تسوّق الآن'], self::LIGHT_TEXT),
+                $tile('mosaic-1', ['Furniture & decor', 'الأثاث والديكور'], ['Sofas, lighting and rugs up to 35% off', 'كنب وإضاءة وسجاد بخصم حتى 35%'], ['Shop home', 'تسوّق المنزل'], self::LIGHT_TEXT, self::category('furniture', 'furniture-decor', 'home'), ['HOME MAKEOVER', 'جدّد منزلك']),
+                $tile('mosaic-2', ['Toys & kids', 'الألعاب والأطفال'], ['Play more for less', 'متعة أكثر بسعر أقل'], ['Shop toys', 'تسوّق الألعاب'], self::DARK_TEXT, self::category('toys', 'toys-kids', 'toys-games')),
+                $tile('mosaic-3', ['Watches & accessories', 'الساعات والإكسسوارات'], ['Up to 60% off', 'خصم حتى 60%'], ['Shop now', 'تسوّق الآن'], self::LIGHT_TEXT, self::category('watches', 'watches-accessories', 'accessories')),
             ]]],
         ];
     }
@@ -381,7 +392,7 @@ class HomePagePreset
             'name' => ['en' => 'More reasons to shop', 'ar' => 'أسباب أكثر للتسوّق'],
             'settings' => ['title_en' => 'More reasons to shop', 'title_ar' => 'أسباب أكثر للتسوّق'],
             'slots' => ['tiles' => ['items' => [
-                $tile('quad-1', ['Free delivery', 'توصيل مجاني'], ['On orders over AED 100', 'للطلبات فوق 100 د.إ'], null),
+                $tile('quad-1', ['Free delivery', 'توصيل مجاني'], ['On eligible orders', 'على الطلبات المؤهلة'], null),
                 $tile('quad-2', ['Cash on delivery', 'الدفع عند الاستلام'], ['Pay when it arrives', 'ادفع عند وصول طلبك'], null),
                 $tile('quad-3', ['Easy returns', 'إرجاع سهل'], ['15 days, no questions', 'خلال 15 يوماً بلا أسئلة'], null),
                 $tile('quad-4', ['Global store', 'المتجر العالمي'], ['Shop the world, delivered', 'تسوّق من العالم ويصلك'], '/category?scope=global'),

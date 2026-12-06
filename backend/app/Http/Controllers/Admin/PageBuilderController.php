@@ -50,6 +50,9 @@ use Illuminate\Validation\ValidationException;
 
 class PageBuilderController extends Controller
 {
+    /** Largest image an editor may upload, in KB (also shown under every image field). */
+    public const MAX_IMAGE_KB = 8192;
+
     public function __construct(
         private PageBuilderService $service,
         private PageCacheService $pageCache,
@@ -140,6 +143,13 @@ class PageBuilderController extends Controller
             'unpublish_at' => 'nullable|date|after_or_equal:publish_at',
         ]);
 
+        // Type and country are fixed after creation; moving a page between stores is not a settings edit.
+        foreach (['page_type', 'country_id'] as $locked) {
+            if (isset($data[$locked]) && (string) $data[$locked] !== (string) ($page->{$locked}?->value ?? $page->{$locked})) {
+                return response()->json(['message' => __('admin.page_builder.edit_page_modal.locked_error')], 422);
+            }
+        }
+
         if ($effectiveType === 'home') {
             $data['reference_id'] = null;
         }
@@ -200,6 +210,24 @@ class PageBuilderController extends Controller
         $newPage = $this->service->duplicatePage($page, $this->admin());
 
         return response()->json(['success' => true, 'data' => ['page' => $newPage], 'message' => 'Page duplicated.']);
+    }
+
+    /**
+     * Read-only pre-check for the copy modal: which countries already hold a page of this type with the given name.
+     */
+    public function copyPageCheck(Request $request, Page $page): JsonResponse
+    {
+        $name = trim((string) $request->query('name', '')) ?: $page->name;
+
+        $existing = Page::query()
+            ->where('page_type', $page->page_type)
+            ->where('name', $name)
+            ->where('country_id', '!=', $page->country_id)
+            ->pluck('country_id')
+            ->unique()
+            ->values();
+
+        return response()->json(['success' => true, 'data' => ['existing_country_ids' => $existing]]);
     }
 
     public function copyPageToCountries(Request $request, Page $page)
@@ -987,7 +1015,7 @@ class PageBuilderController extends Controller
         return response()->json([
             'results' => $rows->map(fn ($v) => [
                 'id' => $v->id,
-                'text' => trim(localized($v->product).' — '.$v->sku, ' —'),
+                'text' => Bilingual::skuLabel($v->product, $v->sku),
                 'path' => $v->product?->slug ? '/products/'.$v->product->slug : null,
             ])->values(),
         ]);
@@ -1026,7 +1054,7 @@ class PageBuilderController extends Controller
         return response()->json([
             'results' => $rows->map(fn ($p) => [
                 'id' => $p->id,
-                'text' => localized($p),
+                'text' => Bilingual::pickerLabel($p),
                 'path' => $p->slugRecord?->slug_url ? '/'.ltrim((string) $p->slugRecord->slug_url, '/') : null,
             ])->values(),
         ]);
@@ -1046,7 +1074,7 @@ class PageBuilderController extends Controller
         return response()->json([
             'results' => $brands->map(fn ($b) => [
                 'id' => $b->id,
-                'text' => localized($b),
+                'text' => Bilingual::pickerLabel($b),
                 'path' => "/browse/brand/{$b->id}",
             ]),
         ]);
@@ -1455,7 +1483,7 @@ class PageBuilderController extends Controller
         $this->authorizeManage();
 
         $request->validate([
-            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:8192'],
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:'.self::MAX_IMAGE_KB],
             'slot' => ['required', 'in:desktop,mobile'],
             'locale' => ['nullable', 'in:en,ar'],
         ]);
@@ -1488,7 +1516,7 @@ class PageBuilderController extends Controller
         $this->authorizeManage();
 
         $request->validate([
-            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:8192'],
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:'.self::MAX_IMAGE_KB],
             'locale' => ['nullable', 'in:en,ar'],
         ]);
 
@@ -1519,7 +1547,7 @@ class PageBuilderController extends Controller
         $this->authorizeManage();
 
         $request->validate([
-            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:8192'],
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:'.self::MAX_IMAGE_KB],
         ]);
 
         $uploaded = $request->file('image');
@@ -1549,7 +1577,7 @@ class PageBuilderController extends Controller
         $this->authorizeManage();
 
         $request->validate([
-            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:8192'],
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,avif', 'max:'.self::MAX_IMAGE_KB],
             'locale' => ['nullable', 'in:en,ar'],
         ]);
 

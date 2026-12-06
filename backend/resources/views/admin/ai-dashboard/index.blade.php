@@ -13,6 +13,8 @@
 
     @include('admin.ai-dashboard._platform')
 
+    @include('admin.ai-dashboard._storefront')
+
     <h2 class="pt-2 text-lg font-bold text-gray-900">{{ __('admin.ai_dashboard_section.features_title') }}</h2>
 
     {{-- Queue stats --}}

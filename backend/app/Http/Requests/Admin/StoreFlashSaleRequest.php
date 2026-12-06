@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\FlashSale;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreFlashSaleRequest extends FormRequest
 {
@@ -18,6 +20,7 @@ class StoreFlashSaleRequest extends FormRequest
             'name_ar' => ['required', 'string', 'max:200'],
             'description_en' => ['nullable', 'string'],
             'description_ar' => ['nullable', 'string'],
+            'campaign_type' => ['sometimes', 'required', Rule::in(FlashSale::CAMPAIGN_TYPES)],
             'country_id' => ['nullable', 'exists:countries,id'],
             'submission_opens_at' => ['required', 'date', 'after:now'],
             'submission_closes_at' => ['required', 'date', 'after:submission_opens_at'],

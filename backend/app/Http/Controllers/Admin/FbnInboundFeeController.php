@@ -30,7 +30,7 @@ class FbnInboundFeeController extends Controller
 
         if ($request->filled('status')) {
             $request->string('status')->toString() === 'free_window'
-                ? $query->where('waive_reason', FbnInboundFee::WAIVE_FREE_WINDOW)
+                ? $query->whereIn('waive_reason', [FbnInboundFee::WAIVE_FREE_WINDOW, FbnInboundFee::WAIVE_FREE_PERIOD])
                 : $query->where('status', $request->string('status')->toString());
         }
         if ($request->filled('country_id')) {
@@ -87,11 +87,14 @@ class FbnInboundFeeController extends Controller
             'max_fee' => ['nullable', 'numeric', 'min:0', 'max:999999', 'gte:min_fee'],
             'free_day_from' => ['nullable', 'integer', 'between:1,31', 'required_with:free_day_to'],
             'free_day_to' => ['nullable', 'integer', 'between:1,31', 'required_with:free_day_from'],
+            'free_period_enabled' => ['nullable', 'boolean'],
+            'free_period_from' => ['nullable', 'date', 'required_if_accepted:free_period_enabled'],
+            'free_period_to' => ['nullable', 'date', 'required_if_accepted:free_period_enabled', 'after_or_equal:free_period_from'],
             'free_window_date' => ['required', Rule::in([FbnInboundFeeSetting::WINDOW_RECEIVED_AT, FbnInboundFeeSetting::WINDOW_SUBMITTED_AT])],
         ]);
 
         $setting = FbnInboundFeeSetting::firstOrNew(['country_id' => $country->id]);
-        $before = $setting->exists ? $setting->only(['is_enabled', 'fee_basis', 'fee_amount', 'min_fee', 'max_fee', 'free_day_from', 'free_day_to', 'free_window_date']) : null;
+        $before = $setting->exists ? $setting->only(['is_enabled', 'fee_basis', 'fee_amount', 'min_fee', 'max_fee', 'free_day_from', 'free_day_to', 'free_window_date', 'free_period_enabled', 'free_period_from', 'free_period_to']) : null;
 
         $setting->fill([
             'is_enabled' => $request->boolean('is_enabled'),
@@ -103,6 +106,9 @@ class FbnInboundFeeController extends Controller
             'free_day_from' => $data['free_day_from'] ?? null,
             'free_day_to' => $data['free_day_to'] ?? null,
             'free_window_date' => $data['free_window_date'],
+            'free_period_enabled' => $request->boolean('free_period_enabled'),
+            'free_period_from' => $data['free_period_from'] ?? null,
+            'free_period_to' => $data['free_period_to'] ?? null,
             'updated_by_admin_id' => Auth::guard('admin')->id(),
         ])->save();
 
@@ -110,7 +116,7 @@ class FbnInboundFeeController extends Controller
             description: 'FBN inbound processing fee settings updated ('.$country->name_en.')',
             subject: $setting,
             causer: Auth::guard('admin')->user(),
-            properties: ['country' => $country->name_en, 'before' => $before, 'after' => $setting->only(['is_enabled', 'fee_basis', 'fee_amount', 'min_fee', 'max_fee', 'free_day_from', 'free_day_to', 'free_window_date'])],
+            properties: ['country' => $country->name_en, 'before' => $before, 'after' => $setting->only(['is_enabled', 'fee_basis', 'fee_amount', 'min_fee', 'max_fee', 'free_day_from', 'free_day_to', 'free_window_date', 'free_period_enabled', 'free_period_from', 'free_period_to'])],
             logName: 'fbn',
             event: 'updated',
         );

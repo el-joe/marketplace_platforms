@@ -43,6 +43,8 @@ class ClassifiedCategoryCommissionController extends Controller
             'influencer' => $resolver->influencerFixed($country->id, CommissionVertical::Classified, $parentId),
             'fee' => $resolver->commissionFee($country->id, CommissionVertical::Classified, $parentId),
             'campaign_fee' => MarketingFeeVerticalSetting::forVertical($country->id, CommissionVertical::Classified),
+            // NW-28: the fee this category actually applies (own row, else inherited) = platform/marketer split.
+            'effective_fee' => $resolver->commissionFee($country->id, CommissionVertical::Classified, $category->id),
         ]]);
 
         return view('admin.classified-categories.commission', [

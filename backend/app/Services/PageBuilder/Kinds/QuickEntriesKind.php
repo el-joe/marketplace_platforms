@@ -46,10 +46,16 @@ class QuickEntriesKind extends BlockKind
             Field::textI18n('title', 60),
             Field::textI18n('subtitle', 80),
             Field::select('icon', QuickEntriesBlock::ICONS, 'quick_entry_icon'),
-            Field::imageUrls('image', ['en' => 'image_url_en', 'ar' => 'image_url_ar']),
+            Field::imageUrls('image', ['en' => 'image_url_en', 'ar' => 'image_url_ar'])->recommend(600, 192),
+            Field::textI18n('alt_text', 120),
             Field::link('link_override')->showWhen(['key' => QuickEntriesBlock::STANDARD_KEYS]),
             Field::link('link_url')->showWhen(['key' => 'custom']),
         ];
+    }
+
+    public function requiredItemFields(): array
+    {
+        return ['image'];
     }
 
     public function defaultConfig(): array

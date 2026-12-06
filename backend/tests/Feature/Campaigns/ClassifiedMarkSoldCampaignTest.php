@@ -90,6 +90,18 @@ class ClassifiedMarkSoldCampaignTest extends TestCase
         $this->assertSame('done', $this->campaign->fresh()->status, 'a sale ends the campaign');
     }
 
+    /** NW-28: the classified category's own split (platform fee) is what the sale conversion uses, not the vertical one. */
+    public function test_the_category_commission_split_is_applied_to_the_sale(): void
+    {
+        V::defaults($this->s->country, 'classified', feePct: 20, feeFixed: 5, categoryId: $this->listing->classified_category_id);
+
+        $this->sales->markSold($this->listing->fresh(), 5000, null, $this->affiliate->id);
+
+        $conversion = $this->conversion();
+        // 10% of 5000 = 500 gross; platform 20% + 5 = 105; marketer 395.
+        $this->assertEquals([500, 105, 395], [$conversion->gross_commission_amount, $conversion->commission_fee_amount, $conversion->net_commission_amount]);
+    }
+
     public function test_without_a_credited_marketer_no_commission_is_recorded(): void
     {
         $this->sales->markSold($this->listing->fresh(), 5000);

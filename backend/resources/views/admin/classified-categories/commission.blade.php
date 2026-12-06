@@ -17,6 +17,7 @@
 <div class="mb-6 rounded-xl border border-primary-100 bg-primary-50/50 p-4 text-sm text-gray-700">
     <ul class="space-y-2 list-disc ps-5">
         <li>{{ __('classified_commission.help.platform') }}</li>
+        <li>{{ __('classified_commission.help.split') }}</li>
         <li>{{ __('classified_commission.help.marketer') }} <a href="{{ route('admin.marketers.index') }}" class="text-primary-600 hover:underline">{{ __('classified_commission.help.marketer_link') }}</a></li>
         <li>{{ __('classified_commission.help.inherit') }} <a href="{{ route('admin.marketer-settings.index') }}" class="text-primary-600 hover:underline">{{ __('classified_commission.help.defaults_link') }}</a></li>
     </ul>
@@ -34,6 +35,7 @@
                         <th class="py-2 pe-4 text-start">{{ __('classified_commission.columns.influencer') }}</th>
                         <th class="py-2 pe-4 text-start">{{ __('classified_commission.columns.fee_percentage') }}</th>
                         <th class="py-2 pe-4 text-start">{{ __('classified_commission.columns.fee_fixed') }}</th>
+                        <th class="py-2 pe-4 text-start">{{ __('classified_commission.columns.split') }}</th>
                         <th class="py-2 pe-4 text-start">{{ __('classified_commission.columns.campaign_fee') }}</th>
                     </tr>
                 </thead>
@@ -57,6 +59,16 @@
                             <td class="py-2 pe-4">
                                 <input type="number" step="0.01" min="0" name="settings[{{ $country->id }}][commission_fee_fixed]" value="{{ $cell('commission_fee_fixed') }}" placeholder="{{ \App\Support\Money::format($inh['fee']['fixed']) }}" class="form-input w-28" @disabled(! $canEdit)>
                                 <p class="text-[11px] text-gray-400 mt-1">{{ __('classified_commission.inherits_value', ['value' => \App\Support\Money::format($inh['fee']['fixed']).' '.$country->currency_code]) }}</p>
+                            </td>
+                            @php
+                                $split = \App\Services\Marketer\CommissionFeeService::split(
+                                    100,
+                                    (float) $inh['effective_fee']['percentage'],
+                                    (float) $inh['effective_fee']['fixed'],
+                                );
+                            @endphp
+                            <td class="py-2 pe-4 text-xs text-gray-600 whitespace-nowrap">
+                                {{ __('classified_commission.split_value', ['platform' => \App\Support\Money::format($split['fee']), 'marketer' => \App\Support\Money::format($split['net']), 'currency' => $country->currency_code]) }}
                             </td>
                             <td class="py-2 pe-4 text-xs text-gray-600">
                                 @if($inh['campaign_fee'])

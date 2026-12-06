@@ -16,12 +16,13 @@ class AsyncSelect extends Component
         public string $searchUrl = '',
         public string $searchParam = 'q',
         public bool $multiple = false,
-        public string $placeholder = 'Type to search…',
+        public ?string $placeholder = null,
         public bool $required = false,
         public ?string $helpText = null,
         public int $minLength = 2,
         public int $delay = 300,
     ) {
+        $this->placeholder ??= __('js.shared.select.search_placeholder');
         $this->configJson = json_encode([
             'url' => $searchUrl,
             'param' => $searchParam,

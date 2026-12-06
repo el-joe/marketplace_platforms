@@ -1,6 +1,6 @@
 {{-- Edit page modal — same fields as the create-page modal --}}
 <x-modal id="edit-page-modal" title="{{ __('admin.page_builder.edit_page_modal.title') }}" size="md">
-    <form id="edit-page-form" class="px-6 py-4 space-y-4">
+    <form id="edit-page-form" novalidate class="px-6 py-4 space-y-4">
         @csrf
 
         <x-form.input name="edit_name" label="{{ __('admin.page_builder.create_page_modal.page_name') }}" required placeholder="{{ __('admin.page_builder.create_page_modal.page_name_placeholder') }}" />
@@ -15,6 +15,8 @@
 
         <x-form.select name="edit_country_id" label="{{ __('common.country') }}" required placeholder="{{ __('admin.page_builder.create_page_modal.select_placeholder') }}"
             :options="$countries->mapWithKeys(fn($c) => [$c->id => localized($c) . ' (' . ($c->site_code ?? '—') . ')'])" />
+
+        <p class="text-xs text-gray-500">{{ __('admin.page_builder.edit_page_modal.locked_hint') }}</p>
 
         <div data-reference-field="category" class="hidden">
             <x-form.async-select name="edit_reference_category_id" label="{{ __('admin.page_builder.create_page_modal.types.category') }}"
@@ -32,7 +34,7 @@
         </div>
 
         <div data-reference-field="custom_page" class="hidden">
-            <x-form.async-select name="edit_reference_custom_page_id" label="{{ __('admin.page_builder.create_page_modal.types.custom_page') }}"
+            <x-form.async-select name="edit_reference_custom_page_id" label="{{ __('admin.page_builder.create_page_modal.parent_page') }}"
                 search-url="{{ route('admin.page-builder.search.custom-pages') }}" :min-length="0" />
         </div>
     </form>

@@ -29,6 +29,7 @@
         'pageUpdate' => route('admin.page-builder.pages.update', ['page' => '__ID__']),
         'pageDelete' => route('admin.page-builder.pages.delete', ['page' => '__ID__']),
         'pageCopy' => route('admin.page-builder.pages.copy-to-countries', ['page' => '__ID__']),
+        'pageCopyCheck' => route('admin.page-builder.pages.copy-check', ['page' => '__ID__']),
         'pagePublish' => route('admin.page-builder.pages.publish', ['page' => '__ID__']),
         'pageClearCache' => route('admin.page-builder.pages.clear-cache', ['page' => '__ID__']),
         'pageRevisions' => route('admin.page-builder.pages.revisions', ['page' => '__ID__']),
@@ -49,6 +50,11 @@
     $bootstrap = [
         'canManage' => $canManage,
         'locale' => app()->getLocale(),
+        'media' => [
+            'max_mb' => \App\Http\Controllers\Admin\PageBuilderController::MAX_IMAGE_KB / 1024,
+            'formats' => ['JPG', 'PNG', 'WEBP', 'GIF', 'AVIF'],
+            'max_px' => app(\App\Services\Media\ImageOptimizer::class)->maxDimension('banner'),
+        ],
         'routes' => $routes,
         'i18n' => $ui,
         'pages' => $pages->map(fn ($page) => [

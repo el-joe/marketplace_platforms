@@ -112,7 +112,7 @@ export default function QuickEntries({ section, locale, t }: TemplateProps) {
                   <>
                     <Image
                       src={image}
-                      alt=""
+                      alt={pickLocalized(entry.alt, locale) || ""}
                       fill
                       sizes="(min-width: 1280px) 25vw, 50vw"
                       className="object-fill transition-transform duration-300 group-hover:scale-105"

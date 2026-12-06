@@ -10,6 +10,7 @@ use App\Models\DeliveryAssignment;
 use App\Models\Order;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use App\Services\ActivityLoggerService;
 use App\Services\LedgerService;
 use App\Services\WalletService;
 use App\Support\Money;
@@ -152,6 +153,18 @@ class CodNonReceiptFeeService
                     'description' => $description,
                 ],
             ]);
+
+            // Shortfall (wallet could not cover the full fee): the order keeps the amount actually taken, the gap is audit-logged.
+            $shortfall = Money::round($this->configuredFee($order) - $amount);
+            if ($shortfall > 0) {
+                app(ActivityLoggerService::class)->log(
+                    description: 'COD non-receipt fee short of configured fee (wallet balance insufficient)',
+                    subject: $order,
+                    properties: ['charged' => $amount, 'shortfall' => $shortfall, 'currency' => $wallet->currency],
+                    logName: 'orders',
+                    event: 'cod_non_receipt_shortfall',
+                );
+            }
 
             $order->update([
                 'cod_non_receipt_fee_amount' => $amount,

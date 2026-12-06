@@ -108,7 +108,7 @@ class DesignFidelityFieldsTest extends PageBuilderV2TestCase
         [$entries, $deals] = $this->homeSections();
 
         $first = $entries['slots']['entries']['entries'][0];
-        $this->assertSame(['key', 'title', 'href', 'image_url', 'subtitle', 'icon'], array_keys($first), 'Existing keys first, new keys appended.');
+        $this->assertSame(['key', 'title', 'href', 'image_url', 'subtitle', 'icon', 'alt'], array_keys($first), 'Existing keys first, new keys appended.');
         $this->assertSame('/deals', $first['href']);
         $this->assertSame(['en' => 'New offers every morning', 'ar' => 'New offers every morning'], $first['subtitle']);
         $this->assertSame('clock', $first['icon']);

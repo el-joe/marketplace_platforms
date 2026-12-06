@@ -8,6 +8,7 @@ use App\Models\ClassifiedCategory;
 use App\Models\Country;
 use App\Models\MarketerDefaultCommission;
 use App\Services\Marketer\MarketerDefaultCommissionResolver;
+use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -72,6 +73,12 @@ class ClassifiedCategoryCommissionTest extends TestCase
         $this->assertEquals(15, $fee['percentage']);
         $this->assertEquals(2, $fee['fixed']);
         $this->assertSame('category', $fee['source']);
+
+        // NW-28: the page shows the resulting split of a 100 commission (15% + 2 => platform 17, marketer 83).
+        $this->actingAs($this->admin(), 'admin')
+            ->get(route('admin.classifieds.categories.commission.edit', $section))
+            ->assertOk()
+            ->assertSee(__('classified_commission.split_value', ['platform' => Money::format(17), 'marketer' => Money::format(83), 'currency' => $this->country->currency_code]));
     }
 
     public function test_a_new_sub_category_inherits_its_sections_settings_and_an_explicit_zero_is_kept(): void
