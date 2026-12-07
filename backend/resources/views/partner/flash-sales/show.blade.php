@@ -211,10 +211,10 @@
                                 {{ $product?->name_ar ?? $product?->name_en ?? '—' }}
                             </td>
                             <td class="px-4 py-3 text-primary-700 font-semibold">
-                                {{ number_format($sub->flash_price, 2) }} {{ $currency }}
+                                {{ \App\Support\Money::format($sub->flash_price) }} {{ $currency }}
                             </td>
                             <td class="px-4 py-3 text-gray-500 line-through">
-                                {{ number_format($sub->original_price, 2) }} {{ $currency }}
+                                {{ \App\Support\Money::format($sub->original_price) }} {{ $currency }}
                             </td>
                             <td class="px-4 py-3 text-green-700 font-medium">
                                 {{ number_format($sub->calculated_discount_pct, 1) }}%
@@ -345,13 +345,13 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="input-original-price" class="block text-sm font-medium text-gray-700 mb-1">{{ __('partner.flash_sales_extra.modal_original_price') }} <span class="text-red-500">*</span></label>
-                        <input type="number" id="input-original-price" step="0.01" min="1"
+                        <input type="number" id="input-original-price" step="0.001" min="1"
                             placeholder="0"
                             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"/>
                     </div>
                     <div>
                         <label for="input-flash-price" class="block text-sm font-medium text-gray-700 mb-1">{{ __('partner.flash_sales_extra.modal_flash_price') }} <span class="text-red-500">*</span></label>
-                        <input type="number" id="input-flash-price" step="0.01" min="1"
+                        <input type="number" id="input-flash-price" step="0.001" min="1"
                             placeholder="0"
                             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"/>
                     </div>

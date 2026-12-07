@@ -8,7 +8,7 @@
  * ctx = {values, images, labels, lists, prefix, upload, readOnly, onChange, mount[], countryId}
  */
 import Sortable from 'sortablejs';
-import { PB, h, icon, t, api, route, toast, errorMessage, spinner } from './util';
+import { PB, h, icon, t, api, route, toast, errorMessage, spinner, escapeHtml } from './util';
 
 const $ = window.jQuery;
 const LANGS = ['en', 'ar'];
@@ -85,6 +85,70 @@ function textInput(field, ctx, key, code, multiline = false) {
 
 /* ───────────────────────────── images ───────────────────────────── */
 
+const SWAL_BUTTON = 'inline-flex items-center rounded-md px-4 py-2 text-sm font-semibold transition-colors';
+
+/**
+ * Before upload: when the picture's shape is far (> 25%) from the slot's, offer a centred crop to the slot ratio
+ * (with a preview), uploading it as is, or cancelling. Resolves the file to upload, or null when cancelled.
+ * Pictures the browser cannot decode, and slots without a recommended size, pass unchanged.
+ */
+async function fitToSlot(file, rec) {
+    if (!rec || !window.createImageBitmap || !window.Swal || file.type === 'image/gif') return file;
+
+    let bitmap;
+    try {
+        bitmap = await createImageBitmap(file);
+    } catch (error) {
+        return file;
+    }
+
+    const wanted = rec[0] / rec[1];
+    const actual = bitmap.width / bitmap.height;
+    if (Math.abs(actual - wanted) / wanted <= 0.25) {
+        bitmap.close?.();
+
+        return file;
+    }
+
+    // Largest centred box of the wanted ratio inside the picture.
+    const width = actual > wanted ? Math.round(bitmap.height * wanted) : bitmap.width;
+    const height = actual > wanted ? bitmap.height : Math.round(bitmap.width / wanted);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(bitmap, (bitmap.width - width) / 2, (bitmap.height - height) / 2, width, height, 0, 0, width, height);
+    bitmap.close?.();
+    const type = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ? file.type : 'image/png';
+
+    const result = await window.Swal.fire({
+        title: t('fields.crop_title'),
+        html: `<p>${escapeHtml(t('fields.crop_text', { actual: `${Math.round(actual * 100) / 100}:1`, wanted: `${Math.round(wanted * 100) / 100}:1`, size: `${rec[0]}×${rec[1]}` }))}</p>`
+            + `<img src="${canvas.toDataURL(type, 0.8)}" alt="" style="max-width:100%;max-height:220px;margin:0.75rem auto 0;border-radius:0.5rem;border:1px solid #e4e7ec">`,
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: t('fields.crop_confirm'),
+        denyButtonText: t('fields.crop_keep'),
+        cancelButtonText: t('actions.cancel'),
+        reverseButtons: true,
+        buttonsStyling: false,
+        heightAuto: false,
+        customClass: {
+            popup: 'rounded-xl',
+            actions: 'gap-2',
+            confirmButton: `${SWAL_BUTTON} bg-primary-600 text-white hover:bg-primary-700`,
+            denyButton: `${SWAL_BUTTON} border border-gray-300 bg-white text-gray-700 hover:bg-gray-50`,
+            cancelButton: `${SWAL_BUTTON} text-gray-600 hover:bg-gray-100`,
+        },
+    });
+
+    if (result.isDenied) return file;
+    if (!result.isConfirmed) return null;
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.92));
+
+    return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + (type === 'image/png' ? '.png' : type === 'image/webp' ? '.webp' : '.jpg'), { type }) : file;
+}
+
 function imageBox(field, ctx, key, role) {
     const isFile = field.storage === 'file';
     const currentUrl = () => (isFile ? ctx.images?.[key] : ctx.values[key]) || null;
@@ -119,10 +183,16 @@ function imageBox(field, ctx, key, role) {
         }
     };
 
-    const upload = async (file) => {
-        if (!file) return;
-        if (!IMAGE_TYPES.includes(file.type)) return toast.error(t('fields.image_type'));
-        if (file.size > MAX_IMAGE_BYTES) return toast.error(t('fields.image_size'));
+    const upload = async (picked) => {
+        if (!picked) return;
+        if (!IMAGE_TYPES.includes(picked.type)) return toast.error(t('fields.image_type'));
+        if (picked.size > MAX_IMAGE_BYTES) return toast.error(t('fields.image_size'));
+        const file = await fitToSlot(picked, rec);
+        if (!file) {
+            input.value = '';
+
+            return;
+        }
 
         box.classList.add('is-busy');
         const body = new FormData();
@@ -198,6 +268,7 @@ function imageBox(field, ctx, key, role) {
             actions,
             ctx.readOnly ? null : h('p', { class: 'pb2-help pb2-image-hint' }, t(rec ? 'fields.hint_size' : 'fields.hint_plain', {
                 size: rec ? `${rec[0]}×${rec[1]}` : '',
+                ratio: rec ? `${Math.round((rec[0] / rec[1]) * 100) / 100}:1` : '',
                 formats: (PB.media?.formats || []).join(', '),
                 max: PB.media?.max_mb || 8,
                 px: PB.media?.max_px || 2400,
@@ -267,7 +338,7 @@ function asyncSelect(ctx, { type, value = null, label = null, placeholder, allow
                 url: route(SEARCH[type]),
                 dataType: 'json',
                 delay: 250,
-                data: (params) => ({ q: params.term || '', ...(type === 'banner' && ctx.countryId ? { country_id: ctx.countryId } : {}) }),
+                data: (params) => ({ q: params.term || '', ...(['banner', 'product', 'products'].includes(type) && ctx.countryId ? { country_id: ctx.countryId } : {}) }),
                 processResults: (data) => ({ results: data.results || [] }),
             },
         })
@@ -325,6 +396,7 @@ function listPicker(field, ctx) {
         list.replaceChildren(...(rows().length ? rows().map((row, index) => h('li', { class: 'pb2-pick', dataset: { id: row.id } },
             ctx.readOnly ? null : h('span', { class: 'pb2-pick-handle', 'aria-hidden': 'true' }, icon('grip')),
             h('span', { class: 'pb2-pick-text', title: row.text }, row.text),
+            row.unavailable ? h('span', { class: 'pb2-chip pb2-chip--warn', title: t('fields.not_sold_here_hint') }, t('fields.not_sold_here')) : null,
             ctx.readOnly ? null : h('span', { class: 'pb2-pick-tools' },
                 h('button', { type: 'button', class: 'pb2-iconbtn', 'aria-label': `${t('structure.move_up')}: ${row.text}`, disabled: index === 0, onClick: () => move(index, -1) }, icon('chevron-up')),
                 h('button', { type: 'button', class: 'pb2-iconbtn', 'aria-label': `${t('structure.move_down')}: ${row.text}`, disabled: index === rows().length - 1, onClick: () => move(index, 1) }, icon('chevron-down')),

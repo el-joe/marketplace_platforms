@@ -63,7 +63,8 @@ class Bilingual
     {
         $label = static::localized($source, $field);
 
-        if (app()->getLocale() === 'ar' && trim((string) static::get($source, $field.'_ar')) === '') {
+        // A Latin-only "Arabic" name (e.g. "Baseus" typed in both fields) is as missing as an empty one.
+        if (app()->getLocale() === 'ar' && ! preg_match('/\p{Arabic}/u', (string) static::get($source, $field.'_ar'))) {
             $label .= ' ('.__('admin.page_builder.create_page_modal.missing_ar_name').')';
         }
 

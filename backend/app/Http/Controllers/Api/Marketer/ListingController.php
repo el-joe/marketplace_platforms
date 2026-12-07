@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Api\Marketer;
 
-use App\Support\Money;
 use App\Enums\MarketerListingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Services\Marketer\MarketerListingAvailabilityService;
+use App\Services\Shared\PromoBadgeSyncService;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class ListingController extends Controller
         $wasActive = $listing->status === MarketerListingStatus::Active;
 
         $listing->update([
-            'status'        => $wasActive ? MarketerListingStatus::Paused : MarketerListingStatus::Active,
+            'status' => $wasActive ? MarketerListingStatus::Paused : MarketerListingStatus::Active,
             'paused_reason' => $wasActive ? 'manual' : null,
         ]);
 
@@ -58,8 +59,8 @@ class ListingController extends Controller
         abort_unless($listing->marketer_id === $this->marketer()->id, 403);
 
         $request->validate([
-            'price'            => ['required', 'numeric', 'decimal:0,2', 'min:1'],
-            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:1'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:1'],
+            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,3', 'min:1'],
         ]);
 
         $source = $availability->loadSource($listing);
@@ -70,7 +71,7 @@ class ListingController extends Controller
         }
 
         $listing->update([
-            'price'            => Money::number($request->price),
+            'price' => Money::number($request->price),
             'compare_at_price' => $request->compare_at_price ? Money::number($request->compare_at_price) : null,
         ]);
 
@@ -96,9 +97,9 @@ class ListingController extends Controller
     {
         abort_unless($listing->marketer_id === $this->marketer()->id && $listing->product_variant_id, 403);
 
-        $data = $request->validate(\App\Services\Shared\PromoBadgeSyncService::rules());
+        $data = $request->validate(PromoBadgeSyncService::rules());
 
-        app(\App\Services\Shared\PromoBadgeSyncService::class)->sync(
+        app(PromoBadgeSyncService::class)->sync(
             $listing->productVariant->product_id, 'marketer_listing_id', $listing->id, $data['promo_badges'] ?? [],
         );
 

@@ -120,7 +120,7 @@
                         <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                             <div>
                                 <dt class="text-gray-400 text-xs uppercase tracking-wide">{{ __('admin.price') }}</dt>
-                                <dd class="mt-1 font-semibold text-gray-900">{{ \App\Support\Money::format($listing->price) }} {{ $listing->currency }}</dd>
+                                <dd class="mt-1 font-semibold text-gray-900">{{ \App\Support\Money::formatIn($listing->price, $listing->currency) }} {{ $listing->currency }}</dd>
                             </div>
                             <div>
                                 <dt class="text-gray-400 text-xs uppercase tracking-wide">{{ __('admin.admin_listings.compare_at_price') }}</dt>
@@ -134,7 +134,7 @@
                             @endif
                             <div>
                                 <dt class="text-gray-400 text-xs uppercase tracking-wide">{{ __('admin.admin_listings.shipping_cost') }}</dt>
-                                <dd class="mt-1 text-gray-800">{{ \App\Support\Money::format($listing->shipping_cost) }} {{ $listing->currency }}</dd>
+                                <dd class="mt-1 text-gray-800">{{ \App\Support\Money::formatIn($listing->shipping_cost, $listing->currency) }} {{ $listing->currency }}</dd>
                             </div>
                         </dl>
                     </div>
@@ -268,8 +268,8 @@
                                             —
                                         @endif
                                     </td>
-                                    <td class="text-end">{{ number_format($sub->flash_price, 2) }} {{ $sub->flash_price_currency }}</td>
-                                    <td class="text-end">{{ number_format($sub->original_price, 2) }} {{ $sub->flash_price_currency }}</td>
+                                    <td class="text-end">{{ \App\Support\Money::formatIn($sub->flash_price, $sub->flash_price_currency) }} {{ $sub->flash_price_currency }}</td>
+                                    <td class="text-end">{{ \App\Support\Money::formatIn($sub->original_price, $sub->flash_price_currency) }} {{ $sub->flash_price_currency }}</td>
                                     <td class="text-end">{{ $sub->calculated_discount_pct !== null ? $sub->calculated_discount_pct . '%' : '—' }}</td>
                                     <td>
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">

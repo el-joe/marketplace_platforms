@@ -257,7 +257,7 @@
                     <div>
                         <span class="text-xs text-gray-400 block mb-0.5">{{ __('partner.listings.show.price') }}</span>
                         <span id="display-price" class="font-bold text-gray-900 text-lg">
-                            {{ number_format($listing->price, 2) }}
+                            {{ \App\Support\Money::formatIn($listing->price, $listing->currency) }}
                         </span>
                         <span class="text-xs text-gray-500 mr-1">{{ $listing->currency }}</span>
                         @if($listing->fbn_below_min)

@@ -122,13 +122,13 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-5 text-sm">
                     <div>
                         <span class="text-xs text-gray-400 block mb-0.5">{{ __('marketer.static_text.marketer_listings_show.price') }}</span>
-                        <span class="font-bold text-gray-900 text-lg">{{ number_format($listing->price, 2) }}</span>
+                        <span class="font-bold text-gray-900 text-lg">{{ \App\Support\Money::formatIn($listing->price, $listing->currency) }}</span>
                         <span class="text-xs text-gray-500 me-1">{{ $listing->currency }}</span>
                     </div>
                     @if($listing->compare_at_price)
                         <div>
                             <span class="text-xs text-gray-400 block mb-0.5">{{ __('marketer.static_text.marketer_listings_show.compare_at_price') }}</span>
-                            <span class="font-medium text-gray-500 line-through">{{ number_format($listing->compare_at_price, 2) }}</span>
+                            <span class="font-medium text-gray-500 line-through">{{ \App\Support\Money::formatIn($listing->compare_at_price, $listing->currency) }}</span>
                         </div>
                     @endif
                     <div>

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Concerns;
 
 use App\Models\Category;
 use App\Models\Slug;
+use App\Services\Ai\TryOnPrompt;
 use App\Services\CategoryCountryAvailabilityService;
 use App\Services\CategoryService;
 use App\Services\Vendor\ContractAssignmentService;
@@ -25,9 +26,15 @@ trait ValidatesCategoryForm
      */
     protected function categoryFormRules(?string $categoryId): array
     {
+        // Two siblings with one name split products between them and show twice in the menu.
+        $sibling = fn (string $column) => Rule::unique('categories', $column)
+            ->where(fn ($query) => $this->input('parent_id') ? $query->where('parent_id', $this->input('parent_id')) : $query->whereNull('parent_id'))
+            ->whereNull('deleted_at')
+            ->ignore($categoryId);
+
         return [
-            'name_en' => ['required', 'string', 'max:255'],
-            'name_ar' => ['required', 'string', 'max:255'],
+            'name_en' => ['required', 'string', 'max:255', $sibling('name_en')],
+            'name_ar' => ['required', 'string', 'max:255', $sibling('name_ar')],
             'parent_id' => ['nullable', 'string', $categoryId
                 ? Rule::exists('categories', 'id')->whereNot('id', $categoryId)->whereNull('deleted_at')
                 : Rule::exists('categories', 'id')->whereNull('deleted_at')],
@@ -50,7 +57,7 @@ trait ValidatesCategoryForm
             'is_featured' => ['boolean'],
             'has_filters' => ['boolean'],
             'supports_virtual_tryon' => ['boolean'],
-            'tryon_type' => ['nullable', 'in:'.implode(',', \App\Services\Ai\TryOnPrompt::TYPES)],
+            'tryon_type' => ['nullable', 'in:'.implode(',', TryOnPrompt::TYPES)],
             'in_general' => ['boolean'],
             'in_global' => ['boolean'],
             'in_nawy_options' => ['boolean'],
@@ -144,6 +151,8 @@ trait ValidatesCategoryForm
     {
         return [
             'image.dimensions' => __('admin.categories.image_too_small'),
+            'name_en.unique' => __('admin.categories.sibling_name_taken'),
+            'name_ar.unique' => __('admin.categories.sibling_name_taken'),
         ];
     }
 

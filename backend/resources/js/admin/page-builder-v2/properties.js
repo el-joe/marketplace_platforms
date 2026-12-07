@@ -25,7 +25,7 @@ const UPLOADS = {
 /* ───────────────────────────── drafts ───────────────────────────── */
 
 function contentDraft(slot) {
-    const list = (rows, idKey) => (rows ? rows.manual.map((row) => ({ id: row[idKey], text: row.name || row[idKey] })) : null);
+    const list = (rows, idKey) => (rows ? rows.manual.map((row) => ({ id: row[idKey], text: row.name || row[idKey], unavailable: row.available === false })) : null);
 
     return {
         config: clone(slot.config) || {},

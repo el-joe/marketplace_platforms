@@ -223,6 +223,15 @@ return [
     ],
 
     'exceptions' => [
+        'error_page' => [
+            'title_4xx' => 'Page not available',
+            'body_4xx' => 'The link is wrong or no longer available, or you are not allowed to open it.',
+            'title_5xx' => 'Something went wrong',
+            'body_5xx' => 'We could not complete your request. Try again in a moment; if it keeps happening, send the reference to support.',
+            'reference' => 'Reference',
+            'back' => 'Go back',
+            'home' => 'Home',
+        ],
         'unauthorized' => 'You are not authorized to perform this action.',
         'server_error' => 'Something went wrong while processing your request. Please try again or contact support.',
         'warehouse' => [

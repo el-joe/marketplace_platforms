@@ -21,8 +21,9 @@
                 <label class="block text-xs text-gray-500 mb-1">{{ __('admin.marketers.type') }}</label>
                 <select name="type" class="border rounded-lg px-3 py-2 text-sm">
                     <option value="">{{ __('admin.marketers.all') }}</option>
-                    @foreach($marketerJobs as $job)
-                        <option value="{{ $job->key }}" {{ request('type') === $job->key ? 'selected' : '' }}>{{ app()->getLocale() === 'ar' ? $job->name_ar : $job->name_en }}</option>
+                    {{-- Every type, even one closed to new sign-ups: existing marketers of it must stay findable. --}}
+                    @foreach(\App\Enums\MarketerType::labels() as $typeKey => $typeLabel)
+                        <option value="{{ $typeKey }}" @selected(request('type') === $typeKey)>{{ $typeLabel }}</option>
                     @endforeach
                 </select>
             </div>

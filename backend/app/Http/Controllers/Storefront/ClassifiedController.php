@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Enums\ClassifiedListingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ClassifiedCategory;
 use App\Models\ClassifiedListing;
 use App\Models\Country;
+use App\Models\Customer;
 use App\Services\ClassifiedListingService;
 use App\Services\Customer\ClassifiedSectionService;
+use App\Services\Customer\CustomerContractService;
+use App\Services\Marketer\ListingReferralService;
+use App\Services\Vendor\ContractFileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ClassifiedController extends Controller
 {
@@ -46,11 +51,11 @@ class ClassifiedController extends Controller
             $term = $request->q;
             $query->where(function ($q) use ($term) {
                 $q->where('title_en', 'like', "%{$term}%")
-                  ->orWhere('title_ar', 'like', "%{$term}%");
+                    ->orWhere('title_ar', 'like', "%{$term}%");
             });
         }
 
-        $listings   = $query->paginate(12)->withQueryString();
+        $listings = $query->paginate(12)->withQueryString();
         $categories = $sections->tree($countryModel);
 
         return view('storefront.classifieds.index', compact(
@@ -65,10 +70,10 @@ class ClassifiedController extends Controller
             ->firstOrFail();
 
         $listings = ClassifiedListing::select([
-                'id', 'listing_number', 'title_en', 'title_ar',
-                'price', 'currency', 'latitude', 'longitude',
-                'listing_purpose',
-            ])
+            'id', 'listing_number', 'title_en', 'title_ar',
+            'price', 'currency', 'latitude', 'longitude',
+            'listing_purpose',
+        ])
             ->where('status', 'active')
             ->where('country_id', $countryModel->id)
             ->whereIn('classified_category_id', app(ClassifiedSectionService::class)->visibleIds($countryModel))
@@ -77,19 +82,19 @@ class ClassifiedController extends Controller
             ->when($request->filled('bounds'), function ($q) use ($request) {
                 $b = $request->bounds;
                 $q->whereBetween('latitude', [$b['south'], $b['north']])
-                  ->whereBetween('longitude', [$b['west'], $b['east']]);
+                    ->whereBetween('longitude', [$b['west'], $b['east']]);
             })
             ->limit(500)
             ->get()
             ->map(fn ($l) => [
-                'id'      => $l->id,
-                'number'  => $l->listing_number,
-                'title'   => app()->getLocale() === 'ar' ? $l->title_ar : $l->title_en,
-                'price'   => number_format($l->price, 0) . ' ' . $l->currency,
+                'id' => $l->id,
+                'number' => $l->listing_number,
+                'title' => app()->getLocale() === 'ar' ? $l->title_ar : $l->title_en,
+                'price' => number_format($l->price, 0).' '.$l->currency,
                 'purpose' => $l->listing_purpose,
-                'lat'     => (float) $l->latitude,
-                'lng'     => (float) $l->longitude,
-                'url'     => route('classifieds.show', [$country, $l->listing_number]),
+                'lat' => (float) $l->latitude,
+                'lng' => (float) $l->longitude,
+                'url' => route('classifieds.show', [$country, $l->listing_number]),
             ]);
 
         return response()->json($listings);
@@ -98,9 +103,9 @@ class ClassifiedController extends Controller
     public function show(string $country, string $listingNumber): View
     {
         $listing = ClassifiedListing::with([
-                'classifiedCategory', 'seller', 'city', 'country',
-                'images', 'attachments',
-            ])
+            'classifiedCategory', 'seller', 'city', 'country',
+            'images', 'attachments',
+        ])
             ->where('listing_number', $listingNumber)
             ->where('status', 'active')
             ->whereIn('classified_category_id', app(ClassifiedSectionService::class)->visibleIds())
@@ -137,18 +142,18 @@ class ClassifiedController extends Controller
 
         $validated = $request->validate([
             'classified_category_id' => 'required|exists:classified_categories,id',
-            'listing_purpose'        => 'required|in:sale,rent',
-            'title_en'               => 'required|string|max:255',
-            'title_ar'               => 'required|string|max:255',
-            'description_en'         => 'nullable|string',
-            'description_ar'         => 'nullable|string',
-            'price'            => 'required|numeric|decimal:0,2|min:0',
-            'currency'               => 'required|string|size:3',
-            'price_negotiable'       => 'boolean',
-            'attributes'             => 'nullable|array',
-            'latitude'               => 'nullable|numeric',
-            'longitude'              => 'nullable|numeric',
-            'expires_at'             => 'nullable|date|after:today',
+            'listing_purpose' => 'required|in:sale,rent',
+            'title_en' => 'required|string|max:255',
+            'title_ar' => 'required|string|max:255',
+            'description_en' => 'nullable|string',
+            'description_ar' => 'nullable|string',
+            'price' => 'required|numeric|decimal:0,3|min:0',
+            'currency' => 'required|string|size:3',
+            'price_negotiable' => 'boolean',
+            'attributes' => 'nullable|array',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
+            'expires_at' => 'nullable|date|after:today',
         ]);
 
         $countryModel = Country::where('iso_code_2', strtoupper($country))
@@ -169,8 +174,8 @@ class ClassifiedController extends Controller
             foreach ($request->file('images') as $index => $image) {
                 $path = $image->store('classified-images', 'public');
                 $listing->images()->create([
-                    'file_path'  => $path,
-                    'position'   => $index,
+                    'file_path' => $path,
+                    'position' => $index,
                     'is_primary' => $index === 0,
                 ]);
             }
@@ -185,17 +190,17 @@ class ClassifiedController extends Controller
         }
 
         return response()->json([
-            'success'    => true,
+            'success' => true,
             'listing_id' => $listing->id,
-            'number'     => $listing->listing_number,
-            'next'       => 'contract',
+            'number' => $listing->listing_number,
+            'next' => 'contract',
         ]);
     }
 
     public function signContract(Request $request, string $country, ClassifiedListing $listing): JsonResponse
     {
         $customer = auth('customer')->user();
-        if ($listing->seller_type !== \App\Models\Customer::class || $listing->seller_id !== $customer->id) {
+        if ($listing->seller_type !== Customer::class || $listing->seller_id !== $customer->id) {
             abort(403);
         }
 
@@ -219,23 +224,23 @@ class ClassifiedController extends Controller
     public function acceptCustomerContract(Request $request, string $country, ClassifiedListing $listing): JsonResponse
     {
         $customer = auth('customer')->user();
-        abort_unless($customer && $listing->status === \App\Enums\ClassifiedListingStatus::Active, 404);
+        abort_unless($customer && $listing->status === ClassifiedListingStatus::Active, 404);
 
         $data = $request->validate([
             'signer_name' => 'required|string|min:2|max:150',
-            'accept'      => 'accepted',
-            'version'     => 'required|integer|min:1',
+            'accept' => 'accepted',
+            'version' => 'required|integer|min:1',
         ]);
 
-        $contracts = app(\App\Services\Customer\CustomerContractService::class);
+        $contracts = app(CustomerContractService::class);
         $template = $contracts->templateFor($listing, $customer);
 
         if ($template && $template->version !== (int) $data['version']) {
             return response()->json([
                 'success' => false,
-                'code'    => 'customer_contract_changed',
+                'code' => 'customer_contract_changed',
                 'message' => __('contracts.customer.changed'),
-                'data'    => ['contract' => $contracts->present($template, $listing, $customer)],
+                'data' => ['contract' => $contracts->present($template, $listing, $customer)],
             ], 422);
         }
 
@@ -247,21 +252,21 @@ class ClassifiedController extends Controller
     /**
      * The uploaded document of the customer contract that applies to this advertisement (file-mode templates).
      */
-    public function customerContractFile(Request $request, string $country, ClassifiedListing $listing, string $language): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function customerContractFile(Request $request, string $country, ClassifiedListing $listing, string $language): StreamedResponse
     {
         $customer = auth('customer')->user();
-        $template = $customer ? app(\App\Services\Customer\CustomerContractService::class)->templateFor($listing, $customer) : null;
+        $template = $customer ? app(CustomerContractService::class)->templateFor($listing, $customer) : null;
         $file = $template ? ($template->files ?? [])[$language] ?? null : null;
 
         abort_unless($file, 404);
 
-        return app(\App\Services\Vendor\ContractFileService::class)->respond($file, $request->boolean('download'));
+        return app(ContractFileService::class)->respond($file, $request->boolean('download'));
     }
 
     public function inquire(Request $request, string $country, ClassifiedListing $listing): JsonResponse
     {
         $request->validate([
-            'message'       => 'nullable|string|max:1000',
+            'message' => 'nullable|string|max:1000',
             'contact_phone' => 'nullable|string|max:30',
         ]);
 
@@ -270,7 +275,7 @@ class ClassifiedController extends Controller
 
         $this->service->recordInquiry($listing, $customer, $request->only(
             'message', 'contact_phone'
-        ), \App\Services\Marketer\ListingReferralService::sessionIdFrom($request));
+        ), ListingReferralService::sessionIdFrom($request));
 
         return response()->json(['success' => true]);
     }

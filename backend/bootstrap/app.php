@@ -46,7 +46,9 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -185,6 +187,12 @@ return Application::configure(basePath: dirname(__DIR__))
             if (str_starts_with((string) $request->route()?->getName(), 'marketer.invitations.whatsapp.')) {
                 return response()->view('marketer.invitations.whatsapp', ['expiredLink' => true], 403);
             }
+        });
+
+        // A short reference for every reported error: shown on the generic error page and written to the
+        // log (Context is appended to every log entry), so a user can quote it and support can find the trace.
+        $exceptions->report(function (Throwable $e): void {
+            Context::add('error_ref', strtoupper(Str::random(8)));
         });
 
         // Database errors carry the SQL, bound values (e.g. password hashes) and schema names. JSON/AJAX

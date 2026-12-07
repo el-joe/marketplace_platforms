@@ -208,7 +208,7 @@ class ListingController extends Controller
         $rows = $items->map(fn ($row) => [
             $row->sku,
             $row->name_en,
-            number_format($row->price, 2),
+            Money::formatIn($row->price, $row->currency),
             $row->currency,
             $row->fulfillment_model instanceof \BackedEnum ? $row->fulfillment_model->value : $row->fulfillment_model,
             $row->status instanceof VendorListingStatus ? $row->status->value : $row->status,
@@ -264,7 +264,7 @@ class ListingController extends Controller
                 'variant_name' => $row->variant_name ?: '—',
                 'sku' => $row->sku,
                 'status' => $row->status instanceof VendorListingStatus ? $row->status->value : $row->status,
-                'price' => number_format($row->price, 2),
+                'price' => Money::formatIn($row->price, $row->currency),
                 'price_raw' => $row->price,
                 'available_stock' => $stockHtml,
                 'available_raw' => $available,
@@ -1361,7 +1361,7 @@ class ListingController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'تم تحديث السعر بنجاح.',
-            'price_formatted' => number_format($listing->price, 2),
+            'price_formatted' => Money::formatIn($listing->price, $listing->currency),
             'fbn_below_min' => (bool) $listing->fbn_below_min,
         ]);
     }

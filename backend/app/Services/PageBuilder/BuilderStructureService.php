@@ -2,7 +2,9 @@
 
 namespace App\Services\PageBuilder;
 
+use App\Enums\VendorListingStatus;
 use App\Models\AdImageItem;
+use App\Models\AdminListing;
 use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
@@ -12,6 +14,7 @@ use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\PageSection;
 use App\Models\SliderSlide;
+use App\Models\VendorListing;
 use App\Services\BannerService;
 use App\Services\PageBuilder\Kinds\BlockKind;
 use App\Services\PageBuilder\Kinds\BlockKindRegistry;
@@ -60,6 +63,9 @@ class BuilderStructureService
 
     /** @var array<string, array<string, mixed>> hydrated storefront block per block id */
     private array $hydrated = [];
+
+    /** Country of the page being read (manual product rows are checked against its active listings). */
+    private ?string $countryId = null;
 
     public function __construct(
         private readonly SectionTemplateRegistry $templates,
@@ -133,6 +139,7 @@ class BuilderStructureService
                 'published_at' => admin_input_value($page->published_at) ?: null,
                 'updated_at' => admin_input_value($page->updated_at) ?: null,
                 'can_reset_default' => $page->page_type === 'home',
+                'notices' => $this->pageNotices($page, $blocks),
                 'new_sections_hidden' => $page->isPublished(),
             ],
             'sections' => $sections
@@ -421,8 +428,44 @@ class BuilderStructureService
         return $payload;
     }
 
+    private ?bool $featuredCategories = null;
+
+    private function hasFeaturedCategories(): bool
+    {
+        return $this->featuredCategories ??= Category::query()->where('is_featured', true)->exists();
+    }
+
     /**
-     * The `title_en` / `title_ar` of a config or item in the admin language (other language as fallback), null when empty.
+     * Page-wide notices, e.g. the warning Admin → Categories shows for this home page: featured categories
+     * exist but no visible "Category circles" block without hand-picked categories will show them.
+     *
+     * @param  Collection<int, PageBlock>  $blocks
+     * @return list<string>
+     */
+    private function pageNotices(Page $page, Collection $blocks): array
+    {
+        $showsFeatured = $blocks->contains(fn (PageBlock $block) => $block->block_type === 'category_pills' && $block->is_visible && $block->blockCategories->isEmpty());
+
+        return $page->page_type === 'home' && $page->app_context_key === null && ! $showsFeatured && $this->hasFeaturedCategories()
+            ? [__('admin.page_builder.v2.notices.featured_categories_hidden')]
+            : [];
+    }
+
+    /**
+     * An untitled item of a typed kind (a standard quick entry) is named by its type, as the canvas shows it.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function keyOptionLabel(BlockKind $kind, array $values): ?string
+    {
+        $field = collect($kind->itemFields())->first(fn (Field $field) => $field->name === 'key');
+        $option = $field ? collect($field->toArray()['options'])->firstWhere('value', $values['key'] ?? null) : null;
+
+        return ($values['key'] ?? null) !== 'custom' ? ($option['label'] ?? null) : null;
+    }
+
+    /**
+     * The `title_*` (else `label_*`) of a config or item in the admin language (other language as fallback), null when empty.
      *
      * @param  array<string, mixed>  $values
      */
@@ -430,9 +473,15 @@ class BuilderStructureService
     {
         $locale = app()->getLocale() === 'ar' ? 'ar' : 'en';
         $other = $locale === 'ar' ? 'en' : 'ar';
-        $title = trim((string) ($values["title_{$locale}"] ?? '')) ?: trim((string) ($values["title_{$other}"] ?? ''));
+        // Tiles without a title (quick entries, category tiles) are named by their label.
+        foreach (['title', 'label'] as $field) {
+            $title = trim((string) ($values["{$field}_{$locale}"] ?? '')) ?: trim((string) ($values["{$field}_{$other}"] ?? ''));
+            if ($title !== '') {
+                return $title;
+            }
+        }
 
-        return $title !== '' ? $title : null;
+        return null;
     }
 
     /**
@@ -479,7 +528,7 @@ class BuilderStructureService
             $items[] = [
                 'id' => $row instanceof Model ? $row->getKey() : null,
                 'index' => $index,
-                'label' => $this->titleOf($values) ?? __($labelKey, ['number' => $index + 1]),
+                'label' => $this->titleOf($values) ?? $this->keyOptionLabel($kind, $values) ?? __($labelKey, ['number' => $index + 1]),
                 'values' => (object) $values,
                 'images' => (object) $images,
                 'thumbnail' => collect($images)->filter()->first(),
@@ -547,10 +596,12 @@ class BuilderStructureService
         if (in_array('products', $lists, true) || $isProductKind) {
             $resolved = (array) ($hydrated['products'] ?? []);
             $source = $block->block_type === 'mega_deals' ? 'manual' : ($block->config['source'] ?? ($block->block_type === 'flash_sale' ? 'flash_sale' : 'best_sellers'));
+            $available = $this->sellableVariantIds($block->blockProducts->pluck('product_variant_id')->filter()->all());
 
             $payload['products'] = [
                 'source' => $source,
                 'count' => count($resolved),
+                'saved' => $block->blockProducts->count(),
                 'visible_max' => $this->visibleProductsMax($block, $source),
                 'thumbnails' => collect($resolved)->map(fn ($card) => $card['thumbnail'] ?? ($card['image']['url'] ?? null))->filter()->take(6)->values()->all(),
                 'manual' => $block->blockProducts->map(fn ($row) => [
@@ -558,6 +609,7 @@ class BuilderStructureService
                     'product_variant_id' => $row->product_variant_id,
                     'name' => Bilingual::skuLabel($row->productVariant?->product, $row->productVariant?->sku),
                     'position' => (int) $row->position,
+                    'available' => isset($available[$row->product_variant_id]),
                 ])->values()->all(),
             ];
 
@@ -574,6 +626,10 @@ class BuilderStructureService
 
         if (in_array('categories', $lists, true)) {
             $resolved = (array) ($hydrated['categories'] ?? []);
+            // Same rule as Admin → Categories: featured categories only show in a circles block without picks.
+            if ($block->block_type === 'category_pills' && $block->blockCategories->isNotEmpty() && $this->hasFeaturedCategories()) {
+                $issues[] = $this->issue('featured_hidden_by_picks', 'info', ['slot' => $slotLabel]);
+            }
             $payload['categories'] = [
                 'automatic' => $block->blockCategories->isEmpty(),
                 'count' => count($resolved),
@@ -613,6 +669,40 @@ class BuilderStructureService
         }
 
         return $payload;
+    }
+
+    /**
+     * The next not-yet-started flash sale the block would show (the chosen one, else the page country's next),
+     * with `products_count` = approved / live products.
+     */
+    private function nextFlashSale(?string $flashSaleId): ?FlashSale
+    {
+        return FlashSale::query()
+            ->when($flashSaleId, fn ($q) => $q->whereKey($flashSaleId), fn ($q) => $q->where(fn ($c) => $c->where('country_id', $this->countryId)->orWhereNull('country_id')))
+            ->whereNotIn('status', ['draft', 'ended', 'cancelled'])
+            ->where('sale_starts_at', '>', now())
+            ->withCount(['submissions as products_count' => fn ($q) => $q->whereIn('status', ['approved', 'live'])])
+            ->orderBy('sale_starts_at')
+            ->first();
+    }
+
+    /**
+     * Variant ids (as keys) with an active admin or vendor listing in the page's country: the same rule the
+     * storefront's manual product row uses, so the editor sees which picked products will not render.
+     *
+     * @param  list<string>  $variantIds
+     * @return array<string, true>
+     */
+    private function sellableVariantIds(array $variantIds): array
+    {
+        if ($variantIds === [] || $this->countryId === null) {
+            return [];
+        }
+
+        return AdminListing::whereIn('product_variant_id', $variantIds)->where('country_id', $this->countryId)->where('status', 'active')->pluck('product_variant_id')
+            ->merge(VendorListing::whereIn('product_variant_id', $variantIds)->where('country_id', $this->countryId)->where('status', VendorListingStatus::Active->value)->pluck('product_variant_id'))
+            ->mapWithKeys(fn ($id) => [$id => true])
+            ->all();
     }
 
     /**
@@ -670,7 +760,14 @@ class BuilderStructureService
             case 'flash_sale':
                 $preview['sale'] = $hydrated['sale'] ?? null;
                 if ($hydrated !== null && ($hydrated['sale'] ?? null) === null) {
-                    $issues[] = $this->issue('flash_sale_none', 'warning', ['slot' => $slotLabel], true, true);
+                    // Hidden until a sale runs is by design (info); a scheduled sale without products is a mistake.
+                    $next = $this->nextFlashSale($config['flash_sale_id'] ?? null);
+                    $preview['next_sale'] = $next ? ['name' => (string) localized($next), 'starts_at' => $next->sale_starts_at?->toIso8601String(), 'products' => (int) $next->products_count] : null;
+                    $issues[] = match (true) {
+                        $next === null => $this->issue('flash_sale_none', 'info', ['slot' => $slotLabel], false, true),
+                        (int) $next->products_count === 0 => $this->issue('flash_sale_next_empty', 'warning', ['slot' => $slotLabel, 'sale' => localized($next), 'date' => admin_input_value($next->sale_starts_at)], true, true),
+                        default => $this->issue('flash_sale_scheduled', 'info', ['slot' => $slotLabel, 'sale' => localized($next), 'date' => admin_input_value($next->sale_starts_at), 'count' => (int) $next->products_count], false, true),
+                    };
                 }
                 break;
             case 'countdown_timer':
@@ -711,12 +808,17 @@ class BuilderStructureService
                 break;
             case 'classified_showcase':
                 $preview['count'] = count((array) ($hydrated['sections'] ?? []));
+                $preview['max'] = max(1, min(12, (int) ($config['max_sections'] ?? 6)));
                 $preview['sections'] = collect((array) ($hydrated['sections'] ?? []))->map(fn ($section) => [
                     'name' => $section['name'][app()->getLocale()] ?? ($section['name']['en'] ?? null),
                     'total' => $section['total'] ?? 0,
                 ])->all();
+                $preview['ads'] = (int) array_sum(array_column($preview['sections'], 'total'));
+                // Say why it is empty: no section offered on the home page of this country, or sections without ads here.
                 if ($hydrated !== null && $preview['count'] === 0) {
                     $issues[] = $this->issue('classified_empty', 'warning', ['slot' => $slotLabel], true, true);
+                } elseif ($hydrated !== null && $preview['ads'] === 0) {
+                    $issues[] = $this->issue('classified_no_ads', 'warning', ['slot' => $slotLabel, 'count' => $preview['count']], true, true);
                 }
                 break;
             case 'quick_entries':
@@ -861,6 +963,7 @@ class BuilderStructureService
     {
         $this->hydrated = [];
         $this->currencyCode = $page->loadMissing('country:id,site_code,currency_code')->country?->currency_code;
+        $this->countryId = $page->country_id;
 
         try {
             $skeleton = $this->resolver->previewSkeleton($page, 'desktop', 'guest', ['all_blocks' => true]);

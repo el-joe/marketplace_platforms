@@ -636,7 +636,7 @@ class PageBuilderService
     {
         return DB::transaction(function () use ($page, $admin) {
             $newPage = $page->replicate();
-            $newPage->name = $page->name.' (Copy)';
+            $newPage->name = $this->uniqueName($page->name.' (Copy)', $page->country_id);
             $newPage->slug = $page->slug.'-copy-'.now()->timestamp;
             $newPage->status = 'draft';
             $newPage->version = 1;
@@ -705,6 +705,17 @@ class PageBuilderService
     /** Page types whose reference_id is country-bound and cannot be copied across countries. */
     public const COPY_BLOCKED_TYPES = ['vendor', 'custom_page'];
 
+    /** `$name`, or `$name (2)`, `(3)`... when the country already has a page of that name. */
+    private function uniqueName(string $name, string $countryId): string
+    {
+        $candidate = $name;
+        for ($n = 2; Page::where('country_id', $countryId)->where('name', $candidate)->exists(); $n++) {
+            $candidate = "{$name} ({$n})";
+        }
+
+        return $candidate;
+    }
+
     /**
      * Copy a page (sections, blocks and every block item) into another country as a draft.
      * Revisions, analytics, A/B links, paid items and home-page assignment are not copied.
@@ -734,7 +745,7 @@ class PageBuilderService
         $newPage = DB::transaction(function () use ($page, $target, $admin, $name, &$warnings) {
             $newPage = $page->replicate();
             $newPage->country_id = $target->id;
-            $newPage->name = $name !== null && trim($name) !== '' ? trim($name) : $page->name;
+            $newPage->name = $this->uniqueName($name !== null && trim($name) !== '' ? trim($name) : $page->name, $target->id);
             $newPage->slug = $this->uniqueSlugForCountry($page->slug, $target->id);
             $newPage->status = 'draft';
             $newPage->version = 1;

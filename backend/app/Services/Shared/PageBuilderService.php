@@ -3,6 +3,7 @@
 namespace App\Services\Shared;
 
 use App\Enums\ClassifiedPlacement;
+use App\Enums\MarketerType;
 use App\Enums\VendorGlobalStatus;
 use App\Enums\VendorListingStatus;
 use App\Models\AdImageItem;
@@ -14,6 +15,7 @@ use App\Models\File;
 use App\Models\FlashSale;
 use App\Models\FlashSaleSubmission;
 use App\Models\HomepageFeaturedMarketer;
+use App\Models\Marketer;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\PageBlockBrand;
@@ -848,33 +850,9 @@ class PageBuilderService
             $data['button_label'] = ['ar' => 'اشترك الآن', 'en' => 'Subscribe Now'];
         }
 
+        // Products come from the per-variant manual list above: one card per picked product, in order.
         if ($b->block_type === 'mega_deals') {
             $cfg = $b->config ?? [];
-
-            $productIds = PageBlockProduct::where('page_block_id', $b->id)
-                ->with('productVariant:id,product_id')
-                ->orderBy('position')
-                ->get()
-                ->pluck('productVariant.product_id')
-                ->filter()
-                ->unique()
-                ->values();
-
-            $products = [];
-            if ($productIds->isNotEmpty()) {
-                $productModels = Product::query()
-                    ->whereIn('id', $productIds)
-                    ->where('status', 'active')
-                    ->whereNotIn('id', ProductCountrySetting::where('country_id', $country->id)
-                        ->where('is_available', false)
-                        ->pluck('product_id'))
-                    ->with(['variants', 'images'])
-                    ->get()
-                    ->sortBy(fn ($p) => $productIds->search($p->id))
-                    ->values();
-
-                $products = $this->productsToCards($productModels, $country);
-            }
 
             $endsAt = isset($cfg['ends_at']) ? Carbon::parse($cfg['ends_at']) : null;
             $data['title'] = ['ar' => $cfg['title_ar'] ?? null, 'en' => $cfg['title_en'] ?? null];
@@ -884,7 +862,7 @@ class PageBuilderService
             $data['columns'] = (int) ($cfg['columns'] ?? 2);
             $data['show_view_all'] = (bool) ($cfg['show_view_all'] ?? true);
             $data['view_all_url'] = $cfg['view_all_url'] ?? null;
-            $data['products'] = $products;
+            $data['products'] ??= [];
         }
 
         if ($b->block_type === 'image_slider') {
@@ -1087,13 +1065,19 @@ class PageBuilderService
     }
 
     /**
-     * Same rows and item shape as the public `GET featured-marketers` endpoint.
+     * "Celebrity stores": marketers featured for the country (challenge winners, ...) first, then active
+     * influencers who sell in the country, each linked to their public profile (their store). Also serves
+     * the public `GET featured-marketers` endpoint, so web and app show the same list.
      *
      * @return list<array<string, mixed>>
      */
-    private function featuredMarketers(Country $country): array
+    public function featuredMarketers(Country $country): array
     {
-        return $this->featuredMarketers ??= HomepageFeaturedMarketer::query()
+        if ($this->featuredMarketers !== null) {
+            return $this->featuredMarketers;
+        }
+
+        $featured = HomepageFeaturedMarketer::query()
             ->live($country->id)
             ->whereHas('marketer', fn ($q) => $q->where('global_status', 'active'))
             ->with(['marketer:id,name', 'marketer.marketerProfile.avatarFile'])
@@ -1101,15 +1085,34 @@ class PageBuilderService
             ->limit(20)
             ->get()
             ->unique('marketer_id')
-            ->values()
-            ->map(fn (HomepageFeaturedMarketer $row) => [
-                'name' => $row->marketer?->name,
-                'slug' => $row->marketer?->marketerProfile?->profile_slug,
-                'avatar_url' => $row->marketer?->marketerProfile?->avatarFile?->url,
-                'source' => $row->source_type,
-                'until' => $row->ends_at?->toIso8601String(),
-            ])
-            ->all();
+            ->values();
+
+        $influencers = Marketer::query()
+            ->where('global_status', 'active')
+            ->whereNotIn('id', $featured->pluck('marketer_id'))
+            ->whereHas('marketerJobs', fn ($q) => $q->where('key', MarketerType::Influencer->value))
+            ->whereHas('marketerProfile', fn ($q) => $q->whereNotNull('profile_slug'))
+            ->whereHas('listings', fn ($q) => $q->active()->forCountry($country->id))
+            ->withCount(['listings' => fn ($q) => $q->active()->forCountry($country->id)])
+            ->with('marketerProfile.avatarFile')
+            ->orderByDesc('listings_count')
+            ->limit(20 - $featured->count())
+            ->get(['id', 'name']);
+
+        $item = fn (Marketer $marketer, string $source, ?string $until) => [
+            'name' => $marketer->name,
+            'slug' => $marketer->marketerProfile?->profile_slug,
+            'avatar_url' => $marketer->marketerProfile?->avatarFile?->url,
+            'source' => $source,
+            'until' => $until,
+        ];
+
+        return $this->featuredMarketers = [
+            ...$featured->filter(fn (HomepageFeaturedMarketer $row) => $row->marketer !== null)
+                ->map(fn (HomepageFeaturedMarketer $row) => $item($row->marketer, (string) $row->source_type, $row->ends_at?->toIso8601String()))
+                ->values()->all(),
+            ...$influencers->map(fn (Marketer $marketer) => $item($marketer, MarketerType::Influencer->value, null))->all(),
+        ];
     }
 
     /**

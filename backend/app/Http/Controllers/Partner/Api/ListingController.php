@@ -13,6 +13,7 @@ use App\Services\Fbn\FbnMinimumPriceService;
 use App\Services\ListingCertificationGate;
 use App\Services\ListingContractGate;
 use App\Services\Promotions\CampaignLockService;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -98,7 +99,7 @@ class ListingController extends Controller
         $listing = VendorListing::findOrFail($id);
         Gate::authorize('update', $listing);
 
-        $request->validate(['price' => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999999']]);
+        $request->validate(['price' => ['required', 'numeric', 'decimal:0,3', 'min:1', 'max:999999999']]);
 
         // M2-07: FBN minimum price (reject, or vendor pays delivery after accepting fbn_below_min_accepted).
         $fbnMinAttributes = app(FbnMinimumPriceService::class)->enforceForListing(
@@ -112,7 +113,7 @@ class ListingController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Price updated successfully.',
-            'price_formatted' => number_format($listing->price, 2),
+            'price_formatted' => number_format($listing->price, Money::decimals($listing->currency)),
         ]);
     }
 

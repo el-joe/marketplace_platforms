@@ -23,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -134,6 +135,7 @@ class CategoryController extends Controller
             'roots' => $roots,
             'defaultShippingByCategory' => $defaultShippingByCategory,
             'homePagesWithoutFeaturedPills' => $this->homePagesWithoutFeaturedPills(),
+            'treeProblems' => $this->treeProblems(),
             'scopeFilter' => $scope,
             'sortOrder' => $sort,
             'mergeTargets' => auth('admin')->user()?->can('categories.merge') ? $this->flatCategoryOptions() : collect(),
@@ -185,6 +187,35 @@ class CategoryController extends Controller
 
             return ['id' => $category->id, 'label' => str_repeat('— ', $depth).localized($category)];
         });
+    }
+
+    /**
+     * Automatic tree check: siblings sharing a name (they split products and show twice in the menu) and
+     * categories whose slug has nothing in common with their English name (a copied category kept the
+     * other one's URL, e.g. "Luggage" at /grocery).
+     *
+     * @return array{duplicates: list<string>, mismatched: list<string>}
+     */
+    private function treeProblems(): array
+    {
+        $categories = Category::query()->get(['id', 'parent_id', 'name_en', 'name_ar', 'slug']);
+
+        $duplicates = $categories
+            ->groupBy(fn (Category $category) => ($category->parent_id ?? 'root').'|'.mb_strtolower(trim((string) $category->name_ar)))
+            ->filter(fn (Collection $group) => $group->count() > 1)
+            ->map(fn (Collection $group) => localized($group->first()).' ('.$group->map(fn (Category $category) => '/'.$category->slug)->implode('، ').')')
+            ->values()->all();
+
+        $tokens = fn (string $text) => array_filter(explode('-', preg_replace('/-\d+$/', '', Str::slug($text))), fn (string $token) => strlen($token) > 2);
+        $shares = fn (string $slug, string $name) => collect($tokens($name))->contains(fn (string $token) => str_contains(str_replace('-', '', $slug), $token))
+            || collect($tokens($slug))->contains(fn (string $token) => str_contains(str_replace('-', '', Str::slug($name)), $token));
+        $mismatched = $categories
+            ->filter(fn (Category $category) => $category->slug && $tokens((string) $category->name_en) !== []
+                && ! $shares((string) $category->slug, (string) $category->name_en))
+            ->map(fn (Category $category) => localized($category).' → /'.$category->slug)
+            ->values()->all();
+
+        return ['duplicates' => $duplicates, 'mismatched' => $mismatched];
     }
 
     /**

@@ -149,12 +149,12 @@ class FlashSaleSubmission extends Model
 
     public function getFlashPriceFormattedAttribute(): string
     {
-        return number_format($this->flash_price, 2).' '.($this->flash_price_currency ?? '');
+        return Money::formatIn($this->flash_price, $this->flash_price_currency).' '.($this->flash_price_currency ?? '');
     }
 
     public function getOriginalPriceFormattedAttribute(): string
     {
-        return number_format($this->original_price, 2).' '.($this->flash_price_currency ?? '');
+        return Money::formatIn($this->original_price, $this->flash_price_currency).' '.($this->flash_price_currency ?? '');
     }
 
     public function getDiscountSavingsAttribute(): int|float

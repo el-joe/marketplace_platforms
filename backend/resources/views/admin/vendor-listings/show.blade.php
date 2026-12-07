@@ -56,7 +56,7 @@
                 </div>
                 <div>
                     <dt class="text-gray-400 text-xs uppercase tracking-wide">{{ __('admin.vendor_listings.price_col') }}</dt>
-                    <dd class="mt-1 text-gray-800">{{ number_format($listing->price, 2) }} {{ $listing->currency }}
+                    <dd class="mt-1 text-gray-800">{{ \App\Support\Money::formatIn($listing->price, $listing->currency) }} {{ $listing->currency }}
                         {{-- M2-07: FBN minimum price check (current rule) --}}
                         @php
                             $fbnMin = app(\App\Services\Fbn\FbnMinimumPriceService::class)->evaluate($listing->country_id, $listing->productVariant?->product?->category_id, $listing->fulfillment_model, (float) $listing->price);
@@ -133,7 +133,7 @@
                 <dt class="text-gray-400 text-xs uppercase tracking-wide">{{ __('admin.price_history_section.first_price') }}</dt>
                 <dd class="mt-1 text-gray-800">
                     @if($listing->first_price !== null)
-                        {{ number_format($listing->first_price, 2) }} {{ $listing->currency }}
+                        {{ \App\Support\Money::formatIn($listing->first_price, $listing->currency) }} {{ $listing->currency }}
                     @else
                         —
                     @endif
@@ -159,7 +159,7 @@
                     @forelse($priceHistory as $entry)
                         <tr>
                             <td class="px-3 py-2 text-gray-800">{{ admin_tz($entry->recorded_at)?->format('Y-m-d H:i') }}</td>
-                            <td class="px-3 py-2 text-gray-800">{{ number_format($entry->price, 2) }} {{ $listing->currency }}</td>
+                            <td class="px-3 py-2 text-gray-800">{{ \App\Support\Money::formatIn($entry->price, $listing->currency) }} {{ $listing->currency }}</td>
                             <td class="px-3 py-2">
                                 <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium
                                     {{ $entry->source === 'initial' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700' }}">

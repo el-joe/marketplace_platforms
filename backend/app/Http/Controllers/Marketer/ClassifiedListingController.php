@@ -232,7 +232,7 @@ class ClassifiedListingController extends Controller
             'attributes.*' => ['nullable'],
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => ['image', 'max:5120'],
-            'price' => ['nullable', 'numeric', 'decimal:0,2'],
+            'price' => ['nullable', 'numeric', 'decimal:0,3'],
         ];
 
         $rule = OpenMarketListingPrice::where('classified_category_id', $request->input('classified_category_id'))->first();
@@ -241,7 +241,7 @@ class ClassifiedListingController extends Controller
         if ($rule && ! $rule->allow_marketer_override) {
             $forced = Money::number($rule->base_price);
         } else {
-            $rules['price'] = ['required', 'numeric', 'decimal:0,2', 'min:'.max(0, (float) ($rule?->min_price ?? 0))];
+            $rules['price'] = ['required', 'numeric', 'decimal:0,3', 'min:'.max(0, (float) ($rule?->min_price ?? 0))];
             if ($rule?->max_price) {
                 $rules['price'][] = 'max:'.Money::number($rule->max_price);
             }

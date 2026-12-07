@@ -39,7 +39,12 @@ function rebuildPicker() {
             const group = h('optgroup', { label: countryName(countryId) });
             pages
                 .sort((a, b) => (a.page_type === 'home' ? -1 : 0) - (b.page_type === 'home' ? -1 : 0) || a.name.localeCompare(b.name))
-                .forEach((page) => group.append(h('option', { value: page.id }, `${page.name} · ${t('page_types.' + page.page_type) === 'page_types.' + page.page_type ? page.page_type : t('page_types.' + page.page_type)}`)));
+                .forEach((page) => {
+                    const type = t('page_types.' + page.page_type) === 'page_types.' + page.page_type ? page.page_type : t('page_types.' + page.page_type);
+                    const status = page.status || 'draft';
+                    // Status before opening, so a live page is never edited by mistake for its draft twin.
+                    group.append(h('option', { value: page.id, dataset: { status } }, `${status === 'published' ? '●' : '○'} ${page.name} · ${type} · ${t('status.' + status)}`));
+                });
             select.append(group);
         });
     select.value = state.pageId || '';
@@ -71,6 +76,9 @@ async function switchPage(id) {
 
 function drawTopbar() {
     const page = state.page;
+    // The picker shows each page's status: refresh it when the open page's status changes (publish).
+    const option = page && el('pb2-page-select')?.querySelector(`option[value="${page.id}"]`);
+    if (option && option.dataset.status !== (page.status || 'draft')) rebuildPicker();
     const pill = el('pb2-status');
     if (pill) {
         pill.hidden = !page;

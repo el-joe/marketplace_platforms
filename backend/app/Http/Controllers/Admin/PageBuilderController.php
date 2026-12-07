@@ -95,7 +95,8 @@ class PageBuilderController extends Controller
         $this->authorizeManage();
 
         $data = $request->validate([
-            'name' => 'required|string|max:150',
+            // Two pages of one country with one name look identical in the picker (live vs draft twin).
+            'name' => ['required', 'string', 'max:150', Rule::unique('pages', 'name')->where('country_id', $request->input('country_id'))->whereNull('deleted_at')],
             'page_type' => 'required|string|in:home,category,brand,vendor,custom_page',
             'country_id' => 'required|uuid|exists:countries,id',
             'reference_id' => match ($request->input('page_type')) {
@@ -119,7 +120,7 @@ class PageBuilderController extends Controller
         $effectiveType = $request->input('page_type', $page->page_type);
 
         $data = $request->validate([
-            'name' => 'sometimes|string|max:150',
+            'name' => ['sometimes', 'string', 'max:150', Rule::unique('pages', 'name')->where('country_id', $page->country_id)->whereNull('deleted_at')->ignore($page->id)],
             'page_type' => 'sometimes|string|in:home,category,brand,vendor,custom_page',
             'country_id' => 'sometimes|uuid|exists:countries,id',
             'reference_id' => match ($effectiveType) {
@@ -1001,6 +1002,7 @@ class PageBuilderController extends Controller
     public function searchProducts(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
+        $countryId = (string) $request->query('country_id', '');
 
         $rows = ProductVariant::query()
             ->with('product:id,name_en,name_ar,slug')
@@ -1009,6 +1011,10 @@ class PageBuilderController extends Controller
                     ->whereHas('product', fn ($p) => Bilingual::whereLike($p, 'name', $q))
                     ->orWhere('sku', 'like', "%{$q}%"));
             })
+            // Only what the page's storefront can render: an active listing in that country (same rule as productRowManual).
+            ->when($countryId !== '', fn ($query) => $query->where(fn ($sub) => $sub
+                ->whereHas('adminListings', fn ($l) => $l->where('country_id', $countryId)->where('status', 'active'))
+                ->orWhereHas('vendorListings', fn ($l) => $l->where('country_id', $countryId)->where('status', VendorListingStatus::Active->value))))
             ->limit(20)
             ->get(['id', 'product_id', 'sku']);
 

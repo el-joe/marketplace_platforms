@@ -7,6 +7,8 @@ cd "$APP_DIR"
 git pull origin main
 
 cd backend
+# The debug error page exposes traces, paths and SQL: keep it off on every deploy.
+sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' .env
 sudo composer install --no-dev --optimize-autoloader --no-interaction
 [ -L public/storage ] || php artisan storage:link
 php artisan down --retry=30 || true

@@ -172,7 +172,8 @@ function startRename(id) {
 }
 
 function notice() {
-    if (!state.needsConversion && !state.looseBlocks.length) return null;
+    const pageNotices = (state.page?.notices || []).map((text) => h('div', { class: 'pb2-notice pb2-notice--warning', role: 'note' }, icon('warning'), h('p', {}, text)));
+    if (!state.needsConversion && !state.looseBlocks.length) return pageNotices.length ? h('div', {}, ...pageNotices) : null;
 
     return h('div', { class: 'pb2-notice pb2-notice--warning', role: 'note' },
         icon('warning'),

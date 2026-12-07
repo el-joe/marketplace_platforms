@@ -132,7 +132,7 @@ function productsBody(slot, cell) {
     const title = localized(slot.config, 'title');
     const count = data ? data.count : (slot.preview?.count ?? null);
     const summary = [
-        count === null ? null : t('canvas.products', { count }),
+        count === null ? null : (data?.saved > count ? t('canvas.products_of', { count, saved: data.saved }) : t('canvas.products', { count })),
         source ? t('canvas.source', { source }) : null,
         slot.preview?.sale ? localized({ n_en: slot.preview.sale.title?.en, n_ar: slot.preview.sale.title?.ar }, 'n') : null,
     ].filter(Boolean).join(' · ');
@@ -198,7 +198,7 @@ function schematicBody(slot, cell) {
                 return placeholder('image', slot.label, option?.label || preview.placement || null);
             }
             if (slot.kind === 'classified_showcase') {
-                return placeholder('products', title || slot.label, t('canvas.classified_sections', { count: preview.count ?? 0 }));
+                return placeholder('products', title || slot.label, t('canvas.classified_sections', { count: preview.count ?? 0, max: preview.max ?? '—', ads: preview.ads ?? 0 }));
             }
 
             return placeholder(cell.role, title || slot.label, slot.kind_label !== slot.label ? slot.kind_label : null);

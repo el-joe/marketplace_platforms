@@ -2,7 +2,6 @@
 
 namespace App\Services\Customer;
 
-use App\Support\CategoryPlacementFilter;
 use App\Enums\ClassifiedListingStatus;
 use App\Enums\GlobalSystemType;
 use App\Enums\ProductStatus;
@@ -26,6 +25,7 @@ use App\Models\VendorListing;
 use App\Services\FlashSaleService;
 use App\Services\Media\ListingImageResolver;
 use App\Support\Bilingual;
+use App\Support\CategoryPlacementFilter;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
@@ -492,7 +492,7 @@ class ListingQueryService
                 'logo_url' => $product->brand->logo_url,
             ] : null,
             'price' => $pricing['price'],
-            'price_formatted' => number_format($pricing['price'], 2),
+            'price_formatted' => number_format($pricing['price'], Money::decimals($country->currency_code)),
             'compare_at_price' => $this->strikeThroughPrice($pricing['price'], $pricing['compare_at_price']),
             'is_flash_price' => $pricing['flash_sale_submission_id'] !== null,
             'currency' => $country->currency_code,
@@ -608,7 +608,7 @@ class ListingQueryService
                 'logo_url' => $product->brand->logo_url,
             ] : null,
             'price' => $pricing['price'],
-            'price_formatted' => number_format($pricing['price'], 2),
+            'price_formatted' => number_format($pricing['price'], Money::decimals($country->currency_code)),
             'compare_at_price' => $this->strikeThroughPrice($pricing['price'], $pricing['compare_at_price']),
             'is_flash_price' => $pricing['flash_sale_submission_id'] !== null,
             'currency' => $country->currency_code,
@@ -704,7 +704,7 @@ class ListingQueryService
                 'logo_url' => $product->brand->logo_url,
             ] : null,
             'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
+            'price_formatted' => number_format($listing->price, Money::decimals($listing->currency)),
             'compare_at_price' => $this->strikeThroughPrice($listing->price, $listing->compare_at_price),
             'currency' => $country->currency_code,
             'condition' => $listing->condition,
@@ -892,7 +892,7 @@ class ListingQueryService
                 'position' => (int) ($img->position ?? 0),
             ])->values()->all(),
             'price' => $listing->price,
-            'price_formatted' => number_format($listing->price, 2),
+            'price_formatted' => number_format($listing->price, Money::decimals($listing->currency)),
             'currency' => $listing->currency,
             'price_negotiable' => (bool) $listing->price_negotiable,
             'listing_purpose' => $listing->listing_purpose,
@@ -976,7 +976,7 @@ class ListingQueryService
             'duration_days' => $package->duration_days,
             'duration_nights' => $package->duration_nights,
             'price' => $package->price,
-            'price_formatted' => number_format($package->price, 2),
+            'price_formatted' => number_format($package->price, Money::decimals($package->currency)),
             'currency' => $package->currency,
             'available_seats' => $package->available_seats,
             'seats_remaining' => $package->seatsRemaining(),

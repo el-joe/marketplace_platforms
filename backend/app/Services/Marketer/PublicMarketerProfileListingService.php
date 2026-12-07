@@ -368,7 +368,7 @@ class PublicMarketerProfileListingService
                 'primary_image' => $ad->primary_image_url,
                 'category_name' => ['en' => $ad->classifiedCategory?->name_en, 'ar' => $ad->classifiedCategory?->name_ar],
                 'price' => $listing->price,
-                'price_formatted' => number_format($listing->price, 2),
+                'price_formatted' => number_format($listing->price, Money::decimals($listing->currency)),
                 'compare_at_price' => null,
                 'currency' => $listing->currency,
                 'price_negotiable' => (bool) $ad->price_negotiable,

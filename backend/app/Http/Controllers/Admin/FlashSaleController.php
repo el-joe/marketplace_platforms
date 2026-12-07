@@ -23,6 +23,7 @@ use App\Notifications\Marketer\FlashSaleInvitationNotification;
 use App\Services\FakeDiscountDetectionService;
 use App\Services\FlashSaleService;
 use App\Support\Bilingual;
+use App\Support\Money;
 use App\Traits\HasDataTable;
 use App\Traits\HasExport;
 use Carbon\Carbon;
@@ -167,6 +168,10 @@ class FlashSaleController extends Controller
                 'slots' => ($row->approved_slots_count ?? 0).'/'.($row->max_total_slots ?? '∞'),
                 'min_discount_pct' => $row->min_discount_pct.'%+',
                 'units_sold' => (int) $row->units_sold,
+                // A scheduled sale with no approved product starts empty and its page section stays hidden.
+                'starts_empty' => ! in_array($row->status?->value, ['draft', 'ended', 'cancelled'], true)
+                    && $row->sale_starts_at && Carbon::parse($row->sale_starts_at)->isFuture()
+                    && ! FlashSaleSubmission::where('flash_sale_id', $row->id)->whereIn('status', ['approved', 'live'])->exists(),
                 'edit_url' => route('admin.flash-sales.edit', $row->id),
                 'show_url' => route('admin.flash-sales.show', $row->id),
             ];
@@ -499,8 +504,8 @@ class FlashSaleController extends Controller
                 'product_image_url' => $productImage?->url ?? null,
                 'vendor_store_name' => $isAdminListing ? null : e($isMarketerListing ? ($row->marketerListing?->marketer?->name ?? '') : $row->vendor_store_name),
                 'vendor_id' => $row->vendor_id,
-                'original_price_formatted' => number_format($row->original_price, 2).' '.$row->flash_price_currency,
-                'flash_price_formatted' => number_format($row->flash_price, 2).' '.$row->flash_price_currency,
+                'original_price_formatted' => Money::formatIn($row->original_price, $row->flash_price_currency).' '.$row->flash_price_currency,
+                'flash_price_formatted' => Money::formatIn($row->flash_price, $row->flash_price_currency).' '.$row->flash_price_currency,
                 'flash_price_raw' => $row->flash_price,
                 'calculated_discount_pct' => $discountPct,
                 'discount_ok' => $discountPct >= $minPct,
@@ -837,7 +842,7 @@ class FlashSaleController extends Controller
             ->map(fn ($r) => [
                 'date' => $r->recorded_at->toDateString(),
                 'price_raw' => $r->price,
-                'price_formatted' => number_format($r->price, 2),
+                'price_formatted' => Money::format($r->price),
             ]);
 
         $listing = $isAdminListing ? $submission->adminListing : $submission->vendorListing;
@@ -865,8 +870,8 @@ class FlashSaleController extends Controller
                 'admin_listing_id' => $submission->admin_listing_id,
                 'flash_price_raw' => $submission->flash_price,
                 'original_price_raw' => $submission->original_price,
-                'flash_price_formatted' => number_format($submission->flash_price, 2).' '.$submission->flash_price_currency,
-                'original_price_formatted' => number_format($submission->original_price, 2).' '.$submission->flash_price_currency,
+                'flash_price_formatted' => Money::formatIn($submission->flash_price, $submission->flash_price_currency).' '.$submission->flash_price_currency,
+                'original_price_formatted' => Money::formatIn($submission->original_price, $submission->flash_price_currency).' '.$submission->flash_price_currency,
                 'calculated_discount_pct' => (float) $submission->calculated_discount_pct,
                 'admin_notes' => $submission->admin_notes,
                 'vendor_notes' => $submission->vendor_notes,
@@ -904,7 +909,7 @@ class FlashSaleController extends Controller
             'data' => $rows->map(fn ($r) => [
                 'date' => $r->recorded_at->toDateString(),
                 'price_raw' => $r->price,
-                'price_formatted' => number_format($r->price, 2),
+                'price_formatted' => Money::format($r->price),
             ]),
         ]);
     }
@@ -946,7 +951,7 @@ class FlashSaleController extends Controller
                 'vendor_name' => '',
                 'quantity_sold' => $s->quantity_sold,
                 'quantity_remaining' => $s->quantity_remaining,  // virtual column
-                'revenue_formatted' => number_format($s->flash_price * $s->quantity_sold, 2),
+                'revenue_formatted' => Money::format($s->flash_price * $s->quantity_sold),
             ]);
 
         return response()->json([

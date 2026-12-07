@@ -177,8 +177,8 @@ class FlashSaleController extends Controller
 
         $validated = $request->validate([
             'vendor_listing_id' => ['required', 'uuid'],
-            'flash_price' => ['required', 'numeric', 'decimal:0,2', 'min:1'],
-            'original_price' => ['required', 'numeric', 'decimal:0,2', 'min:1'],
+            'flash_price' => ['required', 'numeric', 'decimal:0,3', 'min:1'],
+            'original_price' => ['required', 'numeric', 'decimal:0,3', 'min:1'],
             'max_quantity_total' => ['required', 'integer', 'min:1'],
             'max_quantity_per_customer' => ['nullable', 'integer', 'min:1'],
             'vendor_notes' => ['nullable', 'string', 'max:500'],

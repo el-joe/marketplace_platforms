@@ -174,7 +174,7 @@
                                     </button>
                                     <div x-show="open" x-cloak
                                          class="absolute left-0 top-8 z-20 bg-white border rounded-lg shadow p-3 w-44 space-y-2">
-                                        <input type="number" step="0.01" name="price" value="{{ $listing->price }}" min="1"
+                                        <input type="number" step="0.001" name="price" value="{{ $listing->price }}" min="1"
                                                @if($isClassified && $listingPrice?->min_price) min="{{ $listingPrice->min_price }}" @endif
                                                @if($isClassified && $listingPrice?->max_price) max="{{ $listingPrice->max_price }}" @endif
                                                placeholder="{{ __('marketer.listings.price_placeholder') }}" class="w-full border rounded px-2 py-1 text-xs">

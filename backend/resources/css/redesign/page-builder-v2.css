@@ -426,6 +426,7 @@ button.pb2-crumb:hover { color: var(--pb2-brand); text-decoration: underline; }
 .pb2-issue .pb2-ico { width: 0.875rem; height: 0.875rem; margin-top: 0.125rem; }
 .pb2-issue--error { background: #fff7e6; color: #92400e; }
 .pb2-issue--warning { background: var(--color-gray-100); color: var(--color-gray-700); }
+.pb2-issue--info { background: var(--color-blue-50, #eff8ff); color: var(--color-blue-700, #175cd3); }
 
 .pb2-image { position: relative; }
 .pb2-image + .pb2-image { margin-top: 0.5rem; }
@@ -644,3 +645,4 @@ a.pb2-image-name:hover { color: var(--pb2-brand); text-decoration: underline; }
 }
 .pb2-cv-emptycta { display: block; margin-top: 0.25rem; font-size: 0.6875rem; font-weight: 600; color: var(--color-primary-600, #06807f); text-decoration: underline; }
 .pb2-lib-cat:disabled { opacity: 0.45; cursor: not-allowed; }
+.pb2-chip--warn { background: var(--color-warning-50, #fffaeb); color: var(--color-warning-700, #b54708); flex: none; }

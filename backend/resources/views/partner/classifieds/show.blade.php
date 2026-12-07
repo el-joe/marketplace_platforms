@@ -252,7 +252,7 @@
                 <div id="sh-sold-campaign-fields" class="hidden space-y-4">
                     <div>
                         <label id="sh-sold-price-label" for="sh-sold-price" class="block text-xs font-medium text-gray-700 mb-1"></label>
-                        <input id="sh-sold-price" type="number" min="0.01" step="0.01" class="w-full rounded-lg border-gray-300 text-sm focus:border-primary-500 focus:ring-primary-500">
+                        <input id="sh-sold-price" type="number" min="0.01" step="0.001" class="w-full rounded-lg border-gray-300 text-sm focus:border-primary-500 focus:ring-primary-500">
                         <p id="sh-sold-price-help" class="mt-1 text-xs text-gray-400"></p>
                     </div>
                     <div>

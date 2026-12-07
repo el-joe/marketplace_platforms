@@ -574,7 +574,7 @@ class AdminListingController extends Controller
             'competitor_links' => ['nullable', 'array'],
             'competitor_links.*.name' => ['required_with:competitor_links', 'string', 'max:255'],
             'competitor_links.*.url' => ['required_with:competitor_links', 'url', 'max:500'],
-            'competitor_links.*.price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'competitor_links.*.price' => ['nullable', 'numeric', 'decimal:0,3', 'min:0'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
@@ -723,7 +723,7 @@ class AdminListingController extends Controller
             'competitor_links' => ['nullable', 'array'],
             'competitor_links.*.name' => ['required_with:competitor_links', 'string', 'max:255'],
             'competitor_links.*.url' => ['required_with:competitor_links', 'url', 'max:500'],
-            'competitor_links.*.price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'competitor_links.*.price' => ['nullable', 'numeric', 'decimal:0,3', 'min:0'],
         ]);
     }
 
@@ -793,9 +793,9 @@ class AdminListingController extends Controller
             'product_variant_id' => ['required', 'uuid', 'exists:product_variants,id'],
             'country_id' => ['required', 'exists:countries,id'],
             'warehouse_id' => ['nullable', 'exists:warehouses,id'],
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
-            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'cost_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:0'],
+            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,3', 'min:0'],
+            'cost_price' => ['nullable', 'numeric', 'decimal:0,3', 'min:0'],
             'condition' => ['required', 'in:new,like_new,good,acceptable,refurbished'],
             'condition_notes' => ['nullable', 'string', 'max:500'],
             'primary_shipping_method_id' => ['nullable', 'exists:shipping_methods,id'],

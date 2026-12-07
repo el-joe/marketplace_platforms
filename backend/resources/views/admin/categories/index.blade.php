@@ -19,6 +19,20 @@
             </x-info-callout>
         @endif
 
+        {{-- Automatic tree check: same-name siblings and slugs that do not match their category --}}
+        @if($treeProblems['duplicates'] !== [] || $treeProblems['mismatched'] !== [])
+            <x-info-callout tone="warning" :title="__('admin.categories.tree_check_title')">
+                @if($treeProblems['duplicates'] !== [])
+                    <p class="font-medium">{{ __('admin.categories.tree_check_duplicates') }}</p>
+                    <ul class="list-disc ps-5 mb-2">@foreach($treeProblems['duplicates'] as $line)<li>{{ $line }}</li>@endforeach</ul>
+                @endif
+                @if($treeProblems['mismatched'] !== [])
+                    <p class="font-medium">{{ __('admin.categories.tree_check_mismatched') }}</p>
+                    <ul class="list-disc ps-5">@foreach($treeProblems['mismatched'] as $line)<li dir="auto">{{ $line }}</li>@endforeach</ul>
+                @endif
+            </x-info-callout>
+        @endif
+
         {{-- Toolbar --}}
         <div class="flex items-center justify-between gap-3 flex-wrap">
             {{-- M1-11: filter the tree by scope, order it like the storefront --}}

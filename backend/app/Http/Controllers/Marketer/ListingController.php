@@ -152,8 +152,8 @@ class ListingController extends Controller
             'product_variant_id' => ['required', 'uuid', 'exists:product_variants,id'],
             'country_id' => ['required', 'uuid', Country::availableForVendorsRule()],
             'warehouse_id' => ['required', 'uuid', 'exists:warehouses,id'],
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:1'],
-            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:1'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:1'],
+            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,3', 'min:1'],
             'condition' => ['required', 'in:new,like_new,good,acceptable,refurbished'],
             'condition_notes' => ['nullable', 'string', 'max:500'],
             'vendor_sku' => ['nullable', 'string', 'max:100'],
@@ -288,8 +288,8 @@ class ListingController extends Controller
         }
 
         $validated = $request->validate([
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:1'],
-            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:1'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:1'],
+            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,3', 'min:1'],
             'condition' => ['required', 'in:new,like_new,good,acceptable,refurbished'],
             'condition_notes' => ['nullable', 'string', 'max:500'],
             'vendor_sku' => ['nullable', 'string', 'max:100'],
@@ -443,8 +443,8 @@ class ListingController extends Controller
         abort_unless($listing->marketer_id === $marketer->id, 403);
 
         $request->validate([
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:1'],
-            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:1'],
+            'price' => ['required', 'numeric', 'decimal:0,3', 'min:1'],
+            'compare_at_price' => ['nullable', 'numeric', 'decimal:0,3', 'min:1'],
         ]);
 
         // Open-market (classified) listings are still price-bounded by the
