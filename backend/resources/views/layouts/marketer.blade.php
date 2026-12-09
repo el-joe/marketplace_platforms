@@ -13,6 +13,7 @@
     @stack('styles')
     <style>[x-cloak]{display:none!important}</style>
     <script>
+    window.__formErrors = {{ Js::from($errors->getMessages()) }};
     window.trans = {{ Js::from(['marketer' => __('js.marketer'), 'shared' => __('js.shared')]) }};
     window.t = window.t || function (path, vars) {
         const parts = String(path).split('.');
@@ -233,7 +234,8 @@
                             {{ __('marketer.static_text.layouts_marketer.your_account_is_under_review') }}
                         </span>
                     @endif
-                    <x-notification-bell guard="marketer" />
+                    <x-page-help />
+        <x-notification-bell guard="marketer" />
                 <form method="POST" action="{{ route('marketer.locale.switch') }}">
                     @csrf
                     <input type="hidden" name="locale" value="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">

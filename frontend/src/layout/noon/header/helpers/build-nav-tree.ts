@@ -45,6 +45,7 @@ export const isVirtualGroup = (category: ICategoryNavTree) =>
 export function buildNavTree(
   nodes: ICategoryNavTree[],
   labels: Labels = NAV_TREE_LABELS,
+  includeMarketers = false,
 ): ICategoryNavTree[] {
   const productNodes = nodes.filter((n) => n.type === Type.Product);
   // Only the sections the admin placed in the navigation (sections without placement data keep showing).
@@ -78,7 +79,7 @@ export function buildNavTree(
     });
   }
 
-  result.push({
+  if (includeMarketers) result.push({
     id: VIRTUAL_MARKETERS_ID,
     type: Type.Product,
     name: labels.marketers,

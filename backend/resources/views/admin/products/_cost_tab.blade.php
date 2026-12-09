@@ -7,17 +7,18 @@ Only rendered when the logged-in admin has 'products.cost_data.view'.
 --}}
 
 @php
-    $canView = auth('admin')->user()?->hasPermissionTo('products.cost_data.view');
-    $canEdit = auth('admin')->user()?->hasPermissionTo('products.cost_data.edit');
-    $costCurrency = $product->variants()->first()?->vendorListings()->value('currency') ?? 'EGP';
+    $canView = auth('admin')->user()?->can('products.cost_data.view');
+    $canEdit = auth('admin')->user()?->can('products.cost_data.edit');
+    // $product is null on the create screen: the panel then works client-side and is saved with the product.
+    $costCurrency = $product?->variants()->first()?->vendorListings()->value('currency') ?? 'EGP';
 @endphp
 
 @if($canView)
-    <div x-data="costReferencePanel('{{ $product->id }}', '{{ $costCurrency }}', @js(route('admin.products.cost.show', $product->id)),
-                                                          @js(route('admin.products.cost.save', $product->id)),
-                                                          @js(route('admin.products.cost.calculate', $product->id)),
-                                                          @js(route('admin.products.cost.check-competitors', $product->id)))"
-        x-init="loadRef()" x-show="activeTab === 'cost'"
+    <div x-data="costReferencePanel(@js($product?->id), '{{ $costCurrency }}', @js($product ? route('admin.products.cost.show', $product->id) : null),
+                                                          @js($product ? route('admin.products.cost.save', $product->id) : null),
+                                                          @js(route('admin.products.cost.calculate', $product?->id ?? 'new')),
+                                                          @js($product ? route('admin.products.cost.check-competitors', $product->id) : null))"
+        x-init="productId ? loadRef() : (loading = false)" x-show="activeTab === 'cost'"
         class="bg-white rounded-b-xl border border-t-0 border-gray-200 shadow-sm">
 
         {{-- ─── Loading skeleton ────────────────────────────────────────────── --}}
@@ -232,7 +233,7 @@ Only rendered when the logged-in admin has 'products.cost_data.view'.
                     @if($canEdit)
                         <div class="flex gap-2 flex-wrap">
                             <button type="button" @click="addCompetitor()" class="btn btn-ghost btn-xs">{{ __('admin.products.add_short') }}</button>
-                            <button type="button" @click="checkCompetitors()" :disabled="checkingPrices"
+                            <button type="button" x-show="productId" @click="checkCompetitors()" :disabled="checkingPrices"
                                 class="btn btn-secondary btn-xs flex items-center gap-1">
                                 <span x-show="checkingPrices"
                                     class="w-3 h-3 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span>
@@ -314,7 +315,10 @@ Only rendered when the logged-in admin has 'products.cost_data.view'.
                     </span>
                     <span x-show="!ref">{{ __('admin.products.not_yet_saved') }}</span>
                 </p>
-                @if($canEdit)
+                @if($canEdit && ! $product)
+                    <input type="hidden" name="cost_reference" :value="JSON.stringify(form)">
+                @endif
+                @if($canEdit && $product)
                     <button type="button" @click="saveRef()" :disabled="saving"
                         class="btn btn-primary btn-sm flex items-center gap-2 min-w-28 justify-center">
                         <span x-show="saving"

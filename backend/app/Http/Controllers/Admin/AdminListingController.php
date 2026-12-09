@@ -801,6 +801,7 @@ class AdminListingController extends Controller
             'primary_shipping_method_id' => ['nullable', 'exists:shipping_methods,id'],
             'vendor_covers_delivery' => ['boolean'],
             'max_order_quantity' => ['nullable', 'integer', 'min:1'],
+            'preparation_days' => ['nullable', 'integer', 'min:1', 'max:365'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:active,paused,out_of_stock,archived'],
             'campaign_enabled' => ['boolean'],

@@ -14,6 +14,7 @@ import { Type } from "./types/category-nav-tree.type";
 import { getCategoriesTreeService } from "./api/get";
 import CategoryImage from "@/src/components/shared/category-image";
 import { buildNavTree, NAV_TREE_LABELS } from "./helpers/build-nav-tree";
+import { useStorefrontMarketersEnabled } from "@/src/hooks/use-storefront-marketers";
 
 // ─── href helpers (unchanged) ─────────────────────────────────────────────────
 
@@ -65,9 +66,10 @@ const CategoriesNav = () => {
     queryFn: getCategoriesTreeService,
   });
 
+  const marketersEnabled = useStorefrontMarketersEnabled();
   const navTree = useMemo(
-    () => (data ? buildNavTree(data, NAV_TREE_LABELS) : []),
-    [data],
+    () => (data ? buildNavTree(data, NAV_TREE_LABELS, marketersEnabled) : []),
+    [data, marketersEnabled],
   );
 
   return (

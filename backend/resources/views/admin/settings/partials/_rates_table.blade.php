@@ -1,7 +1,7 @@
 {{-- Partial: AJAX-refreshable rates table tbody --}}
 @foreach($currencies as $currency)
     <tr data-currency-code="{{ $currency->code }}">
-        <td class="py-2 pr-4 font-medium text-gray-900">{{ $currency->name }}</td>
+        <td class="py-2 pr-4 font-medium text-gray-900">{{ \Illuminate\Support\Facades\Lang::has('currency_names.'.$currency->code) ? __('currency_names.'.$currency->code) : $currency->name }}</td>
         <td class="py-2 pr-4 font-mono text-gray-600">{{ $currency->code }}</td>
         <td class="py-2 pr-4">
             <input type="number" class="form-input w-32 text-sm rate-input" value="{{ $currency->exchange_rate_to_base }}"

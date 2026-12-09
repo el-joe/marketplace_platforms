@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\IssueVendorStrikeRequest;
 use App\Http\Requests\Admin\RejectVendorRequest;
 use App\Http\Requests\Admin\UpdateVendorRequest;
 use App\Http\Requests\Admin\VerifyVendorDocumentRequest;
+use App\Http\Requests\Vendor\UpdateShipToCountriesRequest;
 use App\Http\Requests\Vendor\UpdateStoreLocationRequest;
 use App\Models\Activity;
 use App\Models\Admin;
@@ -30,6 +31,7 @@ use App\Traits\HasDataTable;
 use App\Traits\HasExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -269,6 +271,20 @@ class VendorController extends Controller
         $location = $this->storeLocations->update($vendor->loadMissing('businessAddress'), $request->validated(), auth('admin')->user());
 
         return response()->json(['message' => __('store_location.saved'), 'data' => $location]);
+    }
+
+    /**
+     * Client item 8: countries the vendor ships to (own country always included).
+     */
+    public function updateShipTo(UpdateShipToCountriesRequest $request, Vendor $vendor): RedirectResponse
+    {
+        if ($request->attributes->get('is_scoped_admin')) {
+            abort_unless(in_array($vendor->id, $request->attributes->get('scoped_vendor_ids') ?? [], true), 403);
+        }
+
+        $vendor->update(['ship_to_country_ids' => $request->shipToCountryIdsExcluding($vendor->country_id)]);
+
+        return redirect()->route('admin.vendors.show', $vendor)->with('success', __('vendor_ship_to.saved'));
     }
 
     // ── Update ────────────────────────────────────────────────────────────────

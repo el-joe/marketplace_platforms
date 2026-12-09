@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\ProductRequest;
 
+use App\Http\Requests\Admin\StoreProductRequest;
+use App\Models\Category;
 use App\Models\MarketerAdmin;
+use App\Models\ProductImage;
 use App\Models\ProductRequest;
 use App\Models\VendorAdmin;
 use Illuminate\Contracts\Validation\Validator;
@@ -16,33 +19,54 @@ use Illuminate\Validation\Rule;
  */
 class StoreProductRequestSubmission extends FormRequest
 {
+    public const MAX_IMAGES = 20;
+
     public function authorize(): bool
     {
         return true;
     }
 
     /**
+     * Client item 14: the same product-content rules as the admin product form
+     * (StoreProductRequest::contentRules()), plus the seller category guard and the request extras.
+     *
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
-            'name_en' => ['required', 'string', 'max:255'],
-            'name_ar' => ['required', 'string', 'max:255'],
+            ...StoreProductRequest::contentRules(),
             // M1-11: Nawy-Options-only categories are reserved for Nawy's own products.
             'category_id' => ['required', 'uuid', Rule::exists('categories', 'id')->where('is_active', true)
                 ->where(fn ($query) => $query->where('in_general', true)->orWhere('in_global', true)->orWhere('in_nawy_options', false))],
-            'brand_id' => ['nullable', 'uuid', Rule::exists('brands', 'id')],
+            // Client item 13: section the product belongs to; Nawy Options is reserved for Nawy's own products.
+            'category_scope' => ['nullable', Rule::in([Category::SCOPE_GENERAL, Category::SCOPE_GLOBAL])],
             'brand_name' => ['nullable', 'string', 'max:120'],
-            'gtin' => ['nullable', 'string', 'regex:/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/', Rule::unique('products', 'gtin')],
-            'model_number' => ['nullable', 'string', 'max:100'],
-            'description' => ['required', 'string', 'min:30', 'max:5000'],
+            'description_en' => ['required', 'string', 'max:20000'],
+            'description_ar' => ['nullable', 'string', 'max:20000'],
             'variants_note' => ['nullable', 'string', 'max:1000'],
             'reference_url' => ['nullable', 'url:http,https', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'country_id' => ['nullable', 'uuid', Rule::exists('countries', 'id')],
-            'images' => ['required', 'array', 'min:1', 'max:6'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            // Ids of images uploaded through the panel upload endpoint (checked for ownership below).
+            'images' => ['required', 'array', 'min:1', 'max:'.self::MAX_IMAGES],
+            'images.*' => ['uuid', 'distinct'],
+            'variants.*.image_ids.*' => ['uuid'],
+        ];
+    }
+
+    /**
+     * Keys of the validated input kept as the request payload and replayed into the
+     * admin product store on approval.
+     *
+     * @return list<string>
+     */
+    public static function payloadKeys(): array
+    {
+        return [
+            ...array_values(array_filter(array_keys(StoreProductRequest::contentRules()), fn (string $key) => ! str_contains($key, '.'))),
+            'category_id',
+            'images',
         ];
     }
 
@@ -65,11 +89,13 @@ class StoreProductRequestSubmission extends FormRequest
             'name_en' => __('product_requests.fields.name_en'),
             'name_ar' => __('product_requests.fields.name_ar'),
             'category_id' => __('product_requests.fields.category'),
+            'category_scope' => __('product_requests.fields.category_scope'),
             'brand_id' => __('product_requests.fields.brand'),
             'brand_name' => __('product_requests.fields.brand_name'),
             'gtin' => __('product_requests.fields.gtin'),
             'model_number' => __('product_requests.fields.model_number'),
-            'description' => __('product_requests.fields.description'),
+            'description_en' => __('admin.products.description_en'),
+            'description_ar' => __('admin.products.description_ar'),
             'variants_note' => __('product_requests.fields.variants_note'),
             'reference_url' => __('product_requests.fields.reference_url'),
             'notes' => __('product_requests.fields.notes'),
@@ -84,6 +110,18 @@ class StoreProductRequestSubmission extends FormRequest
         $validator->after(function (Validator $validator): void {
             if ($validator->errors()->isNotEmpty()) {
                 return;
+            }
+
+            if ($this->filled('category_scope') && ! Category::whereKey($this->input('category_id'))->inScope($this->input('category_scope'))->exists()) {
+                $validator->errors()->add('category_id', __('product_requests.messages.category_not_in_scope'));
+            }
+
+            if ($this->boolean('has_variants') && count(array_filter((array) $this->input('variants', []))) === 0) {
+                $validator->errors()->add('variants', __('product_requests.messages.variants_required'));
+            }
+
+            if (! $this->ownsImages()) {
+                $validator->errors()->add('images', __('product_requests.messages.images_not_owned'));
             }
 
             if ($this->hasDuplicatePendingRequest()) {
@@ -123,6 +161,7 @@ class StoreProductRequestSubmission extends FormRequest
 
         return ProductRequest::query()
             ->pending()
+            ->when($this->route('productRequest'), fn ($query, string $editedId) => $query->whereKeyNot($editedId))
             ->when(
                 $requester instanceof VendorAdmin,
                 fn ($query) => $query->forVendor($requester->vendor_id),
@@ -134,5 +173,27 @@ class StoreProductRequestSubmission extends FormRequest
                 fn ($query) => $query->where('name_en', trim((string) $this->input('name_en'))),
             )
             ->exists();
+    }
+
+    /**
+     * Every referenced image is an unattached upload from the requester's own team folder.
+     */
+    private function ownsImages(): bool
+    {
+        $requester = $this->requester();
+        $imageIds = collect((array) $this->input('images', []))
+            ->merge(collect((array) $this->input('variants', []))->pluck('image_ids')->flatten())
+            ->filter()
+            ->unique();
+
+        if (! $requester || $imageIds->isEmpty()) {
+            return $imageIds->isEmpty();
+        }
+
+        return ProductImage::query()
+            ->whereIn('id', $imageIds)
+            ->whereNull('product_id')
+            ->where('path', 'like', ProductRequest::uploadDirectoryFor($requester).'/%')
+            ->count() === $imageIds->count();
     }
 }

@@ -540,3 +540,10 @@ body.sidebar-collapsed .nav-group-items {
 .docs-step-num { @apply flex-shrink-0 w-6 h-6 rounded-full bg-primary-600 text-white text-xs flex items-center justify-center font-bold; }
 
 .docs-route { @apply font-mono text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded; }
+/* Client note 23: highlight any invalid field, not only .form-* components (set by js/shared/required-fields.js). */
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+    border-color: var(--color-danger-500) !important;
+    box-shadow: 0 0 0 2px var(--color-danger-100) !important;
+}

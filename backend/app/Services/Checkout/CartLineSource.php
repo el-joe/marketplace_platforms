@@ -10,6 +10,7 @@ use App\Models\MarketerListing;
 use App\Models\ProductCountry;
 use App\Models\VendorListing;
 use App\Models\WarehouseInventory;
+use App\Support\Money;
 use Illuminate\Support\Collection;
 
 /**
@@ -60,7 +61,7 @@ class CartLineSource
                 sellable: $listing,
                 fulfilmentListing: $listing,
                 sellerParty: $listing->vendor_id,
-                price: \App\Support\Money::number($item->unit_price),
+                price: Money::number($item->unit_price),
                 quantity: (int) $item->quantity,
                 fulfillmentModel: $listing->fulfillment_model?->value ?? 'fbm',
                 warehouseInventories: $listing->relationLoaded('warehouseInventories')
@@ -83,7 +84,7 @@ class CartLineSource
                 sellable: $listing,
                 fulfilmentListing: $listing,
                 sellerParty: 'platform',
-                price: \App\Support\Money::number($item->unit_price),
+                price: Money::number($item->unit_price),
                 quantity: (int) $item->quantity,
                 // Admin (platform) listings have no fulfillment_model column —
                 // platform stock is always fulfilled the same way FBN is.
@@ -127,7 +128,7 @@ class CartLineSource
                     sellable: $marketerListing,
                     fulfilmentListing: $sourceVendorListing,
                     sellerParty: $sourceVendorListing->vendor_id,
-                    price: \App\Support\Money::number($item->unit_price),
+                    price: Money::number($item->unit_price),
                     quantity: (int) $item->quantity,
                     fulfillmentModel: $sourceVendorListing->fulfillment_model?->value ?? 'fbm',
                     warehouseInventories: $sourceVendorListing->relationLoaded('warehouseInventories')
@@ -145,7 +146,7 @@ class CartLineSource
                     sellable: $marketerListing,
                     fulfilmentListing: $sourceAdminListing,
                     sellerParty: 'platform',
-                    price: \App\Support\Money::number($item->unit_price),
+                    price: Money::number($item->unit_price),
                     quantity: (int) $item->quantity,
                     fulfillmentModel: 'fbn',
                     warehouseInventories: $sourceAdminListing->relationLoaded('warehouseInventories')
@@ -170,7 +171,7 @@ class CartLineSource
                     sellable: $marketerListing,
                     fulfilmentListing: $sourceOwnerListing,
                     sellerParty: 'marketer:'.$sourceOwnerListing->marketer_id,
-                    price: \App\Support\Money::number($item->unit_price),
+                    price: Money::number($item->unit_price),
                     quantity: (int) $item->quantity,
                     fulfillmentModel: 'fbn',
                     warehouseInventories: $sourceOwnerListing->warehouseInventories()->get(),
@@ -189,7 +190,7 @@ class CartLineSource
                     sellable: $marketerListing,
                     fulfilmentListing: $marketerListing,
                     sellerParty: 'marketer:'.$marketerListing->marketer_id,
-                    price: \App\Support\Money::number($item->unit_price),
+                    price: Money::number($item->unit_price),
                     quantity: (int) $item->quantity,
                     fulfillmentModel: 'fbn',
                     warehouseInventories: $marketerListing->relationLoaded('warehouseInventories')
@@ -287,6 +288,15 @@ class CartLineSource
                     destinationCountryId: $destinationCountryId,
                 );
             }
+        }
+
+        // Client item 8: the vendor must also list the destination in its own ship-to countries.
+        if ($this->fulfilmentListing instanceof VendorListing && $this->fulfilmentListing->vendor?->shipsTo($destinationCountryId) === false) {
+            throw new InternationalShippingIneligibleException(
+                __('common.exceptions.checkout.international_shipping_ineligible'),
+                listingId: $this->fulfilmentListing->id,
+                destinationCountryId: $destinationCountryId,
+            );
         }
 
         $eligibilityQuery = InternationalShippingEligibility::query()

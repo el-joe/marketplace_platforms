@@ -49,6 +49,9 @@ class PermissionSeeder extends Seeder
             'brands.create',
             'brands.edit',
             'brands.delete',
+            // Vendor requests to add a brand — Admin\BrandRequestController
+            'brand_requests.view',
+            'brand_requests.review',
             // Catalog – Warranty Plans
             'warranty_plans.view',
             'warranty_plans.create',
@@ -222,6 +225,10 @@ class PermissionSeeder extends Seeder
             'fbn_inbound_fees.view',
             'fbn_inbound_fees.settings',
             'fbn_inbound_fees.reverse',
+            // FBN removal (vendor withdrawal from Nawy warehouses) — Admin\FbnRemovalController
+            'fbn_removals.view',
+            'fbn_removals.manage',
+            'fbn_removals.settings',
             // M2-07 FBN minimum price rules — Admin\FbnMinimumPriceController
             'fbn_min_price.view',
             'fbn_min_price.manage',

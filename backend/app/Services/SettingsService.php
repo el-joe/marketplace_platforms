@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\SettingCategory;
 use App\Models\Admin;
 use App\Models\Setting;
+use App\Support\ListingCacheVersion;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -176,6 +177,11 @@ class SettingsService
             Cache::forget('settings:public');
             Cache::forget('settings:public:v2');
         });
+
+        // Cached page-builder blocks embed marketer rows/quick entries: re-render them after the storefront toggle.
+        if (array_key_exists('storefront_marketers_enabled', $data)) {
+            ListingCacheVersion::bump();
+        }
 
         Log::info("Settings [{$category}] saved by admin {$admin->id}: {$count} keys updated.");
 

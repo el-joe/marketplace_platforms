@@ -16,6 +16,7 @@ use App\Models\ClassifiedListing;
 use App\Models\Country;
 use App\Models\Customer;
 use App\Models\ExclusiveContract;
+use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -351,7 +352,7 @@ class ListingQueryService
             ->groupBy('product_variant_id');
 
         // ── Marketer listings (lowest priority — only when no admin/vendor) ────
-        $marketerListings = MarketerListing::query()
+        $marketerListings = ! Marketer::storefrontEnabled() ? collect() : MarketerListing::query()
             ->whereIn('product_variant_id', $variantIds)
             ->where('country_id', $country->id)
             ->where('status', 'active')
@@ -517,8 +518,8 @@ class ListingQueryService
                 'delivery_text' => ['ar' => $listing->primaryShippingMethod->badge_delivery_text_resolved_ar, 'en' => $listing->primaryShippingMethod->badge_delivery_text_resolved_en],
                 'icon' => (($listing->primaryShippingMethod->badge_icon ?? 'bolt') === 'none') ? null : ($listing->primaryShippingMethod->badge_icon ?? 'bolt'),
                 'badge_image_url' => $listing->primaryShippingMethod->badge_image_url,
-                'delivery_days_min' => $listing->primaryShippingMethod->min_delivery_days,
-                'delivery_days_max' => $listing->primaryShippingMethod->max_delivery_days,
+                'delivery_days_min' => $listing->primaryShippingMethod->minDaysWith($listing->preparation_days),
+                'delivery_days_max' => $listing->primaryShippingMethod->maxDaysWith($listing->preparation_days),
                 'is_express' => (bool) $listing->primaryShippingMethod->is_express_type,
             ] : null,
             'rating_avg' => $listing->rating_avg,
@@ -638,8 +639,8 @@ class ListingQueryService
                 'delivery_text' => ['ar' => $listing->primaryShippingMethod->badge_delivery_text_resolved_ar, 'en' => $listing->primaryShippingMethod->badge_delivery_text_resolved_en],
                 'icon' => (($listing->primaryShippingMethod->badge_icon ?? 'bolt') === 'none') ? null : ($listing->primaryShippingMethod->badge_icon ?? 'bolt'),
                 'badge_image_url' => $listing->primaryShippingMethod->badge_image_url,
-                'delivery_days_min' => $listing->primaryShippingMethod->min_delivery_days,
-                'delivery_days_max' => $listing->primaryShippingMethod->max_delivery_days,
+                'delivery_days_min' => $listing->primaryShippingMethod->minDaysWith($listing->preparation_days),
+                'delivery_days_max' => $listing->primaryShippingMethod->maxDaysWith($listing->preparation_days),
                 'is_express' => (bool) $listing->primaryShippingMethod->is_express_type,
             ] : null,
             'has_custom_attributes' => (bool) $product->has_custom_attributes,
@@ -1057,7 +1058,7 @@ class ListingQueryService
     {
         $union = null;
         foreach (['admin', 'vendor', 'marketer'] as $type) {
-            if (! in_array($type, $types, true)) {
+            if (! in_array($type, $types, true) || ($type === 'marketer' && ! Marketer::storefrontEnabled())) {
                 continue;
             }
             $q = $this->mixedTypeQuery($type, $country, $categoryIds, $filters);

@@ -1,7 +1,8 @@
 {{-- Promotions engine tab (PROMO-ENGINE §10): type, targeting, discount rules, enrolment, coupons, lock, popup. --}}
 @php
     $engine = \App\Http\Controllers\Admin\CampaignEngineController::viewData($sale);
-    $engineEditable = !in_array($sale->status->value, ['ended', 'cancelled']);
+    // On the create page $sale is a new, unsaved model: the tab is filled there and saved right after the sale is created.
+    $engineEditable = !in_array($sale->status?->value, ['ended', 'cancelled']);
     $scopeModes = ['all' => __('promotions.admin.mode_all'), 'selected' => __('promotions.admin.mode_selected'), 'all_except' => __('promotions.admin.mode_all_except')];
     $popupModes = ['none' => __('promotions.admin.mode_none')] + $scopeModes;
     $fulfillmentLabels = ['fbm' => __('promotions.admin.fulfillment_fbp'), 'fbn' => __('promotions.admin.fulfillment_fbn'), 'cross_dock' => __('promotions.admin.fulfillment_fbm')];
@@ -23,6 +24,8 @@
       }">
     @csrf
 
+    {{-- On create the campaign type is picked in the Details tab (sent with this form on save). --}}
+    @if($sale->exists)
     <x-card title="{{ __('promotions.admin.section_type') }}">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             @foreach(['price_discount', 'quantity_bundle', 'both'] as $type)
@@ -36,6 +39,7 @@
             @endforeach
         </div>
     </x-card>
+    @endif
 
     <x-card title="{{ __('promotions.admin.section_targeting') }}">
         <div class="space-y-5">
@@ -168,6 +172,7 @@
         </div>
         <p class="text-xs text-gray-500 mt-3" x-show="type !== 'price_discount'">{{ __('promotions.admin.quantity_pull_hint') }}</p>
 
+        @if($sale->exists)
         <div class="mt-4 rounded-lg bg-gray-50 p-3 text-sm" id="campaign-scope-preview" data-url="{{ route('admin.flash-sales.campaign-engine.preview', $sale->id) }}">
             <p class="font-medium text-gray-700 mb-1">{{ __('promotions.admin.preview_title') }}</p>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs text-gray-600">
@@ -177,10 +182,11 @@
                 <span>{{ __('promotions.admin.preview_marketer_opted_in') }}: <strong data-k="marketer_opted_in">…</strong></span>
                 <span>{{ __('promotions.admin.preview_offers') }}: <strong data-k="with_quantity_offers">…</strong></span>
             </div>
-            @if($engineEditable && $sale->status->value !== 'draft')
+            @if($engineEditable && $sale->status?->value !== 'draft')
                 <button type="button" id="campaign-run-enrol" data-url="{{ route('admin.flash-sales.campaign-engine.enrol', $sale->id) }}" class="btn btn-secondary btn-sm mt-3">{{ __('promotions.admin.run_enrol') }}</button>
             @endif
         </div>
+        @endif
     </x-card>
 
     <x-card title="{{ __('promotions.admin.section_coupons_lock') }}">
@@ -247,7 +253,7 @@
         </div>
     </x-card>
 
-    @if($engineEditable)
+    @if($engineEditable && $sale->exists)
         <div class="flex justify-end">
             <button type="submit" id="campaign-engine-submit" class="btn btn-primary">{{ __('promotions.admin.save') }}</button>
         </div>
@@ -279,13 +285,40 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    @if(! $sale->exists)
+    // Create page: flash-sale-form.js calls this with the new sale's campaign-engine URL right after
+    // the sale is created, so everything typed here is saved by the one "Create" click.
+    window.FLASH_SALE_AFTER_CREATE = async (url) => {
+        if (!engineDirty || !form) return;
+        const data = new FormData(form);
+        const main = document.getElementById('flash-sale-form');
+        data.set('campaign_type', main?.querySelector('[name="campaign_type"]')?.value || data.get('campaign_type') || 'price_discount');
+        if (!data.get('min_discount_pct')) {
+            data.set('min_discount_pct', main?.querySelector('[name="min_discount_pct"]')?.value || '0');
+        }
+        try {
+            const res = await fetch(url, { method: 'POST', body: data, headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' } });
+            if (!res.ok) {
+                const body = await res.json().catch(() => ({}));
+                toast('error', body.message || 'Error');
+            }
+        } catch (err) {
+            toast('error', String(err));
+        }
+    };
+    @endif
+
     form?.addEventListener('submit', async (e) => {
+        @if(! $sale->exists)
+        e.preventDefault();
+        return;
+        @endif
         e.preventDefault();
         const btn = document.getElementById('campaign-engine-submit');
         btn && (btn.disabled = true);
         form.querySelectorAll('.field-error').forEach(el => el.remove());
         try {
-            const res = await fetch(@json(route('admin.flash-sales.campaign-engine.update', $sale->id)), {
+            const res = await fetch(@json($sale->exists ? route('admin.flash-sales.campaign-engine.update', $sale->id) : null), {
                 method: 'POST', body: new FormData(form), headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
             });
             const body = await res.json();

@@ -32,8 +32,14 @@
             </p>
         </div>
 
-        @if($listing->status === \App\Enums\ClassifiedListingStatus::PendingReview)
         <div class="flex gap-2">
+        @if(auth('admin')->user()?->can('classifieds.manage'))
+            <a href="{{ route('admin.classifieds.listings.edit', $listing) }}"
+               class="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
+                {{ __('common.edit') }}
+            </a>
+        @endif
+        @if($listing->status === \App\Enums\ClassifiedListingStatus::PendingReview)
             <button type="button"
                     onclick="document.getElementById('approve-modal').classList.remove('hidden')"
                     class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors">
@@ -44,8 +50,8 @@
                     class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors">
                 {{ __('admin.classifieds.reject') }}
             </button>
-        </div>
         @endif
+        </div>
     </div>
 
     <div class="grid grid-cols-3 gap-6">

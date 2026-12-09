@@ -2,29 +2,29 @@
 
 namespace App\Services\Customer;
 
-use App\Support\Money;
 use App\Models\Address;
-use App\Models\Coupon;
 use App\Models\Country;
 use App\Models\CountryPaymentGateway;
+use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductBestsellerRanking;
+use App\Models\ShippingMethod;
 use App\Models\ShippingRate;
 use App\Models\ShippingZone;
 use App\Models\VendorListing;
 use App\Models\Wallet;
 use App\Services\ShippingMethodResolverService;
+use App\Support\Money;
 use App\Support\SafeCache;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class ProductDetailEnrichmentService
 {
     public function __construct(
         private readonly ShippingMethodResolverService $shippingMethodResolver,
-    ) {
-    }
+    ) {}
 
     // ── Section 1: best_seller_badge ────────────────────────────────────────
 
@@ -50,7 +50,7 @@ class ProductDetailEnrichmentService
                     ])
                     ->first();
 
-                if (!$ranking) {
+                if (! $ranking) {
                     return null;
                 }
 
@@ -79,7 +79,7 @@ class ProductDetailEnrichmentService
             ? $product->activeListings->first()
             : null;
 
-        if (!$buyBoxListing) {
+        if (! $buyBoxListing) {
             return [];
         }
 
@@ -96,12 +96,12 @@ class ProductDetailEnrichmentService
 
         [$zoneId, $addressResolved] = $this->resolveDestinationZoneId($country, $customerAddressId);
 
-        if (!$zoneId) {
+        if (! $zoneId) {
             return [];
         }
 
         $cacheKey = "product_delivery_options:{$product->id}:{$country->id}:{$zoneId}:{$buyBoxListing->id}:"
-            . ($addressResolved ? 'addr' : 'base');
+            .($addressResolved ? 'addr' : 'base');
 
         return SafeCache::remember($cacheKey, 300, function () use ($buyBoxListing, $zoneId, $availableMethodIds) {
             $variant = $buyBoxListing->productVariant;
@@ -111,10 +111,10 @@ class ProductDetailEnrichmentService
                 ->whereIn('shipping_method_id', $availableMethodIds)
                 ->where('destination_zone_id', $zoneId)
                 ->where('is_active', true)
-                ->with(['shippingMethod' => fn($q) => $q->where('is_active', true)])
+                ->with(['shippingMethod' => fn ($q) => $q->where('is_active', true)])
                 ->get()
-                ->filter(fn(ShippingRate $rate) => $rate->shippingMethod !== null)
-                ->sortBy(fn(ShippingRate $rate) => $rate->shippingMethod->display_priority);
+                ->filter(fn (ShippingRate $rate) => $rate->shippingMethod !== null)
+                ->sortBy(fn (ShippingRate $rate) => $rate->shippingMethod->display_priority);
 
             $options = [];
 
@@ -136,7 +136,8 @@ class ProductDetailEnrichmentService
                     'is_primary' => $method->id === $buyBoxListing->primary_shipping_method_id,
                     'shipping_fee' => $feeCents,
                     'is_free' => $isFree,
-                    'estimated_delivery_date' => $this->estimatedDeliveryDate($method)->toDateString(),
+                    'estimated_delivery_date' => $this->estimatedDeliveryDate($method)->addDays((int) $buyBoxListing->preparation_days)->toDateString(),
+                    'preparation_days' => $buyBoxListing->preparation_days,
                     'order_before_seconds' => $this->orderBeforeSeconds($method),
                 ];
             }
@@ -174,7 +175,7 @@ class ProductDetailEnrichmentService
         return [$fallbackZoneId, false];
     }
 
-    private function estimatedDeliveryDate(\App\Models\ShippingMethod $method): \Carbon\Carbon
+    private function estimatedDeliveryDate(ShippingMethod $method): Carbon
     {
         $days = (int) $method->min_delivery_days;
 
@@ -185,9 +186,9 @@ class ProductDetailEnrichmentService
         return now()->addDays($days)->startOfDay();
     }
 
-    private function orderBeforeSeconds(\App\Models\ShippingMethod $method): ?int
+    private function orderBeforeSeconds(ShippingMethod $method): ?int
     {
-        if (!$method->order_cutoff_time) {
+        if (! $method->order_cutoff_time) {
             return null;
         }
 
@@ -212,9 +213,8 @@ class ProductDetailEnrichmentService
             ? $product->activeListings->first()
             : null;
 
-
         $couponsCacheVersion = Cache::get('product_coupons:version', 1);
-        $cacheKey = "product_coupons:v{$couponsCacheVersion}:{$product->id}:{$country->id}:" . ($customer?->id ?? 'guest');
+        $cacheKey = "product_coupons:v{$couponsCacheVersion}:{$product->id}:{$country->id}:".($customer?->id ?? 'guest');
 
         $coupons = SafeCache::remember($cacheKey, 120, function () use ($product, $customer, $buyBoxListing) {
             $productCategory = $product->category;
@@ -233,12 +233,12 @@ class ProductDetailEnrichmentService
                     if ($productCategory) {
                         $q->orWhere(function ($qq) use ($productCategory) {
                             $qq->where('scope', 'category')
-                                ->whereHas('category', fn($cq) => $cq
+                                ->whereHas('category', fn ($cq) => $cq
                                     ->where('id', $productCategory->id)
                                     ->when(
                                         $productCategory->lft !== null && $productCategory->rgt !== null,
-                                        fn($cq) => $cq->orWhere(
-                                            fn($qq) => $qq->where('lft', '<=', $productCategory->lft)
+                                        fn ($cq) => $cq->orWhere(
+                                            fn ($qq) => $qq->where('lft', '<=', $productCategory->lft)
                                                 ->where('rgt', '>=', $productCategory->rgt)
                                         )
                                     ));
@@ -254,7 +254,7 @@ class ProductDetailEnrichmentService
 
                     $q->orWhere(function ($qq) use ($product) {
                         $qq->where('scope', 'product')
-                            ->whereHas('products', fn($pq) => $pq->where('products.id', $product->id));
+                            ->whereHas('products', fn ($pq) => $pq->where('products.id', $product->id));
                     });
                 });
 
@@ -285,7 +285,7 @@ class ProductDetailEnrichmentService
                 'saving' => $saving,
             ];
         })
-            ->sortBy(fn($row) => [-$row['saving'], $row['coupon']->valid_until->timestamp])
+            ->sortBy(fn ($row) => [-$row['saving'], $row['coupon']->valid_until->timestamp])
             ->take(3);
 
         return $withSavings->map(function ($row) {
@@ -331,12 +331,12 @@ class ProductDetailEnrichmentService
 
     private function cheapestShippingFeeEstimate(?VendorListing $buyBoxListing): int|float
     {
-        if (!$buyBoxListing || !$buyBoxListing->country_id) {
+        if (! $buyBoxListing || ! $buyBoxListing->country_id) {
             return 0;
         }
 
         $rate = ShippingRate::where('is_active', true)
-            ->whereHas('destinationZone', fn($q) => $q->where('country_id', $buyBoxListing->country_id))
+            ->whereHas('destinationZone', fn ($q) => $q->where('country_id', $buyBoxListing->country_id))
             ->orderBy('base_fee')
             ->first();
 
@@ -351,7 +351,7 @@ class ProductDetailEnrichmentService
             "country_payment_gateways_pdp:{$country->id}",
             600,
             ['payment_gateways'],
-            fn() => CountryPaymentGateway::where('country_id', $country->id)
+            fn () => CountryPaymentGateway::where('country_id', $country->id)
                 ->where('is_active', true)
                 ->whereHas('gateway', fn ($q) => $q->whereIn('type', ['bnpl', 'wallet']))
                 ->orderBy('sort_order')
@@ -379,7 +379,7 @@ class ProductDetailEnrichmentService
                     'provider_logo_path' => $cpg->gateway?->image,
                 ];
             } elseif ($type === 'wallet') {
-                if (!$customer) {
+                if (! $customer) {
                     continue;
                 }
 

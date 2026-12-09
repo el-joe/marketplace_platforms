@@ -1073,6 +1073,9 @@ class PageBuilderService
      */
     public function featuredMarketers(Country $country): array
     {
+        if (! Marketer::storefrontEnabled()) {
+            return [];
+        }
         if ($this->featuredMarketers !== null) {
             return $this->featuredMarketers;
         }

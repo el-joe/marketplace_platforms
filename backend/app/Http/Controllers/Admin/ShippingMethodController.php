@@ -8,6 +8,7 @@ use App\Services\Media\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -50,8 +51,14 @@ class ShippingMethodController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
+        // Same rule as uploadBadgeImage(), so the badge image can be set on the create screen.
+        $request->validate(['image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:1024']]);
 
-        ShippingMethod::create($data);
+        $shippingMethod = ShippingMethod::create($data);
+
+        if ($request->hasFile('image')) {
+            $this->storeBadgeImage($shippingMethod, $request->file('image'));
+        }
 
         return redirect()->route('admin.shipping-methods.index')
             ->with('success', __('admin.shipping_section.shipping_method_created'));
@@ -89,22 +96,25 @@ class ShippingMethodController extends Controller
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:1024'],
         ]);
 
-        if ($shippingMethod->badge_image_path) {
-            Storage::disk('public')->delete($shippingMethod->badge_image_path);
-        }
-
-        $file = $request->file('image');
-        $ext = $file->getClientOriginalExtension() ?: $file->guessExtension();
-        $stored = app(ImageOptimizer::class)->storeUpload($file, 'shipping-methods/'.$shippingMethod->id, 'icon', 'public', 'badge_'.Str::random(8));
-        $path = $stored->path;
-        $ext = $stored->extension;
-
-        $shippingMethod->update(['badge_image_path' => $path]);
+        $path = $this->storeBadgeImage($shippingMethod, $request->file('image'));
 
         return response()->json([
             'message' => 'Badge image uploaded.',
             'badge_image_url' => Storage::disk('public')->url($path),
         ]);
+    }
+
+    private function storeBadgeImage(ShippingMethod $shippingMethod, UploadedFile $file): string
+    {
+        if ($shippingMethod->badge_image_path) {
+            Storage::disk('public')->delete($shippingMethod->badge_image_path);
+        }
+
+        $path = app(ImageOptimizer::class)->storeUpload($file, 'shipping-methods/'.$shippingMethod->id, 'icon', 'public', 'badge_'.Str::random(8))->path;
+
+        $shippingMethod->update(['badge_image_path' => $path]);
+
+        return $path;
     }
 
     public function deleteBadgeImage(ShippingMethod $shippingMethod): JsonResponse

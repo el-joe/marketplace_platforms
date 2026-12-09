@@ -232,7 +232,7 @@
                                                 {{ $accountTypeLabels[$entry->account_type] ?? $entry->account_type }}
                                             </span>
                                         </td>
-                                        <td class="px-4 py-3 text-gray-600 max-w-xs truncate">{{ $entry->description }}</td>
+                                        <td class="px-4 py-3 text-gray-600 max-w-xs truncate">{{ activity_label($entry->description) }}</td>
                                         <td class="px-4 py-3 text-end font-mono text-sm" dir="ltr">
                                             @if($entry->debit > 0)
                                                 <span class="text-danger-600">{{ $fmt($entry->debit) }}</span>

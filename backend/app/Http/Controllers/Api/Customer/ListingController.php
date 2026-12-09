@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
-use App\Support\Money;
 use App\Enums\AdminListingStatus;
 use App\Enums\VendorListingStatus;
 use App\Http\Controllers\Controller;
@@ -13,6 +12,7 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Address;
 use App\Models\AdminListing;
 use App\Models\Country;
+use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Models\ProductVariant;
 use App\Models\ShippingMethod;
@@ -25,6 +25,7 @@ use App\Services\Customer\ProductDetailEnrichmentService;
 use App\Services\SavingsBenefitsService;
 use App\Services\ShippingCalculationService;
 use App\Services\WarrantyPlanService;
+use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -78,6 +79,7 @@ class ListingController extends Controller
         }
 
         if ($type === 'marketer_listing') {
+            abort_unless(Marketer::storefrontEnabled(), 404);
             $paginator = $this->buildMarketerQuery($request, $country)->paginate($perPage);
             $items = $paginator->getCollection()
                 ->map(fn (MarketerListing $listing) => $this->marketerListingShape($listing, $country))
@@ -453,7 +455,7 @@ class ListingController extends Controller
             return [];
         }
 
-        $plans = $this->warrantyPlanService->getPlansForProduct($product, $country->id, $country->currency_code, \App\Support\Money::number($listing->price));
+        $plans = $this->warrantyPlanService->getPlansForProduct($product, $country->id, $country->currency_code, Money::number($listing->price));
 
         return array_values(array_filter($plans, fn (array $plan) => $plan['currency'] === $country->currency_code));
     }

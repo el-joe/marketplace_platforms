@@ -116,6 +116,37 @@
                         onclick="navigator.clipboard?.writeText(this.closest('[data-product-link]').querySelector('[data-product-link-url]').value).then(() => window.Toast?.success(@js(__('product_link.partner.copied'))))">{{ __('product_link.partner.copy') }}</button>
                     <a href="{{ $productLink['qr'] }}" download="product-qr-{{ $listing->id }}.svg" class="px-3 py-2 rounded-lg border border-gray-200 text-xs font-medium">{{ __('product_link.partner.download_qr') }}</a>
                 </div>
+
+                {{-- Client item 7: product images / videos stamped with this QR --}}
+                <div class="pt-3 border-t border-gray-100 space-y-2" data-promo-media>
+                    <h4 class="font-semibold text-gray-900">{{ __('product_link.promo.title') }}</h4>
+                    <p class="text-xs text-gray-500">{{ __('product_link.promo.intro') }}</p>
+                    <a href="{{ route('partner.listings.promo-media.images', $listing) }}" class="inline-block px-3 py-2 rounded-lg bg-primary-600 text-white text-xs font-medium" data-promo-images-download>{{ __('product_link.promo.download_images') }}</a>
+                    <p class="text-xs text-gray-500">{{ __('product_link.promo.end_card_hint') }}</p>
+                    @if(! empty($productLink['videos']))
+                        <p class="text-xs font-medium text-gray-700">{{ __('product_link.promo.videos') }}</p>
+                        @unless($productLink['ffmpeg'])
+                            <p class="text-xs text-amber-700">{{ __('product_link.promo.no_ffmpeg') }}</p>
+                        @endunless
+                        <ul class="space-y-1 text-xs">
+                            @foreach($productLink['videos'] as $video)
+                                <li class="flex flex-wrap items-center gap-2" data-promo-video="{{ $video['id'] }}">
+                                    <span>{{ $video['name'] }}</span>
+                                    @if($video['status'] === 'ready')
+                                        <a href="{{ $video['url'] }}" download class="text-primary-600 hover:underline">{{ __('product_link.promo.download_video') }}</a>
+                                    @elseif($video['status'] === 'processing')
+                                        <span class="text-gray-500">{{ __('product_link.promo.processing') }}</span>
+                                    @elseif($productLink['ffmpeg'])
+                                        <form method="POST" action="{{ route('partner.listings.promo-media.videos.stamp', [$listing, $video['id']]) }}">
+                                            @csrf
+                                            <button type="submit" class="px-2 py-1 rounded border border-gray-200 font-medium">{{ __('product_link.promo.prepare_video') }}</button>
+                                        </form>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
             </div>
         </div>
     </details>
@@ -411,12 +442,24 @@
                                         <td class="py-3 text-center text-blue-500">{{ $inv->quantity_inbound ?? 0 }}</td>
                                         <td class="py-3 text-center text-red-400">{{ $inv->quantity_damaged ?? 0 }}</td>
                                         <td class="py-3 text-right">
+                                            @if (! $listing->vendorControlsStock($inv->warehouse))
+                                                <span class="inline-flex items-center gap-1 text-xs text-gray-500" title="{{ __('partner.listings.fbn_stock_locked') }}">
+                                                    <x-heroicon name="lock-closed" class="w-3.5 h-3.5" />{{ __('partner.listings.fbn_stock_managed') }}
+                                                </span>
+                                                @if ($inv->warehouse->type === \App\Enums\WarehouseType::PlatformFbn && $available > 0)
+                                                    <a href="{{ route('partner.fbn-removals.create', ['inventory' => $inv->id]) }}"
+                                                        class="ms-2 inline-block text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1 rounded-lg transition-colors">
+                                                        {{ __('fbn_removal.partner.request_button') }}
+                                                    </a>
+                                                @endif
+                                            @else
                                             <button type="button"
                                                 class="btn-adjust-stock text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-lg transition-colors"
                                                 data-inv-id="{{ $inv->id }}" data-warehouse="{{ $inv->warehouse->name }}"
                                                 data-on-hand="{{ $inv->quantity_on_hand }}">
                                                 {{ __('partner.listings.show.adjust_stock') }}
                                             </button>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

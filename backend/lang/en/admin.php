@@ -4055,7 +4055,8 @@ return [
     'products' => [
         'abaya_hint' => 'Abaya: ready-made → add the sizes (Abaya size 50–62) as variants, one SKU and stock each. Tailored (تفصيل) → turn on the measurement fields (length, chest, sleeve…) so the customer fills them on the product page.',
         'placements' => [
-            'title' => 'Also show in',
+            'title' => 'Product sections (General / Global / Nawy Options) — also show in',
+            'primary_scopes' => 'Main category is in:',
             'help' => 'Extra places on the storefront where this product appears, besides its main category (:primary). Navigation only: commission, attributes and contracts always use the main category. Nawy Options products should have a Nawy Options main category.',
             'help_no_primary' => 'Choose and save the main category first.',
             'scope' => 'Section',
@@ -6160,6 +6161,9 @@ return [
 
     // ─── Warehouses ──────────────────────────────────────────────────────────
     'warehouses_section' => [
+        'free_storage_days' => 'Free storage days',
+        'daily_fee_per_unit' => 'Daily fee per unit',
+        'daily_fee_currency' => 'Daily fee currency',
         'title' => 'Warehouses',
         'direction_out' => 'OUT',
         'direction_in' => 'IN',
@@ -11136,6 +11140,8 @@ return [
         'affiliate_commission_percentage' => 'Affiliate Commission %',
         'affiliate_sample_quota' => 'Affiliate Sample Quota',
         'max_order_quantity' => 'Max Order Quantity',
+        'preparation_days' => 'Preparation days (made to order)',
+        'preparation_days_help' => 'Optional. Extra days to make the item before it ships (e.g. tailored abayas). Added to the shipping method\'s delivery days; leave empty for ready stock.',
         'low_stock_threshold' => 'Low Stock Threshold',
         'toggle_physical_section' => 'Physical Details (packaging & dimensions)',
 
@@ -12365,6 +12371,12 @@ return [
         'approved_active' => 'Listing approved and set to active.',
         'rejected' => 'Listing rejected.',
         'approve_failed' => 'Approval failed. Please verify all required attachments first.',
+        'updated' => 'Listing updated.',
+        'edit_title' => 'Edit listing :number',
+        'content_heading' => 'Title & description (English / Arabic)',
+        'translate_hint' => 'Use the AI toolbar to translate: fill one language, then translate it into the empty one. Review before saving.',
+        'description_en' => 'Description (English)',
+        'description_ar' => 'Description (Arabic)',
     ],
 
     // ─── Carrier Claims ─────────────────────────────────────────────────────────
@@ -12429,6 +12441,35 @@ return [
         'saved' => 'Credentials saved.',
         'invalid' => 'Please check the credentials.',
     ],
+    'payment_gateway_rules' => [
+        'delete_confirm' => 'Delete this rule?',
+        'title' => 'Payment method rules',
+        'link' => 'Rules by product type & category',
+        'intro' => 'Limit payment methods by what is in the cart: Nawy Options (platform listings), Global (vendor listings in a Global category), vendor products and marketer / celebrity products.',
+        'help_none' => 'A payment method with no rules stays available as before.',
+        'help_block' => 'Block: if ANY cart line matches a block rule, the payment method is hidden for the whole cart.',
+        'help_allow' => 'Allow: once a payment method has allow rules, it is offered only when EVERY cart line matches one of them.',
+        'help_match' => 'A category covers its sub-categories. Leave category / country empty to cover all.',
+        'add' => 'Add rule',
+        'gateway' => 'Payment method',
+        'scope' => 'Product type',
+        'category' => 'Category',
+        'country' => 'Country',
+        'mode' => 'Rule',
+        'any' => 'Any',
+        'allow' => 'Allow only',
+        'block' => 'Block',
+        'none' => 'No rules — available for every product.',
+        'delete' => 'Delete',
+        'saved' => 'Rule saved.',
+        'deleted' => 'Rule deleted.',
+        'scopes' => [
+            'nawy_options' => 'Nawy Options (platform)',
+            'global' => 'Global',
+            'vendor' => 'Vendor products',
+            'marketer' => 'Marketers / celebrities',
+        ],
+    ],
     'payment_gateways' => [
         'provider_credentials_title' => 'Provider credentials',
         'provider_credentials_desc' => 'API keys for PayTabs, Tabby, Noon Payments and Stripe. Secrets are encrypted; leave a secret blank to keep the current value. Per-country gateway settings are below.',
@@ -12440,6 +12481,10 @@ return [
 
     // ─── Live Streams ─────────────────────────────────────────────────────────
     'live_streams' => [
+        'studio' => 'Studio',
+        'auto_rescheduled' => 'Rescheduled automatically (:count)',
+        'auto_rescheduled_next' => 'The broadcast was interrupted at :at and was moved automatically to :time.',
+        'auto_rescheduled_ended' => 'The broadcast was interrupted :count times and was ended automatically.',
         'type_live' => 'Live broadcast',
         'type_live_hint' => 'Go live from the studio (camera / mic / screen)',
         'type_radio' => 'Radio channel',
@@ -13000,7 +13045,7 @@ return [
             'fbn_free_storage_daily_overage_fee' => 'FBN Free Storage & Daily Overage Fee',
             'after_the_free_storage_days_expire' => 'After the free storage days expire, a daily fee per unit is charged.',
             'apply_default_to_all_vendors' => 'Apply Default to All Vendors',
-            'fills_the_default_limit_in_for' => 'Fills the default limit in for any vendor in this warehouse who doesn\'t already have a custom limit. Save this default first.',
+            'fills_the_default_limit_in_for' => 'Fills the default limit in for any vendor in this warehouse who doesn\'t already have a custom limit.',
         ],
         'admin_warehouses_index' => [
             'shipping_surcharges' => 'Shipping Surcharges',
@@ -13081,6 +13126,15 @@ return [
         'gtin_exists_warning' => 'A product with this barcode already exists in the catalog: :name. Consider rejecting this request and pointing the requester to the existing product.',
         'approve' => 'Approve & complete product details',
         'approve_hint' => 'Opens the product form pre-filled with this request. The request is approved when the product is saved.',
+        'approve_create_product' => 'Approve & create product',
+        'approve_create_product_hint' => 'The requester filled the full product form. Approving creates the product from it; you can edit the product afterwards.',
+        'create_product_confirm' => 'Create the catalog product from this request and approve it?',
+        'create_product_failed' => 'The product could not be created. Please try again.',
+        'product_status' => 'Product status',
+        'payload_variants' => 'Variants: :count',
+        'payload_specifications' => 'Specifications: :count',
+        'payload_highlights' => 'Highlights: :count',
+        'payload_images' => 'Images: :count',
         'reject' => 'Reject request',
         'rejection_reason' => 'Rejection reason',
         'rejection_reason_placeholder' => 'Explain why the request was rejected (at least 10 characters). The requester will see this.',
@@ -13162,6 +13216,9 @@ return [
         'status_paid' => 'Paid',
         'status_reversed' => 'Reversed',
         'status_free_window' => 'Free window',
+        'free_units_per_shipment' => 'Free units per shipment',
+        'free_units_per_shipment_hint' => 'Shipments with this many units or fewer are free. Above it the fee applies (per-unit basis charges only the extra units). Empty = no free allowance.',
+        'status_free_quantity' => 'Free (within free quantity)',
         'status_free_period' => 'Free period',
         'free_period' => 'Free period (one-off dates)',
         'free_period_enabled' => 'Enable free period',

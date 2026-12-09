@@ -10,6 +10,7 @@
  * Initialised on: input[data-filepond]
  */
 import * as FilePond from 'filepond';
+import filepondLabels from '../shared/filepond-labels.js';
 import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
 import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type';
 import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';
@@ -101,7 +102,7 @@ function initFilePond(input) {
         // so it falls back to the generic file icon instead of a broken preview;
         // the upload itself is unaffected.
         imagePreviewFilterItem: (item) => !/avif/i.test(item.file.type || item.file.name || ''),
-        labelIdle: t('shared.upload.drop_files_label'),
+        ...filepondLabels(),
         server: uploadUrl ? buildServerConfig(uploadUrl, deleteUrl) : null,
         files: buildExistingFiles(existing),
     });

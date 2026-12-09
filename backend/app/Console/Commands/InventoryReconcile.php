@@ -34,6 +34,16 @@ class InventoryReconcile extends Command
             ->select('warehouse_inventory_id', DB::raw('SUM(quantity) as expected_reserved'))
             ->pluck('expected_reserved', 'warehouse_inventory_id');
 
+        // Open FBN removal requests also hold a reservation on their warehouse row.
+        DB::table('fbn_removal_requests')
+            ->whereIn('status', ['pending', 'approved'])
+            ->groupBy('warehouse_inventory_id')
+            ->select('warehouse_inventory_id', DB::raw('SUM(quantity) as qty'))
+            ->pluck('qty', 'warehouse_inventory_id')
+            ->each(function ($qty, $id) use (&$expected) {
+                $expected[$id] = (int) ($expected[$id] ?? 0) + (int) $qty;
+            });
+
         $rows = WarehouseInventory::all(['id', 'quantity_reserved']);
         $driftCount = 0;
 
@@ -60,7 +70,7 @@ class InventoryReconcile extends Command
         if ($driftCount === 0) {
             $this->info('No drift found. quantity_reserved matches open order_item_allocations for every row.');
         } else {
-            $this->warn("{$driftCount} row(s) with drift" . ($fix ? ' — corrected.' : ' — re-run with --fix to correct.'));
+            $this->warn("{$driftCount} row(s) with drift".($fix ? ' — corrected.' : ' — re-run with --fix to correct.'));
         }
 
         return self::SUCCESS;

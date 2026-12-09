@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'created' => 'تم الإنشاء',
+    'updated' => 'تم التحديث',
+    'deleted' => 'تم الحذف',
+    'restored' => 'تمت الاستعادة',
+    'loyalty_program_saved' => 'تم حفظ برنامج الولاء',
+    'loyalty_rule_created' => 'تم إنشاء قاعدة ولاء',
+    'loyalty_rule_deleted' => 'تم حذف قاعدة ولاء',
+    'loyalty_rule_updated' => 'تم تحديث قاعدة ولاء',
+    'loyalty_tiers_saved' => 'تم حفظ مستويات الولاء',
+    'pos_sale_completed' => 'تم إتمام بيع حضوري',
+    'pos_sale_refunded' => 'تم استرداد بيع حضوري',
+    'pos_sale_voided' => 'تم إلغاء بيع حضوري',
+    'pos_shift_closed' => 'تم إغلاق وردية الكاشير',
+    'pos_shift_opened' => 'تم فتح وردية الكاشير',
+    'store_created' => 'تم إنشاء متجر',
+    'store_staff_created' => 'تمت إضافة موظف متجر',
+    'store_staff_updated' => 'تم تحديث موظف متجر',
+    'store_updated' => 'تم تحديث المتجر',
+    'vendor_loyalty_instore_toggled' => 'تم تغيير إعداد ولاء ناوي الحضوري',
+    'vendor_loyalty_sale_completed' => 'تم إتمام بيع حضوري بنقاط ناوي',
+    'account_manager_assigned' => 'تم تعيين مدير حساب',
+    'vendor_team_member_deactivated' => 'تم إيقاف عضو فريق',
+    'vendor_team_member_reactivated' => 'تمت إعادة تفعيل عضو فريق',
+];

@@ -6,6 +6,7 @@ use App\Enums\CustomerStatus;
 use App\Models\Customer;
 use App\Models\Store;
 use App\Models\StoreStaff;
+use App\Models\VendorAdmin;
 use App\Services\Customer\ReferralService;
 use App\Services\Loyalty\LoyaltyCardTokenService;
 use App\Services\Loyalty\LoyaltyLedgerService;
@@ -30,7 +31,7 @@ class PosCustomerLookupService
         private readonly LoyaltyLedgerService $ledger,
     ) {}
 
-    public function byPhone(Request $request, Store $store, StoreStaff $staff, string $phone): ?Customer
+    public function byPhone(Request $request, Store $store, StoreStaff|VendorAdmin $staff, string $phone): ?Customer
     {
         $key = 'pos-phone-lookup:'.$staff->id;
         $limit = max(5, (int) setting('pos_phone_lookup_per_minute', 30));

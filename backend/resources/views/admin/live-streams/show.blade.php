@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', $liveStream->title_en . ' — Studio')
+@section('title', localized($liveStream, 'title') . ' — ' . __('admin.live_streams.studio'))
 
 @push('head')
 <meta name="stream-key"    content="{{ $liveStream->stream_key }}">
@@ -21,7 +21,7 @@
             <a href="{{ route('admin.live-streams.index') }}"
                class="text-sm text-gray-500 hover:text-gray-700">&larr; {{ __('admin.live_streams.studio_back') }}</a>
             <span class="text-gray-300">|</span>
-            <h1 class="text-xl font-bold text-gray-900">{{ $liveStream->title_en }}</h1>
+            <h1 class="text-xl font-bold text-gray-900">{{ localized($liveStream, 'title') }}</h1>
             <span id="status-badge"
                   class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold
                     {{ $liveStream->status->value === 'live'
@@ -53,6 +53,17 @@
             </a>
         </div>
     </div>
+
+    @if($liveStream->reschedule_count > 0)
+        <div class="rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-sm px-4 py-3" role="status">
+            <span class="font-semibold">{{ __('admin.live_streams.auto_rescheduled', ['count' => $liveStream->reschedule_count]) }}</span> —
+            @if($liveStream->status->value === 'ended')
+                {{ __('admin.live_streams.auto_rescheduled_ended', ['count' => $liveStream->reschedule_count]) }}
+            @else
+                {{ __('admin.live_streams.auto_rescheduled_next', ['at' => admin_tz($liveStream->last_interrupted_at)?->translatedFormat('d M Y, H:i') ?? '—', 'time' => admin_tz($liveStream->scheduled_at)?->translatedFormat('d M Y, H:i') ?? '—']) }}
+            @endif
+        </div>
+    @endif
 
     {{-- Persistent status strip --}}
     <div id="echo-missing-banner" class="hidden rounded-lg border border-red-300 bg-red-50 text-red-800 text-sm px-4 py-3" role="alert">

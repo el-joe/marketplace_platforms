@@ -1,4 +1,5 @@
 import FilePond, { registerPlugin } from 'filepond';
+import filepondLabels from '../shared/filepond-labels.js';
 import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
 import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type';
 import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';
@@ -18,11 +19,11 @@ function initSupplyImageFilePond() {
     const hiddenPathField = document.getElementById('image_path');
 
     FilePond.create(inputEl, {
+        ...filepondLabels(),
         allowMultiple: false,
         maxFiles: 1,
         acceptedFileTypes: ['image/jpeg', 'image/png', 'image/webp'],
         maxFileSize: '5MB',
-        labelIdle: 'Drag &amp; drop an image or <span class="filepond--label-action">Browse</span>',
 
         server: {
             process: {

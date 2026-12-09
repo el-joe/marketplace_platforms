@@ -289,6 +289,15 @@
                         </div>
 
                         <div>
+                            <label for="preparation_days" class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('partner.listings.preparation_days') }}</label>
+                            <input type="number" id="preparation_days" name="preparation_days" min="1" max="365"
+                                class="w-32 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                                placeholder="{{ __('common.optional') }}">
+                            <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.preparation_days_hint') }}</p>
+                            @error('preparation_days')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('common.notes') }}</label>
                             <textarea name="vendor_notes" rows="2" maxlength="1000"
                                 class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 resize-none"
@@ -414,6 +423,7 @@
                             <input type="number" name="initial_quantity" min="0" value="0" required
                                 class="w-40 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30">
                             <p class="text-xs text-gray-400 mt-1">{{ __('partner.listings.initial_quantity_hint') }}</p>
+                            <p class="text-xs text-amber-600 mt-1">{{ __('partner.listings.fbn_initial_quantity_hint') }}</p>
                         </div>
                     </div>
 

@@ -6,6 +6,7 @@ use App\Enums\CancelActor;
 use App\Enums\SubOrderStatus;
 use App\Exceptions\OrderNotCancellableException;
 use App\Http\Controllers\Controller;
+use App\Models\LoyaltyTransaction;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\ShippingCarrier;
@@ -245,7 +246,13 @@ class OrderController extends Controller
         $vendorAdmin = Auth::guard('vendor')->user();
         $currency = $vendorAdmin->vendor?->country?->currency_code ?? '';
 
-        return view('partner.orders.show', compact('subOrder', 'carriers', 'currency'));
+        // Nawy loyalty: points the customer earns on this sub-order, and points spent on the whole order.
+        $loyaltyPointsEarned = (float) LoyaltyTransaction::where('source_type', 'sub_order')
+            ->where('source_id', $subOrder->id)
+            ->where('type', LoyaltyTransaction::TYPE_EARN)
+            ->sum('points');
+
+        return view('partner.orders.show', compact('subOrder', 'carriers', 'currency', 'loyaltyPointsEarned'));
     }
 
     // ─────────────────────────────────────────────────────────────────────────

@@ -350,6 +350,11 @@ $businessTypeLabels = [
             :url="route('partner.profile.location.update')"
             :can-edit="$admin->can('settings.edit')" />
 
+        <x-vendor-ship-to-form class="mt-6"
+            :vendor="$vendor"
+            :url="route('partner.profile.ship-to.update')"
+            :can-edit="$admin->can('settings.edit')" />
+
         {{-- Branded QR Code --}}
         @if($vendor->qr_code_path)
         @php $storeUrl = rtrim(config('app.frontend_url', url('')), '/') . '/seller/' . $vendor->store_slug; @endphp

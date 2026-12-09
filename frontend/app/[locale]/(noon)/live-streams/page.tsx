@@ -1,7 +1,12 @@
 import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
 import StreamsListFeature from '@/src/features/noon/live-streams/StreamsListFeature';
 
-export const metadata = { title: 'Live Streams' };
+export async function generateMetadata() {
+  const t = await getTranslations('liveStreams');
+
+  return { title: t('pageTitle') };
+}
 
 export default function LiveStreamsPage() {
   return (

@@ -30,6 +30,8 @@ class FbnInboundFee extends Model
 
     public const WAIVE_ZERO_RATE = 'zero_rate';
 
+    public const WAIVE_FREE_QUANTITY = 'free_quantity';
+
     protected $fillable = [
         'charge_key',
         'fbn_inbound_request_id',
@@ -140,6 +142,9 @@ class FbnInboundFee extends Model
     {
         if ($this->waived && $this->waive_reason === self::WAIVE_FREE_PERIOD) {
             return __('admin.fbn_inbound_fees.status_free_period');
+        }
+        if ($this->waived && $this->waive_reason === self::WAIVE_FREE_QUANTITY) {
+            return __('admin.fbn_inbound_fees.status_free_quantity');
         }
         if ($this->waived && $this->waive_reason === self::WAIVE_FREE_WINDOW) {
             return __('admin.fbn_inbound_fees.status_free_window');

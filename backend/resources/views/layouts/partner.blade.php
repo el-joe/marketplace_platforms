@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
+    window.__formErrors = {{ Js::from($errors->getMessages()) }};
     window.trans = @json(__('js'));
     window.t = window.t || function (path, vars) {
         const parts = String(path).split('.');

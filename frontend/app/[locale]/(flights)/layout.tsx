@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import MobileNav from "@/src/layout/noon/MobileNav";
 import LowerFooter from "@/src/layout/shared/lower-footer";
 import Footer from "@/src/layout/noon/Footer";
 import Header from "@/src/layout/noon/header/Header";
 
-export const metadata: Metadata = {
-  title: "Flights",
-  description: "Flights & Travel Packages",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("flights");
+
+  return { title: t("metaTitle"), description: t("metaDescription") };
+}
 
 export default async function FlightsLayout({
   children,

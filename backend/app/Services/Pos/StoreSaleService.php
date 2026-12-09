@@ -3,6 +3,7 @@
 namespace App\Services\Pos;
 
 use App\Models\Customer;
+use App\Models\LoyaltyProgram;
 use App\Models\LoyaltyTransaction;
 use App\Models\Store;
 use App\Models\StoreSale;
@@ -75,14 +76,7 @@ class StoreSaleService
             if (! $customer || ! ($identification['verified'] ?? false)) {
                 throw ValidationException::withMessages(['points_to_use' => __('pos.errors.redeem_needs_verification')])->status(428);
             }
-            if (! $program?->is_enabled) {
-                throw ValidationException::withMessages(['points_to_use' => __('loyalty.errors.disabled')]);
-            }
-            if ($pointsToUse < $program->min_redeem_points) {
-                throw ValidationException::withMessages(['points_to_use' => __('loyalty.errors.min_redeem', ['points' => $program->min_redeem_points])]);
-            }
-            $pointsDiscount = Money::round(min($program->valueOf($pointsToUse), floor($total * min(100, max(1, $program->max_redeem_pct)) + 1e-9) / 100));
-            $pointsRedeemed = min($pointsToUse, $program->pointsFor($pointsDiscount));
+            [$pointsDiscount, $pointsRedeemed] = $this->pointsDiscount($program, $pointsToUse, $total);
         }
 
         // ── payments ─────────────────────────────────────────────────────
@@ -212,6 +206,25 @@ class StoreSaleService
 
             return $sale->fresh(['items', 'payments', 'customer', 'store']);
         });
+    }
+
+    /**
+     * Money value and points actually taken for $pointsToUse on a $total bill, per the program's minimum and
+     * max-% rules. Shared with the vendor in-person Nawy sale.
+     *
+     * @return array{0: float, 1: float} [discount, points redeemed]
+     */
+    public function pointsDiscount(?LoyaltyProgram $program, float $pointsToUse, float $total): array
+    {
+        if (! $program?->is_enabled) {
+            throw ValidationException::withMessages(['points_to_use' => __('loyalty.errors.disabled')]);
+        }
+        if ($pointsToUse < $program->min_redeem_points) {
+            throw ValidationException::withMessages(['points_to_use' => __('loyalty.errors.min_redeem', ['points' => $program->min_redeem_points])]);
+        }
+        $discount = Money::round(min($program->valueOf($pointsToUse), floor($total * min(100, max(1, $program->max_redeem_pct)) + 1e-9) / 100));
+
+        return [$discount, min($pointsToUse, $program->pointsFor($discount))];
     }
 
     /** Cancel a sale inside its still-open shift (supervisor PIN unless the actor may void). Reverses everything once. */

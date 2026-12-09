@@ -11,7 +11,9 @@ Renders the appropriate input type based on the setting's decoded PHP value.
     $inputId = 'setting-' . $key;
     $inputName = 'settings[' . $key . ']';
     $display = $setting->getDisplayValue();
-    $label = ucwords(str_replace('_', ' ', $key));
+    // Translated label/hint from lang/{en,ar}/settings_labels.php; falls back to the key and the DB description.
+    $label = \Illuminate\Support\Facades\Lang::has('settings_labels.'.$key.'.label') ? __('settings_labels.'.$key.'.label') : ucwords(str_replace('_', ' ', $key));
+    $hint = \Illuminate\Support\Facades\Lang::has('settings_labels.'.$key.'.hint') ? __('settings_labels.'.$key.'.hint') : $setting->description;
 
     // Detect type from decoded value
     $raw = $setting->value;
@@ -29,6 +31,7 @@ Renders the appropriate input type based on the setting's decoded PHP value.
         'mail_mailer' => ['smtp' => 'SMTP', 'sendmail' => 'Sendmail', 'log' => 'Log (nothing delivered, only logged)'],
         'mail_encryption' => ['tls' => 'TLS', 'ssl' => 'SSL', 'none' => 'None'],
         'ai_provider' => ['mock' => 'Mock (placeholder, no real AI)', 'openai' => 'OpenAI'],
+        'ai_vendor_cost_share_mode' => ['none' => 'None (blocked when free credits run out)', 'percent' => 'Percent of the real AI cost', 'fixed' => 'Fixed USD amount per use'],
         'noon_pay_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
         'aramex_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
         'bosta_env' => ['live' => 'Live', 'test' => 'Test / sandbox'],
@@ -41,6 +44,13 @@ Renders the appropriate input type based on the setting's decoded PHP value.
             '2525' => '2525 (alternative SMTP)',
         ],
     ][$key] ?? null;
+    // Option labels translated from settings_labels._options.<key>.<value> when present.
+    if (is_array($selectOptions)) {
+        foreach ($selectOptions as $optValue => $optLabel) {
+            $optKey = 'settings_labels._options.'.$key.'.'.$optValue;
+            $selectOptions[$optValue] = \Illuminate\Support\Facades\Lang::has($optKey) ? __($optKey) : $optLabel;
+        }
+    }
 
     // AI model settings pick from the editable model price list (AI dashboard), filtered by the model's job
     if ($selectOptions === null && str_starts_with($key, 'ai_model_')) {
@@ -72,8 +82,8 @@ Renders the appropriate input type based on the setting's decoded PHP value.
                 </span>
             @endif
         </label>
-        @if($setting->description)
-            <p class="mt-1 text-xs text-gray-500">{{ $setting->description }}</p>
+        @if($hint)
+            <p class="mt-1 text-xs text-gray-500">{{ $hint }}</p>
         @endif
         <p class="mt-1 text-xs font-mono text-gray-400">{{ $key }}</p>
     </div>
@@ -146,7 +156,7 @@ Renders the appropriate input type based on the setting's decoded PHP value.
         @elseif($isNum)
             <div class="flex items-center gap-3">
                 <input type="number" id="{{ $inputId }}" name="{{ $inputName }}" value="{{ $display }}"
-                    step="{{ is_float($raw) ? '0.01' : '1' }}" class="form-input w-40 text-sm">
+                    step="{{ is_float($raw) || str_ends_with($key, '_usd') || str_ends_with($key, '_percent') || str_ends_with($key, '_per_use') ? '0.01' : '1' }}" class="form-input w-40 text-sm">
                 @if($isCents)
                     <span class="text-xs text-gray-500">
                         = <strong class="js-cents-display"

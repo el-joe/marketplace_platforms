@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import useShopFilterParams from "@/src/features/noon/shop/filter/helpers/use-shop-filter-params";
 import FilterAccordionSection from "./filter-accordion-section";
+import { useStorefrontMarketersEnabled } from "@/src/hooks/use-storefront-marketers";
 
 type ListingTypeOption = {
   value: string;
@@ -23,11 +24,15 @@ const ListingTypeFilter = () => {
   const { setFilter } = useShopFilterParams();
 
   const current = searchParams.get("type") ?? "";
+  const marketersEnabled = useStorefrontMarketersEnabled();
+  const options = marketersEnabled
+    ? OPTIONS
+    : OPTIONS.filter((opt) => opt.value !== "marketer_listing");
 
   return (
     <FilterAccordionSection value="listing_source" title={t("listingSource")}>
       <div className="flex flex-col gap-1.5 py-1">
-        {OPTIONS.map((opt) => {
+        {options.map((opt) => {
           const isSelected = current === opt.value;
           return (
             <button

@@ -42,6 +42,7 @@ use Illuminate\Support\Str;
  * @property ?string $reference_url
  * @property ?string $notes
  * @property array<int, string> $images
+ * @property ?array<string, mixed> $payload Full product-form submission (client item 14); null for legacy requests
  * @property ProductRequestStatus $status
  * @property ?string $rejection_reason
  * @property ?string $reviewed_by
@@ -71,6 +72,7 @@ class ProductRequest extends Model
         'name_en',
         'name_ar',
         'category_id',
+        'category_scope',
         'brand_id',
         'brand_name',
         'gtin',
@@ -80,6 +82,7 @@ class ProductRequest extends Model
         'reference_url',
         'notes',
         'images',
+        'payload',
         'status',
         'rejection_reason',
         'reviewed_by',
@@ -97,6 +100,7 @@ class ProductRequest extends Model
         return [
             'status' => ProductRequestStatus::class,
             'images' => 'array',
+            'payload' => 'array',
             'reviewed_at' => 'datetime',
         ];
     }
@@ -188,6 +192,24 @@ class ProductRequest extends Model
     public function isPending(): bool
     {
         return $this->status === ProductRequestStatus::Pending;
+    }
+
+    /**
+     * Client item 14: the requester may still change a pending or rejected request.
+     */
+    public function isEditable(): bool
+    {
+        return in_array($this->status, [ProductRequestStatus::Pending, ProductRequestStatus::Rejected], true);
+    }
+
+    /**
+     * Public-disk folder for product-form images uploaded by one vendor/marketer team before
+     * a request is saved. Images are ProductImage rows (product_id null) attached on approval;
+     * a team may only reference or delete rows under its own folder.
+     */
+    public static function uploadDirectoryFor(VendorAdmin|MarketerAdmin $user): string
+    {
+        return self::IMAGE_DIRECTORY.'/uploads/'.($user instanceof VendorAdmin ? 'vendor-'.$user->vendor_id : 'marketer-'.$user->marketer_id);
     }
 
     public function isFromVendor(): bool

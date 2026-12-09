@@ -25,10 +25,18 @@ class AiGateway
 {
     private ?AiUsageEvent $lastEvent = null;
 
+    /** USD micros metered by every gateway instance in this process; callers read the delta around a use (item 20). */
+    private static int $meteredMicros = 0;
+
     public function __construct(
         private readonly AiBudgetService $budget,
         private readonly AiCostCalculator $costs,
     ) {}
+
+    public static function meteredMicros(): int
+    {
+        return self::$meteredMicros;
+    }
 
     public function provider(): AiPlatformProvider
     {
@@ -138,6 +146,9 @@ class AiGateway
 
     private function record(AiFeature $feature, string $operation, AiActor $actor, ?AiResult $result, int $latencyMs, string $status, ?string $errorCode = null): void
     {
+        $micros = ($result && $this->provider()->name() !== 'mock') ? $this->costs->microsFor($result) : 0;
+        self::$meteredMicros += $micros;
+
         try {
             $this->lastEvent = AiUsageEvent::create([
                 'feature' => $feature->value,
@@ -153,7 +164,7 @@ class AiGateway
                 'output_tokens' => $result?->outputTokens ?? 0,
                 'image_input_tokens' => $result?->imageInputTokens ?? 0,
                 'image_output_tokens' => $result?->imageOutputTokens ?? 0,
-                'cost_usd_micros' => ($result && $this->provider()->name() !== 'mock') ? $this->costs->microsFor($result) : 0,
+                'cost_usd_micros' => $micros,
                 'latency_ms' => $latencyMs,
                 'status' => $status,
                 'error_code' => $errorCode ? substr($errorCode, 0, 60) : null,

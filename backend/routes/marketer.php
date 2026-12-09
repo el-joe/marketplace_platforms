@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Ai\AiAssistController;
 use App\Http\Controllers\Marketer\AdPackageController;
 use App\Http\Controllers\Marketer\AuthController;
 use App\Http\Controllers\Marketer\CampaignController;
@@ -30,6 +31,8 @@ use App\Http\Controllers\Marketer\SpecialRequestController;
 use App\Http\Controllers\Marketer\SupportController;
 use App\Http\Controllers\Marketer\WantedListingController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Partner\CampaignPopupController;
+use App\Http\Controllers\Partner\ListingPromotionController;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -226,8 +229,8 @@ Route::middleware('web')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 
         // Promotions engine: dashboard campaign popup (M2-17)
-        Route::get('/campaign-popups', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'marketerIndex'])->name('campaign-popups.index');
-        Route::get('/campaign-popups/{flashSale}/click', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'marketerClick'])->name('campaign-popups.click');
+        Route::get('/campaign-popups', [CampaignPopupController::class, 'marketerIndex'])->name('campaign-popups.index');
+        Route::get('/campaign-popups/{flashSale}/click', [CampaignPopupController::class, 'marketerClick'])->name('campaign-popups.click');
 
         // Listings management
         Route::prefix('listings')->name('listings.')->group(function () {
@@ -240,8 +243,8 @@ Route::middleware('web')->group(function () {
             Route::put('/{listing}', [ListingController::class, 'update'])->name('update');
             Route::post('/{listing}/adjust-stock', [ListingController::class, 'adjustStock'])->name('adjust-stock');
             // Promotions engine: Nawy promotions opt-in (M2-12) + quantity offers (M2-03)
-            Route::put('/{listing}/promo-consent', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateMarketerConsent'])->name('promo-consent.update');
-            Route::put('/{listing}/quantity-offers', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateMarketerOffers'])->name('quantity-offers.update');
+            Route::put('/{listing}/promo-consent', [ListingPromotionController::class, 'updateMarketerConsent'])->name('promo-consent.update');
+            Route::put('/{listing}/quantity-offers', [ListingPromotionController::class, 'updateMarketerOffers'])->name('quantity-offers.update');
             Route::post('/{listing}/resubmit', [ListingController::class, 'resubmit'])->name('resubmit');
             Route::post('/{listing}/toggle-status', [ListingController::class, 'toggleStatus'])->name('toggle-status');
             Route::patch('/{listing}/price', [ListingController::class, 'updatePrice'])->name('update-price');
@@ -251,7 +254,7 @@ Route::middleware('web')->group(function () {
         });
 
         // AI assist in forms (M2-09 writing/translation, M2-35 category/price suggestions, insights)
-        Route::prefix('ai-assist')->name('ai-assist.')->middleware('throttle:60,60')->controller(\App\Http\Controllers\Ai\AiAssistController::class)->group(function () {
+        Route::prefix('ai-assist')->name('ai-assist.')->middleware('throttle:60,60')->controller(AiAssistController::class)->group(function () {
             Route::get('/status', 'status')->name('status');
             Route::post('/write', 'write')->name('write');
             Route::post('/translate', 'translate')->name('translate');
@@ -267,7 +270,15 @@ Route::middleware('web')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
+            // Client item 14: the admin product form (images, variants, category attributes) for marketers
+            Route::post('/validate/{productRequest?}', 'validateSubmission')->name('validate')->whereUuid('productRequest');
+            Route::post('/upload-image', 'uploadImage')->name('upload-image');
+            Route::delete('/delete-image/{mediaId}', 'deleteImage')->name('delete-image')->whereUuid('mediaId');
+            Route::post('/generate-variants', 'generateVariants')->name('generate-variants');
+            Route::get('/category-attributes/{category}', 'categoryAttributes')->name('category-attributes')->whereUuid('category');
             Route::get('/{productRequest}', 'show')->name('show')->whereUuid('productRequest');
+            Route::get('/{productRequest}/edit', 'edit')->name('edit')->whereUuid('productRequest');
+            Route::put('/{productRequest}', 'update')->name('update')->whereUuid('productRequest');
             Route::post('/{productRequest}/cancel', 'cancel')->name('cancel')->whereUuid('productRequest');
         });
 

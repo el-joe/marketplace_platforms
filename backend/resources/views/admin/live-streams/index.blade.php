@@ -46,7 +46,7 @@
                                     <div class="w-12 h-9 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">📹</div>
                                 @endif
                                 <div>
-                                    <div class="font-medium text-gray-900">{{ $stream->title_en }}
+                                    <div class="font-medium text-gray-900">{{ localized($stream, 'title') }}
                                         @if($stream->isRecorded())
                                             <span class="ms-1 inline-flex items-center rounded-full bg-primary-100 text-primary-700 text-[10px] font-semibold px-2 py-0.5">📻 {{ __('admin.live_streams.radio_badge') }}</span>
                                         @endif
@@ -67,6 +67,9 @@
                                 @endif
                                 {{ $stream->status->label() }}
                             </span>
+                            @if($stream->reschedule_count > 0)
+                                <span class="block mt-1 text-xs text-amber-700">{{ __('admin.live_streams.auto_rescheduled', ['count' => $stream->reschedule_count]) }}</span>
+                            @endif
                         </td>
                         <td class="px-4 py-3 text-gray-600">
                             {{ admin_tz($stream->scheduled_at)?->translatedFormat('d M Y, H:i') ?? '—' }}

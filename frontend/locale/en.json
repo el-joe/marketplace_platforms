@@ -179,6 +179,7 @@
     "bestSellerRank": "Best Seller #{rank}",
     "bestSellerIn": "in",
     "getIt": "Get it",
+    "madeToOrder": "Made to order: ships within {days, plural, one {# day} other {# days}}",
     "getIn": "Get in",
     "orderIn": "Order in",
     "tomorrow": "tomorrow",
@@ -1249,7 +1250,9 @@
     "unitDaysBreakdown": "Unit Days Breakdown",
     "overnight": "Overnight",
     "dayOnly": "Day only",
-    "unitDaysSubtotal": "Unit days subtotal ({count, plural, one {# day} other {# days}})"
+    "unitDaysSubtotal": "Unit days subtotal ({count, plural, one {# day} other {# days}})",
+    "metaTitle": "Flights",
+    "metaDescription": "Flights & Travel Packages"
   },
   "vewAll": "Vew All",
   "ad": "Ad",
@@ -1786,6 +1789,7 @@
     "pastStreams": "Past Streams",
     "statusLive": "LIVE",
     "statusScheduled": "Scheduled",
+    "rescheduled": "Rescheduled",
     "statusEnded": "Ended",
     "endedOn": "Ended {date}",
     "emptyTitle": "No streams yet",

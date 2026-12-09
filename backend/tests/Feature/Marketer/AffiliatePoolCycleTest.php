@@ -57,6 +57,20 @@ class AffiliatePoolCycleTest extends TestCase
         return $campaign->fresh();
     }
 
+    public function test_offers_never_give_the_buyer_a_discount_even_if_one_is_posted(): void
+    {
+        F::setting('affiliate_pool_min_stock', 1);
+        $campaign = $this->pool->publish($this->s->vendor, $this->s->vendorListingFbn, [
+            'commission_rate' => 10, 'buyer_discount_type' => 'percent', 'buyer_discount_value' => 15,
+            'ends_at' => now()->addMonth()->toDateString(),
+        ]);
+        app(MarketerCampaignService::class)->approveCampaign($campaign, Admin::factory()->create());
+
+        $this->assertNull($campaign->fresh()->offer_buyer_discount_type);
+        $code = $this->pool->claim($campaign->fresh(), F::influencer($this->s))['code'];
+        $this->assertNull($code->coupon_id, 'the claim code is a tracking code, not a buyer coupon');
+    }
+
     public function test_publishing_below_the_admin_min_stock_is_refused(): void
     {
         F::setting('affiliate_pool_min_stock', $this->stock() + 1);

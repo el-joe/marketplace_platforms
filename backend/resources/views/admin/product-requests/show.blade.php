@@ -52,6 +52,10 @@
                         <dd class="mt-1 text-gray-700">{{ $isAr ? (localized($productRequest->category)) : ($productRequest->category?->name_en ?? '—') }}</dd>
                     </div>
                     <div>
+                        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">{{ __('product_requests.fields.category_scope') }}</dt>
+                        <dd class="mt-1 text-gray-700">{{ $productRequest->category_scope ? __('product_requests.scopes.'.$productRequest->category_scope) : '—' }}</dd>
+                    </div>
+                    <div>
                         <dt class="text-xs font-medium text-gray-500 uppercase tracking-wide">{{ __('product_requests.fields.brand') }}</dt>
                         <dd class="mt-1 text-gray-700">
                             @if($productRequest->brand)
@@ -189,7 +193,32 @@
             @if($productRequest->isPending() && $canReview)
                 <div class="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
                     <h2 class="text-sm font-semibold text-gray-900">{{ __('admin.product_requests.review_actions') }}</h2>
-                    @if(auth('admin')->user()?->can('products.create'))
+                    @if(auth('admin')->user()?->can('products.create') && $productRequest->payload)
+                        {{-- Client item 14: the requester filled the full product form; approving creates the product from it --}}
+                        @php
+                            $payload = $productRequest->payload;
+                            $variantCount = ($payload['has_variants'] ?? false) ? count($payload['variants'] ?? []) : 0;
+                        @endphp
+                        <ul class="text-xs text-gray-600 space-y-0.5">
+                            <li>{{ __('admin.product_requests.payload_variants', ['count' => $variantCount]) }}</li>
+                            <li>{{ __('admin.product_requests.payload_specifications', ['count' => count($payload['specifications'] ?? [])]) }}</li>
+                            <li>{{ __('admin.product_requests.payload_highlights', ['count' => count($payload['highlights'] ?? [])]) }}</li>
+                            <li>{{ __('admin.product_requests.payload_images', ['count' => count($payload['images'] ?? [])]) }}</li>
+                        </ul>
+                        <form method="POST" action="{{ route('admin.product-requests.create-product', $productRequest->id) }}" class="space-y-2"
+                              onsubmit="return confirm(@js(__('admin.product_requests.create_product_confirm')))">
+                            @csrf
+                            <label for="approve-status" class="block text-xs font-medium text-gray-700">{{ __('admin.product_requests.product_status') }}</label>
+                            <select id="approve-status" name="status" required class="rounded-lg border border-gray-300 px-3 py-2 text-sm w-full">
+                                <option value="active">{{ __('admin.product_form.Active') }}</option>
+                                <option value="draft">{{ __('admin.product_form.Draft') }}</option>
+                            </select>
+                            <button type="submit" class="block w-full text-center px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">
+                                {{ __('admin.product_requests.approve_create_product') }}
+                            </button>
+                        </form>
+                        <p class="text-xs text-gray-500">{{ __('admin.product_requests.approve_create_product_hint') }}</p>
+                    @elseif(auth('admin')->user()?->can('products.create'))
                         <a href="{{ route('admin.product-requests.approve', $productRequest->id) }}"
                            class="block w-full text-center px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700">
                             {{ __('admin.product_requests.approve') }}

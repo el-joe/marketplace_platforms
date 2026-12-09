@@ -35,6 +35,11 @@ export default function DeliveryInformation({ deliveryOptions }: Props) {
       <h5 className="font-bold uppercase md:capitalize text-sm md:text-base text-light mb-2 md:mb-3">
         {t("deliveryInformation")}
       </h5>
+      {!!deliveryOptions[0]?.preparation_days && (
+        <p className="text-sm text-light mb-2">
+          {t("madeToOrder", { days: deliveryOptions[0].preparation_days })}
+        </p>
+      )}
       <div className="flex flex-col">
         {/* delivery bar */}
         {deliveryOptions.map((option, i) => {

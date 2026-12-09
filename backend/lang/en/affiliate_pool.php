@@ -13,7 +13,7 @@ return [
     'marketer' => [
         'nav' => 'Offers market',
         'title' => 'Offers market',
-        'intro' => 'Products vendors opened to marketers, with the commission you would earn on each sale. Claim an offer to get your link, QR code and discount code at once.',
+        'intro' => 'Products vendors opened to marketers, with the commission you would earn on each sale. Claim an offer to get your link, QR code and tracking code at once (no buyer discount).',
         'search' => 'Search…',
         'all_sections' => 'All sections',
         'filter' => 'Apply',
@@ -68,7 +68,7 @@ return [
     'partner' => [
         'button' => 'Offers market',
         'title' => 'Publish to the offers market',
-        'intro' => 'Open this product to every marketer of your country: they see your commission, claim the offer and get a link, QR code and discount code. You pay the commission on each sale from the budget, plus the campaign fee.',
+        'intro' => 'Open this product to every marketer of your country: they see your commission, claim the offer and get a link, QR code and tracking code (no buyer discount). You pay the commission on each sale from the budget, plus the campaign fee.',
         'rate' => 'Commission per sale (%)',
         'rate_hint' => 'At least :min%. Prefilled from the product\'s affiliate commission.',
         'discount_type' => 'Buyer discount with the marketer\'s code (you fund it)',

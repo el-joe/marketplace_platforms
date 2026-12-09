@@ -492,6 +492,7 @@ return [
             'cod_wallet_minimum_required' => 'Cash on delivery requires a wallet balance of at least :amount :currency. Top up your wallet or choose another payment method.',
             'cod_only_cart' => 'Your cart contains a product that can only be paid cash on delivery.',
             'cod_only_cart_gateway_not_allowed' => 'Your cart contains a cash-on-delivery-only product. Please choose Cash on Delivery.',
+            'gateway_not_allowed_for_cart' => 'The selected payment method is not available for the products in your cart.',
             'international_shipping_ineligible' => 'This item cannot be shipped to your selected country.',
             'invalid_coupon' => 'Invalid coupon code.',
             'order_already_placed' => 'Order already placed.',

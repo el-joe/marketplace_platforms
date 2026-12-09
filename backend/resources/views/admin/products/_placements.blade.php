@@ -4,12 +4,20 @@
         showUrl: @js(route('admin.products.placements.show', $product->id)),
         updateUrl: @js(route('admin.products.placements.update', $product->id)),
         canEdit: @js((bool) auth('admin')->user()?->can('products.edit')),
+        scopeLabels: @js(collect(array_keys(\App\Models\Category::SCOPE_COLUMNS))->mapWithKeys(fn ($scopeKey) => [$scopeKey => __('admin.categories.scopes.'.$scopeKey)])),
     })" x-init="load()">
     <div class="flex items-start justify-between gap-3 flex-wrap">
         <div>
             <h2 class="text-base font-semibold text-gray-900">{{ __('admin.products.placements.title') }}</h2>
             <p class="mt-1 text-xs text-gray-500 max-w-3xl" x-show="primary"
                x-text="@js(__('admin.products.placements.help', ['primary' => '__PRIMARY__'])).replace('__PRIMARY__', primary?.name ?? '')"></p>
+            {{-- Client item 13: show which sections the product is already in through its main category --}}
+            <p class="mt-1 text-xs text-gray-700" x-show="primary">
+                {{ __('admin.products.placements.primary_scopes') }}
+                <template x-for="scope in primary?.scopes ?? []" :key="scope">
+                    <span class="ms-1 inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700" x-text="scopeLabels[scope] ?? scope"></span>
+                </template>
+            </p>
             <p class="mt-1 text-xs text-gray-500" x-show="loaded && !primary">{{ __('admin.products.placements.help_no_primary') }}</p>
             <p class="mt-2 text-xs text-amber-700" x-show="primary && !primary.scopes.includes('nawy_options')">{{ __('admin.products.placements.not_nawy_primary') }}</p>
         </div>

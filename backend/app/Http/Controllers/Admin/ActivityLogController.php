@@ -125,7 +125,7 @@ class ActivityLogController extends Controller
                 'subject_type_label' => $subjectLabel,
                 'subject_display_name' => $subjectDisplay,
                 'subject_id' => $row->subject_id,
-                'description' => (string) $row->description,
+                'description' => activity_label((string) $row->description),
                 'log_name' => $row->log_name,
                 'ip_address' => $row->ip_address,
             ];

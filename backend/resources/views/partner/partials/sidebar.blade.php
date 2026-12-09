@@ -56,6 +56,9 @@
         {{-- Orders & after-sales --}}
         <x-partner-nav-group :label="__('partner.nav.orders')">
             <x-partner-nav-item route="partner.orders.index" icon="shopping-cart" :label="__('partner.nav.my_orders')" match="partner.orders.*" />
+            @if($vendorAdmin?->can('loyalty.instore') && \App\Services\Loyalty\VendorInstoreSaleService::isAvailable($vendor))
+                <x-partner-nav-item route="partner.loyalty-sales.index" icon="star" :label="__('loyalty.vendor_instore.nav')" match="partner.loyalty-sales.*" />
+            @endif
             <x-partner-nav-item route="partner.returns.index" icon="arrow-uturn-left" :label="__('partner.nav.returns')" match="partner.returns.*" />
             <x-partner-nav-item route="partner.warranty-claims.index" icon="shield-check" :label="__('partner.nav.warranty_claims')" match="partner.warranty-claims.*" />
             <x-partner-nav-item route="partner.warranty-purchases.index" icon="check-circle" :label="__('partner.nav.warranty_purchases')" match="partner.warranty-purchases.*" />
@@ -68,11 +71,12 @@
             <x-partner-nav-item route="partner.listings.index" icon="tag" :label="__('partner.nav.listings')" match="partner.listings.*" />
             @if($vendorAdmin?->can('listings.view'))
                 <x-partner-nav-item route="partner.product-requests.index" icon="squares-plus" :label="__('partner.nav.product_requests')" match="partner.product-requests.*" />
+                <x-partner-nav-item route="partner.brand-requests.index" icon="tag" :label="__('brand_requests.title')" match="partner.brand-requests.*" />
             @endif
             <x-partner-nav-item route="partner.size-guides.index" icon="table-cells" :label="__('partner.nav.size_guides')" match="partner.size-guides.*" />
             <x-partner-nav-item route="partner.inventory.index" icon="cube" :label="__('partner.nav.inventory')" match="partner.inventory.*" />
             <x-partner-nav-item route="partner.change-requests.index" icon="pencil-square" :label="__('partner.nav.change_requests')" match="partner.change-requests.*" />
-            {{-- <x-partner-nav-item route="partner.ai.credits" icon="sparkles" :label="__('partner.nav.ai_credits')" /> --}}
+            <x-partner-nav-item route="partner.ai.usage" icon="sparkles" :label="__('ai.cost_share.title')" />
             <x-partner-nav-item route="partner.tools.weight-calculator" icon="adjustments-horizontal" :label="__('partner.weight_calculator.title')" />
         </x-partner-nav-group>
 
@@ -85,6 +89,7 @@
             {{-- <x-partner-nav-item route="partner.city-surcharges.index" icon="map-pin" label="City Shipping Surcharges" /> --}}
             <x-partner-nav-item route="partner.exceptional-zone-alerts.index" icon="exclamation-triangle" :label="__('partner.nav.exceptional_zones')" :badge="$pendingZoneAlerts ?: null" />
             <x-partner-nav-item route="partner.packaging-supplies.index" icon="archive-box" :label="__('partner.nav.packaging_supplies')" match="partner.packaging-supplies.*" />
+            <x-partner-nav-item route="partner.fbn-removals.index" icon="arrow-uturn-left" :label="__('fbn_removal.partner.nav')" match="partner.fbn-removals.*" />
         </x-partner-nav-group>
         @endif
 
@@ -133,7 +138,6 @@
         {{-- Store & account (was: Settings + Developer) --}}
         <x-partner-nav-group :label="__('partner.nav.group_store_account')">
             <x-partner-nav-item route="partner.profile.index" icon="building-storefront" :label="__('partner.nav.my_profile')" match="partner.profile.*" />
-            <x-partner-nav-item route="partner.shipping-companies.index" icon="globe-alt" :label="__('partner.shipping_companies.title')" match="partner.shipping-companies.*" />
             <x-partner-nav-item route="partner.payment-methods.index" icon="banknotes" :label="__('partner.payment_methods.title')" match="partner.payment-methods.*" />
             <x-partner-nav-item route="partner.bank-accounts.index" icon="lock-closed" :label="__('partner.nav.bank_accounts')" match="partner.bank-accounts.*" />
             <x-partner-nav-item route="partner.documents.index" icon="document-text" :label="__('partner.nav.documents')" />

@@ -17,6 +17,7 @@ import $ from 'jquery';
 import Sortable from 'sortablejs';
 window.Sortable = Sortable;
 import FilePond, { registerPlugin } from 'filepond';
+import filepondLabels from '../shared/filepond-labels.js';
 import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
 import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type';
 import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';
@@ -78,6 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initCategoryAttributes();
     initGenerateVariants();
     initVariantTableEvents();
+    initPrefillVariants();
     initBulkUploadModal();
     initVariantNameModal();
     initCountryToggles();
@@ -167,7 +169,10 @@ function initCategoryAttributes() {
             return;
         }
 
-        const url = '/categories/' + encodeURIComponent(catId) + '/attributes';
+        // Seller panels (client item 14) expose their own endpoint with a placeholder id.
+        const url = window.__categoryAttributesUrl
+            ? window.__categoryAttributesUrl.replace('00000000-0000-0000-0000-000000000000', encodeURIComponent(catId))
+            : '/categories/' + encodeURIComponent(catId) + '/attributes';
 
         $.get(url).done(function (res) {
             const attrs = res.data ?? [];
@@ -371,6 +376,26 @@ function renderVariantRows(variants) {
     } else {
         $('#no-variants-msg').addClass('hidden');
     }
+}
+
+// ─── Prefilled variant rows (seller product request edit, client item 14) ────
+
+function initPrefillVariants() {
+    const variants = window.__prefillVariants || [];
+    if (variants.length === 0) return;
+
+    const $tbody = $('#variants-tbody');
+    window.__pendingVariantImages = window.__pendingVariantImages || {};
+
+    variants.forEach(function (v, i) {
+        $tbody.append(buildVariantRowHtml(i, '', v));
+        window.__pendingVariantImages[i] = v.images || [];
+        if (typeof window.syncPendingVariantImageInputs === 'function') {
+            window.syncPendingVariantImageInputs(i);
+        }
+    });
+
+    $('#no-variants-msg').addClass('hidden');
 }
 
 // ─── Variant table: row remove + default radio sync ──────────────────────────
@@ -888,6 +913,7 @@ function initFilePond() {
     const T = window.TRANSLATIONS || {};
 
     const pond = FilePond.create(inputEl, {
+        ...filepondLabels(),
         allowMultiple: true,
         allowReorder: true,
         maxFiles: 20,

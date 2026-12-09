@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Services\SettingsService;
 use App\Http\Controllers\Admin\Concerns\ManagesServiceSettingsGroup;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
@@ -10,10 +9,13 @@ use App\Models\CountryPaymentGateway;
 use App\Models\PaymentGateway;
 use App\Models\PaymentTransaction;
 use App\Services\Media\ImageOptimizer;
+use App\Services\Payments\PaymentGatewayFactory;
 use App\Services\PaymentService;
+use App\Services\SettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -58,6 +60,27 @@ class PaymentGatewayController extends Controller
             'country_id' => ['required', 'uuid', 'exists:countries,id'],
             'gateway_id' => ['required', 'uuid', 'exists:payment_gateways,id',
                 Rule::unique('country_payment_gateways')->where('country_id', $request->country_id)],
+            ...self::countryGatewayRules(),
+        ]);
+
+        $cpg = self::createCountryGateway($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Gateway added to country.',
+            'data' => $cpg->fresh()->load('gateway')->append(['is_configured']),
+        ], 201);
+    }
+
+    /**
+     * Rules for one country gateway's settings (everything but country_id / gateway_id).
+     * Shared with the country create screen, which adds gateways in the same save.
+     *
+     * @return array<string, mixed>
+     */
+    public static function countryGatewayRules(): array
+    {
+        return [
             'display_name_en' => ['required', 'string', 'max:100'],
             'display_name_ar' => ['nullable', 'string', 'max:100'],
             'is_active' => ['boolean'],
@@ -72,10 +95,14 @@ class PaymentGatewayController extends Controller
             'credentials' => ['nullable', 'array'],
             'credentials.*' => ['nullable', 'string'],
             'webhook_secret' => ['nullable', 'string'],
-        ]);
+        ];
+    }
 
+    /** @param  array<string, mixed>  $data  validated store() payload incl. country_id and gateway_id */
+    public static function createCountryGateway(array $data): CountryPaymentGateway
+    {
         if (PaymentGateway::whereKey($data['gateway_id'])->value('code') !== 'cod') {
-            $data = $this->withoutCodSettings($data);
+            $data = self::withoutCodSettings($data);
         }
 
         $cpg = CountryPaymentGateway::create(
@@ -91,11 +118,7 @@ class PaymentGatewayController extends Controller
 
         Cache::forget("payment_gateways:{$cpg->country_id}");
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Gateway added to country.',
-            'data' => $cpg->fresh()->load('gateway')->append(['is_configured']),
-        ], 201);
+        return $cpg;
     }
 
     // ── Update ────────────────────────────────────────────────────────────
@@ -149,7 +172,7 @@ class PaymentGatewayController extends Controller
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function withoutCodSettings(array $data): array
+    private static function withoutCodSettings(array $data): array
     {
         return array_diff_key($data, ['cod_min_wallet_balance' => 1, 'cod_non_receipt_fee' => 1]);
     }
@@ -218,6 +241,40 @@ class PaymentGatewayController extends Controller
             'success' => $result->success,
             'message' => $result->message,
         ]);
+    }
+
+    /**
+     * Test the values currently typed in the gateway modal without saving them, so a new
+     * gateway can be verified before "Save". On an existing gateway, blank credential
+     * fields fall back to the stored ones. Nothing is persisted.
+     */
+    public function testDraftConnection(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'id' => ['nullable', 'uuid', 'exists:country_payment_gateways,id'],
+            'gateway_id' => ['required_without:id', 'nullable', 'uuid', 'exists:payment_gateways,id'],
+            'environment' => ['nullable', 'in:sandbox,production'],
+            'credentials' => ['nullable', 'array'],
+            'credentials.*' => ['nullable', 'string'],
+        ]);
+
+        $config = ! empty($data['id'])
+            ? CountryPaymentGateway::with('gateway')->findOrFail($data['id'])
+            : new CountryPaymentGateway(['gateway_id' => $data['gateway_id']]);
+
+        if (! empty($data['environment'])) {
+            $config->environment = $data['environment'];
+        }
+        $credentials = array_merge($config->getCredentials(), array_filter($data['credentials'] ?? []));
+        $config->credentials_encrypted = Crypt::encryptString(json_encode($credentials));
+
+        try {
+            $result = PaymentGatewayFactory::make($config)->testConnection();
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['success' => $result->success, 'message' => $result->message]);
     }
 
     // ── Gateway image ─────────────────────────────────────────────────────

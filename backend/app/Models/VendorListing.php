@@ -6,6 +6,7 @@ use App\Casts\DecimalMoney;
 use App\Enums\FulfillmentModel;
 use App\Enums\GlobalSystemType;
 use App\Enums\VendorListingStatus;
+use App\Enums\WarehouseType;
 use App\Models\Concerns\GuardsCampaignLock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,7 @@ class VendorListing extends Model
     {
         return [
             'status' => VendorListingStatus::class,
+            'preparation_days' => 'integer',
             'global_system_type' => GlobalSystemType::class,
             'fulfillment_model' => FulfillmentModel::class,
             'vendor_covers_delivery' => 'boolean',
@@ -59,6 +61,7 @@ class VendorListing extends Model
     }
 
     protected $fillable = [
+        'preparation_days',
         'influencer_commission_percentage',
         'affiliate_commission_percentage',
         'influencer_sample_quota',
@@ -204,6 +207,16 @@ class VendorListing extends Model
     }
 
     /** Partner-managed rotating promo badges for this listing (all, incl. inactive). */
+    /**
+     * Client note 11 (2026-12-09): FBN stock is counted by Nawy's warehouse
+     * (inbound receiving / orders), so the vendor cannot set or adjust it.
+     */
+    public function vendorControlsStock(?Warehouse $warehouse = null): bool
+    {
+        return $this->fulfillment_model !== FulfillmentModel::Fbn
+            && $warehouse?->type !== WarehouseType::PlatformFbn;
+    }
+
     public function promoBadges(): HasMany
     {
         return $this->hasMany(ProductPromoBadge::class)->orderBy('sort_order');

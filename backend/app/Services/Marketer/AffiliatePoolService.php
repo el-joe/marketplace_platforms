@@ -102,11 +102,10 @@ class AffiliatePoolService
             throw ValidationException::withMessages(['listing' => __('affiliate_pool.errors.already_listed')]);
         }
 
-        $discountType = in_array($data['buyer_discount_type'] ?? null, ['percent', 'amount'], true) ? $data['buyer_discount_type'] : null;
-        $discountValue = $discountType ? round((float) ($data['buyer_discount_value'] ?? 0), 2) : null;
-        if ($discountType !== null && ($discountValue <= 0 || ($discountType === 'percent' && $discountValue > 90))) {
-            throw ValidationException::withMessages(['buyer_discount_value' => __('affiliate_pool.errors.discount_invalid')]);
-        }
+        // Client note 19 (2026-12-09): affiliate/celebrity codes are tracking codes only — the buyer gets
+        // no discount; the marketer earns the commission. New offers therefore never carry a buyer discount.
+        $discountType = null;
+        $discountValue = null;
 
         return DB::transaction(function () use ($vendor, $listing, $data, $rate, $discountType, $discountValue) {
             try {

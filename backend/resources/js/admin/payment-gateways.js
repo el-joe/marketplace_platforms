@@ -74,6 +74,7 @@ $(document).on('change', '#gw-gateway-id', function () {
 
     renderCredentialFields(fields);
     toggleCodSettings($opt.data('code'));
+    $('#btn-test-gateway-connection').prop('disabled', !$(this).val());
     $('#gw-test-result').text('');
 });
 
@@ -229,11 +230,25 @@ $(document).on('click', '.btn-test-gateway', async function () {
 $('#btn-test-gateway-connection').on('click', async function () {
     const id      = $('#gw-id').val();
     const $result = $('#gw-test-result');
-    if (!id) { $result.text(i18n('saveFirst', 'Save first to test connection.')); return; }
+    const credentials = {};
+    $('#gateway-form').find('[name^="credentials["]').each(function () {
+        const val = $(this).val().trim();
+        const key = /credentials\[(.+)\]/.exec($(this).attr('name'))?.[1];
+        if (val && key) credentials[key] = val;
+    });
     $(this).prop('disabled', true);
     $result.text(i18n('testing', 'Testing…'));
     try {
-        const res = await api(`/payment-gateways/${id}/test-connection`, 'POST');
+        // A saved gateway with nothing new typed keeps the original test (which records the verification);
+        // otherwise the values currently in the modal are tested without saving them.
+        const res = (id && !Object.keys(credentials).length)
+            ? await api(`/payment-gateways/${id}/test-connection`, 'POST')
+            : await api('/payment-gateways/test-connection', 'POST', {
+                id: id || null,
+                gateway_id: $('#gw-gateway-id').val() || null,
+                environment: $('#gw-environment').val(),
+                credentials,
+            });
         $result.text((res.success ? '✅ ' : '❌ ') + (res.message ?? ''));
     } catch (err) {
         $result.text('❌ ' + (err.message ?? i18n('error', 'Error')));

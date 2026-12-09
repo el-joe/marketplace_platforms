@@ -220,8 +220,12 @@ function handleFormSubmit(e) {
         method,
         data,
         headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        success(res) {
+        async success(res) {
             if (res.redirect) {
+                // Create page: save the Campaign engine tab for the new sale before leaving.
+                if (window.FLASH_SALE_AFTER_CREATE && res.campaign_engine_url) {
+                    await window.FLASH_SALE_AFTER_CREATE(res.campaign_engine_url);
+                }
                 window.location.href = res.redirect;
             } else {
                 window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', message: res.message || t('shared.saved') } }));

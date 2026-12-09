@@ -6,15 +6,18 @@ use App\Enums\FbnStorageFeeStatus;
 use App\Enums\VendorGlobalStatus;
 use App\Enums\VendorSubscriptionInvoiceStatus;
 use App\Models\Admin;
+use App\Models\AiVendorCharge;
 use App\Models\CampaignProposalFee;
 use App\Models\FbnDailyOverageFee;
 use App\Models\FbnInboundFee;
+use App\Models\FbnRemovalRequest;
 use App\Models\FbnStorageFee;
 use App\Models\MarketerCampaign;
 use App\Models\PackagingSupplyRequest;
 use App\Models\PaidAdCharge;
 use App\Models\Payout;
 use App\Models\PayoutItem;
+use App\Models\StoreSale;
 use App\Models\SubOrder;
 use App\Models\Vendor;
 use App\Models\VendorBankAccount;
@@ -191,9 +194,23 @@ class GenerateVendorPayoutsJob implements ShouldQueue
                                     ->where('status', FbnInboundFee::STATUS_PENDING)
                                     ->update(['status' => FbnInboundFee::STATUS_INVOICED, 'payout_id' => $payout->id, 'invoiced_at' => now()]);
                             }
+                            // Item 20: AI usage fees settle on this statement.
+                            if (! empty($calc['ai_charge_ids'])) {
+                                AiVendorCharge::whereIn('id', $calc['ai_charge_ids'])
+                                    ->where('status', AiVendorCharge::STATUS_PENDING)
+                                    ->update(['status' => AiVendorCharge::STATUS_INVOICED, 'payout_id' => $payout->id, 'invoiced_at' => now()]);
+                            }
+                            if (! empty($calc['loyalty_sale_ids'])) {
+                                StoreSale::whereIn('id', $calc['loyalty_sale_ids'])->whereNull('vendor_payout_id')->update(['vendor_payout_id' => $payout->id]);
+                            }
                             if (! empty($calc['overage_fee_ids'])) {
                                 FbnDailyOverageFee::whereIn('id', $calc['overage_fee_ids'])
                                     ->update(['status' => FbnStorageFeeStatus::Invoiced]);
+                            }
+                            if (! empty($calc['removal_request_ids'])) {
+                                FbnRemovalRequest::whereIn('id', $calc['removal_request_ids'])
+                                    ->where('fee_status', FbnRemovalRequest::FEE_PENDING)
+                                    ->update(['fee_status' => FbnRemovalRequest::FEE_DEDUCTED, 'payout_id' => $payout->id, 'fee_deducted_at' => now()]);
                             }
                             if (! empty($calc['packaging_request_ids'])) {
                                 PackagingSupplyRequest::whereIn('id', $calc['packaging_request_ids'])

@@ -47,6 +47,22 @@ class FreePeriodAndCategoryFloorTest extends TestCase
         $this->assertEquals(10, $service->quote($setting, $request, 5, CarbonImmutable::parse('2026-12-15'))['amount']);
     }
 
+    public function test_shipment_is_free_up_to_the_free_unit_allowance(): void
+    {
+        $service = app(InboundProcessingFeeService::class);
+        $request = new FbnInboundRequest;
+        $date = CarbonImmutable::parse('2026-12-15');
+
+        $perShipment = $this->setting(['free_units_per_shipment' => 10]);
+        $within = $service->quote($perShipment, $request, 10, $date);
+        $this->assertTrue($within['free']);
+        $this->assertSame(FbnInboundFee::WAIVE_FREE_QUANTITY, $within['free_reason']);
+        $this->assertEquals(10, $service->quote($perShipment, $request, 11, $date)['amount']);
+
+        $perUnit = $this->setting(['fee_basis' => 'per_unit', 'fee_amount' => 2, 'free_units_per_shipment' => 10]);
+        $this->assertEquals(6, $service->quote($perUnit, $request, 13, $date)['amount'], 'only the 3 units above the allowance are charged');
+    }
+
     public function test_settings_form_validates_free_period_order(): void
     {
         $scenario = MarketplaceScenario::make()->build();

@@ -28,8 +28,10 @@ import { categoryHref as subCategoryHref } from "@/src/features/noon/categories/
 import {
   buildNavTree,
   isVirtualGroup,
+  NAV_TREE_LABELS,
   VIRTUAL_CLASSIFIED_ID,
 } from "./helpers/build-nav-tree";
+import { useStorefrontMarketersEnabled } from "@/src/hooks/use-storefront-marketers";
 
 /** Landing page of a virtual nav group. */
 const groupHref = (group: ICategoryNavTree) =>
@@ -47,7 +49,11 @@ const SideCategoriesList = () => {
     queryFn: getCategoriesTreeService,
   });
   // Same grouping as the desktop nav: products, then Classifieds, Travel, Marketers.
-  const navTree = useMemo(() => (data ? buildNavTree(data) : []), [data]);
+  const marketersEnabled = useStorefrontMarketersEnabled();
+  const navTree = useMemo(
+    () => (data ? buildNavTree(data, NAV_TREE_LABELS, marketersEnabled) : []),
+    [data, marketersEnabled],
+  );
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   // Close the drawer when a category is opened, so the new page is visible.

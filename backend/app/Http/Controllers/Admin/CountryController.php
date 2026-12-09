@@ -10,6 +10,7 @@ use App\Models\CountryCategory;
 use App\Models\CountryPaymentGateway;
 use App\Models\CountryShippingSetting;
 use App\Models\Currency;
+use App\Models\PaymentGateway;
 use App\Models\ShippingMethod;
 use App\Services\CountryService;
 use App\Support\Bilingual;
@@ -125,6 +126,8 @@ class CountryController extends Controller
             'timezones' => $this->timezoneList(),
             'locales' => $this->localeList(),
             'categories' => Bilingual::options(Category::where('is_active', true)),
+            'allShippingMethods' => ShippingMethod::where('is_active', true)->orderBy('name')->get(),
+            'paymentGateways' => PaymentGateway::active()->orderBy('sort_order')->get(),
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => route('admin.dashboard')],
                 ['label' => 'Countries', 'url' => route('admin.countries.index')],
@@ -155,18 +158,33 @@ class CountryController extends Controller
             'accepts_vendors_before_launch' => ['boolean'],
         ]);
 
+        // The other tabs are filled on the same screen and saved with the country (same rules as their edit-time endpoints).
+        $shipping = $request->validate($this->shippingSettingsRules(required: false))['settings'] ?? [];
+        $overrides = $request->validate($this->categoryOverrideRules(required: false))['overrides'] ?? [];
+        $gateways = $this->createTimeGateways($request);
+
         // Unchecked toggles are not submitted, so booleans are read explicitly.
         $data['cod_available'] = $request->boolean('cod_available');
         $data['accepts_vendors_before_launch'] = $request->boolean('accepts_vendors_before_launch');
 
-        $country = Country::create(array_merge(
-            ['id' => (string) Str::uuid()],
-            $data,
-            ['is_launched' => false, 'is_active' => true]
-        ));
+        $country = DB::transaction(function () use ($data, $shipping, $overrides, $gateways) {
+            $country = Country::create(array_merge(
+                ['id' => (string) Str::uuid()],
+                $data,
+                ['is_launched' => false, 'is_active' => true]
+            ));
+
+            $this->saveShippingSettings($country, $shipping);
+            $this->saveCategoryOverrides($country, $overrides);
+            foreach ($gateways as $gateway) {
+                PaymentGatewayController::createCountryGateway(['country_id' => $country->id, ...$gateway]);
+            }
+
+            return $country;
+        });
 
         return redirect()->route('admin.countries.edit', $country->id)
-            ->with('success', 'Country created. Now configure payment methods and shipping.');
+            ->with('success', 'Country created.');
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -323,29 +341,37 @@ class CountryController extends Controller
     {
         $country = Country::findOrFail($id);
 
-        $data = $request->validate([
-            'settings' => ['required', 'array'],
+        $data = $request->validate($this->shippingSettingsRules());
+
+        DB::transaction(fn () => $this->saveShippingSettings($country, $data['settings']));
+
+        return response()->json(['success' => true, 'message' => 'Shipping settings saved.']);
+    }
+
+    private function shippingSettingsRules(bool $required = true): array
+    {
+        return [
+            'settings' => [$required ? 'required' : 'nullable', 'array'],
             'settings.*.shipping_method_id' => ['required', 'exists:shipping_methods,id'],
             'settings.*.is_active' => ['boolean'],
             'settings.*.free_shipping_threshold' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-        ]);
+        ];
+    }
 
-        DB::transaction(function () use ($country, $data) {
-            foreach ($data['settings'] as $row) {
-                CountryShippingSetting::updateOrCreate(
-                    [
-                        'country_id' => $country->id,
-                        'shipping_method_id' => $row['shipping_method_id'],
-                    ],
-                    [
-                        'is_active' => (bool) ($row['is_active'] ?? false),
-                        'free_shipping_threshold' => $row['free_shipping_threshold'] ?? null,
-                    ]
-                );
-            }
-        });
-
-        return response()->json(['success' => true, 'message' => 'Shipping settings saved.']);
+    private function saveShippingSettings(Country $country, array $settings): void
+    {
+        foreach ($settings as $row) {
+            CountryShippingSetting::updateOrCreate(
+                [
+                    'country_id' => $country->id,
+                    'shipping_method_id' => $row['shipping_method_id'],
+                ],
+                [
+                    'is_active' => (bool) ($row['is_active'] ?? false),
+                    'free_shipping_threshold' => $row['free_shipping_threshold'] ?? null,
+                ]
+            );
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -457,8 +483,17 @@ class CountryController extends Controller
     {
         $country = Country::findOrFail($id);
 
-        $data = $request->validate([
-            'overrides' => ['required', 'array'],
+        $data = $request->validate($this->categoryOverrideRules());
+
+        DB::transaction(fn () => $this->saveCategoryOverrides($country, $data['overrides']));
+
+        return response()->json(['success' => true, 'message' => 'Category overrides saved.']);
+    }
+
+    private function categoryOverrideRules(bool $required = true): array
+    {
+        return [
+            'overrides' => [$required ? 'required' : 'nullable', 'array'],
             'overrides.*.category_id' => ['required', 'exists:categories,id'],
             'overrides.*.is_available' => ['boolean'],
             'overrides.*.commission_fbp_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
@@ -469,32 +504,61 @@ class CountryController extends Controller
             'overrides.*.commission_fbn_fixed' => ['nullable', 'numeric', 'min:0'],
             'overrides.*.unavailable_reason' => ['nullable', 'string', 'max:100'],
             'overrides.*.notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        ];
+    }
 
-        DB::transaction(function () use ($country, $data) {
-            foreach ($data['overrides'] as $row) {
-                CountryCategory::updateOrCreate(
-                    [
-                        'country_id' => $country->id,
-                        'category_id' => $row['category_id'],
-                    ],
-                    [
-                        'is_available' => (bool) ($row['is_available'] ?? true),
-                        'commission_fbp_pct' => $row['commission_fbp_pct'] ?? null,
-                        'commission_fbp_fixed' => $row['commission_fbp_fixed'] ?? null,
-                        'commission_fbm_pct' => $row['commission_fbm_pct'] ?? null,
-                        'commission_fbm_fixed' => $row['commission_fbm_fixed'] ?? null,
-                        'commission_fbn_pct' => $row['commission_fbn_pct'] ?? null,
-                        'commission_fbn_fixed' => $row['commission_fbn_fixed'] ?? null,
-                        'unavailable_reason' => $row['unavailable_reason'] ?? null,
-                        'notes' => $row['notes'] ?? null,
-                        'updated_by_admin_id' => auth('admin')->id(),
-                    ]
+    private function saveCategoryOverrides(Country $country, array $overrides): void
+    {
+        foreach ($overrides as $row) {
+            CountryCategory::updateOrCreate(
+                [
+                    'country_id' => $country->id,
+                    'category_id' => $row['category_id'],
+                ],
+                [
+                    'is_available' => (bool) ($row['is_available'] ?? true),
+                    'commission_fbp_pct' => $row['commission_fbp_pct'] ?? null,
+                    'commission_fbp_fixed' => $row['commission_fbp_fixed'] ?? null,
+                    'commission_fbm_pct' => $row['commission_fbm_pct'] ?? null,
+                    'commission_fbm_fixed' => $row['commission_fbm_fixed'] ?? null,
+                    'commission_fbn_pct' => $row['commission_fbn_pct'] ?? null,
+                    'commission_fbn_fixed' => $row['commission_fbn_fixed'] ?? null,
+                    'unavailable_reason' => $row['unavailable_reason'] ?? null,
+                    'notes' => $row['notes'] ?? null,
+                    'updated_by_admin_id' => auth('admin')->id(),
+                ]
+            );
+        }
+    }
+
+    /**
+     * Payment gateways ticked on the create screen. Needs the same permission and rules as
+     * adding a gateway on the Payment Gateways page.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function createTimeGateways(Request $request): array
+    {
+        $enabled = collect($request->input('payment_gateways', []))->filter(fn ($row) => ! empty($row['enabled']));
+
+        if ($enabled->isEmpty() || ! $request->user('admin')?->can('settings.edit')) {
+            return [];
+        }
+
+        $rules = ['payment_gateways' => ['array']];
+        foreach ($enabled->keys() as $gatewayId) {
+            $rules["payment_gateways.{$gatewayId}.gateway_id"] = ['required', 'uuid', 'exists:payment_gateways,id'];
+            foreach (PaymentGatewayController::countryGatewayRules() as $field => $fieldRules) {
+                $rules["payment_gateways.{$gatewayId}.{$field}"] = array_map(
+                    fn ($r) => is_string($r) && str_starts_with($r, 'gte:') ? "gte:payment_gateways.{$gatewayId}.".substr($r, 4) : $r,
+                    $fieldRules
                 );
             }
-        });
+        }
 
-        return response()->json(['success' => true, 'message' => 'Category overrides saved.']);
+        $validated = $request->validate($rules)['payment_gateways'];
+
+        return $enabled->keys()->map(fn ($id) => array_diff_key($validated[$id], ['enabled' => 1]))->values()->all();
     }
 
     // ─────────────────────────────────────────────────────────────────────────

@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\DecimalMoney;
 use App\Enums\AdminListingStatus;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,6 +18,7 @@ class AdminListing extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'preparation_days',
         'warehouse_id',
         'product_variant_id',
         'country_id',
@@ -69,33 +71,34 @@ class AdminListing extends Model
 
     /** @var int Base currency unit (BIGINT) for money fields renamed in this model */
     protected $casts = [
-        'price'        => \App\Casts\DecimalMoney::class,
-        'compare_at_price' => \App\Casts\DecimalMoney::class,
-        'cost_price'   => \App\Casts\DecimalMoney::class,
-        'shipping_cost'=> 'integer',
+        'preparation_days' => 'integer',
+        'price' => DecimalMoney::class,
+        'compare_at_price' => DecimalMoney::class,
+        'cost_price' => DecimalMoney::class,
+        'shipping_cost' => 'integer',
         'is_global_shipping' => 'boolean',
         'vendor_covers_delivery' => 'boolean',
-        'campaign_enabled'    => 'boolean',
-        'search_boost'        => 'integer',
-        'is_daily_deal'       => 'boolean',
-        'daily_deal_ends_at'  => 'datetime',
-        'rating_avg'          => 'decimal:2',
-        'rating_count'        => 'integer',
-        'status'              => AdminListingStatus::class,
-        'buy_box_eligible'    => 'boolean',
-        'buy_box_won_at'      => 'datetime',
-        'score'               => 'decimal:4',
-        'price_score'         => 'decimal:4',
-        'fulfillment_score'   => 'decimal:4',
-        'rating_score'        => 'decimal:4',
-        'availability_score'  => 'decimal:4',
-        'calculated_at'       => 'datetime',
+        'campaign_enabled' => 'boolean',
+        'search_boost' => 'integer',
+        'is_daily_deal' => 'boolean',
+        'daily_deal_ends_at' => 'datetime',
+        'rating_avg' => 'decimal:2',
+        'rating_count' => 'integer',
+        'status' => AdminListingStatus::class,
+        'buy_box_eligible' => 'boolean',
+        'buy_box_won_at' => 'datetime',
+        'score' => 'decimal:4',
+        'price_score' => 'decimal:4',
+        'fulfillment_score' => 'decimal:4',
+        'rating_score' => 'decimal:4',
+        'availability_score' => 'decimal:4',
+        'calculated_at' => 'datetime',
         'next_recalculate_at' => 'datetime',
-        'declared_length_cm'  => 'decimal:2',
-        'declared_width_cm'   => 'decimal:2',
-        'declared_height_cm'  => 'decimal:2',
+        'declared_length_cm' => 'decimal:2',
+        'declared_width_cm' => 'decimal:2',
+        'declared_height_cm' => 'decimal:2',
         'influencer_commission_percentage' => 'decimal:2',
-        'affiliate_commission_percentage'  => 'decimal:2',
+        'affiliate_commission_percentage' => 'decimal:2',
     ];
 
     public function productVariant(): BelongsTo

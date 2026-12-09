@@ -41,29 +41,15 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name_en' => ['required', 'string', 'max:255'],
-            'name_ar' => ['required', 'string', 'max:255'],
+            ...self::contentRules(),
             'category_id' => ['required', 'exists:categories,id'],
-            'brand_id' => ['nullable', 'exists:brands,id'],
-            'gtin' => ['nullable', 'string', 'regex:/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/', 'unique:products,gtin'],
-            'model_number' => ['nullable', 'string', 'max:100'],
-            'description_en' => ['nullable', 'string'],
-            'description_ar' => ['nullable', 'string'],
-            'short_desc_en' => ['nullable', 'string', 'max:500'],
-            'short_desc_ar' => ['nullable', 'string', 'max:500'],
             'status' => ['required', Rule::enum(ProductStatus::class)],
-            'has_variants' => ['boolean'],
             'is_featured' => ['boolean'],
             'requires_brand_auth' => ['boolean'],
-            'is_age_restricted' => ['boolean'],
-            'min_age' => ['nullable', 'integer', 'min:1', 'max:99', 'required_if:is_age_restricted,1'],
-            'is_hazardous' => ['boolean'],
             'is_cod_only' => ['boolean'],
             'has_custom_attributes' => ['boolean'],
             ...app(ContractAssignmentService::class)->rules('product'),
             'contract_requirement' => ['nullable', Rule::in(Product::contractRequirements())],
-            'seo_title' => ['nullable', 'string', 'max:70'],
-            'seo_description' => ['nullable', 'string', 'max:160'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug'],
 
             // Set when the admin is completing a vendor/marketer product request (approves it on save)
@@ -76,6 +62,47 @@ class StoreProductRequest extends FormRequest
                 'promo_badges.*.label_ar' => ['required_with:promo_badges.*.label_en', 'nullable', 'string', 'max:100'],
             ]),
 
+            // Frequently-bought-together picks made on the create screen (same rule as the edit tab's add endpoint)
+            'frequently_bought_together' => ['nullable', 'array'],
+            'frequently_bought_together.*' => ['uuid', 'distinct', 'exists:products,id'],
+
+            // Cost reference typed on the create screen (JSON of the cost tab, validated in the controller)
+            'cost_reference' => ['nullable', 'json'],
+
+            // Country settings
+            'countries' => ['nullable', 'array'],
+            'countries.*.is_available' => ['nullable', 'boolean'],
+            'countries.*.name_override_en' => ['nullable', 'string', 'max:255'],
+            'countries.*.name_override_ar' => ['nullable', 'string', 'max:255'],
+            'countries.*.requires_local_cert' => ['nullable', 'boolean'],
+        ];
+    }
+
+    /**
+     * Product-content rules shared with the vendor/marketer product request form (client item 14):
+     * everything a seller fills on the same form, without the admin-only fields.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    public static function contentRules(): array
+    {
+        return [
+            'name_en' => ['required', 'string', 'max:255'],
+            'name_ar' => ['required', 'string', 'max:255'],
+            'brand_id' => ['nullable', 'exists:brands,id'],
+            'gtin' => ['nullable', 'string', 'regex:/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/', 'unique:products,gtin'],
+            'model_number' => ['nullable', 'string', 'max:100'],
+            'description_en' => ['nullable', 'string'],
+            'description_ar' => ['nullable', 'string'],
+            'short_desc_en' => ['nullable', 'string', 'max:500'],
+            'short_desc_ar' => ['nullable', 'string', 'max:500'],
+            'has_variants' => ['boolean'],
+            'is_age_restricted' => ['boolean'],
+            'min_age' => ['nullable', 'integer', 'min:1', 'max:99', 'required_if:is_age_restricted,1'],
+            'is_hazardous' => ['boolean'],
+            'seo_title' => ['nullable', 'string', 'max:70'],
+            'seo_description' => ['nullable', 'string', 'max:160'],
+
             // Variants (when has_variants = true)
             'variants' => ['nullable', 'array'],
             'variants.*.sku' => ['nullable', 'string', 'max:100'],
@@ -87,13 +114,6 @@ class StoreProductRequest extends FormRequest
             'variants.*.is_active' => ['nullable', 'boolean'],
             'variants.*.image_ids' => ['nullable', 'array'],
             'variants.*.image_ids.*' => ['string'],
-
-            // Country settings
-            'countries' => ['nullable', 'array'],
-            'countries.*.is_available' => ['nullable', 'boolean'],
-            'countries.*.name_override_en' => ['nullable', 'string', 'max:255'],
-            'countries.*.name_override_ar' => ['nullable', 'string', 'max:255'],
-            'countries.*.requires_local_cert' => ['nullable', 'boolean'],
 
             // Highlights
             'highlights' => ['nullable', 'array'],

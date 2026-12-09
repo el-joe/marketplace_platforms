@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\Customer\AiStorefrontController;
+use App\Http\Controllers\Api\Customer\AiTryOnController;
 use App\Http\Controllers\Api\Customer\BookableUnitAvailabilityController;
 use App\Http\Controllers\Api\Customer\CheckoutController as ApiCheckoutController;
 use App\Http\Controllers\Api\Customer\CustomerContractController;
@@ -15,11 +17,11 @@ use App\Http\Controllers\Api\Customer\OrderController as ApiOrderController;
 use App\Http\Controllers\Api\Customer\PackageBookableUnitsController;
 use App\Http\Controllers\Api\Customer\PageContentController;
 use App\Http\Controllers\Api\Customer\PaymentCallbackController;
-use App\Http\Controllers\Api\Customer\PaymentHistoryController;
 // NOTE: Api\Customer\WalletController and Api\Customer\CustomerWalletController
 // were deleted as part of the wallet systems merge (Phase 3). All three
 // route families below now alias to Customer\WalletController (the single
 // canonical, Wallet-backed controller).
+use App\Http\Controllers\Api\Customer\PaymentHistoryController;
 use App\Http\Controllers\Api\Customer\QrCodeController;
 use App\Http\Controllers\Api\Customer\SecurityController;
 use App\Http\Controllers\Api\Customer\SpecialRequestController;
@@ -34,9 +36,9 @@ use App\Http\Controllers\Customer\AuthController;
 use App\Http\Controllers\Customer\BannerClickController;
 use App\Http\Controllers\Customer\BrandPageController;
 use App\Http\Controllers\Customer\BrowseController;
+use App\Http\Controllers\Customer\CampaignController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CartRecommendationsController;
-use App\Http\Controllers\Customer\LastMeasurementsController;
 use App\Http\Controllers\Customer\CategoryController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\ClassifiedSectionController;
@@ -45,6 +47,7 @@ use App\Http\Controllers\Customer\CurrencyController;
 use App\Http\Controllers\Customer\DisputeController;
 use App\Http\Controllers\Customer\HelpCenterController;
 use App\Http\Controllers\Customer\HomeController;
+use App\Http\Controllers\Customer\LastMeasurementsController;
 use App\Http\Controllers\Customer\ListingController;
 use App\Http\Controllers\Customer\ListingDetailController;
 use App\Http\Controllers\Customer\MarketerChatController;
@@ -55,10 +58,10 @@ use App\Http\Controllers\Customer\PaidAdTrackingController;
 use App\Http\Controllers\Customer\ProductController;
 use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ReceiverController;
-use App\Http\Controllers\Customer\RefundController;
-use App\Http\Controllers\Customer\ReturnController;
 // ── Home composite (public) ───────────────────────────────────────────
 
+use App\Http\Controllers\Customer\RefundController;
+use App\Http\Controllers\Customer\ReturnController;
 use App\Http\Controllers\Customer\ReviewController;
 use App\Http\Controllers\Customer\SearchController;
 use App\Http\Controllers\Customer\SizeGuideController as CustomerSizeGuideController;
@@ -69,6 +72,7 @@ use App\Http\Controllers\Customer\VendorPageController;
 use App\Http\Controllers\Customer\WalletController;
 use App\Http\Controllers\Customer\WarrantyClaimController;
 use App\Http\Controllers\Customer\WarrantyPurchaseController;
+use App\Http\Middleware\StorefrontMarketersEnabled;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -96,7 +100,7 @@ Route::prefix('products')->name('customer.products.')->group(function (): void {
 });
 
 // ── Campaign landing page (PROMO-ENGINE §9, M2-16 / M2-03) ─────────────
-Route::get('campaigns/{campaign}', [\App\Http\Controllers\Customer\CampaignController::class, 'show'])
+Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])
     ->whereUuid('campaign')
     ->name('customer.campaigns.show');
 
@@ -288,14 +292,16 @@ Route::get('brands/{id}', [BrandPageController::class, 'show'])
     ->name('customer.brands.show');
 
 // ── Marketer public profile page (public) ─────────────────────────────
-Route::get('directory/{type}', [MarketerProfileController::class, 'directory'])
-    ->whereIn('type', ['influencers', 'brokers'])
-    ->name('customer.directory.marketers');
-Route::get('marketers/{slug}', [MarketerProfileController::class, 'show'])
-    ->name('customer.marketer.profile');
-// M2-02: marketers featured on the homepage (challenge rewards / admin picks).
-Route::get('featured-marketers', [FeaturedMarketerController::class, 'index'])
-    ->name('customer.featured-marketers');
+Route::middleware(StorefrontMarketersEnabled::class)->group(function (): void {
+    Route::get('directory/{type}', [MarketerProfileController::class, 'directory'])
+        ->whereIn('type', ['influencers', 'brokers'])
+        ->name('customer.directory.marketers');
+    Route::get('marketers/{slug}', [MarketerProfileController::class, 'show'])
+        ->name('customer.marketer.profile');
+    // M2-02: marketers featured on the homepage (challenge rewards / admin picks).
+    Route::get('featured-marketers', [FeaturedMarketerController::class, 'index'])
+        ->name('customer.featured-marketers');
+});
 
 // ── Coupon detail — public "Learn more" CTA (public) ──────────────────
 Route::get('coupons/{code}', [CouponController::class, 'show'])
@@ -310,18 +316,18 @@ Route::prefix('search')->name('customer.search.')->group(function (): void {
 
 // ── Nawy AI (M1-09 search by photo, M2-35 assistant, M2-10 try-on) — guests per admin settings ──
 Route::prefix('ai')->name('customer.ai.')->middleware('auth.optional')->group(function (): void {
-    Route::get('features', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'features'])->name('features');
-    Route::post('image-search', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'imageSearch'])->middleware('throttle:10,1')->name('image-search');
-    Route::post('image-search/{queryId}/click', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'imageSearchClick'])->whereUuid('queryId')->middleware('throttle:60,1')->name('image-search.click');
-    Route::post('assistant/messages', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'assistantMessage'])->middleware('throttle:20,1')->name('assistant.messages');
-    Route::get('assistant/conversations/{conversationId}', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'assistantConversation'])->whereUuid('conversationId')->name('assistant.conversation');
-    Route::delete('assistant/conversations/{conversationId}', [\App\Http\Controllers\Api\Customer\AiStorefrontController::class, 'assistantDestroy'])->whereUuid('conversationId')->name('assistant.destroy');
-    Route::get('try-on/availability/{listingType}/{listingId}', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'availability'])->where('listingType', 'vendor|admin')->whereUuid('listingId')->name('tryon.availability');
-    Route::post('try-on', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'store'])->middleware('throttle:10,1')->name('tryon.store');
-    Route::get('try-on/{sessionId}', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'show'])->whereUuid('sessionId')->name('tryon.show');
-    Route::delete('try-on/{sessionId}', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'destroy'])->whereUuid('sessionId')->name('tryon.destroy');
-    Route::post('try-on/{sessionId}/feedback', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'feedback'])->whereUuid('sessionId')->name('tryon.feedback');
-    Route::get('try-on/{sessionId}/image', [\App\Http\Controllers\Api\Customer\AiTryOnController::class, 'image'])->whereUuid('sessionId')->middleware('signed')->name('tryon.image');
+    Route::get('features', [AiStorefrontController::class, 'features'])->name('features');
+    Route::post('image-search', [AiStorefrontController::class, 'imageSearch'])->middleware('throttle:10,1')->name('image-search');
+    Route::post('image-search/{queryId}/click', [AiStorefrontController::class, 'imageSearchClick'])->whereUuid('queryId')->middleware('throttle:60,1')->name('image-search.click');
+    Route::post('assistant/messages', [AiStorefrontController::class, 'assistantMessage'])->middleware('throttle:20,1')->name('assistant.messages');
+    Route::get('assistant/conversations/{conversationId}', [AiStorefrontController::class, 'assistantConversation'])->whereUuid('conversationId')->name('assistant.conversation');
+    Route::delete('assistant/conversations/{conversationId}', [AiStorefrontController::class, 'assistantDestroy'])->whereUuid('conversationId')->name('assistant.destroy');
+    Route::get('try-on/availability/{listingType}/{listingId}', [AiTryOnController::class, 'availability'])->where('listingType', 'vendor|admin')->whereUuid('listingId')->name('tryon.availability');
+    Route::post('try-on', [AiTryOnController::class, 'store'])->middleware('throttle:10,1')->name('tryon.store');
+    Route::get('try-on/{sessionId}', [AiTryOnController::class, 'show'])->whereUuid('sessionId')->name('tryon.show');
+    Route::delete('try-on/{sessionId}', [AiTryOnController::class, 'destroy'])->whereUuid('sessionId')->name('tryon.destroy');
+    Route::post('try-on/{sessionId}/feedback', [AiTryOnController::class, 'feedback'])->whereUuid('sessionId')->name('tryon.feedback');
+    Route::get('try-on/{sessionId}/image', [AiTryOnController::class, 'image'])->whereUuid('sessionId')->middleware('signed')->name('tryon.image');
 });
 
 // ── Newsletter (public — guest + authenticated) ───────────────────────
@@ -378,7 +384,7 @@ Route::prefix('page-content')->name('customer.api.page-content.')->group(functio
 });
 
 // ── Marketer Contracts (view + accept before checkout) ──
-Route::prefix('marketers/{marketer}/contract')->name('customer.api.marketer-contract.')->group(function (): void {
+Route::prefix('marketers/{marketer}/contract')->middleware(StorefrontMarketersEnabled::class)->name('customer.api.marketer-contract.')->group(function (): void {
     Route::get('/', [MarketerContractController::class, 'show'])->name('show');
     Route::get('download', [MarketerContractController::class, 'downloadActivePdf'])
         ->middleware('auth:customer')

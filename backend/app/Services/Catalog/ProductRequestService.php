@@ -5,8 +5,10 @@ namespace App\Services\Catalog;
 use App\Enums\AdminStatus;
 use App\Enums\ProductRequestStatus;
 use App\Models\Admin;
+use App\Models\Category;
 use App\Models\MarketerAdmin;
 use App\Models\Product;
+use App\Models\ProductCategoryPlacement;
 use App\Models\ProductImage;
 use App\Models\ProductRequest;
 use App\Models\VendorAdmin;
@@ -15,6 +17,7 @@ use App\Notifications\ProductRequestApproved;
 use App\Notifications\ProductRequestRejected;
 use App\Services\ActivityLoggerService;
 use App\Services\Media\ImageOptimizer;
+use App\Support\ListingCacheVersion;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -44,7 +47,7 @@ class ProductRequestService
     /**
      * Create a pending request for the submitting team member's vendor or marketer.
      *
-     * @param  array{name_en: string, name_ar: string, category_id: string, brand_id?: ?string, brand_name?: ?string, gtin?: ?string, model_number?: ?string, description: string, variants_note?: ?string, reference_url?: ?string, notes?: ?string, country_id?: ?string}  $data
+     * @param  array{name_en: string, name_ar: string, category_id: string, category_scope?: ?string, brand_id?: ?string, brand_name?: ?string, gtin?: ?string, model_number?: ?string, description: string, variants_note?: ?string, reference_url?: ?string, notes?: ?string, country_id?: ?string, image_paths?: list<string>, payload?: ?array<string, mixed>}  $data
      * @param  array<int, UploadedFile>  $uploadedImages
      */
     public function submit(array $data, VendorAdmin|MarketerAdmin $user, array $uploadedImages): ProductRequest
@@ -65,19 +68,8 @@ class ProductRequestService
                     'requester_type' => $isVendor ? ProductRequest::REQUESTER_VENDOR : ProductRequest::REQUESTER_MARKETER,
                     'vendor_id' => $isVendor ? $user->vendor_id : null,
                     'marketer_id' => $isVendor ? null : $user->marketer_id,
-                    'country_id' => $data['country_id'] ?? null,
-                    'name_en' => trim($data['name_en']),
-                    'name_ar' => trim($data['name_ar']),
-                    'category_id' => $data['category_id'],
-                    'brand_id' => $data['brand_id'] ?? null,
-                    'brand_name' => empty($data['brand_id']) ? ($data['brand_name'] ?? null) : null,
-                    'gtin' => ($data['gtin'] ?? null) ?: null,
-                    'model_number' => $data['model_number'] ?? null,
-                    'description' => $data['description'],
-                    'variants_note' => $data['variants_note'] ?? null,
-                    'reference_url' => $data['reference_url'] ?? null,
-                    'notes' => $data['notes'] ?? null,
-                    'images' => $storedPaths,
+                    ...$this->requestAttributes($data),
+                    'images' => [...$storedPaths, ...($data['image_paths'] ?? [])],
                     'status' => ProductRequestStatus::Pending,
                 ]);
                 $productRequest->requestedBy()->associate($user);
@@ -103,6 +95,82 @@ class ProductRequestService
         );
 
         return $productRequest;
+    }
+
+    /**
+     * Client item 14: the requester edits a pending or rejected request with the full product form.
+     * A rejected request goes back to pending and the reviewers are notified again.
+     *
+     * @param  array<string, mixed>  $data  same shape as submit()
+     *
+     * @throws ValidationException when the request is no longer pending or rejected
+     */
+    public function resubmit(ProductRequest $productRequest, array $data, VendorAdmin|MarketerAdmin $user): ProductRequest
+    {
+        $wasRejected = false;
+
+        DB::transaction(function () use ($productRequest, $data, &$wasRejected): void {
+            $locked = ProductRequest::query()->lockForUpdate()->findOrFail($productRequest->id);
+
+            if (! $locked->isEditable()) {
+                throw ValidationException::withMessages(['product_request' => __('product_requests.messages.cannot_edit')]);
+            }
+
+            $wasRejected = $locked->status === ProductRequestStatus::Rejected;
+
+            $locked->update([
+                ...$this->requestAttributes($data),
+                'images' => $data['image_paths'] ?? [],
+                'status' => ProductRequestStatus::Pending,
+                'rejection_reason' => null,
+                'reviewed_by' => null,
+                'reviewed_at' => null,
+            ]);
+            $productRequest->setRawAttributes($locked->getAttributes(), true);
+
+            if ($wasRejected) {
+                DB::afterCommit(fn () => $this->notifyReviewers($productRequest));
+            }
+        });
+
+        $this->forgetNavBadge();
+
+        $this->activityLogger->log(
+            description: "Product request updated: {$productRequest->request_number}",
+            subject: $productRequest,
+            causer: $user,
+            properties: ['request_number' => $productRequest->request_number, 'resubmitted' => $wasRejected],
+            logName: 'product_requests',
+            event: 'product_request_updated',
+        );
+
+        return $productRequest;
+    }
+
+    /**
+     * Request columns shared by submit() and resubmit().
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function requestAttributes(array $data): array
+    {
+        return [
+            'country_id' => $data['country_id'] ?? null,
+            'name_en' => trim($data['name_en']),
+            'name_ar' => trim($data['name_ar']),
+            'category_id' => $data['category_id'],
+            'category_scope' => $data['category_scope'] ?? null,
+            'brand_id' => $data['brand_id'] ?? null,
+            'brand_name' => empty($data['brand_id']) ? ($data['brand_name'] ?? null) : null,
+            'gtin' => ($data['gtin'] ?? null) ?: null,
+            'model_number' => $data['model_number'] ?? null,
+            'description' => $data['description'],
+            'variants_note' => $data['variants_note'] ?? null,
+            'reference_url' => $data['reference_url'] ?? null,
+            'notes' => $data['notes'] ?? null,
+            'payload' => $data['payload'] ?? null,
+        ];
     }
 
     /**
@@ -190,6 +258,8 @@ class ProductRequestService
         ]);
         $productRequest->setRawAttributes($locked->getAttributes(), true);
 
+        $this->placeInRequestedScope($productRequest, $product, $admin);
+
         DB::afterCommit(function () use ($productRequest, $product, $admin): void {
             $this->forgetNavBadge();
             $this->discardUnattachedImportedImages($productRequest);
@@ -210,6 +280,36 @@ class ProductRequestService
         });
 
         return $productRequest;
+    }
+
+    /**
+     * Client item 13: when the requester chose a section (General / Global) that the product's
+     * primary category is not flagged for, also show the product in the requested category under
+     * that section. Skipped when the requested category is the primary one or lacks the flag.
+     */
+    private function placeInRequestedScope(ProductRequest $productRequest, Product $product, Admin $admin): void
+    {
+        $scope = $productRequest->category_scope;
+        $column = Category::SCOPE_COLUMNS[$scope] ?? null;
+        $requestedCategory = $productRequest->category_id ? Category::find($productRequest->category_id) : null;
+
+        if (! $column || ! $requestedCategory?->{$column} || $requestedCategory->id === $product->category_id) {
+            return;
+        }
+
+        if (Category::whereKey($product->category_id)->where($column, true)->exists()) {
+            return;
+        }
+
+        ProductCategoryPlacement::firstOrCreate(
+            ['product_id' => $product->id, 'category_id' => $requestedCategory->id],
+            ['scope' => $scope, 'sort_order' => ProductCategoryPlacement::where('product_id', $product->id)->count(), 'created_by_admin_id' => $admin->id],
+        );
+
+        DB::afterCommit(function (): void {
+            Category::flushNavCaches();
+            ListingCacheVersion::bump();
+        });
     }
 
     /**

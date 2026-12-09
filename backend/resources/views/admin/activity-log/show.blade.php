@@ -66,7 +66,7 @@
                         {{ ucfirst($entry->event) }}
                     </span>
                 @endif
-                <p class="text-sm text-gray-700">{{ $entry->description }}</p>
+                <p class="text-sm text-gray-700">{{ activity_label($entry->description) }}</p>
                 @if($entry->log_name)
                     <p class="text-xs text-gray-400 font-mono">{{ __('admin.activity_log_section.log') }}: {{ $entry->log_name }}</p>
                 @endif

@@ -45,6 +45,7 @@ use App\Services\ListingShippingResolver;
 use App\Services\MarketerCampaignService;
 use App\Services\ProductLink\ProductLinkAttributionService;
 use App\Services\ProductLink\ProductShareLinkService;
+use App\Services\ProductLink\PromoMediaService;
 use App\Services\Promotions\CampaignLockService;
 use App\Services\Shared\PageCacheService;
 use App\Services\Shared\PromoBadgeSyncService;
@@ -651,6 +652,9 @@ class ListingController extends Controller
             'qr' => $shareLinks->qrDataUri($listing),
             // M2-22: the rule of this listing's section (nearest ancestor), else the country default.
             'rule' => app(ProductLinkAttributionService::class)->ruleForListing($listing),
+            // Client item 7: product videos stamped with this QR (ffmpeg, queued).
+            'videos' => app(PromoMediaService::class)->videoStatuses($listing),
+            'ffmpeg' => PromoMediaService::ffmpegAvailable(),
         ];
 
         return view('partner.listings.show', compact('listing', 'movements', 'availableShippingMethods', 'defaultShippingMethod', 'marketerCampaigns', 'marketerCampaignStats', 'marketerCampaignBlock', 'sizeGuides', 'productLink'));
@@ -979,6 +983,7 @@ class ListingController extends Controller
             'vendor_sku' => ['nullable', 'string', 'max:100'],
             'vendor_notes' => ['nullable', 'string', 'max:1000'],
             'max_order_quantity' => ['nullable', 'integer', 'min:1', 'max:9999'],
+            'preparation_days' => ['nullable', 'integer', 'min:1', 'max:365'],
             'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'warehouse_id' => ['required', 'exists:warehouses,id'],
             'initial_quantity' => ['required', 'integer', 'min:0', 'max:99999'],
@@ -1094,7 +1099,7 @@ class ListingController extends Controller
 
         // try {
         $listing = null;
-        DB::transaction(function () use ($request, $vendorId, $status, $currency, &$listing, $resolvedVariantId, $length, $width, $height, $weightClass, $fbnMinAttributes) {
+        DB::transaction(function () use ($request, $vendorId, $status, $currency, &$listing, $resolvedVariantId, $length, $width, $height, $weightClass, $fbnMinAttributes, $warehouse) {
             $listing = VendorListing::create($fbnMinAttributes + [
                 'id' => (string) Str::uuid(),
                 'vendor_id' => $vendorId,
@@ -1109,6 +1114,7 @@ class ListingController extends Controller
                 'vendor_notes' => $request->vendor_notes,
                 'status' => $status,
                 'max_order_quantity' => $request->max_order_quantity,
+                'preparation_days' => $request->preparation_days,
                 'low_stock_threshold' => $request->low_stock_threshold ?? 5,
                 'vendor_covers_delivery' => false,
                 'influencer_commission_percentage' => $request->influencer_commission_percentage,
@@ -1129,19 +1135,20 @@ class ListingController extends Controller
                 'id' => (string) Str::uuid(),
                 'vendor_listing_id' => $listing->id,
                 'warehouse_id' => $request->warehouse_id,
-                'quantity_on_hand' => $request->initial_quantity,
+                // FBN stock only enters through an FBN inbound shipment received by Nawy.
+                'quantity_on_hand' => $listing->vendorControlsStock($warehouse) ? (int) $request->initial_quantity : 0,
                 'quantity_reserved' => 0,
                 'quantity_inbound' => 0,
                 'quantity_damaged' => 0,
             ]);
 
             // Initial stock movement
-            if ((int) $request->initial_quantity > 0) {
+            if ($inventory->quantity_on_hand > 0) {
                 InventoryMovement::create([
                     'warehouse_inventory_id' => $inventory->id,
                     'movement_type' => InventoryMovementType::Inbound->value,
-                    'quantity_delta' => (int) $request->initial_quantity,
-                    'quantity_after' => (int) $request->initial_quantity,
+                    'quantity_delta' => $inventory->quantity_on_hand,
+                    'quantity_after' => $inventory->quantity_on_hand,
                     'reference_type' => InventoryMovementReferenceType::InboundShipment->value,
                     'reference_id' => $listing->id,
                     'reason' => 'initial_stock',
@@ -1238,6 +1245,7 @@ class ListingController extends Controller
             'vendor_sku' => ['nullable', 'string', 'max:100'],
             'vendor_notes' => ['nullable', 'string', 'max:1000'],
             'max_order_quantity' => ['nullable', 'integer', 'min:1', 'max:9999'],
+            'preparation_days' => ['nullable', 'integer', 'min:1', 'max:365'],
             'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'influencer_commission_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'affiliate_commission_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
@@ -1284,6 +1292,7 @@ class ListingController extends Controller
                 'vendor_sku' => $validated['vendor_sku'] ?? null,
                 'vendor_notes' => $validated['vendor_notes'] ?? null,
                 'max_order_quantity' => $validated['max_order_quantity'] ?? null,
+                'preparation_days' => $validated['preparation_days'] ?? null,
                 'low_stock_threshold' => $validated['low_stock_threshold'] ?? 5,
                 'influencer_commission_percentage' => $validated['influencer_commission_percentage'] ?? null,
                 'affiliate_commission_percentage' => $validated['affiliate_commission_percentage'] ?? null,
@@ -1528,6 +1537,10 @@ class ListingController extends Controller
                     ->where('id', $request->warehouse_inventory_id)
                     ->where('vendor_listing_id', $listing->id)
                     ->firstOrFail();
+
+                if (! $listing->vendorControlsStock($inventory->warehouse)) {
+                    throw new \InvalidArgumentException(__('partner.listings.fbn_stock_locked'));
+                }
 
                 $newOnHand = $inventory->quantity_on_hand + (int) $request->adjustment;
 

@@ -12,12 +12,9 @@
 
 @section('content')
 
-    <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900" data-testid="campaign-engine-notice">
-        {{ __('promotions.admin.engine_after_create') }}
-    </div>
+    @php $canEditEngine = auth('admin')->user()?->can('flash_sales.edit'); @endphp
 
-    <form id="flash-sale-form" class="flex flex-col lg:flex-row gap-6 items-start" novalidate>
-        @csrf
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
 
         {{-- ─── Left column ───────────────────────────────────────────────────── --}}
         <div class="flex-1 min-w-0">
@@ -36,8 +33,19 @@
                             class="border-b-2 py-3 px-6 text-sm font-medium transition-colors duration-150 focus:outline-none whitespace-nowrap">
                             {{ __('admin.flash_sales.rules_eligibility') }}
                         </button>
+                        @if($canEditEngine)
+                        <button type="button" @click="tab='campaign-engine'" data-testid="campaign-engine-tab"
+                            :class="tab==='campaign-engine' ? 'border-primary-500 text-primary-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'"
+                            class="border-b-2 py-3 px-6 text-sm font-medium transition-colors duration-150 focus:outline-none whitespace-nowrap">
+                            {{ __('promotions.admin.tab') }}
+                        </button>
+                        @endif
                     </nav>
                 </div>
+
+                {{-- The campaign engine is its own form, so the sale fields form sits beside it instead of around the page. --}}
+                <form id="flash-sale-form" class="space-y-6" novalidate>
+                @csrf
 
                 {{-- ── Tab: details ──────────────────────────────────────────── --}}
                 <div x-show="tab==='details'" class="space-y-6">
@@ -52,7 +60,7 @@
                             <div class="sm:col-span-2">
                                 <x-form-textarea name="description_ar" label="{{ __('admin.flash_sales.description_ar') }}" dir="rtl" rows="3" />
                             </div>
-                            {{-- NW-24: the campaign type is chosen here; the rest of the engine opens after saving. --}}
+                            {{-- NW-24: the campaign type is chosen here; the rest is on the Campaign engine tab, saved in the same click. --}}
                             <x-form-select name="campaign_type" label="{{ __('promotions.admin.section_type') }}" required
                                 :options="collect(\App\Models\FlashSale::CAMPAIGN_TYPES)->mapWithKeys(fn ($t) => [$t => __('promotions.admin.type_'.$t)])->toArray()"
                                 value="{{ \App\Models\FlashSale::TYPE_PRICE_DISCOUNT }}" />
@@ -88,7 +96,6 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <x-form-input name="min_discount_pct" label="{{ __('admin.flash_sales.minimum_discount_pct') }}" type="number" step="0.01"
                                 min="0" max="100" required suffix="%" hint="{{ __('admin.flash_sales.minimum_discount_hint') }}" />
-                            <p class="sm:col-span-2 text-xs text-gray-500">{{ __('admin.flash_sales.category_minimums_after_create') }}</p>
                             <x-form-input name="max_products_per_seller" label="{{ __('admin.flash_sales.max_products_per_vendor') }}" type="number"
                                 min="1" hint="{{ __('admin.flash_sales.max_products_per_vendor_hint') }}" />
                             <div class="sm:col-span-2">
@@ -122,6 +129,14 @@
                     </x-card>
 
                 </div>
+                </form>
+
+                {{-- ── Tab: campaign engine — saved right after the sale is created, in the same click ── --}}
+                @if($canEditEngine)
+                <div x-show="tab==='campaign-engine'" x-cloak>
+                    @include('admin.flash-sales.partials.campaign-engine', ['sale' => new \App\Models\FlashSale])
+                </div>
+                @endif
             </div>
         </div>
 
@@ -129,7 +144,7 @@
         <div class="w-full lg:w-72 flex-shrink-0 space-y-4 lg:sticky lg:top-20">
             <x-card>
                 <div class="space-y-2">
-                    <button type="submit" id="flash-sale-submit-btn" class="btn btn-primary w-full justify-center">
+                    <button type="submit" form="flash-sale-form" id="flash-sale-submit-btn" class="btn btn-primary w-full justify-center">
                         {{ __('admin.flash_sales.create_flash_sale') }}
                     </button>
                     <a href="{{ route('admin.flash-sales.index') }}" class="btn btn-ghost w-full justify-center">
@@ -139,7 +154,7 @@
             </x-card>
         </div>
 
-    </form>
+    </div>
 
     <script>
         window.FLASH_SALE_STORE_URL = '{{ route('admin.flash-sales.store') }}';

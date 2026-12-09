@@ -40,6 +40,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\AssertsOrderMoney;
+use Tests\Support\CampaignSampleFixtures;
 use Tests\Support\MarketplaceScenario;
 use Tests\TestCase;
 
@@ -212,6 +213,9 @@ class ScenarioTest extends TestCase
             'condition' => 'new',
             'referral_code' => 'ML-'.Str::upper(Str::random(8)),
         ]);
+
+        // Celebrity (marketer) products are hidden from the storefront by default (client note 16); this scenario needs them on.
+        CampaignSampleFixtures::setting('storefront_marketers_enabled', true);
 
         // An INDEPENDENT marketer listing (P-02 gap #2): no invitation/
         // campaign at all — created the way Marketer/ListingController@store

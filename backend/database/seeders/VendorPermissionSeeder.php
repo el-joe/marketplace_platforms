@@ -66,6 +66,7 @@ class VendorPermissionSeeder extends Seeder
             'ad_slots.book',
             'ad_slots.pay',
             'campaigns.manage',
+            'loyalty.instore',
         ];
 
         foreach ($permissions as $name) {
@@ -84,6 +85,7 @@ class VendorPermissionSeeder extends Seeder
             'marketer_profile.view', 'marketer_profile.edit',
             'marketer_invitations.view', 'marketer_invitations.respond',
             'marketer_reports.view',
+            'loyalty.instore',
         ];
 
         $staffPermissions = [

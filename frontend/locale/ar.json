@@ -178,6 +178,7 @@
     "bestSellerRank": "الأكثر مبيعاً #{rank}",
     "bestSellerIn": "في",
     "getIt": "احصل عليه",
+    "madeToOrder": "تفصيل حسب الطلب: يُشحن خلال {days, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
     "getIn": "احصل عليه خلال",
     "orderIn": "اطلب خلال",
     "tomorrow": "غدًا",
@@ -1249,7 +1250,9 @@
     "unitDaysBreakdown": "تفصيل أيام الوحدات",
     "overnight": "مبيت",
     "dayOnly": "نهاري فقط",
-    "unitDaysSubtotal": "المجموع الفرعي لأيام الوحدات ({count, plural, one {يوم} two {يومان} few {# أيام} many {# يومًا} other {# يوم}})"
+    "unitDaysSubtotal": "المجموع الفرعي لأيام الوحدات ({count, plural, one {يوم} two {يومان} few {# أيام} many {# يومًا} other {# يوم}})",
+    "metaTitle": "الطيران",
+    "metaDescription": "رحلات طيران وباقات سفر"
   },
   "vewAll": "عرض الكل",
   "ad": "إعلان",
@@ -1786,6 +1789,7 @@
     "pastStreams": "بث سابق",
     "statusLive": "مباشر",
     "statusScheduled": "مجدول",
+    "rescheduled": "أُعيدت جدولته",
     "statusEnded": "انتهى",
     "endedOn": "انتهى {date}",
     "emptyTitle": "لا يوجد بث حتى الآن",

@@ -45,6 +45,7 @@ Schedule::job(new FlashSaleSchedulerJob)->everyFiveMinutes()->withoutOverlapping
 Schedule::job(new AccrueCampaignProposalFeesJob)->dailyAt('03:00')->withoutOverlapping()->name('campaign-proposal-fee-accrual');
 Schedule::job(new BannerSchedulerJob)->everyFiveMinutes();
 Schedule::command('streams:sync-recorded')->everyMinute()->withoutOverlapping()->name('sync-recorded-streams');
+Schedule::command('streams:reschedule-interrupted')->everyMinute()->withoutOverlapping()->name('reschedule-interrupted-streams');
 
 Schedule::job(new PageSchedulerJob)->everyFiveMinutes()->name('page-scheduler');
 Schedule::job(new PublishScheduledBlogPostsJob)->everyFiveMinutes()->name('publish-scheduled-blog-posts');

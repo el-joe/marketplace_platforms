@@ -16,6 +16,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Wallet;
 use App\Models\WarehouseInventory;
+use App\Services\Checkout\PaymentGatewayRuleService;
 use App\Services\CheckoutCalculationService;
 use App\Services\Customer\CodPaymentPolicyService;
 use App\Services\Customer\CodValidationService;
@@ -68,6 +69,7 @@ class CheckoutController extends Controller
         $codErrors = [];
         $codPolicy = app(CodPaymentPolicyService::class);
         $cartIsCodOnly = false;
+        $ruleBlockedGatewayIds = [];
         if ($customer) {
             $cart = Cart::where('user_id', $customer->id)->where('country_id', $country->id)
                 ->with(['items.adminListing.productVariant.product', 'items.vendorListing.productVariant.product', 'items.marketerListing.invitation.campaign.vendorListing.productVariant.product'])
@@ -77,6 +79,8 @@ class CheckoutController extends Controller
                     ->validate($cart->items->all(), $country->id);
                 // Client note M1-12: a COD-only product in the cart leaves COD as the only option.
                 $cartIsCodOnly = $codPolicy->cartRequiresCodOnly($cart->items);
+                // Client item 7: admin rules per sub-type (Nawy Options / Global / vendor / marketer) and category.
+                $ruleBlockedGatewayIds = app(PaymentGatewayRuleService::class)->blockedGatewayIds($cart->items, $country->id);
             }
         }
 
@@ -86,6 +90,7 @@ class CheckoutController extends Controller
             ->orderBy('sort_order')
             ->get()
             ->reject(fn ($cpg) => $cartIsCodOnly && $cpg->gateway?->code !== 'cod')
+            ->reject(fn ($cpg) => in_array((string) $cpg->gateway_id, $ruleBlockedGatewayIds, true))
             ->map(function ($cpg) use ($orderTotal, $codErrors, $codPolicy, $customer, $country) {
                 $code = $cpg->gateway?->code;
                 $feePct = (float) $cpg->fee_pct;

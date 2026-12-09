@@ -13,6 +13,7 @@ use App\Http\Middleware\CheckAdminPermission;
 use App\Http\Middleware\VendorPermissionMiddleware;
 use App\Models\AdminListing;
 use App\Models\BookableUnit;
+use App\Models\BrandRequest;
 use App\Models\CartCardOffer;
 use App\Models\ClassifiedListing;
 use App\Models\Dispute;
@@ -207,6 +208,13 @@ class NavigationService
                         'badge' => null,
                     ],
                     [
+                        'label' => __('brand_requests.title'),
+                        'route' => 'admin.brand-requests.index',
+                        'icon' => 'inbox-arrow-down',
+                        'permission' => 'brand_requests.view',
+                        'badge' => $this->cachedBadge('pending_brand_requests', fn () => BrandRequest::query()->pending()->count(), 60),
+                    ],
+                    [
                         'label' => __('admin.nav.attributes'),
                         'route' => 'admin.attributes.index',
                         'icon' => 'adjustments-horizontal',
@@ -287,6 +295,13 @@ class NavigationService
                         'route' => 'admin.fbn.inbound-fees.index',
                         'icon' => 'currency-dollar',
                         'permission' => 'fbn_inbound_fees.view',
+                        'badge' => null,
+                    ],
+                    [
+                        'label' => __('fbn_removal.admin.nav'),
+                        'route' => 'admin.fbn.removals.index',
+                        'icon' => 'arrow-uturn-left',
+                        'permission' => 'fbn_removals.view',
                         'badge' => null,
                     ],
                     [
@@ -1234,7 +1249,7 @@ class NavigationService
             ]],
             'catalog' => ['label' => __('admin.nav.ia_catalog'), 'icon' => 'cube', 'routes' => [
                 'admin.products.index', 'admin.product-requests.index', 'admin.admin-listings.index', 'admin.categories.index',
-                'admin.brands.index', 'admin.attributes.index', 'admin.custom-pages.index', 'admin.bestsellers.index', 'admin.fbt.index',
+                'admin.brands.index', 'admin.brand-requests.index', 'admin.attributes.index', 'admin.custom-pages.index', 'admin.bestsellers.index', 'admin.fbt.index',
                 'admin.warranty-plans.index',
             ]],
             'vendors' => ['label' => __('admin.nav.ia_vendors'), 'icon' => 'building-storefront', 'routes' => [
@@ -1245,7 +1260,7 @@ class NavigationService
             'fulfillment' => ['label' => __('admin.nav.ia_fulfillment'), 'icon' => 'rectangle-stack', 'routes' => [
                 'admin.warehouses.index', 'admin.warehouses.transfers.index', 'admin.warehouses.shipping-surcharges.index',
                 'admin.fbn.inbound.index', 'admin.fbn.marketplace.index', 'admin.fbn.storage-fees.index', 'admin.fbn.inbound-fees.index',
-                'admin.fbn.minimum-prices.index', 'admin.packaging.catalog',
+                'admin.fbn.removals.index', 'admin.fbn.minimum-prices.index', 'admin.packaging.catalog',
             ]],
             'delivery' => ['label' => __('admin.nav.ia_delivery'), 'icon' => 'truck', 'routes' => [
                 'admin.delivery.assignments.index', 'admin.delivery.agents.index', 'admin.delivery.zones.index', 'admin.shipping-companies.index',

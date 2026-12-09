@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Public\PagePreviewController;
 use App\Http\Controllers\Api\Public\SellerController;
 use App\Http\Controllers\Api\PublicSettingsController;
 use App\Http\Controllers\Customer\LiveStreamController as PublicLiveStreamController;
+use App\Http\Middleware\StorefrontMarketersEnabled;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -68,11 +69,11 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('marketers', [MarketerProfileController::class, 'index'])
             ->name('public.marketers.index')
-            ->middleware('throttle:60,1');
+            ->middleware(['throttle:60,1', StorefrontMarketersEnabled::class]);
 
         Route::get('marketers/{slug}', [MarketerProfileController::class, 'show'])
             ->name('public.marketers.show')
-            ->middleware('throttle:60,1');
+            ->middleware(['throttle:60,1', StorefrontMarketersEnabled::class]);
     });
 
     // ── App short-link resolver (/r, /s, /n, /c): records the visit through the same

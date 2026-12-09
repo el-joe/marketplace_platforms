@@ -85,6 +85,8 @@ export interface DeliveryOption {
   is_free: boolean;
   estimated_delivery_date: Date;
   order_before_seconds: number | null;
+  /** Made-to-order lead time of the buy-box offer (already included in estimated_delivery_date). */
+  preparation_days?: number | null;
 }
 
 export interface Coupon {

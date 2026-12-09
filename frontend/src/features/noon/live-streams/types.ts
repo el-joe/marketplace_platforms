@@ -28,6 +28,8 @@ export interface LiveStreamCard {
   thumbnail_url: string | null;
   status: StreamStatus;
   scheduled_at: string | null;
+  /** true when the stream dropped / missed its start and was moved automatically */
+  rescheduled?: boolean;
   started_at: string | null;
   ended_at: string | null;
   total_viewers: number;

@@ -12,6 +12,7 @@ import 'toastify-js/src/toastify.css';
 import 'sweetalert2/dist/sweetalert2.min.css';
 
 window.$ = window.jQuery = $;
+import './shared/required-fields.js';
 window.Toastify = Toastify;
 window.Alpine = Alpine;
 window.Swal = Swal;

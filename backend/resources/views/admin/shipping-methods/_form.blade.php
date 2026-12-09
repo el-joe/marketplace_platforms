@@ -337,7 +337,15 @@
                                 <p x-show="uploading" class="text-xs text-primary-600 mt-1 animate-pulse">{{ __('admin.brands_section.uploading') }}…</p>
                             </div>
                         @else
-                            <p class="text-xs text-gray-400">{{ __('admin.shipping_section.save_first_for_image') }}</p>
+                            {{-- Create mode: the image is submitted with the form and saved in one step. --}}
+                            <input
+                                type="file"
+                                name="image"
+                                accept="image/*"
+                                @change="const f = $event.target.files[0]; imageUrl = f ? URL.createObjectURL(f) : ''; $dispatch('badge-image', imageUrl)"
+                                class="block w-full text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer"
+                            />
+                            @error('image') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         @endif
                     </div>
                     </div>

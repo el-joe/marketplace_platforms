@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Ai\AiAssistController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Partner\AdBookingController;
 use App\Http\Controllers\Partner\AdsController;
@@ -7,6 +8,9 @@ use App\Http\Controllers\Partner\AdSlotMarketController;
 use App\Http\Controllers\Partner\AiToolsController;
 use App\Http\Controllers\Partner\AuthController as PartnerAuthController;
 use App\Http\Controllers\Partner\BankAccountController;
+use App\Http\Controllers\Partner\BrandRequestController;
+use App\Http\Controllers\Partner\CampaignPopupController;
+use App\Http\Controllers\Partner\CampaignProposalController;
 use App\Http\Controllers\Partner\CityShippingSurchargeController;
 use App\Http\Controllers\Partner\ClaimController;
 use App\Http\Controllers\Partner\ClassifiedListingController;
@@ -17,14 +21,18 @@ use App\Http\Controllers\Partner\DeliveryRatingController;
 use App\Http\Controllers\Partner\DeveloperController;
 use App\Http\Controllers\Partner\DisputeController;
 use App\Http\Controllers\Partner\ExceptionalZoneAlertController;
+use App\Http\Controllers\Partner\FbnRemovalController;
 use App\Http\Controllers\Partner\FinanceController;
 use App\Http\Controllers\Partner\FlashSaleController;
 use App\Http\Controllers\Partner\FulfillmentController;
 use App\Http\Controllers\Partner\InventoryController;
 use App\Http\Controllers\Partner\LegalDocumentController;
 use App\Http\Controllers\Partner\ListingController;
-use App\Http\Controllers\Partner\NawyPromotionController;
+use App\Http\Controllers\Partner\ListingPromoMediaController;
+use App\Http\Controllers\Partner\ListingPromotionController;
+use App\Http\Controllers\Partner\LoyaltySaleController;
 use App\Http\Controllers\Partner\MarketerCampaignController;
+use App\Http\Controllers\Partner\NawyPromotionController;
 use App\Http\Controllers\Partner\OffersMarketController as PartnerOffersMarketController;
 use App\Http\Controllers\Partner\OrderController;
 use App\Http\Controllers\Partner\PackagingSupplyController;
@@ -36,7 +44,6 @@ use App\Http\Controllers\Partner\ProductRequestController;
 use App\Http\Controllers\Partner\ProfileController;
 use App\Http\Controllers\Partner\ReturnController;
 use App\Http\Controllers\Partner\RoleController;
-use App\Http\Controllers\Partner\ShippingCompanyController;
 use App\Http\Controllers\Partner\SizeGuideController;
 use App\Http\Controllers\Partner\SubscriptionController as PartnerSubscriptionController;
 use App\Http\Controllers\Partner\SupportController;
@@ -134,6 +141,16 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::post('/{subOrderNumber}/cancel', 'cancel')->name('cancel')->middleware('vendor.can:orders.cancel');
     });
 
+    // ── Nawy loyalty sale (in person, vendors enabled by the admin) ───────────
+    Route::prefix('loyalty-sales')->name('loyalty-sales.')->controller(LoyaltySaleController::class)->middleware(['vendor.type:product_vendor', 'vendor.can:loyalty.instore'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::post('/identify', 'identify')->middleware('throttle:30,1')->name('identify');
+        Route::post('/otp', 'sendOtp')->middleware('throttle:10,1')->name('otp.send');
+        Route::post('/otp/verify', 'verifyOtp')->middleware('throttle:20,1')->name('otp.verify');
+        Route::post('/clear', 'clear')->name('clear');
+    });
+
     // ── Listings module ──────────────────────────────────────────────────────
     Route::prefix('listings')->name('listings.')->controller(ListingController::class)->middleware('vendor.type:product_vendor')->group(function () {
         Route::get('/', 'index')->name('index')->middleware('vendor.can:listings.view');
@@ -160,10 +177,13 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::post('/{listing}/toggle-status', 'toggleStatus')->name('toggle-status')->middleware('vendor.can:listings.publish');
         Route::post('/{listing}/adjust-stock', 'adjustStock')->name('adjust-stock')->middleware('vendor.can:listings.stock.edit');
         // Promotions engine: Nawy promotions opt-in (M2-12) + quantity offers (M2-03)
-        Route::put('/{listing}/promo-consent', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateVendorConsent'])->name('promo-consent.update')->middleware('vendor.can:listings.pricing.edit');
-        Route::put('/{listing}/quantity-offers', [\App\Http\Controllers\Partner\ListingPromotionController::class, 'updateVendorOffers'])->name('quantity-offers.update')->middleware('vendor.can:listings.pricing.edit');
+        Route::put('/{listing}/promo-consent', [ListingPromotionController::class, 'updateVendorConsent'])->name('promo-consent.update')->middleware('vendor.can:listings.pricing.edit');
+        Route::put('/{listing}/quantity-offers', [ListingPromotionController::class, 'updateVendorOffers'])->name('quantity-offers.update')->middleware('vendor.can:listings.pricing.edit');
         Route::post('/{listing}/toggle-covers-delivery', 'toggleCoversDelivery')->name('toggle-covers-delivery')->middleware('vendor.can:listings.edit');
         Route::put('/{listing}/promo-badges', 'updatePromoBadges')->name('promo-badges.update')->middleware('vendor.can:listings.edit');
+        // Client item 7: product images / videos stamped with the vendor's own share-link QR.
+        Route::get('/{listing}/promo-media/images', [ListingPromoMediaController::class, 'images'])->name('promo-media.images')->middleware('vendor.can:listings.view');
+        Route::post('/{listing}/promo-media/videos/{video}', [ListingPromoMediaController::class, 'stampVideo'])->name('promo-media.videos.stamp')->middleware('vendor.can:listings.view');
         Route::post('/{listing}/update-dimensions', 'updateDimensions')->name('update-dimensions')->middleware('vendor.can:listings.edit');
         Route::get('/{listing}/shipping-preview', 'shippingPreview')->name('shipping-preview')->middleware('vendor.can:listings.view');
         Route::post('/{listing}/clear-cache', 'clearCache')
@@ -199,8 +219,22 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::get('/', 'index')->name('index')->middleware('vendor.can:listings.view');
         Route::get('/create', 'create')->name('create')->middleware('vendor.can:listings.create');
         Route::post('/', 'store')->name('store')->middleware('vendor.can:listings.create');
+        // Client item 14: the admin product form (images, variants, category attributes) for sellers
+        Route::post('/validate/{productRequest?}', 'validateSubmission')->name('validate')->whereUuid('productRequest')->middleware('vendor.can:listings.create');
+        Route::post('/upload-image', 'uploadImage')->name('upload-image')->middleware('vendor.can:listings.create');
+        Route::delete('/delete-image/{mediaId}', 'deleteImage')->name('delete-image')->whereUuid('mediaId')->middleware('vendor.can:listings.create');
+        Route::post('/generate-variants', 'generateVariants')->name('generate-variants')->middleware('vendor.can:listings.create');
+        Route::get('/category-attributes/{category}', 'categoryAttributes')->name('category-attributes')->whereUuid('category')->middleware('vendor.can:listings.create');
         Route::get('/{productRequest}', 'show')->name('show')->whereUuid('productRequest')->middleware('vendor.can:listings.view');
+        Route::get('/{productRequest}/edit', 'edit')->name('edit')->whereUuid('productRequest')->middleware('vendor.can:listings.create');
+        Route::put('/{productRequest}', 'update')->name('update')->whereUuid('productRequest')->middleware('vendor.can:listings.create');
         Route::post('/{productRequest}/cancel', 'cancel')->name('cancel')->whereUuid('productRequest')->middleware('vendor.can:listings.create');
+    });
+
+    // ── Brand requests (ask the admin to add a brand) ──
+    Route::prefix('brand-requests')->name('brand-requests.')->controller(BrandRequestController::class)->middleware('vendor.type:product_vendor')->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('vendor.can:listings.view');
+        Route::post('/', 'store')->name('store')->middleware('vendor.can:listings.create');
     });
 
     // ── Inventory module ─────────────────────────────────────────────────────
@@ -259,11 +293,11 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
     });
 
     // ── Promotions engine: dashboard campaign popup (M2-17) ──────────────────
-    Route::get('/campaign-popups', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'vendorIndex'])->name('campaign-popups.index');
-    Route::get('/campaign-popups/{flashSale}/click', [\App\Http\Controllers\Partner\CampaignPopupController::class, 'vendorClick'])->name('campaign-popups.click');
+    Route::get('/campaign-popups', [CampaignPopupController::class, 'vendorIndex'])->name('campaign-popups.index');
+    Route::get('/campaign-popups/{flashSale}/click', [CampaignPopupController::class, 'vendorClick'])->name('campaign-popups.click');
 
     // ── Promotions engine: vendor campaign proposals (M2-18) ──────────────────
-    Route::prefix('campaign-proposals')->name('campaign-proposals.')->controller(\App\Http\Controllers\Partner\CampaignProposalController::class)->middleware(['vendor.type:product_vendor', 'vendor.can:campaigns.manage'])->group(function () {
+    Route::prefix('campaign-proposals')->name('campaign-proposals.')->controller(CampaignProposalController::class)->middleware(['vendor.type:product_vendor', 'vendor.can:campaigns.manage'])->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');
@@ -317,6 +351,7 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::get('/', 'index')->name('index')->middleware('vendor.can:settings.view');
         Route::post('/update-store', 'updateStore')->name('update-store')->middleware('vendor.can:settings.edit');
         Route::put('/location', 'updateLocation')->name('location.update')->middleware('vendor.can:settings.edit');
+        Route::put('/ship-to', 'updateShipTo')->name('ship-to.update')->middleware('vendor.can:settings.edit');
         Route::post('/update-password', 'updatePassword')->name('update-password')->middleware('vendor.can:settings.edit');
     });
 
@@ -326,15 +361,7 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::post('/upload', 'uploadDocument')->name('upload')->middleware('vendor.can:documents.upload');
     });
 
-    // ── FBM: private shipping companies ───────────────────────────────────────
-    Route::prefix('shipping-companies')->name('shipping-companies.')
-        ->controller(ShippingCompanyController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index')->middleware('vendor.can:settings.view');
-            Route::post('/', 'store')->name('store')->middleware('vendor.can:settings.edit');
-            Route::put('/{shippingCompany}', 'update')->name('update')->middleware('vendor.can:settings.edit');
-            Route::delete('/{shippingCompany}', 'destroy')->name('destroy')->middleware('vendor.can:settings.edit');
-        });
+    // Client note 1 (2026-12-09): shipping carriers are chosen by the Nawy admin only — vendors no longer manage private carriers.
 
     // ── FBM: customer payment methods ───────────────────────────────────────
     Route::prefix('payment-methods')->name('payment-methods.')
@@ -406,6 +433,15 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
         Route::get('/storage-fees', 'storageFees')->name('storage-fees');
     });
 
+    // ── FBN removal: vendor withdraws stock from Nawy warehouses (removal fee) ──
+    Route::prefix('fbn-removals')->name('fbn-removals.')->controller(FbnRemovalController::class)->middleware('vendor.type:product_vendor')->group(function () {
+        Route::get('/', 'index')->name('index')->middleware('vendor.can:listings.view');
+        Route::get('/create', 'create')->name('create')->middleware('vendor.can:listings.edit');
+        Route::get('/quote', 'quote')->name('quote')->middleware('vendor.can:listings.view');
+        Route::post('/', 'store')->name('store')->middleware('vendor.can:listings.edit');
+        Route::post('/{removal}/cancel', 'cancel')->name('cancel')->middleware('vendor.can:listings.edit');
+    });
+
     // ── Subscription ──────────────────────────────────────────────────────────
     Route::prefix('subscription')->name('subscription.')->controller(PartnerSubscriptionController::class)->group(function () {
         Route::get('/', 'index')->name('index');
@@ -426,7 +462,7 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
     });
 
     // ── AI assist in forms (M2-09 writing/translation, M2-35 category/price suggestions, insights) ──
-    Route::prefix('ai-assist')->name('ai-assist.')->middleware('throttle:60,60')->controller(\App\Http\Controllers\Ai\AiAssistController::class)->group(function () {
+    Route::prefix('ai-assist')->name('ai-assist.')->middleware('throttle:60,60')->controller(AiAssistController::class)->group(function () {
         Route::get('/status', 'status')->name('status');
         Route::post('/write', 'write')->name('write')->middleware('vendor.can:listings.create');
         Route::post('/translate', 'translate')->name('translate')->middleware('vendor.can:listings.create');
@@ -441,6 +477,7 @@ Route::middleware(['vendor.auth', 'vendor.active', 'vendor.agreement.enforce'])-
     // ── AI Tools ──────────────────────────────────────────────────────────
     Route::prefix('ai')->name('ai.')->controller(AiToolsController::class)->middleware('vendor.type:product_vendor')->group(function () {
         Route::get('/credits', 'credits')->name('credits');
+        Route::get('/usage', 'usage')->name('usage'); // item 20: free credits, paid uses, charges, caps
         Route::get('/{listing}', 'index')->name('index');
 
         // Image enhancement

@@ -213,6 +213,8 @@ class FlashSaleController extends Controller
             'message' => __('admin.flash_sales.created_message'),
             // Campaign type, per-category minimum discounts, targeting, lock and popup live on the Campaign engine tab.
             'redirect' => route('admin.flash-sales.edit', ['flashSale' => $sale->id, 'tab' => 'campaign-engine']),
+            // The create page saves its Campaign engine tab here right after the sale is created.
+            'campaign_engine_url' => route('admin.flash-sales.campaign-engine.update', $sale->id),
         ], 201);
     }
 

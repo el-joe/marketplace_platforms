@@ -4,6 +4,7 @@ namespace App\Services\PageBuilder;
 
 use App\Models\Category;
 use App\Models\Country;
+use App\Models\Marketer;
 use App\Services\Customer\ClassifiedSectionService;
 use Illuminate\Support\Facades\DB;
 
@@ -149,7 +150,7 @@ class QuickEntriesBlock
         return match ($key) {
             'global_categories' => Category::query()->where('is_active', true)->where('is_visible', true)->where('in_global', true)->exists(),
             'classifieds' => app(ClassifiedSectionService::class)->tree($country)->isNotEmpty(),
-            'celebrity_stores' => DB::table('marketers')->exists(),
+            'celebrity_stores' => Marketer::storefrontEnabled() && DB::table('marketers')->exists(),
             default => true,
         };
     }

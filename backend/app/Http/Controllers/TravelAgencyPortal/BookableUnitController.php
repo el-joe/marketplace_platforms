@@ -14,6 +14,7 @@ use App\Models\TravelPackage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -96,6 +97,11 @@ class BookableUnitController extends Controller
             'description' => ['nullable', 'string'],
             'travel_package_id' => ['nullable', 'uuid', 'exists:travel_packages,id'],
         ]);
+        // Photos can be added on the create screen too (same rules as storePhotos()).
+        $request->validate([
+            'photos' => ['nullable', 'array', 'max:10'],
+            'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+        ]);
 
         if ($data['travel_package_id'] ?? null) {
             $packageBelongsToAgency = TravelPackage::where('id', $data['travel_package_id'])
@@ -108,6 +114,8 @@ class BookableUnitController extends Controller
             ...$data,
             'travel_agency_id' => $this->agencyId(),
         ]);
+
+        $this->savePhotos($unit, $request->file('photos', []));
 
         return redirect()->route('travel-agency.bookable-units.show', $unit)
             ->with('success', __('travel.bookable_units.created'));
@@ -376,10 +384,18 @@ class BookableUnitController extends Controller
             'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
+        $this->savePhotos($bookableUnit, $request->file('photos'));
+
+        return back()->with('success', __('travel.bookable_units.photos_saved'));
+    }
+
+    /** @param  array<int, UploadedFile>  $files */
+    private function savePhotos(BookableUnit $bookableUnit, array $files): void
+    {
         $position = $bookableUnit->photos()->max('position') ?? 0;
         $isFirst = $bookableUnit->photos()->count() === 0;
 
-        foreach ($request->file('photos') as $i => $file) {
+        foreach (array_values($files) as $i => $file) {
             $path = $file->store("bookable-unit-photos/{$bookableUnit->id}", 'public');
             $position++;
             $bookableUnit->photos()->create([
@@ -388,8 +404,6 @@ class BookableUnitController extends Controller
                 'is_primary' => $isFirst && $i === 0,
             ]);
         }
-
-        return back()->with('success', __('travel.bookable_units.photos_saved'));
     }
 
     public function destroyPhoto(BookableUnit $bookableUnit, BookableUnitPhoto $photo): JsonResponse

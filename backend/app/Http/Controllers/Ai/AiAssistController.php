@@ -353,10 +353,11 @@ class AiAssistController extends Controller
                 $this->credits->ensureAvailable(...$owner);
             }
 
+            $meteredBefore = AiGateway::meteredMicros();
             $result = $call();
 
             if ($owner && ($chargeWhen === null || $chargeWhen($result))) {
-                $result['credits_left'] = $this->credits->debit(...$owner);
+                $result['credits_left'] = $this->credits->debit(...$owner, costUsdMicros: AiGateway::meteredMicros() - $meteredBefore);
             } elseif ($owner) {
                 $result['credits_left'] = $this->credits->remaining(...$owner);
             }

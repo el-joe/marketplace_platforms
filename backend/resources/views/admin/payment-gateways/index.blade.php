@@ -10,6 +10,8 @@
         <h1 class="text-2xl font-bold text-gray-900">{{ __('admin.static_text.admin_payment_gateways_index.payment_gateways') }}</h1>
         <p class="text-sm text-gray-500 mt-0.5">{{ __('admin.static_text.admin_payment_gateways_index.configure_which_payment_gateways_are_ava') }}</p>
     </div>
+    {{-- Client item 7: gateway rules per product type / category --}}
+    <a href="{{ route('admin.payment-gateways.rules.index') }}" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">{{ __('admin.payment_gateway_rules.link') }}</a>
 </div>
 
 {{-- Provider credentials (PayTabs, Tabby, Noon Payments, Stripe) — moved here from Settings → Integrations. --}}
@@ -28,13 +30,13 @@
         @foreach($gateways as $gw)
             <div class="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-4 text-center shadow-sm">
                 @if($gw->image)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::url($gw->image) }}" alt="{{ $gw->name }}" class="h-8 w-auto object-contain">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::url($gw->image) }}" alt="{{ localized($gw) }}" class="h-8 w-auto object-contain">
                 @else
                     <div class="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
                         <x-heroicon name="credit-card" class="w-5 h-5" />
                     </div>
                 @endif
-                <span class="text-sm font-medium text-gray-900">{{ $gw->name }}</span>
+                <span class="text-sm font-medium text-gray-900">{{ localized($gw) }}</span>
                 <span class="text-xs rounded-full px-2 py-0.5
                     @if($gw->type === 'redirect') bg-blue-50 text-blue-700
                     @elseif($gw->type === 'offline') bg-amber-50 text-amber-700
@@ -124,8 +126,8 @@
                         </div>
                         {{-- Name + badges --}}
                         <div class="flex-1 min-w-0">
-                            <span class="text-sm font-medium text-gray-900">{{ $cpg->display_name_en }}</span>
-                            <span class="ml-1.5 text-xs text-gray-400">{{ $cpg->gateway?->name }}</span>
+                            <span class="text-sm font-medium text-gray-900">{{ localized($cpg, 'display_name') }}</span>
+                            <span class="ml-1.5 text-xs text-gray-400">{{ localized($cpg->gateway) }}</span>
                             {{-- Environment badge --}}
                             <span class="ml-1.5 text-xs rounded px-1.5 py-0.5
                                 {{ $cpg->environment === 'production' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
@@ -225,7 +227,7 @@
                             data-fields="{{ json_encode($gw->required_fields) }}"
                             data-name-en="{{ $gw->name }}"
                             data-name-ar="{{ $gw->name_ar }}">
-                            {{ $gw->name }}
+                            {{ localized($gw) }}
                         </option>
                     @endforeach
                 </select>

@@ -99,6 +99,11 @@ final class ServiceSettings
             'ai_image_search_daily_limit' => ['ai.limits.image_search_daily_per_actor', false, 'Photo searches per customer/visitor per day'],
             'ai_assistant_daily_limit' => ['ai.limits.assistant_daily_per_actor', false, 'Assistant messages per customer/visitor per day'],
             'ai_free_monthly_writing_credits' => ['ai.limits.free_monthly_writing_credits', false, 'Free AI writing/translation credits per seller and marketer each month'],
+            'ai_vendor_cost_share_mode' => ['ai.vendor_cost_share.mode', false, 'After the free credits, sellers pay for each AI use: none (blocked at zero credits), percent of the real AI cost, or a fixed USD amount per use. Deducted from the next payout'],
+            'ai_vendor_cost_share_percent' => ['ai.vendor_cost_share.percent', false, 'Percent of the real AI cost charged to the seller per paid use (percent mode)'],
+            'ai_vendor_cost_share_fixed_per_use' => ['ai.vendor_cost_share.fixed_per_use', false, 'Fixed USD amount charged to the seller per paid AI use (fixed mode), converted to the seller currency'],
+            'ai_vendor_monthly_usage_cap' => ['ai.vendor_cost_share.monthly_usage_cap', false, 'Paid AI uses allowed per seller per month after the free credits (0 = unlimited)'],
+            'ai_vendor_monthly_spend_cap_usd' => ['ai.vendor_cost_share.monthly_spend_cap_usd', false, 'Maximum AI charges per seller per month in USD (0 = unlimited)'],
         ],
         'maps_and_media' => [
             'google_maps_api_key' => ['services.google.maps_key', false, 'Google Maps API key'],

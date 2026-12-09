@@ -18,6 +18,7 @@ use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\FlashSale;
 use App\Models\ListingQuantityOffer;
+use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Models\Product;
 use App\Models\ShippingMethod;
@@ -423,6 +424,7 @@ class CartService
     public function addMarketerItem(Cart $cart, string $marketerListingId, int $quantity, string $countryId): CartItem
     {
         $listing = MarketerListing::with(['productVariant.product'])
+            ->when(! Marketer::storefrontEnabled(), fn ($q) => $q->whereRaw('1 = 0'))
             ->where('id', $marketerListingId)
             ->where('country_id', $countryId)
             ->where('status', 'active')
@@ -919,7 +921,9 @@ class CartService
                     'badge_color_hex' => $method->badge_color_hex,
                     'is_express_type' => (bool) $method->is_express_type,
                     // Latest promised delivery day (Y-m-d, country timezone) for "Get it by …".
-                    'estimated_delivery_date' => $method->computeEstimatedDeliveryDate($timezone)->toDateString(),
+                    'estimated_delivery_date' => $method->computeEstimatedDeliveryDate($timezone)
+                        ->addDays((int) $groupItems->max(fn (CartItem $item) => $item->vendorListing?->preparation_days ?? $item->adminListing?->preparation_days))
+                        ->toDateString(),
                     // Absolute end of today's order window (ISO-8601) for "Order within …"; null when the
                     // method has no cutoff or it has already passed.
                     'order_cutoff_at' => $this->orderCutoffAt($method, $timezone),

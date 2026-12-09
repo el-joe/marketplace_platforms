@@ -366,6 +366,20 @@ class WarehouseController extends Controller
             return response()->json(['message' => 'Set and save a default limit for this warehouse first.'], 422);
         }
 
+        [$applied, $checked] = $this->applyDefaultLimit($warehouse);
+
+        return response()->json([
+            'message' => "Default limit applied to {$applied} vendor(s) without a custom limit ({$checked} vendor(s) checked).",
+        ]);
+    }
+
+    /**
+     * Give every vendor without a custom limit the warehouse's default limit.
+     *
+     * @return array{0: int, 1: int} [applied, vendors checked]
+     */
+    private function applyDefaultLimit(Warehouse $warehouse): array
+    {
         $vendorIds = Vendor::/* where('global_status', 'approved')-> */ pluck('id');
 
         $applied = 0;
@@ -384,9 +398,7 @@ class WarehouseController extends Controller
             }
         }
 
-        return response()->json([
-            'message' => "Default limit applied to {$applied} vendor(s) without a custom limit ({$vendorIds->count()} vendor(s) checked).",
-        ]);
+        return [$applied, $vendorIds->count()];
     }
 
     // ─── Create / Store ──────────────────────────────────────────────────────
@@ -410,6 +422,11 @@ class WarehouseController extends Controller
         abort_unless($admin->hasPermissionTo('warehouses.view'), 403);
 
         $warehouse = $this->warehouseService->create($request->validated());
+
+        // Create-screen equivalent of the edit page's "Apply default to all vendors" button.
+        if ($request->boolean('apply_default_limit_to_all_vendors') && $warehouse->owner_vendor_id === null && $warehouse->default_limit_type) {
+            $this->applyDefaultLimit($warehouse);
+        }
 
         return redirect()->route('admin.warehouses.show', $warehouse->id)
             ->with('success', 'Warehouse created successfully.');

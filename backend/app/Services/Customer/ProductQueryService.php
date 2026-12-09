@@ -2,18 +2,20 @@
 
 namespace App\Services\Customer;
 
-use App\Support\CategoryPlacementFilter;
 use App\Http\Resources\Customer\ProductListResource;
 use App\Models\Attribute;
 use App\Models\Country;
+use App\Models\Marketer;
 use App\Models\WishlistItem;
 use App\Services\FlashSaleService;
 use App\Services\Media\ListingImageResolver;
 use App\Services\Shared\PageBuilderService;
 use App\Support\Bilingual;
+use App\Support\CategoryPlacementFilter;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -139,10 +141,10 @@ class ProductQueryService
      * values, eager-loaded), one grouped query for every attribute's value
      * counts at once — never one query per attribute.
      *
-     * @param  \Illuminate\Support\Collection<int, string>  $productIds  Already-filtered candidate products.
+     * @param  Collection<int, string>  $productIds  Already-filtered candidate products.
      * @param  list<string>  $categoryIds
      */
-    private function attributeFacets(\Illuminate\Support\Collection $productIds, array $categoryIds): array
+    private function attributeFacets(Collection $productIds, array $categoryIds): array
     {
         if (empty($categoryIds) || $productIds->isEmpty()) {
             return [];
@@ -261,7 +263,9 @@ class ProductQueryService
             ->join('products as p', 'p.id', '=', 'bb.product_id')
             ->where('bb.country_id', $country->id)
             ->where('p.status', 'active')
-            ->whereNull('p.deleted_at');
+            ->whereNull('p.deleted_at')
+            // Products sold only by a marketer (buy-box winner) are hidden while marketers are off the storefront.
+            ->when(! Marketer::storefrontEnabled(), fn ($q) => $q->where(fn ($w) => $w->whereNull('bb.listing_type')->orWhere('bb.listing_type', '!=', 'marketer')));
     }
 
     /**

@@ -167,7 +167,7 @@
                             <div class="flex items-center gap-6">
                                 <x-form.toggle name="easy_returns_enabled" label="{{ __('admin.vendors.easy_returns_enabled') }}" :checked="(bool) $vendor->easy_returns_enabled"/>
                                 <x-form.toggle name="secure_payments_enabled" label="{{ __('admin.vendors.secure_payments_enabled') }}" :checked="(bool) $vendor->secure_payments_enabled"/>
-                                <x-form.toggle name="external_api_enabled" label="External API Access" :checked="(bool) $vendor->external_api_enabled"/>
+                                <x-form.toggle name="external_api_enabled" label="{{ __('admin.static_text.admin_vendors_show.external_api_access') }}" :checked="(bool) $vendor->external_api_enabled"/>
                             </div>
                             <div class="col-span-2">
                                 {{-- Hidden 0 so switching the toggle off is submitted too (unchecked boxes are not serialized). --}}
@@ -200,6 +200,28 @@
                     :location="$storeLocation"
                     :url="route('admin.vendors.location.update', $vendor)"
                     :can-edit="auth('admin')->user()?->can('vendors.edit')" />
+
+                <x-vendor-ship-to-form class="mt-6"
+                    :vendor="$vendor"
+                    :url="route('admin.vendors.ship-to.update', $vendor)"
+                    :can-edit="(bool) auth('admin')->user()?->can('vendors.edit')" />
+
+                {{-- Nawy loyalty in person at the vendor's shop (vendor panel → Nawy loyalty sale) --}}
+                <x-card class="mt-6" title="{{ __('loyalty.vendor_instore.admin.title') }}">
+                    <form method="POST" action="{{ route('admin.vendors.loyalty-instore.update', $vendor) }}" class="space-y-3 text-sm">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="loyalty_instore_enabled" value="0">
+                        <x-form.toggle name="loyalty_instore_enabled" label="{{ __('loyalty.vendor_instore.admin.toggle') }}"
+                            :checked="(bool) $vendor->loyalty_instore_enabled" :help-text="__('loyalty.vendor_instore.admin.help')"/>
+                        @unless((bool) setting('loyalty_vendor_instore_enabled', true))
+                            <p class="text-xs text-amber-700">{{ __('loyalty.vendor_instore.admin.globally_off') }}</p>
+                        @endunless
+                        @if(auth('admin')->user()?->can('vendors.edit'))
+                            <button type="submit" class="btn btn-primary btn-sm">{{ __('admin.vendors.save_changes_btn') }}</button>
+                        @endif
+                    </form>
+                </x-card>
             </div>
 
             {{-- ── Documents ────────────────────────────────────────────────── --}}
@@ -691,7 +713,7 @@
                                     <div class="flex-1 min-w-0">
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="font-medium text-gray-900">{{ $entry->causer_id ? __('admin.vendors.admin_label') : __('admin.vendors.system_label') }}</span>
-                                            <span class="text-gray-500">{{ ucwords(str_replace('_', ' ', $entry->description)) }}</span>
+                                            <span class="text-gray-500">{{ activity_label($entry->description) }}</span>
                                             <span class="text-xs text-gray-400">{{ admin_tz(\Carbon\Carbon::parse($entry->created_at))->diffForHumans() }}</span>
                                         </div>
                                         @foreach($attrs as $field => $newVal)
@@ -797,7 +819,7 @@
                     <dt class="text-gray-500">{{ __('admin.vendors.easy_returns_enabled') }}</dt>
                     <dd><x-badge :color="$vendor->easy_returns_enabled ? 'success' : 'gray'">{{ $vendor->easy_returns_enabled ? __('admin.vendors.active_badge') : '—' }}</x-badge></dd>
                     <dt class="text-gray-500">{{ __('admin.static_text.admin_vendors_show.external_api_access') }}</dt>
-                    <dd><x-badge :color="$vendor->external_api_enabled ? 'success' : 'gray'">{{ $vendor->external_api_enabled ? 'Enabled' : 'Disabled' }}</x-badge></dd>
+                    <dd><x-badge :color="$vendor->external_api_enabled ? 'success' : 'gray'">{{ $vendor->external_api_enabled ? __('admin.enabled') : __('admin.disabled') }}</x-badge></dd>
                 </div>
                 <div class="flex justify-between">
                     <dt class="text-gray-500">{{ __('admin.vendors.can_edit_size_guides') }}</dt>

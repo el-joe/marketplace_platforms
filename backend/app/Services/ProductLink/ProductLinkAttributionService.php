@@ -77,7 +77,7 @@ class ProductLinkAttributionService
             ->where('category_type', ProductLinkCommissionRule::CATEGORY_PRODUCT)
             ->where('is_active', true)
             ->get();
-        if ($rules->isEmpty()) {
+        if ($rules->isEmpty() && ! self::commissionFree()) {
             return [];
         }
 
@@ -91,7 +91,7 @@ class ProductLinkAttributionService
             }
 
             $product = $source->sellable->productVariant?->product;
-            $rule = ProductLinkCommissionRule::resolveFrom($rules, ScopeMatcher::chain(Category::class, $product?->category_id), $source->fulfillmentModel);
+            $rule = self::effectiveRule(ProductLinkCommissionRule::resolveFrom($rules, ScopeMatcher::chain(Category::class, $product?->category_id), $source->fulfillmentModel));
             if (! $rule) {
                 continue;
             }
@@ -132,11 +132,38 @@ class ProductLinkAttributionService
             ->where('is_active', true)
             ->get();
 
-        return ProductLinkCommissionRule::resolveFrom(
+        return self::effectiveRule(ProductLinkCommissionRule::resolveFrom(
             $rules,
             ScopeMatcher::chain(Category::class, $listing->productVariant?->product?->category_id),
             $listing->fulfillment_model?->value,
-        );
+        ));
+    }
+
+    /** Client item 7: own-link sales are commission-free by default (Admin → Settings → vendors). */
+    public static function commissionFree(): bool
+    {
+        return (bool) setting('vendor_own_link_commission_free', true);
+    }
+
+    /**
+     * While own-link sales are commission-free, the matched rule (or, with no rule, an unsaved default one covering
+     * every sale model) waives the whole commission; its attribution window still applies.
+     */
+    private static function effectiveRule(?ProductLinkCommissionRule $rule): ?ProductLinkCommissionRule
+    {
+        if (! self::commissionFree()) {
+            return $rule;
+        }
+
+        $free = $rule ? clone $rule : new ProductLinkCommissionRule([
+            'category_type' => ProductLinkCommissionRule::CATEGORY_PRODUCT,
+            'fulfillment_models' => ProductLinkCommissionRule::FULFILLMENT_MODELS,
+            'attribution_window_days' => ProductLinkCommissionRule::DEFAULT_WINDOW_DAYS,
+            'is_active' => true,
+        ]);
+        $free->discount_type = ProductLinkCommissionRule::TYPE_ZERO;
+
+        return $free;
     }
 
     /** Cache lifetime of a click: the longest active window (never shorter than the default). */

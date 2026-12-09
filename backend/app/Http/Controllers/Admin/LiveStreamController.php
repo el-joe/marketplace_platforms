@@ -209,6 +209,7 @@ class LiveStreamController extends Controller
         $liveStream->update([
             'status' => LiveStreamStatus::Live,
             'started_at' => $alreadyLive ? ($liveStream->started_at ?? now()) : now(),
+            'last_heartbeat_at' => now(),
         ]);
 
         // "admin-ready": tells connected viewers to (re)send hello / re-negotiate.
@@ -219,6 +220,16 @@ class LiveStreamController extends Controller
             'stream_key' => $liveStream->stream_key,
             'media_mode' => $liveStream->media_mode,
         ]);
+    }
+
+    /** Studio ping every ~15s while on air; streams:reschedule-interrupted reschedules when it stops. */
+    public function heartbeat(LiveStream $liveStream): JsonResponse
+    {
+        if ($liveStream->isLive()) {
+            $liveStream->update(['last_heartbeat_at' => now()]);
+        }
+
+        return response()->json(['success' => true, 'status' => $liveStream->status->value]);
     }
 
     public function endStream(LiveStream $liveStream): JsonResponse

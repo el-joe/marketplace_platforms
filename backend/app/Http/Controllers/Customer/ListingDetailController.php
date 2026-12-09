@@ -9,6 +9,7 @@ use App\Http\Resources\Customer\ListingDetailResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\AdminListing;
 use App\Models\Country;
+use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Models\Product;
 use App\Models\ProductView;
@@ -148,6 +149,10 @@ class ListingDetailController extends Controller
 
     private function buildDetailResponse(Request $request, $country, VendorListing|AdminListing|MarketerListing $listing): JsonResponse
     {
+        if ($listing instanceof MarketerListing && ! Marketer::storefrontEnabled()) {
+            return ApiResponse::error(__('common.exceptions.listing_detail.not_found'), [], 404);
+        }
+
         $siblings = $listing instanceof VendorListing
             ? $this->identifiers->getSiblings($listing, $country)
             : ['same_variant' => collect(), 'other_variants' => collect()];

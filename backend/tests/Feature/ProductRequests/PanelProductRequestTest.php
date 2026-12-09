@@ -5,6 +5,7 @@ namespace Tests\Feature\ProductRequests;
 use App\Enums\ProductRequestStatus;
 use App\Models\Marketer;
 use App\Models\MarketerAdmin;
+use App\Models\ProductImage;
 use App\Models\ProductRequest;
 use App\Models\Vendor;
 use App\Models\VendorAdmin;
@@ -71,9 +72,24 @@ class PanelProductRequestTest extends TestCase
     }
 
     /**
+     * Images uploaded through the panel product form (unattached rows in the team's upload folder).
+     *
+     * @return list<string>
+     */
+    private function uploadedImageIds(VendorAdmin|MarketerAdmin $user, int $count = 2): array
+    {
+        return collect(range(1, $count))->map(function (int $i) use ($user): string {
+            $path = ProductRequest::uploadDirectoryFor($user)."/photo-{$i}-".Str::random(6).'.jpg';
+            Storage::disk('public')->put($path, UploadedFile::fake()->image("photo-{$i}.jpg")->getContent());
+
+            return ProductImage::query()->create(['product_id' => null, 'path' => $path, 'disk' => 'public', 'position' => 0, 'is_primary' => false])->id;
+        })->all();
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private function payload(array $overrides = []): array
+    private function payload(VendorAdmin|MarketerAdmin $user, array $overrides = []): array
     {
         return array_merge([
             'name_en' => 'Super Blender 3000',
@@ -81,8 +97,8 @@ class PanelProductRequestTest extends TestCase
             'category_id' => $this->s->category->id,
             'brand_id' => $this->s->brand->id,
             'gtin' => '6291041500213',
-            'description' => 'A powerful 1200W kitchen blender with a 2 litre glass jar and five speeds.',
-            'images' => [UploadedFile::fake()->image('front.jpg'), UploadedFile::fake()->image('back.png')],
+            'description_en' => '<p>A powerful 1200W kitchen blender with a 2 litre glass jar and five speeds.</p>',
+            'images' => $this->uploadedImageIds($user),
         ], $overrides);
     }
 
@@ -94,10 +110,12 @@ class PanelProductRequestTest extends TestCase
             ->get(route('partner.product-requests.create', ['q' => 'Super Blender']))
             ->assertOk()
             ->assertSee('value="Super Blender"', false)
-            ->assertSee('name="images[]"', false);
+            ->assertSee('name="images[]"', false)
+            ->assertSee('id="generate-variants-btn"', false)
+            ->assertDontSee('name="is_featured"', false);
 
         $response = $this->actingAs($vendorAdmin, 'vendor')
-            ->post(route('partner.product-requests.store'), $this->payload());
+            ->post(route('partner.product-requests.store'), $this->payload($vendorAdmin));
 
         $productRequest = ProductRequest::sole();
         $response->assertRedirect(route('partner.product-requests.show', $productRequest->id))
@@ -176,8 +194,9 @@ class PanelProductRequestTest extends TestCase
 
     public function test_vendor_without_create_permission_cannot_submit(): void
     {
-        $this->actingAs($this->vendorAdmin(permissions: ['listings.view']), 'vendor')
-            ->post(route('partner.product-requests.store'), $this->payload());
+        $vendorAdmin = $this->vendorAdmin(permissions: ['listings.view']);
+        $this->actingAs($vendorAdmin, 'vendor')
+            ->post(route('partner.product-requests.store'), $this->payload($vendorAdmin));
 
         $this->assertSame(0, ProductRequest::count());
     }
@@ -189,7 +208,7 @@ class PanelProductRequestTest extends TestCase
 
         $this->actingAs($vendorAdmin, 'vendor')
             ->from(route('partner.product-requests.create'))
-            ->post(route('partner.product-requests.store'), $this->payload(['images' => []]))
+            ->post(route('partner.product-requests.store'), $this->payload($vendorAdmin, ['images' => []]))
             ->assertRedirect(route('partner.product-requests.create'))
             ->assertSessionHasErrors(['images', 'gtin' => __('product_requests.messages.gtin_exists')]);
 
@@ -205,7 +224,7 @@ class PanelProductRequestTest extends TestCase
             ->assertOk();
 
         $this->actingAs($marketerAdmin, 'marketer')
-            ->post(route('marketer.product-requests.store'), $this->payload(['brand_id' => null, 'brand_name' => 'Blendo']))
+            ->post(route('marketer.product-requests.store'), $this->payload($marketerAdmin, ['brand_id' => null, 'brand_name' => 'Blendo']))
             ->assertSessionHasNoErrors();
 
         $productRequest = ProductRequest::sole();
@@ -232,26 +251,32 @@ class PanelProductRequestTest extends TestCase
     public function test_marketer_submission_rejects_bad_images_unsafe_links_and_duplicate_pending_requests(): void
     {
         $marketerAdmin = $this->marketerAdmin();
-        $sevenImages = array_map(fn (int $i) => UploadedFile::fake()->image("photo-{$i}.jpg"), range(1, 7));
 
         $this->actingAs($marketerAdmin, 'marketer')
-            ->post(route('marketer.product-requests.store'), $this->payload([
-                'images' => $sevenImages,
+            ->postJson(route('marketer.product-requests.upload-image'), [
+                'images' => [UploadedFile::fake()->create('spec-sheet.pdf', 100, 'application/pdf')],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('images.0');
+
+        // Images uploaded by another team cannot be referenced.
+        $this->actingAs($marketerAdmin, 'marketer')
+            ->post(route('marketer.product-requests.store'), $this->payload($marketerAdmin, [
+                'images' => $this->uploadedImageIds($this->vendorAdmin(), 1),
                 'reference_url' => 'javascript:alert(1)',
             ]))
-            ->assertSessionHasErrors(['images', 'reference_url']);
+            ->assertSessionHasErrors(['reference_url']);
 
         $this->actingAs($marketerAdmin, 'marketer')
-            ->post(route('marketer.product-requests.store'), $this->payload([
-                'images' => [UploadedFile::fake()->create('spec-sheet.pdf', 100, 'application/pdf')],
-                'reference_url' => 'ftp://example.com/blender',
+            ->post(route('marketer.product-requests.store'), $this->payload($marketerAdmin, [
+                'images' => $this->uploadedImageIds($this->vendorAdmin(), 1),
             ]))
-            ->assertSessionHasErrors(['images.0', 'reference_url']);
+            ->assertSessionHasErrors(['images' => __('product_requests.messages.images_not_owned')]);
 
         ProductRequest::factory()->marketer($this->s->marketer)->create(['gtin' => '6291041500213']);
 
         $this->actingAs($marketerAdmin, 'marketer')
-            ->post(route('marketer.product-requests.store'), $this->payload())
+            ->post(route('marketer.product-requests.store'), $this->payload($marketerAdmin))
             ->assertSessionHasErrors(['gtin' => __('product_requests.messages.duplicate_pending')]);
 
         $this->assertSame(1, ProductRequest::count());

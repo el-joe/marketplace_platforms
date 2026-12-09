@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductCostReference;
 use App\Models\VendorListing;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,7 +33,7 @@ class ProductCostController extends Controller
 
         // Lowest active vendor listing price — used for margin alert
         $lowestPriceCents = VendorListing::query()
-            ->whereHas('productVariant', fn($q) => $q->where('product_id', $productId))
+            ->whereHas('productVariant', fn ($q) => $q->where('product_id', $productId))
             ->where('status', 'active')
             ->whereNull('deleted_at')
             ->min('price');
@@ -46,7 +47,7 @@ class ProductCostController extends Controller
             'product_id' => $productId,
             'product_name' => $product->name_en,
             'ref' => $ref ? $this->serializeRef($ref) : null,
-            'lowest_price' => $lowestPriceCents ? \App\Support\Money::number($lowestPriceCents) : null,
+            'lowest_price' => $lowestPriceCents ? Money::number($lowestPriceCents) : null,
             'below_cost_warning' => $belowCost,
         ]);
     }
@@ -61,7 +62,21 @@ class ProductCostController extends Controller
 
         Product::where('id', $productId)->whereNull('deleted_at')->firstOrFail();
 
-        $data = $request->validate([
+        $data = $request->validate(self::rules());
+
+        [$ref, $message] = self::persist($productId, $data);
+
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'ref' => $this->serializeRef($ref->fresh()->load(['vendorListing', 'adminListing'])),
+        ]);
+    }
+
+    /** Validation rules for a cost reference; shared by the edit tab (save) and product create. */
+    public static function rules(): array
+    {
+        return [
             'vendor_listing_id' => ['nullable', 'uuid', 'exists:vendor_listings,id'],
             'manufacturer_name' => ['nullable', 'string', 'max:255'],
             'manufacturer_url' => ['nullable', 'url', 'max:500'],
@@ -75,8 +90,16 @@ class ProductCostController extends Controller
             'competitor_links.*.url' => ['required_with:competitor_links', 'url', 'max:500'],
             'competitor_links.*.price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
             'notes' => ['nullable', 'string', 'max:5000'],
-        ]);
+        ];
+    }
 
+    /**
+     * Create or update the cost reference of a product.
+     *
+     * @return array{0: ProductCostReference, 1: string}
+     */
+    public static function persist(string $productId, array $data): array
+    {
         $adminId = Auth::guard('admin')->id();
 
         /** @var ProductCostReference|null $ref */
@@ -95,11 +118,7 @@ class ProductCostController extends Controller
             $message = 'Cost reference created.';
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => $message,
-            'ref' => $this->serializeRef($ref->fresh()->load(['vendorListing', 'adminListing'])),
-        ]);
+        return [$ref, $message];
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -138,18 +157,18 @@ class ProductCostController extends Controller
         $marginPct = round(($selling - $landed) / $selling * 100, 2);
         $profit = round($selling - $landed, 2);
         $belowCost = $selling <= $landed;
-        $suffix = $currency ? ' ' . $currency : '';
+        $suffix = $currency ? ' '.$currency : '';
 
         return response()->json([
-            'selling_price' => \App\Support\Money::number($selling),
-            'landed_cost' => \App\Support\Money::number($landed),
-            'profit' => \App\Support\Money::number($profit),
+            'selling_price' => Money::number($selling),
+            'landed_cost' => Money::number($landed),
+            'profit' => Money::number($profit),
             'margin_pct' => $marginPct,
             'below_cost' => $belowCost,
             'currency' => $currency,
-            'selling_formatted' => number_format($selling, 2) . $suffix,
-            'landed_formatted' => number_format($landed, 2) . $suffix,
-            'profit_formatted' => number_format($profit, 2) . $suffix,
+            'selling_formatted' => number_format($selling, 2).$suffix,
+            'landed_formatted' => number_format($landed, 2).$suffix,
+            'profit_formatted' => number_format($profit, 2).$suffix,
         ]);
     }
 
@@ -186,8 +205,9 @@ class ProductCostController extends Controller
                     ->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; PlatformBot/1.0)'])
                     ->get($link['url']);
 
-                if (!$response->ok()) {
+                if (! $response->ok()) {
                     $link['last_checked'] = $checkedAt;
+
                     continue;
                 }
 

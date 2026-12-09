@@ -10,7 +10,15 @@ return [
     'singular' => 'طلب منتج',
     'request_number' => 'رقم الطلب',
 
+    // Client item 13: product sections offered to vendors and marketers.
+    'scopes' => [
+        'general' => 'عام',
+        'global' => 'عالمي (مستورد)',
+        'nawy_options' => 'ناوي أوبشن',
+    ],
+
     'fields' => [
+        'category_scope' => 'قسم المنتج',
         'name_en' => 'اسم المنتج (بالإنجليزية)',
         'name_ar' => 'اسم المنتج (بالعربية)',
         'category' => 'الفئة',
@@ -48,16 +56,22 @@ return [
     ],
 
     'messages' => [
+        'category_not_in_scope' => 'هذه الفئة ليست ضمن قسم المنتج المختار.',
         'submitted' => 'تم إرسال طلب المنتج :number للمراجعة.',
         'cancelled' => 'تم إلغاء طلب المنتج :number.',
         'gtin_exists' => 'يوجد منتج بهذا الباركود في الكتالوج بالفعل. يمكنك إدراجه مباشرة بدلًا من طلبه.',
         'duplicate_pending' => 'لديك طلب قيد المراجعة لهذا المنتج بالفعل.',
         'not_pending' => 'لم يعد طلب المنتج هذا قيد المراجعة.',
         'cannot_cancel' => 'لم يعد من الممكن إلغاء طلب المنتج هذا.',
+        'cannot_edit' => 'يمكن تعديل طلبات المنتجات المعلّقة أو المرفوضة فقط.',
+        'updated' => 'تم تحديث طلب المنتج :number وإرساله للمراجعة.',
+        'variants_required' => 'يرجى إضافة متغيّر واحد على الأقل، أو إيقاف خيار "له متغيرات".',
+        'images_not_owned' => 'بعض الصور لم تعد متاحة. يرجى رفعها مرة أخرى.',
     ],
 
     // Partner and marketer panel pages (index, create form, details).
     'panel' => [
+        'category_scope_hint' => 'عام = منتجات المتجر العادية. عالمي = المنتجات المستوردة. تعرض قائمة الفئات فئات القسم المختار فقط.',
         'subtitle' => 'المنتجات التي طلبت منا إضافتها إلى الكتالوج.',
         'new_request' => 'طلب منتج جديد',
         'create_title' => 'طلب منتج جديد',
@@ -125,5 +139,14 @@ return [
         'cant_find_title' => 'لم تجد منتجك؟',
         'cant_find_hint' => 'اطلب منا إضافته إلى الكتالوج.',
         'request_it' => 'اطلبه الآن',
+        'subcategory' => 'الفئة الفرعية',
+        'select_subcategory' => 'اختر فئة فرعية (اختياري)',
+        'subcategory_hint' => 'اختر أدق فئة فرعية تناسب منتجك.',
+        'edit_request' => 'تعديل الطلب',
+        'edit_resubmit' => 'تعديل وإعادة الإرسال',
+        'edit_title' => 'تعديل طلب المنتج',
+        'edit_intro' => 'تحديث الطلب :number. الحفظ يرسله إلى فريق ناوي للمراجعة مجددًا.',
+        'save_resubmit' => 'حفظ وإرسال للمراجعة',
+        'review_note' => 'يراجع فريق ناوي كل منتج قبل نشره.',
     ],
 ];

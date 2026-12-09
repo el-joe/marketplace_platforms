@@ -83,7 +83,7 @@ function StreamCard({
         <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
           <span>❤️ {stream.likes_count.toLocaleString()}</span>
           {stream.scheduled_at && stream.status === 'scheduled' && (
-            <span>🗓 <LocalDateTime value={stream.scheduled_at} /></span>
+            <span>🗓 <LocalDateTime value={stream.scheduled_at} />{stream.rescheduled ? ` · ${t('rescheduled')}` : ''}</span>
           )}
           {stream.source === 'recorded' && stream.scheduled_end_at && stream.status === 'live' && (
             <span>{t('radioEndsAt', { time: formatDate(stream.scheduled_end_at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) })}</span>

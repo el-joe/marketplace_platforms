@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources\Api\Customer;
 
-use App\Support\Money;
 use App\Models\Country;
+use App\Services\Customer\PromoBadgeResolver;
+use App\Services\Media\ListingImageResolver;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,7 +22,7 @@ class AdminListingResource extends JsonResource
         $variant = $listing->productVariant;
         $product = $variant?->product;
 
-        if (!$variant || !$product) {
+        if (! $variant || ! $product) {
             return [
                 'listing_id' => $listing->id,
                 'listing_type' => 'admin',
@@ -31,13 +33,12 @@ class AdminListingResource extends JsonResource
             ];
         }
 
-        $images = app(\App\Services\Media\ListingImageResolver::class)->gallery($variant->id);
+        $images = app(ListingImageResolver::class)->gallery($variant->id);
         $imagesSlider = array_map(fn ($img) => $img->toArray(), $images);
         $primaryImageUrl = $images[0]->url ?? null;
 
-        $url = route('customer.listing.show', [$this->country->site_code, $variant->id .'--' . $listing->id]);
-        $url_param = $variant->id .'--' . $listing->id;
-
+        $url = route('customer.listing.show', [$this->country->site_code, $variant->id.'--'.$listing->id]);
+        $url_param = $variant->id.'--'.$listing->id;
 
         return [
             'listing_id' => $listing->id,
@@ -54,27 +55,27 @@ class AdminListingResource extends JsonResource
             'status' => $listing->status?->value,
             'rating_avg' => (float) $listing->rating_avg,
             'rating_count' => (int) $listing->rating_count,
-            'promo_badges' => \App\Services\Customer\PromoBadgeResolver::instance()->lookup('admin', $listing->id, $product->id),
+            'promo_badges' => PromoBadgeResolver::instance()->lookup('admin', $listing->id, $product->id),
             'shipping_badge' => $listing->primaryShippingMethod ? [
-                'label'            => [
+                'label' => [
                     'ar' => $listing->primaryShippingMethod->badge_label_ar,
                     'en' => $listing->primaryShippingMethod->badge_label_en,
                 ],
-                'color_hex'        => $listing->primaryShippingMethod->badge_color_hex,
-                'text_color_hex'   => $listing->primaryShippingMethod->badge_text_color_hex,
+                'color_hex' => $listing->primaryShippingMethod->badge_color_hex,
+                'text_color_hex' => $listing->primaryShippingMethod->badge_text_color_hex,
                 'icon_color_hex' => $listing->primaryShippingMethod->badge_icon_color_hex,
                 'show_delivery_time' => (bool) $listing->primaryShippingMethod->badge_show_delivery_time,
                 'delivery_text' => ['ar' => $listing->primaryShippingMethod->badge_delivery_text_resolved_ar, 'en' => $listing->primaryShippingMethod->badge_delivery_text_resolved_en],
                 'icon' => (($listing->primaryShippingMethod->badge_icon ?? 'bolt') === 'none') ? null : ($listing->primaryShippingMethod->badge_icon ?? 'bolt'),
-                'badge_image_url'  => $listing->primaryShippingMethod->badge_image_url,
-                'delivery_days_min' => $listing->primaryShippingMethod->min_delivery_days,
-                'delivery_days_max' => $listing->primaryShippingMethod->max_delivery_days,
-                'is_express'       => (bool) $listing->primaryShippingMethod->is_express_type,
+                'badge_image_url' => $listing->primaryShippingMethod->badge_image_url,
+                'delivery_days_min' => $listing->primaryShippingMethod->minDaysWith($listing->preparation_days),
+                'delivery_days_max' => $listing->primaryShippingMethod->maxDaysWith($listing->preparation_days),
+                'is_express' => (bool) $listing->primaryShippingMethod->is_express_type,
             ] : null,
             'brand' => $product->brand ? [
-                'id'       => $product->brand->id,
-                'name'     => ['ar' => $product->brand->name_ar, 'en' => $product->brand->name_en],
-                'slug'     => $product->brand->slug,
+                'id' => $product->brand->id,
+                'name' => ['ar' => $product->brand->name_ar, 'en' => $product->brand->name_en],
+                'slug' => $product->brand->slug,
                 'logo_url' => $product->brand->logo_url,
             ] : null,
             'product' => [
@@ -88,11 +89,11 @@ class AdminListingResource extends JsonResource
                     'name_en' => $product->category->name_en,
                 ] : null,
                 'images' => $product->images->map(fn ($image) => [
-                    'id'         => $image->id,
-                    'url'        => $image->url,
-                    'alt'        => ['ar' => $image->alt_text_ar, 'en' => $image->alt_text_en],
+                    'id' => $image->id,
+                    'url' => $image->url,
+                    'alt' => ['ar' => $image->alt_text_ar, 'en' => $image->alt_text_en],
                     'is_primary' => (bool) $image->is_primary,
-                    'position'   => (int) $image->position,
+                    'position' => (int) $image->position,
                     'variant_id' => $image->product_variant_id,
                 ])->values()->all(),
             ],

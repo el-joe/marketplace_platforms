@@ -27,6 +27,9 @@ class LiveStream extends Model
         'scheduled_at',
         'started_at',
         'ended_at',
+        'last_heartbeat_at',
+        'last_interrupted_at',
+        'reschedule_count',
         'peak_viewers',
         'total_viewers',
         'likes_count',
@@ -41,6 +44,9 @@ class LiveStream extends Model
         'scheduled_end_at' => 'datetime',
         'started_at' => 'datetime',
         'ended_at' => 'datetime',
+        'last_heartbeat_at' => 'datetime',
+        'last_interrupted_at' => 'datetime',
+        'reschedule_count' => 'integer',
     ];
 
     protected static function booted(): void

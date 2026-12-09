@@ -13,6 +13,7 @@ use App\Models\AiFeatureCredit;
 use App\Models\AiImageEnhancementJob;
 use App\Models\AiModelPrice;
 use App\Models\AiUsageEvent;
+use App\Models\AiVendorCharge;
 use App\Models\AiVideoGenerationJob;
 use App\Models\AssistantConversation;
 use App\Models\Category;
@@ -22,6 +23,7 @@ use App\Models\ProductEmbedding;
 use App\Models\Setting;
 use App\Models\VirtualTryonSession;
 use App\Services\Ai\AiBudgetService;
+use App\Services\Ai\AiVendorCostShareService;
 use App\Services\Ai\Exceptions\AiUnavailableException;
 use App\Services\Ai\Features\ProductEmbeddingService;
 use App\Services\Ai\TryOnPrompt;
@@ -95,8 +97,18 @@ class AiDashboardController extends Controller
         $storefrontSettings = Setting::whereIn('key', self::STOREFRONT_SETTINGS)->get()
             ->sortBy(fn (Setting $setting) => array_search($setting->key, self::STOREFRONT_SETTINGS, true))->values();
 
+        // Item 20: AI charges per vendor per month (last 3 months).
+        $vendorCharges = AiVendorCharge::query()->with('vendor:id,name,store_name')
+            ->where('created_at', '>=', now()->subMonths(2)->startOfMonth())
+            ->selectRaw("vendor_id, DATE_FORMAT(created_at, '%Y-%m') as month, currency, COUNT(*) as uses, SUM(amount) as amount, SUM(cost_usd_micros) as cost_micros, SUM(status = 'invoiced') as invoiced")
+            ->groupBy('vendor_id', 'month', 'currency')
+            ->orderByDesc('month')->orderByDesc('amount')
+            ->limit(200)->get();
+        $costShareRule = app(AiVendorCostShareService::class)->rule();
+
         return view('admin.ai-dashboard.index', compact(
-            'imageStats', 'tryonStats', 'videoStats', 'recentFailures', 'creditSummary', 'platform', 'tryonTypes', 'storefrontSettings'
+            'imageStats', 'tryonStats', 'videoStats', 'recentFailures', 'creditSummary', 'platform', 'tryonTypes', 'storefrontSettings',
+            'vendorCharges', 'costShareRule'
         ));
     }
 

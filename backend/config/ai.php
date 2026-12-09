@@ -72,6 +72,16 @@ return [
         'free_monthly_writing_credits' => 50, // vendors / marketers, AI write + translate
     ],
 
+    // Item 20 (client 9 Dec 2026): after a vendor's free monthly credits, each AI use is charged to the vendor
+    // (deducted at the next payout). Admin → Settings → Integrations → AI. 0 = no cap.
+    'vendor_cost_share' => [
+        'mode' => 'none', // none | percent | fixed
+        'percent' => 0.0,
+        'fixed_per_use' => 0.0, // USD
+        'monthly_usage_cap' => 0, // paid uses per vendor per month
+        'monthly_spend_cap_usd' => 0.0,
+    ],
+
     // USD per 1M tokens, Standard tier (https://developers.openai.com/api/docs/pricing, 2026-12-01).
     // Used only when a model has no row in ai_model_prices (Admin → AI → Prices).
     'prices' => [

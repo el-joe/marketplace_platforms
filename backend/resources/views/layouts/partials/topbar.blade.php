@@ -57,6 +57,7 @@
         </span>
 
         {{-- Notifications --}}
+        <x-page-help />
         <x-notification-bell guard="admin" />
 
         {{-- Country selector --}}

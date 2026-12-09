@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\BookableUnitController as AdminBookableUnitController;
 use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\BrandRequestController;
 use App\Http\Controllers\Admin\CampaignEngineController;
 use App\Http\Controllers\Admin\CampaignProposalController;
 use App\Http\Controllers\Admin\CarrierClaimController;
@@ -64,6 +65,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FbnController;
 use App\Http\Controllers\Admin\FbnInboundFeeController;
 use App\Http\Controllers\Admin\FbnMinimumPriceController;
+use App\Http\Controllers\Admin\FbnRemovalController;
 use App\Http\Controllers\Admin\FbtController;
 use App\Http\Controllers\Admin\FinancialReportController;
 use App\Http\Controllers\Admin\FlashSaleController;
@@ -96,6 +98,7 @@ use App\Http\Controllers\Admin\PageBuilderController;
 use App\Http\Controllers\Admin\PageBuilderV2Controller;
 use App\Http\Controllers\Admin\PaidAdBookingController;
 use App\Http\Controllers\Admin\PaymentGatewayController;
+use App\Http\Controllers\Admin\PaymentGatewayRuleController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\PlatformPromoLinkController;
 use App\Http\Controllers\Admin\PortalAnalyticsController;
@@ -143,6 +146,7 @@ use App\Http\Controllers\Admin\VendorContractAcceptanceController;
 use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Admin\VendorDocumentTypeController;
 use App\Http\Controllers\Admin\VendorListingController;
+use App\Http\Controllers\Admin\VendorLoyaltyInstoreController;
 use App\Http\Controllers\Admin\VendorProductCertificationController;
 use App\Http\Controllers\Admin\VendorSectionLockController;
 use App\Http\Controllers\Admin\WalletController;
@@ -302,6 +306,8 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::get('/', [ProductRequestController::class, 'index'])->name('index')->middleware('admin.permission:product_requests.view');
         Route::get('/{productRequest}', [ProductRequestController::class, 'show'])->name('show')->middleware('admin.permission:product_requests.view');
         Route::get('/{productRequest}/approve', [ProductRequestController::class, 'approve'])->name('approve')->middleware('admin.permission:product_requests.review');
+        // Client item 14: requests carrying the full product form create the product directly
+        Route::post('/{productRequest}/create-product', [ProductRequestController::class, 'createProduct'])->name('create-product')->middleware('admin.permission:product_requests.review');
         Route::post('/{productRequest}/reject', [ProductRequestController::class, 'reject'])->name('reject')->middleware('admin.permission:product_requests.review');
     });
 
@@ -350,6 +356,13 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
             ->name('upload-logo')->middleware('admin.permission:brands.edit');
         Route::delete('/{brand}/delete-logo', [BrandController::class, 'deleteLogo'])
             ->name('delete-logo')->middleware('admin.permission:brands.edit');
+    });
+
+    // ─── Brand Requests (vendor requests to add a brand) ─────────────────────────
+    Route::prefix('brand-requests')->name('brand-requests.')->group(function () {
+        Route::get('/', [BrandRequestController::class, 'index'])->name('index')->middleware('admin.permission:brand_requests.view');
+        Route::post('/{brandRequest}/approve', [BrandRequestController::class, 'approve'])->name('approve')->middleware('admin.permission:brand_requests.review');
+        Route::post('/{brandRequest}/reject', [BrandRequestController::class, 'reject'])->name('reject')->middleware('admin.permission:brand_requests.review');
     });
 
     // ─── Warranty Plans ─────────────────────────────────────────────────────────────
@@ -712,6 +725,8 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::get('/{vendor}', [VendorController::class, 'show'])->name('show');
         Route::put('/{vendor}', [VendorController::class, 'update'])->name('update')->middleware('admin.permission:vendors.edit');
         Route::put('/{vendor}/location', [VendorController::class, 'updateLocation'])->name('location.update')->middleware('admin.permission:vendors.edit');
+        Route::put('/{vendor}/ship-to', [VendorController::class, 'updateShipTo'])->name('ship-to.update')->middleware('admin.permission:vendors.edit');
+        Route::put('/{vendor}/loyalty-instore', VendorLoyaltyInstoreController::class)->name('loyalty-instore.update')->middleware('admin.permission:vendors.edit');
 
         Route::post('/{vendor}/approve', [VendorController::class, 'approve'])->name('approve')->middleware('admin.permission:vendors.approve');
         Route::post('/{vendor}/reject', [VendorController::class, 'reject'])->name('reject')->middleware('admin.permission:vendors.approve');
@@ -1639,11 +1654,16 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         ->middleware('admin.permission:settings.view')
         ->group(function () {
             Route::get('/', [PaymentGatewayController::class, 'index'])->name('index');
+            // Client item 7: allow / block gateways per sub-type (Nawy Options / Global / vendor / marketer) and category.
+            Route::get('/rules', [PaymentGatewayRuleController::class, 'index'])->name('rules.index');
+            Route::post('/rules', [PaymentGatewayRuleController::class, 'store'])->name('rules.store')->middleware('admin.permission:settings.edit');
+            Route::delete('/rules/{rule}', [PaymentGatewayRuleController::class, 'destroy'])->name('rules.destroy')->middleware('admin.permission:settings.edit');
             Route::post('/provider-credentials', [PaymentGatewayController::class, 'saveProviderCredentials'])->name('provider-credentials')->middleware('admin.permission:settings.edit');
             Route::post('/', [PaymentGatewayController::class, 'store'])->name('store')->middleware('admin.permission:settings.edit');
             Route::put('/{countryGateway}', [PaymentGatewayController::class, 'update'])->name('update')->middleware('admin.permission:settings.edit');
             Route::delete('/{countryGateway}', [PaymentGatewayController::class, 'destroy'])->name('destroy')->middleware('admin.permission:settings.edit');
             Route::post('/{countryGateway}/toggle', [PaymentGatewayController::class, 'toggleActive'])->name('toggle')->middleware('admin.permission:settings.edit');
+            Route::post('/test-connection', [PaymentGatewayController::class, 'testDraftConnection'])->name('test-draft-connection')->middleware('admin.permission:settings.edit');
             Route::post('/{countryGateway}/test-connection', [PaymentGatewayController::class, 'testConnection'])->name('test-connection')->middleware('admin.permission:settings.edit');
             Route::get('/{countryGateway}/webhook-logs', [PaymentGatewayController::class, 'webhookLogs'])->name('webhook-logs');
             Route::post('/sort-order', [PaymentGatewayController::class, 'updateSortOrder'])->name('sort-order')->middleware('admin.permission:settings.edit');
@@ -1779,6 +1799,16 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
             Route::post('/{fee}/reverse', [FbnInboundFeeController::class, 'reverse'])->name('reverse')->middleware('admin.permission:fbn_inbound_fees.reverse');
         });
 
+        // FBN removal: vendor withdrawal requests from Nawy warehouses + per-country removal fee
+        Route::prefix('removals')->name('removals.')->group(function () {
+            Route::get('/', [FbnRemovalController::class, 'index'])->name('index')->middleware('admin.permission:fbn_removals.view');
+            Route::get('/settings', [FbnRemovalController::class, 'settings'])->name('settings')->middleware('admin.permission:fbn_removals.view');
+            Route::put('/settings/{country}', [FbnRemovalController::class, 'updateSettings'])->name('settings.update')->middleware('admin.permission:fbn_removals.settings');
+            Route::post('/{removal}/approve', [FbnRemovalController::class, 'approve'])->name('approve')->middleware('admin.permission:fbn_removals.manage');
+            Route::post('/{removal}/reject', [FbnRemovalController::class, 'reject'])->name('reject')->middleware('admin.permission:fbn_removals.manage');
+            Route::post('/{removal}/complete', [FbnRemovalController::class, 'complete'])->name('complete')->middleware('admin.permission:fbn_removals.manage');
+        });
+
         // M2-07: FBN minimum mandatory price rules + below-minimum report
         Route::prefix('minimum-prices')->name('minimum-prices.')->middleware('admin.permission:fbn_min_price.view')->group(function () {
             Route::get('/', [FbnMinimumPriceController::class, 'index'])->name('index');
@@ -1905,6 +1935,8 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::prefix('listings')->name('listings.')->middleware('admin.permission:classifieds.view')->group(function () {
             Route::get('/', [ClassifiedListingController::class, 'index'])->name('index');
             Route::get('/{listing}', [ClassifiedListingController::class, 'show'])->name('show');
+            Route::get('/{listing}/edit', [ClassifiedListingController::class, 'edit'])->name('edit')->middleware('admin.permission:classifieds.manage');
+            Route::put('/{listing}', [ClassifiedListingController::class, 'update'])->name('update')->middleware('admin.permission:classifieds.manage');
             Route::post('/{listing}/approve', [ClassifiedListingController::class, 'approve'])->name('approve')->middleware('admin.permission:classifieds.manage');
             Route::post('/{listing}/reject', [ClassifiedListingController::class, 'reject'])->name('reject')->middleware('admin.permission:classifieds.manage');
         });
@@ -2175,6 +2207,7 @@ Route::middleware(['auth.admin', 'admin.vendor.scope', 'admin.timezone'])->group
         Route::delete('/{liveStream}', [LiveStreamController::class, 'destroy'])->name('destroy')->middleware('admin.permission:live_streams.manage');
         Route::post('/{liveStream}/go-live', [LiveStreamController::class, 'goLive'])->name('go-live')->middleware('admin.permission:live_streams.manage');
         Route::post('/{liveStream}/end', [LiveStreamController::class, 'endStream'])->name('end')->middleware('admin.permission:live_streams.manage');
+        Route::post('/{liveStream}/heartbeat', [LiveStreamController::class, 'heartbeat'])->name('heartbeat')->middleware('admin.permission:live_streams.manage');
         Route::post('/{liveStream}/signal', [LiveStreamController::class, 'signal'])->middleware('throttle:600,1')->name('signal')->middleware('admin.permission:live_streams.manage');
         Route::post('/{liveStream}/media', [LiveStreamController::class, 'media'])->name('media')->middleware('admin.permission:live_streams.manage');
         Route::get('/{liveStream}/comments', [LiveStreamController::class, 'comments'])->name('comments');

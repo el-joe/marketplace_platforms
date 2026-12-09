@@ -139,6 +139,10 @@ class ListingController extends Controller
                     ->where('vendor_listing_id', $listing->id)
                     ->firstOrFail();
 
+                if (! $listing->vendorControlsStock($inventory->warehouse)) {
+                    throw new \InvalidArgumentException(__('partner.listings.fbn_stock_locked'));
+                }
+
                 $newOnHand = $inventory->quantity_on_hand + (int) $request->adjustment;
 
                 if ($newOnHand < 0) {

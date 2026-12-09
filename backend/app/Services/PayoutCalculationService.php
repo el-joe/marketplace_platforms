@@ -7,8 +7,10 @@ use App\Enums\PackagingSupplyRequestStatus;
 use App\Enums\PaymentTransactionStatus;
 use App\Enums\RefundStatus;
 use App\Enums\VendorSubscriptionInvoiceStatus;
+use App\Models\AiVendorCharge;
 use App\Models\FbnDailyOverageFee;
 use App\Models\FbnInboundFee;
+use App\Models\FbnRemovalRequest;
 use App\Models\FbnStorageFee;
 use App\Models\MarketerCampaign;
 use App\Models\MarketerCampaignConversion;
@@ -19,6 +21,7 @@ use App\Models\PaidAdCharge;
 use App\Models\PaymentTransaction;
 use App\Models\Payout;
 use App\Models\Refund;
+use App\Models\StoreSale;
 use App\Models\SubOrder;
 use App\Models\Vendor;
 use App\Models\VendorSubscriptionInvoice;
@@ -173,6 +176,13 @@ class PayoutCalculationService
                 ->get();
             $inboundFeesTotal = round((float) $inboundFees->sum('amount'), 2);
 
+            // FBN removal fees (vendor withdrew stock from a Nawy warehouse) charged to the statement, not yet deducted.
+            $removalFees = FbnRemovalRequest::where('vendor_id', $vendor->id)
+                ->where('fee_status', FbnRemovalRequest::FEE_PENDING)
+                ->where('currency', $currency)
+                ->get();
+            $removalFeesTotal = round((float) $removalFees->sum('fee_amount'), 2);
+
             // Packaging supply requests delivered but not yet deducted from a payout.
             $packagingRequests = PackagingSupplyRequest::where('vendor_id', $vendor->id)
                 ->where('status', PackagingSupplyRequestStatus::Delivered)
@@ -188,7 +198,21 @@ class PayoutCalculationService
                 ->get();
             $subscriptionTotal = round((float) $subscriptionInvoices->sum('amount'), 2);
 
-            $netBeforeSamples = round($vendorPayoutTotal - $refundsDeducted - $chargebacksDeducted - $storageFeesTotal - $inboundFeesTotal - $packagingTotal - $subscriptionTotal, 2);
+            // Item 20: AI usage fees charged after the vendor's free monthly AI credits.
+            $aiCharges = AiVendorCharge::where('vendor_id', $vendor->id)
+                ->where('status', AiVendorCharge::STATUS_PENDING)
+                ->where('currency', $currency)
+                ->get(['id', 'amount']);
+            $aiChargesTotal = round((float) $aiCharges->sum('amount'), 2);
+
+            $netBeforeSamples = round($vendorPayoutTotal - $refundsDeducted - $chargebacksDeducted - $storageFeesTotal - $inboundFeesTotal - $removalFeesTotal - $packagingTotal - $subscriptionTotal - $aiChargesTotal, 2);
+
+            // Nawy points customers spent at the vendor's own shop (in person), owed by the platform: credited here, once.
+            // shortcut: only paid with a statement that exists for this currency (online sales); add a loyalty-only
+            // statement if vendors with no online sales need these credits paid.
+            $loyaltySales = StoreSale::unsettledVendorLoyaltyCredits($vendor->id, $currency)->get(['id', 'vendor_loyalty_credit']);
+            $loyaltyCreditTotal = round((float) $loyaltySales->sum('vendor_loyalty_credit'), 2);
+            $netBeforeSamples = round($netBeforeSamples + $loyaltyCreditTotal, 2);
 
             // Promotion samples dispatched from stock: 0-priced lines that only
             // carry the admin sale commission (see CampaignSampleService).
@@ -224,7 +248,10 @@ class PayoutCalculationService
                 'storage_fees' => $storageFeesTotal,
                 'inbound_fees' => $inboundFeesTotal,
                 'ad_fees' => $adFees,
-                'other_adjustments' => -round($packagingTotal + $subscriptionTotal + $campaignFees + $budgetCommissions, 2),
+                'other_adjustments' => -round($packagingTotal + $subscriptionTotal + $removalFeesTotal + $aiChargesTotal + $campaignFees + $budgetCommissions, 2),
+                'removal_fees' => $removalFeesTotal,
+                'ai_fees' => $aiChargesTotal,
+                'ai_charge_ids' => $aiCharges->pluck('id')->all(),
                 'campaign_fees' => $campaignFees,
                 'campaign_fee_items' => $campaignFeeItems,
                 'proposal_fees' => $proposalFees,
@@ -240,8 +267,11 @@ class PayoutCalculationService
                 'overage_fee_ids' => $overageFees->pluck('id')->all(),
                 'inbound_fee_ids' => $inboundFees->pluck('id')->all(),
                 'packaging_request_ids' => $packagingRequests->pluck('id')->all(),
+                'removal_request_ids' => $removalFees->pluck('id')->all(),
                 'subscription_invoice_ids' => $subscriptionInvoices->pluck('id')->all(),
             ];
+            $results[$currency]['other_adjustments'] = round($results[$currency]['other_adjustments'] + $loyaltyCreditTotal, 2);
+            $results[$currency]['loyalty_sale_ids'] = $loyaltySales->pluck('id')->all();
         }
 
         return $results;

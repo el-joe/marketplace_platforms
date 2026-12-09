@@ -117,8 +117,12 @@ class InboundProcessingFeeService
         }
 
         $rate = (float) $setting->fee_amount;
+        // Client note 2: up to `free_units_per_shipment` units the shipment is free; above it the fee applies
+        // (per-unit basis charges only the units above the free allowance).
+        $freeUnits = (int) ($setting->free_units_per_shipment ?? 0);
+        $freeQuantity = $freeUnits > 0 && $quantity <= $freeUnits;
         $quantityBasis = match ($setting->fee_basis) {
-            FbnInboundFeeSetting::BASIS_PER_UNIT => (float) $quantity,
+            FbnInboundFeeSetting::BASIS_PER_UNIT => (float) max(0, $quantity - $freeUnits),
             FbnInboundFeeSetting::BASIS_PER_KG => round($quantity * $this->chargeableKgPerUnit($request), 3),
             default => 1.0,
         };
@@ -132,12 +136,18 @@ class InboundProcessingFeeService
         }
 
         $freePeriod = $this->isInFreePeriod($setting, $windowDate);
-        $free = $freePeriod || $this->isInFreeWindow($setting, $windowDate);
+        $freeWindow = ! $freePeriod && $this->isInFreeWindow($setting, $windowDate);
+        $free = $freePeriod || $freeWindow || $freeQuantity;
 
         return [
             'applies' => true,
             'free' => $free,
-            'free_reason' => $freePeriod ? FbnInboundFee::WAIVE_FREE_PERIOD : ($free ? FbnInboundFee::WAIVE_FREE_WINDOW : null),
+            'free_reason' => match (true) {
+                $freePeriod => FbnInboundFee::WAIVE_FREE_PERIOD,
+                $freeWindow => FbnInboundFee::WAIVE_FREE_WINDOW,
+                $freeQuantity => FbnInboundFee::WAIVE_FREE_QUANTITY,
+                default => null,
+            },
             'basis' => $setting->fee_basis,
             'quantity_basis' => $quantityBasis,
             'rate' => $rate,

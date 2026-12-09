@@ -67,8 +67,6 @@ class OffersMarketController extends Controller
         $validated = $request->validate([
             'vendor_listing_id' => ['required', 'uuid'],
             'commission_rate' => ['required', 'numeric', 'min:0.01', 'max:90', 'decimal:0,2'],
-            'buyer_discount_type' => ['nullable', Rule::in(['percent', 'amount'])],
-            'buyer_discount_value' => ['nullable', 'required_with:buyer_discount_type', 'numeric', 'min:0', 'max:999999', 'decimal:0,2'],
             'influencers_allowed' => ['nullable', 'boolean'],
             'max_commission_budget' => ['nullable', 'numeric', 'min:0', 'max:999999999', 'decimal:0,2'],
             'ends_at' => ['nullable', 'date', 'after:today', Rule::requiredIf(fn () => (float) $request->input('max_commission_budget', 0) <= 0)],

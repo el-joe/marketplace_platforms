@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import MarketersListView from "@/src/features/noon/marketers-list";
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { storefrontMarketersEnabled } from "@/src/services/public-settings";
 import MarketersSkeleton from "@/src/features/noon/marketers-list/marketers-skeleton";
 
 export async function generateMetadata() {
@@ -17,6 +19,7 @@ type Props = {
 };
 
 export default async function MarketersPage({ searchParams }: Props) {
+  if (!(await storefrontMarketersEnabled())) notFound();
   const params = await searchParams;
 
   return (

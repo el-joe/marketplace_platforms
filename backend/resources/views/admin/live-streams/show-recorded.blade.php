@@ -7,7 +7,7 @@
         <div class="flex items-center gap-3">
             <a href="{{ route('admin.live-streams.index') }}" class="text-sm text-gray-500 hover:text-gray-700">&larr; {{ __('admin.live_streams.studio_back') }}</a>
             <span class="text-gray-300">|</span>
-            <h1 class="text-xl font-bold text-gray-900">{{ $liveStream->title_en }}</h1>
+            <h1 class="text-xl font-bold text-gray-900">{{ localized($liveStream, 'title') }}</h1>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold
                 {{ $liveStream->status->value === 'live' ? 'bg-green-100 text-green-700' : ($liveStream->status->value === 'scheduled' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600') }}">
                 {{ $liveStream->status->label() }}

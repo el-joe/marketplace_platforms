@@ -75,6 +75,11 @@
                             <label class="block text-sm font-medium text-gray-700" for="max-{{ $country->id }}">{{ __('admin.fbn_inbound_fees.max_fee') }}</label>
                             <input type="number" step="0.01" min="0" name="max_fee" id="max-{{ $country->id }}" value="{{ $val('max_fee') !== null ? $val('max_fee') + 0 : '' }}" class="form-input mt-1 w-full text-sm" dir="ltr" @disabled(! $canEdit)>
                         </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="free-units-{{ $country->id }}">{{ __('admin.fbn_inbound_fees.free_units_per_shipment') }}</label>
+                            <input type="number" step="1" min="0" name="free_units_per_shipment" id="free-units-{{ $country->id }}" value="{{ $val('free_units_per_shipment') }}" class="form-input mt-1 w-full text-sm" dir="ltr" @disabled(! $canEdit)>
+                            <p class="mt-1 text-xs text-gray-500">{{ __('admin.fbn_inbound_fees.free_units_per_shipment_hint') }}</p>
+                        </div>
                     </div>
 
                     <fieldset class="mt-5 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4">

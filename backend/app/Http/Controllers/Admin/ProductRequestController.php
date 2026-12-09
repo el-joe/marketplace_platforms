@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ProductRequestStatus;
+use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RejectProductRequestRequest;
+use App\Http\Requests\Admin\StoreProductRequest;
 use App\Models\Product;
 use App\Models\ProductRequest;
 use App\Services\Catalog\ProductRequestService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -92,6 +95,51 @@ class ProductRequestController extends Controller
         }
 
         return redirect()->route('admin.products.create', ['product_request' => $productRequest->id]);
+    }
+
+    /**
+     * Client item 14: a request submitted with the full product form becomes the catalog product
+     * through the admin product store (same validation, variants, images, specifications…), which
+     * also approves the request. The admin can adjust the product afterwards on its edit page.
+     */
+    public function createProduct(Request $request, string $id): RedirectResponse
+    {
+        abort_unless($request->user('admin')?->can('products.create'), 403);
+
+        $productRequest = ProductRequest::query()->findOrFail($id);
+        $status = $request->validate(['status' => ['required', Rule::in([ProductStatus::Active->value, ProductStatus::Draft->value])]])['status'];
+
+        if (! $productRequest->isPending() || ! $productRequest->payload) {
+            return redirect()
+                ->route('admin.product-requests.show', $productRequest->id)
+                ->with('error', __('product_requests.messages.not_pending'));
+        }
+
+        $storeRequest = StoreProductRequest::create(route('admin.products.store'), 'POST', [
+            ...$productRequest->payload,
+            'status' => $status,
+            'product_request_id' => $productRequest->id,
+        ], server: ['HTTP_ACCEPT' => 'application/json']);
+        $storeRequest->setContainer(app())->setRedirector(app('redirect'))->setUserResolver($request->getUserResolver());
+
+        try {
+            $storeRequest->validateResolved();
+            $response = app(ProductController::class)->store($storeRequest);
+        } catch (ValidationException $e) {
+            return redirect()
+                ->route('admin.product-requests.show', $productRequest->id)
+                ->with('error', collect($e->errors())->flatten()->first());
+        }
+
+        if (! $response->isSuccessful()) {
+            return redirect()
+                ->route('admin.product-requests.show', $productRequest->id)
+                ->with('error', __('admin.product_requests.create_product_failed'));
+        }
+
+        return redirect()
+            ->route('admin.product-requests.show', $productRequest->id)
+            ->with('success', __('admin.product_requests.approved_success', ['number' => $productRequest->request_number]));
     }
 
     public function reject(RejectProductRequestRequest $request, string $id): RedirectResponse

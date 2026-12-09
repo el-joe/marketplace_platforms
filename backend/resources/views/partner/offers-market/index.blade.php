@@ -26,7 +26,7 @@
         </form>
         @if($selected)
             <p class="mb-3 text-xs {{ $stock >= $minStock ? 'text-gray-500' : 'text-red-600' }}">{{ __('affiliate_pool.partner.stock', ['stock' => $stock, 'min' => $minStock]) }}</p>
-            <form method="POST" action="{{ route('partner.offers-market.store') }}" class="grid gap-4 md:grid-cols-3 text-sm" x-data="{ dtype: @js(old('buyer_discount_type', 'percent')) }" data-publish-offer>
+            <form method="POST" action="{{ route('partner.offers-market.store') }}" class="grid gap-4 md:grid-cols-3 text-sm" data-publish-offer>
                 @csrf
                 <input type="hidden" name="vendor_listing_id" value="{{ $selected->id }}">
                 <div>
@@ -34,18 +34,6 @@
                     <input type="number" name="commission_rate" step="0.01" min="0.01" max="90" required class="form-input w-full"
                            value="{{ old('commission_rate', $selected->affiliate_commission_percentage ?? max($minRate, 10)) }}">
                     <p class="text-xs text-gray-400 mt-1">{{ __('affiliate_pool.partner.rate_hint', ['min' => $minRate]) }}</p>
-                </div>
-                <div>
-                    <label class="block text-xs text-gray-500 mb-1">{{ __('affiliate_pool.partner.discount_type') }}</label>
-                    <select name="buyer_discount_type" x-model="dtype" class="form-input w-full">
-                        <option value="">{{ __('affiliate_pool.partner.discount_none') }}</option>
-                        <option value="percent">{{ __('affiliate_pool.partner.discount_percent') }}</option>
-                        <option value="amount">{{ __('affiliate_pool.partner.discount_amount') }}</option>
-                    </select>
-                </div>
-                <div x-show="dtype !== ''">
-                    <label class="block text-xs text-gray-500 mb-1">{{ __('affiliate_pool.partner.discount_value') }}</label>
-                    <input type="number" name="buyer_discount_value" step="0.01" min="0" class="form-input w-full" value="{{ old('buyer_discount_value', 5) }}" x-bind:disabled="dtype === ''">
                 </div>
                 <div>
                     <label class="block text-xs text-gray-500 mb-1">{{ __('affiliate_pool.partner.budget') }}</label>

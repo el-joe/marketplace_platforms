@@ -7,12 +7,16 @@ use App\Jobs\ProcessImageEnhancementJob;
 use App\Jobs\ProcessVideoGenerationJob;
 use App\Models\AiFeatureCredit;
 use App\Models\AiImageEnhancementJob;
+use App\Models\AiVendorCharge;
 use App\Models\AiVideoGenerationJob;
 use App\Models\ProductImage;
 use App\Models\VendorListing;
+use App\Services\Ai\AiCreditService;
+use App\Services\Ai\AiVendorCostShareService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class AiToolsController extends Controller
 {
@@ -21,7 +25,7 @@ class AiToolsController extends Controller
         return Auth::guard('vendor')->user();
     }
 
-    public function index(VendorListing $listing): \Illuminate\View\View
+    public function index(VendorListing $listing): View
     {
         $vendor = $this->vendor();
 
@@ -57,18 +61,18 @@ class AiToolsController extends Controller
         $credit->consume();
 
         $job = AiImageEnhancementJob::create([
-            'product_image_id'  => $image->id,
-            'original_path'     => $image->path,
-            'status'            => 'queued',
+            'product_image_id' => $image->id,
+            'original_path' => $image->path,
+            'status' => 'queued',
             'requested_by_type' => 'vendor',
-            'requested_by_id'   => $vendor->vendor_id,
+            'requested_by_id' => $vendor->vendor_id,
         ]);
 
         ProcessImageEnhancementJob::dispatch($job)->onQueue('ai');
 
         return response()->json([
-            'job_id'  => $job->id,
-            'status'  => 'queued',
+            'job_id' => $job->id,
+            'status' => 'queued',
             'message' => __('partner.ai_tools.messages.image_enhancement_queued'),
         ]);
     }
@@ -83,11 +87,11 @@ class AiToolsController extends Controller
             ->firstOrFail();
 
         return response()->json([
-            'status'        => $job->status->value,
-            'enhanced_path' => $job->enhanced_path ? asset('storage/' . $job->enhanced_path) : null,
-            'original_path' => asset('storage/' . $job->original_path),
-            'applied'       => $job->applied,
-            'error'         => $job->error_message,
+            'status' => $job->status->value,
+            'enhanced_path' => $job->enhanced_path ? asset('storage/'.$job->enhanced_path) : null,
+            'original_path' => asset('storage/'.$job->original_path),
+            'applied' => $job->applied,
+            'error' => $job->error_message,
         ]);
     }
 
@@ -116,10 +120,10 @@ class AiToolsController extends Controller
         $vendor = $this->vendor();
 
         $validated = $request->validate([
-            'prompt'            => ['required', 'string', 'max:1000'],
+            'prompt' => ['required', 'string', 'max:1000'],
             'vendor_listing_id' => ['nullable', 'uuid', 'exists:vendor_listings,id'],
-            'source_images'     => ['nullable', 'array'],
-            'source_images.*'   => ['string'],
+            'source_images' => ['nullable', 'array'],
+            'source_images.*' => ['string'],
         ]);
 
         $credit = AiFeatureCredit::balanceFor('vendor', $vendor->vendor_id, AiFeatureCredit::FEATURE_VIDEO_GENERATION);
@@ -132,19 +136,19 @@ class AiToolsController extends Controller
 
         $videoJob = AiVideoGenerationJob::create([
             'requested_by_type' => 'vendor',
-            'requested_by_id'   => $vendor->vendor_id,
+            'requested_by_id' => $vendor->vendor_id,
             'vendor_listing_id' => $validated['vendor_listing_id'] ?? null,
-            'prompt'            => $validated['prompt'],
-            'source_images'     => $validated['source_images'] ?? [],
-            'status'            => 'queued',
-            'credits_consumed'  => 1,
+            'prompt' => $validated['prompt'],
+            'source_images' => $validated['source_images'] ?? [],
+            'status' => 'queued',
+            'credits_consumed' => 1,
         ]);
 
         ProcessVideoGenerationJob::dispatch($videoJob)->onQueue('ai');
 
         return response()->json([
-            'job_id'  => $videoJob->id,
-            'status'  => 'queued',
+            'job_id' => $videoJob->id,
+            'status' => 'queued',
             'message' => __('partner.ai_tools.messages.video_generation_queued'),
         ]);
     }
@@ -159,9 +163,24 @@ class AiToolsController extends Controller
             ->firstOrFail();
 
         return response()->json([
-            'status'     => $job->status->value,
-            'video_url'  => $job->result_video_path ? asset('storage/' . $job->result_video_path) : null,
-            'error'      => $job->error_message,
+            'status' => $job->status->value,
+            'video_url' => $job->result_video_path ? asset('storage/'.$job->result_video_path) : null,
+            'error' => $job->error_message,
+        ]);
+    }
+
+    // ── AI usage & cost share (item 20) ───────────────────────────────────
+
+    public function usage(AiCreditService $credits, AiVendorCostShareService $costShare): View
+    {
+        $vendorId = (string) $this->vendor()->vendor_id;
+
+        return view('partner.ai-tools.usage', [
+            'freeLeft' => $credits->remaining('vendor', $vendorId),
+            'freeMonthly' => (int) config('ai.limits.free_monthly_writing_credits', 0),
+            'rule' => $costShare->rule(),
+            'month' => $costShare->monthSummary($vendorId),
+            'charges' => AiVendorCharge::where('vendor_id', $vendorId)->latest()->paginate(20),
         ]);
     }
 
@@ -183,7 +202,7 @@ class AiToolsController extends Controller
             $data[$feature] = [
                 'remaining' => $credit->credits_remaining,
                 'used_total' => $credit->credits_used_total,
-                'reset_at'  => $credit->reset_at?->toDateString(),
+                'reset_at' => $credit->reset_at?->toDateString(),
             ];
         }
 

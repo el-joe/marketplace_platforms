@@ -171,9 +171,9 @@
             @php
                 $tabs = [
                     ['id' => 'general',   'label' => __('admin.geography.general_tab'),           'icon' => 'globe-alt',        'editOnly' => false],
-                    ['id' => 'payment',   'label' => __('admin.geography.payment_gateways_tab'),   'icon' => 'credit-card',      'editOnly' => true],
-                    ['id' => 'shipping',  'label' => __('admin.geography.shipping_tab'),          'icon' => 'truck',            'editOnly' => true],
-                    ['id' => 'categories','label' => __('admin.geography.category_overrides_tab'),'icon' => 'tag',              'editOnly' => true],
+                    ['id' => 'payment',   'label' => __('admin.geography.payment_gateways_tab'),   'icon' => 'credit-card',      'editOnly' => false],
+                    ['id' => 'shipping',  'label' => __('admin.geography.shipping_tab'),          'icon' => 'truck',            'editOnly' => false],
+                    ['id' => 'categories','label' => __('admin.geography.category_overrides_tab'),'icon' => 'tag',              'editOnly' => false],
                 ];
             @endphp
 
@@ -388,8 +388,8 @@
                     @if($cpg->gateway?->image)
                         <img src="{{ $cpg->gateway->image }}" class="h-5 w-auto object-contain flex-shrink-0" alt="">
                     @endif
-                    <span class="flex-1 text-sm font-medium text-gray-800">{{ $cpg->display_name_en }}</span>
-                    <span class="text-xs text-gray-400">{{ $cpg->gateway?->name }}</span>
+                    <span class="flex-1 text-sm font-medium text-gray-800">{{ localized($cpg, 'display_name') }}</span>
+                    <span class="text-xs text-gray-400">{{ localized($cpg->gateway) }}</span>
                     <span class="text-xs rounded px-1.5 py-0.5 {{ $cpg->environment === 'production' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
                         {{ ucfirst($cpg->environment) }}
                     </span>
@@ -414,17 +414,70 @@
             @endforelse
         </div>
     </div>
+    @else
+    {{-- Create mode: tick the gateways to add; they are saved with the country (same fields as the Payment Gateways page). --}}
+    <div
+        x-show="activeTab === 'payment'"
+        x-cloak
+        class="bg-white rounded-b-xl border border-t-0 border-gray-200 p-6 shadow-sm"
+    >
+        @if (auth('admin')->user()?->can('settings.edit'))
+            <div class="space-y-2">
+                @forelse ($paymentGateways ?? [] as $gw)
+                    @php $gwOld = old("payment_gateways.{$gw->id}", []); @endphp
+                    <div x-data="{ on: {{ ! empty($gwOld['enabled']) ? 'true' : 'false' }} }" class="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 space-y-3">
+                        <input type="hidden" name="payment_gateways[{{ $gw->id }}][gateway_id]" value="{{ $gw->id }}">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" name="payment_gateways[{{ $gw->id }}][enabled]" value="1" x-model="on" class="rounded text-primary-600 border-gray-300 w-4 h-4">
+                            <span class="flex-1 text-sm font-medium text-gray-800">{{ localized($gw) }}</span>
+                            <span class="text-xs text-gray-400">{{ $gw->code }}</span>
+                        </label>
+                        <div x-show="on" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <x-form.input name="payment_gateways[{{ $gw->id }}][display_name_en]" label="{{ __('admin.static_text.admin_payment_gateways_index.display_name_en') }}" :value="$gwOld['display_name_en'] ?? $gw->name" />
+                            <x-form.input name="payment_gateways[{{ $gw->id }}][display_name_ar]" label="{{ __('admin.static_text.admin_payment_gateways_index.display_name_ar') }}" :value="$gwOld['display_name_ar'] ?? $gw->name_ar" dir="rtl" />
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('admin.static_text.admin_payment_gateways_index.environment') }}</label>
+                                <select name="payment_gateways[{{ $gw->id }}][environment]" class="block w-full rounded-lg border border-gray-300 py-2 px-3 text-sm">
+                                    <option value="sandbox" @selected(($gwOld['environment'] ?? 'sandbox') === 'sandbox')>{{ __('admin.static_text.admin_payment_gateways_index.sandbox_testing') }}</option>
+                                    <option value="production" @selected(($gwOld['environment'] ?? '') === 'production')>{{ __('admin.static_text.admin_payment_gateways_index.production_live') }}</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <x-form.input type="number" step="0.01" min="0" max="100" name="payment_gateways[{{ $gw->id }}][fee_pct]" label="{{ __('admin.static_text.admin_payment_gateways_index.fee_pct') }}" :value="$gwOld['fee_pct'] ?? 0" />
+                                <x-form.input type="number" step="0.01" min="0" name="payment_gateways[{{ $gw->id }}][fee_fixed]" label="{{ __('admin.static_text.admin_payment_gateways_index.fixed_fee') }}" :value="$gwOld['fee_fixed'] ?? 0" />
+                            </div>
+                            @foreach ($gw->required_fields ?? [] as $field)
+                                <x-form.input
+                                    :type="! empty($field['secret']) ? 'password' : 'text'"
+                                    name="payment_gateways[{{ $gw->id }}][credentials][{{ $field['key'] }}]"
+                                    label="{{ $field['label'] ?? $field['key'] }}"
+                                    autocomplete="off"
+                                />
+                            @endforeach
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-sm text-gray-400 py-4 text-center">{{ __('admin.geography.no_payment_gateways_configured') }}</p>
+                @endforelse
+            </div>
+        @else
+            <p class="text-xs text-gray-400">
+                {{ __('admin.geography.manage_gateways_hint') }}
+                <a href="{{ route('admin.payment-gateways.index') }}" class="text-primary-600 underline hover:text-primary-800">{{ __('admin.geography.go_to_payment_gateways') }}</a>
+            </p>
+        @endif
+    </div>
     @endif
 
     {{-- ══════════════════════════════════════════════════════════════════════ --}}
-    {{-- TAB: Shipping (edit only)                                              --}}
+    {{-- TAB: Shipping (on create the rows are submitted with the country form) --}}
     {{-- ══════════════════════════════════════════════════════════════════════ --}}
-    @if ($isEdit)
     <div
         x-show="activeTab === 'shipping'"
         x-cloak
         class="bg-white rounded-b-xl border border-t-0 border-gray-200 p-6 shadow-sm"
     >
+        @if ($isEdit)
         <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-semibold text-gray-700">{{ __('admin.geography.shipping_methods_for', ['name' => localized($country)]) }}</h3>
             <button
@@ -437,19 +490,20 @@
                 {{ __('admin.geography.save_shipping_settings') }}
             </button>
         </div>
+        @endif
 
         <div id="shipping-settings-form">
             <div id="shipping-methods-list" class="space-y-2">
                 @foreach ($allShippingMethods as $method)
                     @php
-                        $setting = $country->countryShippingSettings
+                        $setting = $country?->countryShippingSettings
                             ->firstWhere('shipping_method_id', $method->id);
                     @endphp
                     <div class="flex items-center gap-4 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200">
                         <input type="hidden" name="settings[{{ $loop->index }}][shipping_method_id]" value="{{ $method->id }}">
 
                         <div class="flex-1">
-                            <p class="text-sm font-medium text-gray-800">{{ $method->name }}</p>
+                            <p class="text-sm font-medium text-gray-800">{{ $method->displayName() }}</p>
                             <p class="text-xs text-gray-500">{{ $method->description ?? $method->code }}</p>
                         </div>
 
@@ -473,7 +527,6 @@
             </div>
         </div>
     </div>
-    @endif
 
     {{-- ══════════════════════════════════════════════════════════════════════ --}}
     {{-- TAB: Category Overrides (edit only)                                    --}}
@@ -517,6 +570,60 @@
             :page-length="25"
         />
 
+    </div>
+    @else
+    {{-- Create mode: overrides are listed here and saved with the country (same fields as the edit modal). --}}
+    <div
+        x-show="activeTab === 'categories'"
+        x-cloak
+        x-data="{ rows: @js(array_values(old('overrides', []))), add() { this.rows.push({ category_id: '', is_available: true }) } }"
+        class="bg-white rounded-b-xl border border-t-0 border-gray-200 p-6 shadow-sm space-y-3"
+    >
+        <p class="text-xs text-gray-400">{{ __('category_form.availability.country_page_hint') }}</p>
+
+        <template x-for="(row, i) in rows" :key="i">
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4 space-y-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <select :name="`overrides[${i}][category_id]`" x-model="row.category_id" class="form-select text-sm flex-1 min-w-48">
+                        <option value="">{{ __('admin.geography.select_category') }}</option>
+                        @foreach ($categories ?? [] as $catId => $catLabel)
+                            <option value="{{ $catId }}">{{ $catLabel }}</option>
+                        @endforeach
+                    </select>
+                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input type="hidden" :name="`overrides[${i}][is_available]`" value="0">
+                        <input type="checkbox" :name="`overrides[${i}][is_available]`" value="1" :checked="row.is_available != 0" class="rounded text-primary-600 border-gray-300 w-4 h-4">
+                        {{ __('admin.geography.available_in_country') }}
+                    </label>
+                    <button type="button" @click="rows.splice(i, 1)" class="text-red-500 hover:text-red-700 text-xs">{{ __('common.remove') }}</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    @foreach (['commission_fbp_pct' => [__('admin.geography.fbp_panel_title'), __('admin.geography.percentage_rate_label'), '0.01'], 'commission_fbp_fixed' => [__('admin.geography.fbp_panel_title'), __('admin.geography.fixed_fee_label'), '1'], 'commission_fbn_pct' => [__('admin.geography.fbn_panel_title'), __('admin.geography.percentage_rate_label'), '0.01'], 'commission_fbn_fixed' => [__('admin.geography.fbn_panel_title'), __('admin.geography.fixed_fee_label'), '1']] as $field => [$panel, $label, $step])
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">{{ $panel }} · {{ $label }}</label>
+                            <input type="number" :name="`overrides[${i}][{{ $field }}]`" x-model="row.{{ $field }}" step="{{ $step }}" min="0"
+                                placeholder="{{ __('admin.geography.commission_override_placeholder') }}"
+                                class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+                        </div>
+                    @endforeach
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">{{ __('admin.geography.reason_if_unavailable') }}</label>
+                        <input type="text" maxlength="100" :name="`overrides[${i}][unavailable_reason]`" x-model="row.unavailable_reason" class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">{{ __('admin.geography.internal_notes') }}</label>
+                        <input type="text" maxlength="500" :name="`overrides[${i}][notes]`" x-model="row.notes" class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <button type="button" @click="add()" class="btn btn-secondary btn-sm">
+            <x-heroicon name="plus" class="w-4 h-4" />
+            {{ __('admin.geography.category_col') }}
+        </button>
     </div>
     @endif
 

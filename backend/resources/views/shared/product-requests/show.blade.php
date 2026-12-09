@@ -36,6 +36,7 @@
         __('product_requests.fields.name_en') => ['value' => $productRequest->name_en, 'dir' => 'ltr'],
         __('product_requests.fields.name_ar') => ['value' => $productRequest->name_ar, 'dir' => 'rtl'],
         __('product_requests.fields.category') => ['value' => $productRequest->category?->name],
+        __('product_requests.fields.category_scope') => ['value' => $productRequest->category_scope ? __('product_requests.scopes.'.$productRequest->category_scope) : null],
         __('product_requests.fields.brand') => ['value' => $localizedName($productRequest->brand) ?? $productRequest->brand_name],
         __('product_requests.fields.gtin') => ['value' => $productRequest->gtin, 'mono' => true],
         __('product_requests.fields.model_number') => ['value' => $productRequest->model_number, 'dir' => 'ltr'],
@@ -79,6 +80,12 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{ $status->color() }}">{{ $status->label() }}</span>
+                @if($productRequest->isEditable() && Route::has($routePrefix . 'edit'))
+                    <a href="{{ route($routePrefix . 'edit', $productRequest->id) }}"
+                        class="border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                        {{ $status === ProductRequestStatus::Rejected ? __('product_requests.panel.edit_resubmit') : __('product_requests.panel.edit_request') }}
+                    </a>
+                @endif
                 @if($productRequest->isPending())
                     <form method="POST" action="{{ route($routePrefix . 'cancel', $productRequest->id) }}"
                         onsubmit="return confirm(@js(__('product_requests.panel.cancel_confirm')))">

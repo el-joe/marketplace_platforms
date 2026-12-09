@@ -64,6 +64,7 @@
         </div>
 
         {{-- Notifications --}}
+        <x-page-help />
         <x-notification-bell guard="vendor" />
 
         {{-- User dropdown --}}

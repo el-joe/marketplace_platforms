@@ -6,9 +6,11 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/src/lib/utils";
 import { useChatThread } from "../helpers/use-chat-thread";
 import LocalDateTime from "@/src/components/shared/local-date-time";
+import { useStorefrontMarketersEnabled } from "@/src/hooks/use-storefront-marketers";
 
 export default function ChatThread({ id }: { id: string }) {
   const t = useTranslations("chat");
+  const marketersEnabled = useStorefrontMarketersEnabled();
   const { data, isLoading, isError, send, isSending, sendFailed, refreshBadges } =
     useChatThread(id);
   const [draft, setDraft] = useState("");
@@ -41,7 +43,7 @@ export default function ChatThread({ id }: { id: string }) {
         <Link href="/chats" aria-label={t("back")} className="rtl:rotate-180">
           <ArrowLeftIcon className="size-5" />
         </Link>
-        {data.marketer.slug ? (
+        {data.marketer.slug && marketersEnabled ? (
           <Link
             href={`/marketer/${data.marketer.slug}`}
             className="text-sm font-bold hover:underline"

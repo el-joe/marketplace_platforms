@@ -21,6 +21,15 @@ class Marketer extends Model
     use HasFactory;
     use HasUuids;
 
+    /**
+     * Admin → Settings → General "storefront_marketers_enabled": when off, marketer (celebrity)
+     * pages and listings are hidden from the customer storefront.
+     */
+    public static function storefrontEnabled(): bool
+    {
+        return (bool) Setting::get('storefront_marketers_enabled', false);
+    }
+
     protected $fillable = [
         'name',
         'email',

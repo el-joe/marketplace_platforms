@@ -10,7 +10,15 @@ return [
     'singular' => 'Product Request',
     'request_number' => 'Request number',
 
+    // Client item 13: product sections offered to vendors and marketers.
+    'scopes' => [
+        'general' => 'General',
+        'global' => 'Global (imported)',
+        'nawy_options' => 'Nawy Options',
+    ],
+
     'fields' => [
+        'category_scope' => 'Product section',
         'name_en' => 'Product name (English)',
         'name_ar' => 'Product name (Arabic)',
         'category' => 'Category',
@@ -48,16 +56,22 @@ return [
     ],
 
     'messages' => [
+        'category_not_in_scope' => 'This category is not in the chosen product section.',
         'submitted' => 'Your product request :number has been submitted for review.',
         'cancelled' => 'Product request :number has been cancelled.',
         'gtin_exists' => 'A product with this barcode already exists in the catalog. You can list it directly instead of requesting it.',
         'duplicate_pending' => 'You already have a pending request for this product.',
         'not_pending' => 'This product request is no longer pending.',
         'cannot_cancel' => 'This product request can no longer be cancelled.',
+        'cannot_edit' => 'Only pending or rejected product requests can be edited.',
+        'updated' => 'Product request :number updated and sent for review.',
+        'variants_required' => 'Please add at least one variant, or turn off "Has Variant".',
+        'images_not_owned' => 'Some images are no longer available. Please upload them again.',
     ],
 
     // Partner and marketer panel pages (index, create form, details).
     'panel' => [
+        'category_scope_hint' => 'General = regular store products. Global = imported products. The category list shows only categories of the chosen section.',
         'subtitle' => 'Products you asked us to add to the catalog.',
         'new_request' => 'Request a new product',
         'create_title' => 'Request a new product',
@@ -125,5 +139,14 @@ return [
         'cant_find_title' => 'Can\'t find your product?',
         'cant_find_hint' => 'Ask us to add it to the catalog.',
         'request_it' => 'Request it',
+        'subcategory' => 'Subcategory',
+        'select_subcategory' => 'Choose a subcategory (optional)',
+        'subcategory_hint' => 'Pick the most specific subcategory that fits your product.',
+        'edit_request' => 'Edit request',
+        'edit_resubmit' => 'Edit & resubmit',
+        'edit_title' => 'Edit product request',
+        'edit_intro' => 'Update request :number. Saving sends it to the Nawy team for review again.',
+        'save_resubmit' => 'Save & send for review',
+        'review_note' => 'The Nawy team reviews every product before it goes live.',
     ],
 ];

@@ -4,6 +4,7 @@ namespace App\Services\Customer;
 
 use App\Enums\AdCampaignType;
 use App\Models\AdCampaign;
+use App\Models\AdCampaignProduct;
 use App\Models\AdDailyStat;
 use App\Models\AdImpression;
 use App\Models\Country;
@@ -16,23 +17,17 @@ class SponsoredProductService
 {
     private const SPONSORED_SLOTS = [1, 5, 9];
 
-    public function __construct(private ListingQueryService $listings)
-    {
-    }
+    public function __construct(private ListingQueryService $listings) {}
 
     /**
      * Inject sponsored products at fixed positions 1, 5, 9 (1-based) into a paginated items array.
      * Only injects on page 1.
      *
-     * @param array $items         Already-paginated product items (from resource collection resolve)
-     * @param Country $country
-     * @param int $page
-     * @param string $placement    e.g. 'search_results', 'category_top'
-     * @param string|null $query
-     * @param list<string> $categoryIds       When set, restricts sponsored items to these category IDs
-     * @param array<string,list<string>> $attributeFilters  Attribute code => allowed values, mirrors ProductQueryService::applyFilters
-     * @param list<int> $slots  1-based positions to inject sponsored items at; defaults to SPONSORED_SLOTS
-     * @return array
+     * @param  array  $items  Already-paginated product items (from resource collection resolve)
+     * @param  string  $placement  e.g. 'search_results', 'category_top'
+     * @param  list<string>  $categoryIds  When set, restricts sponsored items to these category IDs
+     * @param  array<string,list<string>>  $attributeFilters  Attribute code => allowed values, mirrors ProductQueryService::applyFilters
+     * @param  list<int>  $slots  1-based positions to inject sponsored items at; defaults to SPONSORED_SLOTS
      */
     public function inject(
         array $items,
@@ -54,7 +49,7 @@ class SponsoredProductService
             return $items;
         }
 
-        \App\Services\Customer\PromoBadgeResolver::instance()->prime(\App\Services\Customer\PromoBadgeResolver::tuplesForListings($sponsored));
+        PromoBadgeResolver::instance()->prime(PromoBadgeResolver::tuplesForListings($sponsored));
 
         foreach ($slots as $position) {
             if ($sponsored->isEmpty()) {
@@ -64,7 +59,7 @@ class SponsoredProductService
             $listing = $sponsored->shift();
             $product = $listing->productVariant->product ?? null;
 
-            if (!$product) {
+            if (! $product) {
                 continue;
             }
 
@@ -111,11 +106,11 @@ class SponsoredProductService
             ->join('ad_campaign_products as acp', 'acp.vendor_listing_id', '=', 'vendor_listings.id')
             ->join('ad_campaigns as ac', function ($j) use ($country) {
                 $j->on('ac.id', '=', 'acp.ad_campaign_id')
-                  ->where('ac.country_id', $country->id)
-                  ->where('ac.status', 'active')
-                  ->where(function ($q) {
-                      $q->whereNull('ac.ends_at')->orWhere('ac.ends_at', '>', now());
-                  });
+                    ->where('ac.country_id', $country->id)
+                    ->where('ac.status', 'active')
+                    ->where(function ($q) {
+                        $q->whereNull('ac.ends_at')->orWhere('ac.ends_at', '>', now());
+                    });
             })
             ->whereHas('productVariant.product', fn ($q) => $q->where('category_id', $categoryId)
                 ->where('id', '!=', $excludeProductId))
@@ -124,9 +119,9 @@ class SponsoredProductService
             ->where('acp.is_active', true)
             ->where(function ($q) {
                 $q->whereRaw('ac.budget_spent_total < ac.budget_total')
-                  ->where(function ($q2) {
-                      $q2->whereNull('ac.budget_daily')->orWhereRaw('ac.budget_spent_today < ac.budget_daily');
-                  });
+                    ->where(function ($q2) {
+                        $q2->whereNull('ac.budget_daily')->orWhereRaw('ac.budget_spent_today < ac.budget_daily');
+                    });
             })
             ->orderByDesc('ac.quality_score')
             ->orderByDesc('ac.bid')
@@ -139,36 +134,36 @@ class SponsoredProductService
             )
             ->first();
 
-        if (!$listing) {
+        if (! $listing) {
             return null;
         }
 
         $impressionId = (string) Str::uuid();
-        $campaignId   = $listing->_campaign_id;
-        $bid          = $listing->_bid;
+        $campaignId = $listing->_campaign_id;
+        $bid = $listing->_bid;
         $qualityScore = $listing->_quality_score;
 
         dispatch(function () use ($listing, $country, $customerId, $sessionId, $impressionId, $campaignId, $bid, $qualityScore) {
             $campaign = AdCampaign::find($campaignId);
-            $cost     = $campaign ? $this->cpmCostForImpression($campaign) : 0;
+            $cost = $campaign ? $this->cpmCostForImpression($campaign) : 0;
 
             AdImpression::create([
-                'id'                          => $impressionId,
-                'ad_campaign_id'              => $campaignId,
-                'vendor_listing_id'           => $listing->id,
-                'customer_id'                 => $customerId,
-                'session_id'                  => $sessionId ?? Str::random(26),
-                'placement_code'              => 'product_page_top',
-                'search_query'                => null,
-                'position_shown'              => 1,
-                'bid_at_impression'           => $bid ?? 0,
+                'id' => $impressionId,
+                'ad_campaign_id' => $campaignId,
+                'vendor_listing_id' => $listing->id,
+                'customer_id' => $customerId,
+                'session_id' => $sessionId ?? Str::random(26),
+                'placement_code' => 'product_page_top',
+                'search_query' => null,
+                'position_shown' => 1,
+                'bid_at_impression' => $bid ?? 0,
                 'quality_score_at_impression' => $qualityScore ?? 0,
-                'was_clicked'                 => false,
-                'was_converted'               => false,
-                'cost_charged'                => $cost,
-                'country_id'                  => $country->id,
-                'device_type'                 => 'desktop',
-                'shown_at'                    => now(),
+                'was_clicked' => false,
+                'was_converted' => false,
+                'cost_charged' => $cost,
+                'country_id' => $country->id,
+                'device_type' => 'desktop',
+                'shown_at' => now(),
             ]);
 
             if ($cost > 0 && $campaign) {
@@ -176,47 +171,47 @@ class SponsoredProductService
             }
         })->afterResponse();
 
-        $variant  = $listing->productVariant;
-        $product  = $variant?->product;
+        $variant = $listing->productVariant;
+        $product = $variant?->product;
         $shipping = $listing->primaryShippingMethod;
 
         return [
-            'impression_id'  => $impressionId,
-            'listing_id'     => $listing->id,
-            'campaign_id'    => $campaignId,
-            'campaign_type'  => $listing->_campaign_type,
-            'product_id'     => $product?->id,
-            'product_slug'   => $product?->slug,
-            'url_param'      => $variant?->id . '--' . $listing->id,
-            'name'           => ['en' => $product?->name_en, 'ar' => $product?->name_ar],
-            'thumbnail'      => $product?->images->first()?->url
+            'impression_id' => $impressionId,
+            'listing_id' => $listing->id,
+            'campaign_id' => $campaignId,
+            'campaign_type' => $listing->_campaign_type,
+            'product_id' => $product?->id,
+            'product_slug' => $product?->slug,
+            'url_param' => $variant?->id.'--'.$listing->id,
+            'name' => ['en' => $product?->name_en, 'ar' => $product?->name_ar],
+            'thumbnail' => $product?->images->first()?->url
                                 ?? $variant?->images->first()?->url ?? null,
-            'price'          => $listing->price,
-            'currency'       => $country->currency_code,
+            'price' => $listing->price,
+            'currency' => $country->currency_code,
             'shipping_badge' => $shipping ? [
-                'label'             => ['en' => $shipping->badge_label_en, 'ar' => $shipping->badge_label_ar],
-                'color_hex'         => $shipping->badge_color_hex,
-                'text_color_hex'    => $shipping->badge_text_color_hex,
+                'label' => ['en' => $shipping->badge_label_en, 'ar' => $shipping->badge_label_ar],
+                'color_hex' => $shipping->badge_color_hex,
+                'text_color_hex' => $shipping->badge_text_color_hex,
                 'icon_color_hex' => $shipping->badge_icon_color_hex,
                 'show_delivery_time' => (bool) $shipping->badge_show_delivery_time,
                 'delivery_text' => ['ar' => $shipping->badge_delivery_text_resolved_ar, 'en' => $shipping->badge_delivery_text_resolved_en],
                 'icon' => (($shipping->badge_icon ?? 'bolt') === 'none') ? null : ($shipping->badge_icon ?? 'bolt'),
                 'badge_image_url' => $shipping->badge_image_url,
-                'delivery_days_min' => $shipping->min_delivery_days,
-                'delivery_days_max' => $shipping->max_delivery_days,
-                'is_express'        => (bool) $shipping->is_express_type,
+                'delivery_days_min' => $shipping->minDaysWith($listing->preparation_days),
+                'delivery_days_max' => $shipping->maxDaysWith($listing->preparation_days),
+                'is_express' => (bool) $shipping->is_express_type,
             ] : null,
-            'is_express'     => (bool) ($shipping?->is_express_type ?? false),
+            'is_express' => (bool) ($shipping?->is_express_type ?? false),
         ];
     }
 
     /**
-     * @param list<string> $categoryIds
-     * @param array<string,list<string>> $attributeFilters
+     * @param  list<string>  $categoryIds
+     * @param  array<string,list<string>>  $attributeFilters
      */
     private function fetchSponsored(Country $country, int $limit, array $categoryIds = [], array $attributeFilters = []): Collection
     {
-        $query = \App\Models\VendorListing::query()
+        $query = VendorListing::query()
             ->with([
                 'vendor:id,store_name,store_rating_avg',
                 'productVariant.images',
@@ -229,11 +224,11 @@ class SponsoredProductService
             ->join('ad_campaign_products as acp', 'acp.vendor_listing_id', '=', 'vendor_listings.id')
             ->join('ad_campaigns as ac', function ($j) use ($country) {
                 $j->on('ac.id', '=', 'acp.ad_campaign_id')
-                  ->where('ac.country_id', $country->id)
-                  ->where('ac.status', 'active')
-                  ->where(function ($q) {
-                      $q->whereNull('ac.ends_at')->orWhere('ac.ends_at', '>', now());
-                  });
+                    ->where('ac.country_id', $country->id)
+                    ->where('ac.status', 'active')
+                    ->where(function ($q) {
+                        $q->whereNull('ac.ends_at')->orWhere('ac.ends_at', '>', now());
+                    });
             })
             ->where('vendor_listings.status', 'active')
             ->where('vendor_listings.country_id', $country->id)
@@ -241,7 +236,7 @@ class SponsoredProductService
 
         // Only show sponsored products from the category being browsed, so an
         // empty category page never surfaces unrelated ads.
-        if (!empty($categoryIds)) {
+        if (! empty($categoryIds)) {
             $query->whereHas('productVariant.product', function ($q) use ($categoryIds) {
                 $q->whereIn('category_id', $categoryIds);
             });
@@ -258,7 +253,7 @@ class SponsoredProductService
 
             $query->whereHas('productVariant.variantAttributes', function ($q) use ($attrCode, $values) {
                 $q->whereHas('attribute', fn ($a) => $a->where('code', $attrCode))
-                  ->whereHas('attributeValue', fn ($v) => $v->whereIn('value_en', $values));
+                    ->whereHas('attributeValue', fn ($v) => $v->whereIn('value_en', $values));
             });
         }
 
@@ -270,7 +265,7 @@ class SponsoredProductService
     }
 
     private function recordImpression(
-        \App\Models\VendorListing $listing,
+        VendorListing $listing,
         Country $country,
         string $placement,
         int $position,
@@ -278,35 +273,35 @@ class SponsoredProductService
     ): void {
         // Fire-and-forget — don't block response
         dispatch(function () use ($listing, $country, $placement, $position, $query) {
-            $campaignProduct = \App\Models\AdCampaignProduct::where('vendor_listing_id', $listing->id)
+            $campaignProduct = AdCampaignProduct::where('vendor_listing_id', $listing->id)
                 ->where('is_active', true)
                 ->with('campaign')
                 ->first();
 
-            if (!$campaignProduct) {
+            if (! $campaignProduct) {
                 return;
             }
 
             $campaign = $campaignProduct->campaign;
-            $cost     = $campaign ? $this->cpmCostForImpression($campaign) : 0;
+            $cost = $campaign ? $this->cpmCostForImpression($campaign) : 0;
 
             AdImpression::create([
-                'id'                            => Str::uuid(),
-                'ad_campaign_id'                => $campaignProduct->ad_campaign_id,
-                'vendor_listing_id'             => $listing->id,
-                'customer_id'                   => auth('customer')->id(),
-                'session_id'                    => request()->hasSession() ? request()->session()->getId() : Str::random(26),
-                'placement_code'                => $placement,
-                'search_query'                  => $query,
-                'position_shown'                => $position,
-                'bid_at_impression'       => $campaignProduct->campaign->bid ?? 0,
-                'quality_score_at_impression'   => $campaignProduct->campaign->quality_score ?? 0,
-                'was_clicked'                   => false,
-                'was_converted'                 => false,
-                'cost_charged'            => $cost,
-                'country_id'                    => $country->id,
-                'device_type'                   => 'desktop',
-                'shown_at'                      => now(),
+                'id' => Str::uuid(),
+                'ad_campaign_id' => $campaignProduct->ad_campaign_id,
+                'vendor_listing_id' => $listing->id,
+                'customer_id' => auth('customer')->id(),
+                'session_id' => request()->hasSession() ? request()->session()->getId() : Str::random(26),
+                'placement_code' => $placement,
+                'search_query' => $query,
+                'position_shown' => $position,
+                'bid_at_impression' => $campaignProduct->campaign->bid ?? 0,
+                'quality_score_at_impression' => $campaignProduct->campaign->quality_score ?? 0,
+                'was_clicked' => false,
+                'was_converted' => false,
+                'cost_charged' => $cost,
+                'country_id' => $country->id,
+                'device_type' => 'desktop',
+                'shown_at' => now(),
             ]);
 
             if ($cost > 0 && $campaign) {
@@ -358,10 +353,10 @@ class SponsoredProductService
         $campaign->increment('budget_spent_today', $cost);
 
         $stat = AdDailyStat::firstOrCreate([
-            'ad_campaign_id'    => $campaign->id,
+            'ad_campaign_id' => $campaign->id,
             'vendor_listing_id' => $vendorListingId,
-            'country_id'        => $countryId,
-            'date'              => now()->toDateString(),
+            'country_id' => $countryId,
+            'date' => now()->toDateString(),
         ]);
 
         $stat->increment('impressions');

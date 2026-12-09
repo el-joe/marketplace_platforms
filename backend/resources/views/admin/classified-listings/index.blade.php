@@ -91,6 +91,10 @@
                         <td class="px-4 py-3">
                             <a href="{{ route('admin.classifieds.listings.show', $listing) }}"
                                class="text-xs text-primary-600 font-medium hover:underline">{{ __('common.view') }}</a>
+                            @if(auth('admin')->user()?->can('classifieds.manage'))
+                            <a href="{{ route('admin.classifieds.listings.edit', $listing) }}"
+                               class="ms-3 text-xs text-gray-600 font-medium hover:underline">{{ __('common.edit') }}</a>
+                            @endif
                         </td>
                     </tr>
                     @empty

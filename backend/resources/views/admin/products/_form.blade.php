@@ -4,6 +4,11 @@
                   @include('admin.products._form', ['mode' => 'edit', 'product' => $product])
 
     Parent view must wrap this in a <form> tag with proper action / @csrf / @method.
+
+    Client item 14: vendors and marketers fill this same form for a product request:
+    @include('admin.products._form', ['mode' => 'create', 'panel' => 'partner'|'marketer', ...])
+    Panel mode hides the admin-only parts (status, featured, FBT, countries, promo badges, cost,
+    contract, slug), uses the cascading category picker and posts to the product-request routes.
 --}}
 @php
     $product = $product ?? null;
@@ -11,6 +16,13 @@
     /** Create-mode defaults, e.g. from a vendor/marketer product request (ProductController::create). */
     $prefill = $prefill ?? [];
     $prefillImages = $prefillImages ?? [];
+    $panel = $panel ?? 'admin';
+    $isPanel = $panel !== 'admin';
+    $prefillVariants = $prefillVariants ?? [];
+    $imageUploadUrl = $isPanel ? route($panel.'.product-requests.upload-image') : route('admin.products.upload-image');
+    $imageDeleteUrlBase = Str::beforeLast($isPanel
+        ? route($panel.'.product-requests.delete-image', ['mediaId' => '00000000-0000-0000-0000-000000000000'])
+        : route('admin.products.delete-image', ['mediaId' => '__id__']), '/');
 
     /** Quick helper to resolve old() → product field → prefill → default. */
     $val = function (string $field, $default = '') use ($isEdit, $product, $prefill) {
@@ -18,8 +30,8 @@
     };
 
     /** Boolean helper for checkboxes / toggles. */
-    $bool = function (string $field, bool $default = false) use ($isEdit, $product): bool {
-        $raw = old($field, $isEdit ? ($product->{$field} ?? $default) : $default);
+    $bool = function (string $field, bool $default = false) use ($isEdit, $product, $prefill): bool {
+        $raw = old($field, $isEdit ? ($product->{$field} ?? $default) : ($prefill[$field] ?? $default));
         return (bool) $raw;
     };
 @endphp
@@ -58,6 +70,7 @@
                         ['id' => 'countries', 'label' => __('admin.products.tab_countries'),   'icon' => 'globe-alt'],
                         ['id' => 'seo',       'label' => __('admin.products.tab_seo'),          'icon' => 'magnifying-glass'],
                     ] as $tab)
+                    @continue($isPanel && in_array($tab['id'], ['fbt', 'countries'], true))
                     <button
                         type="button"
                         @click="activeTab = '{{ $tab['id'] }}'"
@@ -70,7 +83,7 @@
                         {{ $tab['label'] }}
                     </button>
                     @endforeach
-                    @if(true)
+                    @if(! $isPanel)
                     <button
                         type="button"
                         @click="activeTab = 'promo_badges'"
@@ -83,7 +96,7 @@
                         {{ __('admin.products.tab_promo_badges') }}
                     </button>
                     @endif
-                    @if($isEdit && auth('admin')->user()?->hasPermissionTo('products.cost_data.view'))
+                    @if(! $isPanel && auth('admin')->user()?->can('products.cost_data.view'))
                     <button
                         type="button"
                         @click="activeTab = 'cost'"
@@ -100,7 +113,7 @@
             </div>
 
             {{-- M2-09: AI writing + Arabic ↔ English translation (suggestions only; the form is saved as usual) --}}
-            <x-ai.assist panel="admin" subject="product" :subject-id="$isEdit ? $product->id : null" class="mb-3"
+            <x-ai.assist :panel="$panel" :subject="$isPanel ? 'product_request' : 'product'" :subject-id="$isEdit ? $product->id : null" class="mb-3"
                 :fields="['name', 'short_desc', 'description', 'seo_title', 'seo_description']" />
 
             {{-- ─────────────────────────────────────────────── --}}
@@ -131,6 +144,30 @@
                     />
                 </div>
 
+                @if($isPanel)
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    @include('shared.product-requests._category-picker', [
+                        'selectedCategoryId' => old('category_id', $prefill['category_id'] ?? null),
+                        'selectedScope' => old('category_scope', $prefill['category_scope'] ?? \App\Models\Category::SCOPE_GENERAL),
+                    ])
+                    <x-form.select
+                        name="brand_id"
+                        label="{{ __('admin.brand') }}"
+                        :select2="true"
+                        :placeholder="__('product_requests.panel.select_brand')"
+                        :value="$val('brand_id')"
+                        :options="$brands->mapWithKeys(fn ($brand) => [$brand->id => localized($brand)])->all()"
+                    />
+                    <x-form.input
+                        name="brand_name"
+                        label="{{ __('product_requests.fields.brand_name') }}"
+                        :value="$val('brand_name')"
+                        maxlength="120"
+                        help="{{ __('product_requests.hints.brand_name') }}"
+                    />
+                </div>
+                <x-ai.category-suggest :panel="$panel" target="category_id" class="-mt-2" />
+                @else
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <x-form.async-select
                         name="category_id"
@@ -154,6 +191,7 @@
                 </div>
                 {{-- M2-35 B: AI category suggestion from the product name --}}
                 <x-ai.category-suggest panel="admin" target="category_id" class="-mt-2" />
+                @endif
                 {{-- M2-34: how to list an abaya (shown when the chosen category is an abaya category) --}}
                 <p id="abaya-category-hint" class="hidden rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{{ __('admin.products.abaya_hint') }}</p>
                 <script>
@@ -175,7 +213,7 @@
                     <div>
                         <x-form.input
                             name="gtin"
-                            id="gtin-input"
+                            :id="$isPanel ? 'gtin' : 'gtin-input'"
                             label="{{ __('admin.products.barcode_label') }}"
                             :value="$val('gtin')"
                             maxlength="13"
@@ -195,6 +233,35 @@
                         placeholder="{{ __('admin.products.model_number_placeholder') }}"
                     />
                 </div>
+
+                @if($isPanel)
+                {{-- Request extras for the reviewing admin (not part of the product) --}}
+                <div class="pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <x-form.input
+                        name="reference_url"
+                        type="url"
+                        label="{{ __('product_requests.fields.reference_url') }}"
+                        :value="$val('reference_url')"
+                        maxlength="500"
+                        dir="ltr"
+                        placeholder="https://"
+                        help="{{ __('product_requests.hints.reference_url') }}"
+                    />
+                    <x-form.select
+                        name="country_id"
+                        label="{{ __('product_requests.fields.country') }}"
+                        :placeholder="__('product_requests.panel.any_country')"
+                        :value="old('country_id', $prefill['country_id'] ?? (($countries ?? collect())->contains('id', $defaultCountryId ?? null) ? $defaultCountryId : null))"
+                        :options="($countries ?? collect())->mapWithKeys(fn ($country) => [$country->id => localized($country)])->all()"
+                    />
+                    <div class="sm:col-span-2">
+                        <label for="notes" class="form-label">{{ __('product_requests.fields.notes') }}</label>
+                        <textarea name="notes" id="notes" rows="2" maxlength="1000"
+                            class="form-textarea w-full @error('notes') is-invalid @enderror">{{ $val('notes') }}</textarea>
+                        @error('notes') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                @endif
             </div>
 
             {{-- ─────────────────────────────────────────────── --}}
@@ -208,6 +275,7 @@
                     name="description_en"
                     label="{{ __('admin.products.description_en') }}"
                     :value="$val('description_en')"
+                    :required="$isPanel"
                 />
                 <x-form.rich-editor
                     name="description_ar"
@@ -522,6 +590,11 @@
                     <p class="text-xs text-gray-400">{{ __('admin.products.slug_help') }}</p>
                     <script>
                         window.__initialVariantAttributes = {{ Js::from(collect($variants ?? [])->mapWithKeys(fn ($variant, $vi) => [$vi => $variant->attribute_values ?? []])) }};
+                        @if($isPanel)
+                        {{-- Client item 14: variant rows of the request being edited (rendered by products.js) --}}
+                        window.__prefillVariants = {{ Js::from($prefillVariants) }};
+                        window.__categoryAttributesUrl = @json(route($panel.'.product-requests.category-attributes', ['category' => '00000000-0000-0000-0000-000000000000']));
+                        @endif
                     </script>
                 </div>
             </div>
@@ -725,15 +798,16 @@
                     id="product-images-filepond"
                     name="images[]"
                     multiple
-                    accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm"
+                    accept="{{ $isPanel ? 'image/jpeg,image/png,image/webp,image/avif' : 'image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm' }}"
                     data-process-field="file"
-                    data-upload-url="{{ route('admin.products.upload-image') }}"
-                    data-revert-base="{{ Str::beforeLast(route('admin.products.delete-image', ['mediaId' => '__id__']), '/__id__') }}"
+                    data-upload-url="{{ $imageUploadUrl }}"
+                    data-revert-base="{{ $imageDeleteUrlBase }}"
+                    @if($isPanel) required @endif
                 />
                 <script>
                     {{-- FilePond.create() replaces the input above, so cache its upload/delete URLs before that happens --}}
-                    window.__productImagesUploadUrl = @json(route('admin.products.upload-image'));
-                    window.__productImagesDeleteUrlBase = {{ Js::from(Str::beforeLast(route('admin.products.delete-image', ['mediaId' => '__id__']), '/__id__')) }};
+                    window.__productImagesUploadUrl = @json($imageUploadUrl);
+                    window.__productImagesDeleteUrlBase = {{ Js::from($imageDeleteUrlBase) }};
                 </script>
                 {{-- Existing images (edit mode) rendered as FilePond mock files via JS --}}
                 @if($isEdit && isset($images) && count($images) > 0)
@@ -768,6 +842,7 @@
                 @endif
             </div>
 
+            @if(! $isPanel)
             {{-- ─────────────────────────────────────────────── --}}
             {{-- TAB: Frequently bought together                 --}}
             {{-- ─────────────────────────────────────────────── --}}
@@ -776,7 +851,7 @@
                 x-data="fbtManager(
                     {{ $isEdit ? "'{$product->id}'" : 'null' }},
                     @js($isEdit ? route('admin.products.frequently-bought-together.index', $product->id) : null),
-                    @js($isEdit ? route('admin.products.frequently-bought-together.search', $product->id) : null),
+                    @js($isEdit ? route('admin.products.frequently-bought-together.search', $product->id) : route('admin.product-highlights.search.products')),
                     @js($isEdit ? route('admin.products.frequently-bought-together.add', $product->id) : null),
                     @js($isEdit ? Str::beforeLast(route('admin.products.frequently-bought-together.remove', [$product->id, '__id__']), '/__id__') : null),
                     @js($isEdit ? route('admin.products.frequently-bought-together.reorder', $product->id) : null),
@@ -784,11 +859,16 @@
                 x-init="init()"
                 class="bg-white rounded-b-xl border border-t-0 border-gray-200 p-4 sm:p-6 shadow-sm space-y-4"
             >
+                {{-- Create mode: picks are kept client-side and saved with the product --}}
                 <template x-if="!productId">
-                    <p class="text-sm text-gray-500">{{ __('admin.products.fbt_save_first') }}</p>
+                    <div>
+                        <template x-for="item in items" :key="item.id">
+                            <input type="hidden" name="frequently_bought_together[]" :value="item.id">
+                        </template>
+                    </div>
                 </template>
 
-                <template x-if="productId">
+                <div>
                     <div class="space-y-4">
                         <p class="text-sm text-gray-500">{{ __('admin.products.fbt_hint') }}</p>
 
@@ -823,7 +903,7 @@
                             </template>
                         </div>
                     </div>
-                </template>
+                </div>
             </div>
 
             {{-- ─────────────────────────────────────────────── --}}
@@ -938,8 +1018,9 @@
                     </table>
                 </div>
             </div>
+            @endif
 
-            @if(true)
+            @if(! $isPanel)
             {{-- ─────────────────────────────────────────────── --}}
             {{-- TAB: Promo Badges                               --}}
             {{-- ─────────────────────────────────────────────── --}}
@@ -984,6 +1065,7 @@
                     @error('seo_description') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
 
+                @if(! $isPanel)
                 <x-form.slug-input
                     name="slug"
                     label="{{ __('admin.product_form.seo_slug') }}"
@@ -991,6 +1073,7 @@
                     :value="$val('slug')"
                     :prefix="rtrim(config('app.url'), '/') . '/products/'"
                 />
+                @endif
 
                 {{-- SEO preview card --}}
                 <div class="rounded-xl border border-gray-200 p-4 bg-gray-50">
@@ -1005,8 +1088,8 @@
                 </div>
             </div>
 
-            @if($isEdit)
-                @include('admin.products._cost_tab', ['product' => $product])
+            @if(! $isPanel)
+            @include('admin.products._cost_tab', ['product' => $product])
             @endif
 
         </div>{{-- /left column --}}
@@ -1017,6 +1100,7 @@
         <div class="w-full lg:w-72 flex-shrink-0 lg:sticky lg:top-20 space-y-4">
 
             {{-- Status card --}}
+            @if(! $isPanel)
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
                 <h3 class="text-sm font-semibold text-gray-800">{{ __('admin.product_form.status') }}</h3>
                 <x-form.select
@@ -1045,6 +1129,7 @@
                 </div>
                 @endif
             </div>
+            @endif
 
             {{-- Classification card --}}
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-1">
@@ -1064,10 +1149,14 @@
                     <span class="text-sm text-gray-700 group-hover:text-gray-900">{{ __('admin.has_variant') }}</span>
                 </label>
 
+                @if(! $isPanel)
                 <x-form.toggle name="is_featured"         label="{{ __('admin.featured_on_homepage') }}" :value="$bool('is_featured')" />
+                @endif
                 <x-form.toggle name="is_hazardous"        label="{{ __('admin.is_hazardous') }}"       :value="$bool('is_hazardous')" />
+                @if(! $isPanel)
                 <x-form.toggle name="is_cod_only"         label="{{ __('admin.is_cod_only') }}"        :value="$bool('is_cod_only')" />
                 <x-form.toggle name="has_custom_attributes" label="{{ __('admin.has_custom_attributes') }}" :value="$bool('has_custom_attributes')" />
+                @endif
 
                 {{-- is_age_restricted — synced to Alpine isAgeRestricted --}}
                 <label class="flex items-center gap-3 py-2 cursor-pointer select-none w-full group">
@@ -1095,9 +1184,11 @@
             </div>
 
             {{-- Individual contract requirement (Inherit / Yes / No) --}}
+            @if(! $isPanel)
             @include('admin.contracts.partials.product-requirement', [
                 'subject' => $isEdit ? \App\Models\Product::find($product->id ?? null) : null,
             ])
+            @endif
 
             {{-- Save actions card --}}
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-2">
@@ -1111,9 +1202,16 @@
 
                 <button type="submit" id="submit-btn"
                     class="btn btn-primary w-full justify-center">
+                    @if($isPanel)
+                    {{ isset($productRequest) ? __('product_requests.panel.save_resubmit') : __('product_requests.panel.submit') }}
+                    @else
                     {{ $isEdit ? __('admin.product_form.save_changes') : __('admin.product_form.create_product') }}
+                    @endif
                 </button>
-                <a href="{{ route('admin.products.index') }}"
+                @if($isPanel)
+                <p class="text-xs text-gray-500">{{ __('product_requests.panel.review_note') }}</p>
+                @endif
+                <a href="{{ $isPanel ? route($panel.'.product-requests.index') : route('admin.products.index') }}"
                     class="btn btn-ghost w-full justify-center text-center block">
                     {{ __('admin.product_form.cancel') }}
                 </a>
@@ -1449,13 +1547,20 @@
                             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
                         });
                         const data = await res.json();
-                        this.results = data.results ?? [];
+                        const picked = this.items.map((i) => i.id);
+                        this.results = (data.results ?? []).filter((r) => !picked.includes(r.id));
                     } catch (e) {
                         console.error(e);
                     }
                 },
 
                 async add(result) {
+                    if (!this.productId) {
+                        this.items.push({ id: result.id, text: result.text });
+                        this.query = '';
+                        this.results = [];
+                        return;
+                    }
                     try {
                         const res = await fetch(this.addUrl, {
                             method: 'POST',
@@ -1474,6 +1579,10 @@
                 },
 
                 async remove(item) {
+                    if (!this.productId) {
+                        this.items = this.items.filter((i) => i.id !== item.id);
+                        return;
+                    }
                     try {
                         await fetch(`${this.removeUrlBase}/${item.id}`, {
                             method: 'DELETE',
@@ -1495,6 +1604,7 @@
                 },
 
                 async persistOrder() {
+                    if (!this.productId) { return; }
                     const payload = this.items.map((item, position) => ({ id: item.id, position }));
                     try {
                         await fetch(this.reorderUrl, {

@@ -5,6 +5,7 @@ namespace App\Services\Pos;
 use App\Models\Customer;
 use App\Models\Store;
 use App\Models\StoreStaff;
+use App\Models\VendorAdmin;
 use App\Services\WhatsAppService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +19,7 @@ class PosOtpService
 {
     private const TTL_MINUTES = 5;
 
-    public function send(Customer $customer, Store $store, StoreStaff $staff): void
+    public function send(Customer $customer, Store $store, StoreStaff|VendorAdmin $staff): void
     {
         $key = $this->key($staff, $customer);
         $previous = Cache::get($key);
@@ -39,7 +40,7 @@ class PosOtpService
         ], $customer->locale ?: null));
     }
 
-    public function verify(Customer $customer, StoreStaff $staff, string $code): void
+    public function verify(Customer $customer, StoreStaff|VendorAdmin $staff, string $code): void
     {
         $key = $this->key($staff, $customer);
         $state = Cache::get($key);
@@ -63,7 +64,7 @@ class PosOtpService
         Cache::forget($key);
     }
 
-    private function key(StoreStaff $staff, Customer $customer): string
+    private function key(StoreStaff|VendorAdmin $staff, Customer $customer): string
     {
         return 'pos-otp:'.$staff->id.':'.$customer->id;
     }

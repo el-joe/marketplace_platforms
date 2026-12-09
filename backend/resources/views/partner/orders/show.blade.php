@@ -300,6 +300,17 @@
                                 {{ $currency }}</span>
                         </div>
                     @endif
+                    @if(($loyaltyPointsEarned ?? 0) > 0 || (float) $subOrder->order?->loyalty_points_used > 0)
+                        <div class="rounded-lg bg-primary-50 border border-primary-100 px-3 py-2 text-xs text-primary-800 space-y-1">
+                            <p class="font-semibold">{{ __('loyalty.vendor_instore.order_box') }}</p>
+                            @if(($loyaltyPointsEarned ?? 0) > 0)
+                                <div class="flex justify-between"><span>{{ __('loyalty.vendor_instore.order_earned') }}</span><span>+{{ number_format($loyaltyPointsEarned, 2) }}</span></div>
+                            @endif
+                            @if((float) $subOrder->order?->loyalty_points_used > 0)
+                                <div class="flex justify-between"><span>{{ __('loyalty.vendor_instore.order_redeemed') }}</span><span>{{ number_format($subOrder->order->loyalty_points_used, 2) }} ({{ number_format($subOrder->order->loyalty_discount, 2) }} {{ $currency }})</span></div>
+                            @endif
+                        </div>
+                    @endif
                     <div class="border-t border-gray-100 pt-2 flex justify-between font-semibold text-gray-900">
                         <span>{{ __('partner.orders.net_payout') }}</span>
                         <span class="text-green-600">{{ number_format($subOrder->vendor_payout, 2) }}

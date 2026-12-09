@@ -264,6 +264,8 @@ class ProductController extends Controller
     {
         app(ContractAssignmentService::class)->assertConfigurable('product', $request->all());
 
+        $costReference = $this->createTimeCostReference($request);
+
         DB::beginTransaction();
         try {
             $id = (string) Str::uuid();
@@ -326,6 +328,15 @@ class ProductController extends Controller
             $this->syncPromoBadges($id, $request->input('promo_badges', []));
             $this->syncSpecifications($id, $request->input('specifications', []));
 
+            $fbt = collect($request->input('frequently_bought_together', []))->values();
+            Product::findOrFail($id)->frequentlyBoughtTogether()->sync(
+                $fbt->mapWithKeys(fn ($relatedId, $i) => [$relatedId => ['position' => $i + 1]])->all()
+            );
+
+            if ($costReference !== null) {
+                ProductCostController::persist($id, $costReference);
+            }
+
             $productRequest = null;
             if ($request->filled('product_request_id')) {
                 $productRequest = ProductRequest::query()->findOrFail($request->input('product_request_id'));
@@ -368,6 +379,25 @@ class ProductController extends Controller
 
             return back()->withInput()->withErrors(['error' => 'Failed to create product. Please try again.']);
         }
+    }
+
+    /**
+     * Cost tab data typed on the create screen, validated with the edit tab's rules.
+     * Null when the admin may not edit cost data or left the tab empty.
+     */
+    private function createTimeCostReference(Request $request): ?array
+    {
+        if (! $request->filled('cost_reference') || ! $request->user('admin')?->can('products.cost_data.edit')) {
+            return null;
+        }
+
+        $input = array_map(fn ($v) => $v === '' ? null : $v, (array) json_decode($request->input('cost_reference'), true));
+        $data = validator($input, ProductCostController::rules())->validate();
+
+        $hasContent = collect($data)->except('competitor_links')->filter(fn ($v) => $v !== null)->isNotEmpty()
+            || ! empty($data['competitor_links']);
+
+        return $hasContent ? $data : null;
     }
 
     public function validateStore(StoreProductRequest $request): JsonResponse

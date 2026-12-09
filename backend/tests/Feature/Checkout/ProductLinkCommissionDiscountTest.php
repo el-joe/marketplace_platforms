@@ -7,6 +7,7 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductLinkCommissionRule;
+use App\Models\Setting;
 use App\Models\Vendor;
 use App\Models\VendorListing;
 use App\Models\WarehouseInventory;
@@ -14,6 +15,7 @@ use App\Services\Customer\CartService;
 use App\Services\LastClickAttributionService;
 use App\Services\ProductLink\ProductShareLinkService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Tests\Support\MarketplaceScenario;
 use Tests\TestCase;
@@ -36,6 +38,14 @@ class ProductLinkCommissionDiscountTest extends TestCase
         $this->scenario = MarketplaceScenario::make()->build();
         $this->scenario->country->update(['site_code' => 'ae-'.Str::lower(Str::random(6))]);
         $this->sessionId = (string) Str::uuid();
+        // Client item 7: own-link sales are commission-free by default; these tests cover the rule table behind it.
+        $this->commissionFree(false);
+    }
+
+    private function commissionFree(bool $free): void
+    {
+        Setting::where('key', 'vendor_own_link_commission_free')->sole()->update(['value' => $free]);
+        Cache::forget('setting:vendor_own_link_commission_free');
     }
 
     private function rule(array $attributes = []): ProductLinkCommissionRule
@@ -241,5 +251,32 @@ class ProductLinkCommissionDiscountTest extends TestCase
 
         $item = $this->buy($this->scenario->vendorListingFbp);
         $this->assertGreaterThan(0, (float) $item->source_link_discount);
+    }
+
+    public function test_own_link_sales_are_commission_free_by_default_even_without_a_rule(): void
+    {
+        $this->commissionFree(true);
+        $this->clickVendorLink($this->scenario->vendorListingFbp, 'qr');
+
+        $item = $this->buy($this->scenario->vendorListingFbp);
+
+        $this->assertSame('qr', $item->source_link_channel);
+        $this->assertSame('zero', $item->source_link_rule_snapshot['discount_type']);
+        $this->assertGreaterThan(0, (float) $item->commission_amount);
+        $this->assertEquals((float) $item->commission_amount, (float) $item->source_link_discount);
+        $this->assertEquals(0, (float) $item->platform_commission_after_discount);
+    }
+
+    public function test_commission_free_setting_overrides_a_percent_rule_but_a_plain_visit_still_pays_commission(): void
+    {
+        $this->commissionFree(true);
+        $rule = $this->rule();
+
+        $this->assertNormalCommission($this->buy($this->scenario->vendorListingFbp));
+
+        $this->clickVendorLink($this->scenario->vendorListingFbn);
+        $item = $this->buy($this->scenario->vendorListingFbn);
+        $this->assertSame($rule->id, $item->source_link_rule_id);
+        $this->assertEquals(0, (float) $item->platform_commission_after_discount);
     }
 }

@@ -55,6 +55,18 @@ class ShippingMethod extends Model
         'order_cutoff_time' => 'string',
     ];
 
+    /** Min delivery days plus an offer's made-to-order preparation days (null when the method has no min). */
+    public function minDaysWith(?int $preparationDays): ?int
+    {
+        return $this->min_delivery_days === null ? null : $this->min_delivery_days + (int) $preparationDays;
+    }
+
+    /** Max delivery days plus an offer's made-to-order preparation days (null when the method has no max). */
+    public function maxDaysWith(?int $preparationDays): ?int
+    {
+        return $this->max_delivery_days === null ? null : $this->max_delivery_days + (int) $preparationDays;
+    }
+
     /** Delivery text for the card badge; falls back to the badge label when empty. */
     public function getBadgeDeliveryTextResolvedArAttribute(): ?string
     {
@@ -174,5 +186,19 @@ class ShippingMethod extends Model
         }
 
         return "{$minDays}–{$maxDays} days · arrives by ".$latestAt->format('D, M j');
+    }
+
+    /** Name in the panel language: in Arabic the badge label, else the standard name for this code, else `name`. */
+    public function displayName(): string
+    {
+        if (app()->getLocale() !== 'ar') {
+            return (string) $this->name;
+        }
+        if (filled($this->badge_label_ar)) {
+            return $this->badge_label_ar;
+        }
+        $key = 'shipping_method_names.'.$this->code;
+
+        return Lang::has($key) ? __($key) : (string) $this->name;
     }
 }

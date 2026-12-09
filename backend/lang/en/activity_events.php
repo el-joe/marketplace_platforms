@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'created' => 'Created',
+    'updated' => 'Updated',
+    'deleted' => 'Deleted',
+    'restored' => 'Restored',
+    'loyalty_program_saved' => 'Loyalty program saved',
+    'loyalty_rule_created' => 'Loyalty rule created',
+    'loyalty_rule_deleted' => 'Loyalty rule deleted',
+    'loyalty_rule_updated' => 'Loyalty rule updated',
+    'loyalty_tiers_saved' => 'Loyalty tiers saved',
+    'pos_sale_completed' => 'In-store sale completed',
+    'pos_sale_refunded' => 'In-store sale refunded',
+    'pos_sale_voided' => 'In-store sale voided',
+    'pos_shift_closed' => 'Cashier shift closed',
+    'pos_shift_opened' => 'Cashier shift opened',
+    'store_created' => 'Store created',
+    'store_staff_created' => 'Store staff added',
+    'store_staff_updated' => 'Store staff updated',
+    'store_updated' => 'Store updated',
+    'vendor_loyalty_instore_toggled' => 'Nawy loyalty in-store setting changed',
+    'vendor_loyalty_sale_completed' => 'Nawy loyalty in-store sale completed',
+    'account_manager_assigned' => 'Account manager assigned',
+    'vendor_team_member_deactivated' => 'Team member deactivated',
+    'vendor_team_member_reactivated' => 'Team member reactivated',
+];

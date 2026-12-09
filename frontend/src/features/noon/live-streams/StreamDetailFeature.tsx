@@ -329,6 +329,7 @@ export default function StreamDetailFeature({ streamId }: { streamId: string }) 
         {stream.status === 'scheduled' && (
           <span className="bg-brand-50 text-brand-800 text-xs font-semibold px-3 py-1 rounded-full">
             {t('statusScheduled')} {stream.scheduled_at ? <LocalDateTime value={stream.scheduled_at} /> : ''}
+            {stream.rescheduled ? ` · ${t('rescheduled')}` : ''}
           </span>
         )}
         {(stream.status === 'ended' || viewerEnded) && (

@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\AdminListing;
 use App\Models\Attribute;
+use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -473,6 +474,7 @@ class ProductDetailController extends Controller
             ->get();
 
         $marketerListings = MarketerListing::with(['marketer:id,name', 'marketer.marketerJobs'])
+            ->when(! Marketer::storefrontEnabled(), fn ($q) => $q->whereRaw('1 = 0'))
             ->where('product_variant_id', $variantId)
             ->where('country_id', $countryId)
             ->where('status', 'active')

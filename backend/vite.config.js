@@ -23,6 +23,7 @@ export default defineConfig({
                 'resources/js/components/column-renderers.js',
                 'resources/js/admin/dashboard.js',
                 'resources/js/admin/products.js',
+                'resources/js/shared/panel-product-form.js',
                 'resources/js/admin/orders.js',
                 'resources/js/admin/categories.js',
                 'resources/js/admin/custom-pages.js',

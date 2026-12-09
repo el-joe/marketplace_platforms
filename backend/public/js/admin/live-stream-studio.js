@@ -628,6 +628,14 @@
     runIceDiagnostics();
     if (!window.isSecureContext) showError(t('err_insecure'));
 
+    // Heartbeat while on air; if the server auto-rescheduled/ended the stream, reload to show it.
+    setInterval(() => {
+      if (!isLive) return;
+      api(`/live-streams/${STREAM_ID}/heartbeat`)
+        .then((r) => { if (r.status && r.status !== 'live') location.reload(); })
+        .catch((e) => console.warn('[studio] heartbeat failed', e.message));
+    }, 15000);
+
     // The Vite bundle creates window.Echo; give it a moment, then fail loudly.
     let tries = 0;
     const wait = setInterval(() => {

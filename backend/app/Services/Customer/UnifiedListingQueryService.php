@@ -4,6 +4,7 @@ namespace App\Services\Customer;
 
 use App\Models\AdminListing;
 use App\Models\Country;
+use App\Models\Marketer;
 use App\Models\MarketerListing;
 use App\Models\VendorListing;
 use Illuminate\Support\Collection;
@@ -105,7 +106,7 @@ class UnifiedListingQueryService
 
         $hydratedAdmin = ! empty($adminIds) ? AdminListing::whereIn('id', $adminIds)->with($sharedWith)->get()->keyBy('id') : collect();
         $hydratedVendor = ! empty($vendorIds) ? VendorListing::whereIn('id', $vendorIds)->with(array_merge($sharedWith, ['vendor:id,store_name,store_rating_avg']))->get()->keyBy('id') : collect();
-        $hydratedMarketer = ! empty($marketerIds) ? MarketerListing::whereIn('id', $marketerIds)->with(array_merge($sharedWith, ['marketer:id,name', 'marketer.marketerJobs']))->get()->keyBy('id') : collect();
+        $hydratedMarketer = ! empty($marketerIds) && Marketer::storefrontEnabled() ? MarketerListing::whereIn('id', $marketerIds)->with(array_merge($sharedWith, ['marketer:id,name', 'marketer.marketerJobs']))->get()->keyBy('id') : collect();
 
         // Build result keyed by product_id
         $result = array_fill_keys($products->pluck('id')->all(), null);

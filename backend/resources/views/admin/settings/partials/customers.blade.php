@@ -45,8 +45,9 @@
                     step="1"
                     class="form-input w-full text-sm"
                 >
-                @if($setting->description)
-                    <p class="mt-1 text-xs text-gray-500">{{ $setting->description }}</p>
+                @php($tierHint = \Illuminate\Support\Facades\Lang::has('settings_labels.'.$tierKey.'.hint') ? __('settings_labels.'.$tierKey.'.hint') : $setting->description)
+                @if($tierHint)
+                    <p class="mt-1 text-xs text-gray-500">{{ $tierHint }}</p>
                 @endif
             </div>
             @endif

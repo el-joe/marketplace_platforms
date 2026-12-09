@@ -187,6 +187,7 @@ class VendorListingController extends Controller
             'status' => ['required', Rule::enum(VendorListingStatus::class)],
             'warehouse_id' => ['nullable', 'exists:warehouses,id'],
             'primary_shipping_method_id' => ['nullable', 'exists:shipping_methods,id'],
+            'preparation_days' => ['nullable', 'integer', 'min:1', 'max:365'],
         ]);
 
         if ($data['status'] === VendorListingStatus::Active->value) {

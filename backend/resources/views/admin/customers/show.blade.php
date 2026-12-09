@@ -725,7 +725,7 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-primary-600"></span>
                                 </span>
                                 <div class="text-sm">
-                                    <p class="font-medium text-gray-800">{{ $entry->description }}</p>
+                                    <p class="font-medium text-gray-800">{{ activity_label($entry->description) }}</p>
                                     @if($entry->event)
                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-600 mr-2">{{ $entry->event }}</span>
                                     @endif

@@ -67,6 +67,7 @@ class Vendor extends Model
         'sla_compliance_pct',
         'strikes_count',
         'country_id',
+        'ship_to_country_ids',
         // 'status',
         'last_login_at',
         'last_login_ip',
@@ -83,6 +84,7 @@ class Vendor extends Model
         'secure_payments_enabled',
         'external_api_enabled',
         'can_edit_size_guides',
+        'loyalty_instore_enabled',
         'qr_code_path',
         'commission_discount_type',
         'commission_discount_flat',
@@ -94,6 +96,7 @@ class Vendor extends Model
     {
         return [
             'gender' => Gender::class,
+            'ship_to_country_ids' => 'array',
             'approved_at' => 'datetime',
             'onboarding_completed_at' => 'datetime',
             'last_login_at' => 'datetime',
@@ -113,6 +116,7 @@ class Vendor extends Model
             'secure_payments_enabled' => 'boolean',
             'external_api_enabled' => 'boolean',
             'can_edit_size_guides' => 'boolean',
+            'loyalty_instore_enabled' => 'boolean',
             'commission_discount_type' => VendorCommissionDiscountType::class,
             'commission_discount_flat' => 'integer',
             'commission_discount_percentage' => 'float',
@@ -162,6 +166,21 @@ class Vendor extends Model
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    /**
+     * Client item 8: destination countries the vendor ships to. Own country is always included.
+     *
+     * @return list<string>
+     */
+    public function shipToCountryIds(): array
+    {
+        return array_values(array_unique(array_filter([$this->country_id, ...($this->ship_to_country_ids ?? [])])));
+    }
+
+    public function shipsTo(string $countryId): bool
+    {
+        return in_array($countryId, $this->shipToCountryIds(), true);
     }
 
     public function businessAddress(): BelongsTo

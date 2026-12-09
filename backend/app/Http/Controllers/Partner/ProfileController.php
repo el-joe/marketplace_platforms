@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Partner;
 
 use App\Enums\Gender;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Vendor\UpdateShipToCountriesRequest;
 use App\Http\Requests\Vendor\UpdateStoreLocationRequest;
 use App\Models\VendorBankAccount;
 use App\Models\VendorDocument;
@@ -194,6 +195,17 @@ class ProfileController extends Controller
         $location = $this->storeLocations->update($vendor, $request->validated(), $this->vendorAdmin());
 
         return response()->json(['message' => __('store_location.saved'), 'data' => $location]);
+    }
+
+    /**
+     * Client item 8: countries the vendor ships to (own country always included).
+     */
+    public function updateShipTo(UpdateShipToCountriesRequest $request): RedirectResponse
+    {
+        $vendor = $this->vendorAdmin()->vendor()->firstOrFail();
+        $vendor->update(['ship_to_country_ids' => $request->shipToCountryIdsExcluding($vendor->country_id)]);
+
+        return redirect()->route('partner.profile.index', ['tab' => 'store'])->with('success', __('vendor_ship_to.saved'));
     }
 
     /**

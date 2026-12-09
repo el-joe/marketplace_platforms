@@ -38,6 +38,7 @@ use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\CustomerReceiver;
 use App\Models\IdempotencyKey;
+use App\Models\Marketer;
 use App\Models\MarketerContractAcceptance;
 use App\Models\MarketerListing;
 use App\Models\Order;
@@ -59,6 +60,7 @@ use App\Services\Checkout\CheckoutRollbackService;
 use App\Services\Checkout\CouponEligibilityService;
 use App\Services\Checkout\CouponNoLongerValidException;
 use App\Services\Checkout\CouponUsageService;
+use App\Services\Checkout\PaymentGatewayRuleService;
 use App\Services\Checkout\SellerSubOrderApportioner;
 use App\Services\CouponService;
 use App\Services\Customer\CartService;
@@ -433,7 +435,10 @@ class CheckoutController extends Controller
 
             $totalShippingFee = Money::number($totalShippingFee + $this->collectDistanceFees($calc, $distanceFeeBySeller));
             $codExtraFee = Money::number($codExtraFee + $calc['cod_extra_fee']);
-            $shippingGroups[$methodId] = array_merge($calc, ['method' => $method]);
+            $shippingGroups[$methodId] = array_merge($calc, [
+                'method' => $method,
+                'preparation_days' => (int) $groupItems->max(fn ($i) => $i->vendorListing?->preparation_days ?? $i->adminListing?->preparation_days),
+            ]);
         }
 
         $shippingZone = $address->city?->shippingZone;
@@ -604,11 +609,15 @@ class CheckoutController extends Controller
         // while the customer's wallet is below the country's COD minimum balance.
         $cartIsCodOnly = $this->codPaymentPolicy->cartRequiresCodOnly($cart->items);
 
+        // Client item 7: admin rules per sub-type (Nawy Options / Global / vendor / marketer) and category.
+        $ruleBlockedGatewayIds = app(PaymentGatewayRuleService::class)->blockedGatewayIds($cart->items, $country->id);
+
         $availableGateways = CountryPaymentGateway::where('country_id', $country->id)
             ->where('is_active', true)
             ->with('gateway')
             ->orderBy('sort_order')
             ->get()
+            ->reject(fn ($cpg) => in_array((string) $cpg->gateway_id, $ruleBlockedGatewayIds, true))
             ->reject(fn ($cpg) => $hasInternationalLine && $cpg->gateway?->code === 'cod')
             ->reject(fn ($cpg) => $cartIsCodOnly && $cpg->gateway?->code !== 'cod')
             // A gateway missing its required credentials cannot take a payment — never offer it.
@@ -673,8 +682,8 @@ class CheckoutController extends Controller
                     'method_name' => $g['method']?->name,
                     'fee' => $chargedShippingByMethod[$id] ?? 0,
                     'is_free' => ($chargedShippingByMethod[$id] ?? 0) == 0,
-                    'estimated_delivery_days_min' => $g['method']?->min_delivery_days,
-                    'estimated_delivery_days_max' => $g['method']?->max_delivery_days,
+                    'estimated_delivery_days_min' => $g['method']?->minDaysWith($g['preparation_days']),
+                    'estimated_delivery_days_max' => $g['method']?->maxDaysWith($g['preparation_days']),
                     'distance' => $g['distance'] ?? null,
                 ])->values(),
                 'delivery_fee' => $vendorShipping['total'],
@@ -801,7 +810,9 @@ class CheckoutController extends Controller
         // shipping, and the placement transaction below.
         $cartLineSources = [];
         foreach ($cart->items as $item) {
-            $source = CartLineSource::resolve($item);
+            $source = $item->marketer_listing_id !== null && ! Marketer::storefrontEnabled()
+                ? null // marketer listings are hidden from the storefront (Admin → Settings → General)
+                : CartLineSource::resolve($item);
 
             if (! $source) {
                 return ApiResponse::error(
@@ -878,6 +889,10 @@ class CheckoutController extends Controller
 
         if (! $this->gatewayAllowedByFbm($methodConfig->gateway_id, $cart->items)) {
             return ApiResponse::error('Selected payment gateway is not available for the FBM items in your cart.', [], 422);
+        }
+
+        if (! app(PaymentGatewayRuleService::class)->allowsGateway($methodConfig->gateway_id, $cart->items, $country->id)) {
+            return ApiResponse::error(__('common.exceptions.checkout.gateway_not_allowed_for_cart'), [], 422);
         }
 
         $gatewayCode = $methodConfig->gateway?->code;
@@ -1347,6 +1362,7 @@ class CheckoutController extends Controller
                         ? substr($sellerParty, strlen('marketer:'))
                         : null;
                     $subOrderShippingMethodId = $items->first()->selected_shipping_method_id;
+                    $subOrderPreparationDays = (int) $items->max(fn ($i) => $cartLineSources[$i->id]->fulfilmentListing->preparation_days);
                     $subOrderShippingMethod = $resolveShippingMethod($subOrderShippingMethodId);
                     $vendorSubtotal = Money::number(round($items->sum(fn ($i) => $i->unit_price * $i->quantity), 2));
                     $fulfillmentModel = $firstSource->fulfillmentModel;
@@ -1530,9 +1546,10 @@ class CheckoutController extends Controller
                         'shipping_method_id' => $subOrderShippingMethodId,
                         'distance_pricing' => $this->distanceSnapshotForSubOrder($distanceSnapshotsByMethod[$subOrderShippingMethodId] ?? null, $sellerParty),
                         'estimated_delivery_date' => $subOrderShippingMethod
-                            ? $this->calculateEstimatedDeliveryDate($subOrderShippingMethod)
+                            ? $this->calculateEstimatedDeliveryDate($subOrderShippingMethod, $subOrderPreparationDays)
                             : null,
-                        'sla_ship_deadline' => now()->addHours(24),
+                        // Made-to-order offers (e.g. tailored abayas) get their preparation days before the ship SLA.
+                        'sla_ship_deadline' => now()->addHours(24)->addDays($subOrderPreparationDays),
                     ]);
 
                     foreach ($items as $cartItem) {
@@ -2389,7 +2406,7 @@ class CheckoutController extends Controller
         ];
     }
 
-    private function calculateEstimatedDeliveryDate(ShippingMethod $method): ?string
+    private function calculateEstimatedDeliveryDate(ShippingMethod $method, int $preparationDays = 0): ?string
     {
         if (! $method->min_delivery_days) {
             return null;
@@ -2405,7 +2422,7 @@ class CheckoutController extends Controller
             }
         }
 
-        return $date->addDays($method->min_delivery_days)->toDateString();
+        return $date->addDays($method->min_delivery_days + $preparationDays)->toDateString();
     }
 
     /**

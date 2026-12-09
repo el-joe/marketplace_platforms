@@ -150,14 +150,14 @@ $warehouse — Warehouse model (edit mode only)
                 </div>
                 <div class="px-5 py-5 space-y-4">
 
-                    <x-form-input name="free_storage_days" label="أيام التخزين المجانية / Free Storage Days" type="number"
+                    <x-form-input name="free_storage_days" label="{{ __('admin.warehouses_section.free_storage_days') }}" type="number"
                         :value="$val('free_storage_days', 30)" min="0" placeholder="30" />
 
                     <div class="grid grid-cols-2 gap-4">
-                        <x-form-input name="daily_fee_per_unit" label="رسوم يومية لكل وحدة / Daily Fee Per Unit" type="number"
+                        <x-form-input name="daily_fee_per_unit" label="{{ __('admin.warehouses_section.daily_fee_per_unit') }}" type="number"
                             :value="$val('daily_fee_per_unit', 0)" min="0" step="0.01" placeholder="0"
                             hint="Base currency units (up to 2 decimals)." />
-                        <x-form-select name="daily_fee_currency" label="عملة الرسوم اليومية / Daily Fee Currency"
+                        <x-form-select name="daily_fee_currency" label="{{ __('admin.warehouses_section.daily_fee_currency') }}"
                             :options="$currencyOptions" :value="$val('daily_fee_currency')" select2 />
                     </div>
 
@@ -245,7 +245,7 @@ $warehouse — Warehouse model (edit mode only)
                         <input type="hidden" name="default_limit_type" :value="defaultLimitType">
                     </div>
                     <div x-show="defaultLimitType === 'quantity'" x-cloak>
-                        <x-form-input name="default_max_quantity" label="Max Quantity (units)" type="number"
+                        <x-form-input name="default_max_quantity" label="{{ __('admin.warehouses_section.max_quantity_label') }}" type="number"
                             :value="$val('default_max_quantity')" placeholder="e.g. 5000" min="1" />
                     </div>
                     <div x-show="defaultLimitType === 'capacity'" x-cloak>
@@ -260,6 +260,15 @@ $warehouse — Warehouse model (edit mode only)
                                 class="btn btn-secondary btn-sm w-full">
                                 {{ __('admin.static_text.admin_warehouses_form.apply_default_to_all_vendors') }}
                             </button>
+                            <p class="mt-1.5 text-xs text-gray-400">{{ __('admin.static_text.admin_warehouses_form.fills_the_default_limit_in_for') }}</p>
+                        </div>
+                    @else
+                        {{-- Create mode: applied right after the warehouse is saved. --}}
+                        <div class="pt-2 border-t border-gray-100">
+                            <label class="flex items-start gap-2 cursor-pointer">
+                                <input type="checkbox" name="apply_default_limit_to_all_vendors" value="1" class="rounded text-primary-600 border-gray-300 w-4 h-4 mt-0.5" @checked(old('apply_default_limit_to_all_vendors'))>
+                                <span class="text-sm text-gray-700">{{ __('admin.static_text.admin_warehouses_form.apply_default_to_all_vendors') }}</span>
+                            </label>
                             <p class="mt-1.5 text-xs text-gray-400">{{ __('admin.static_text.admin_warehouses_form.fills_the_default_limit_in_for') }}</p>
                         </div>
                     @endif
