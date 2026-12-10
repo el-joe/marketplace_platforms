@@ -20,12 +20,11 @@ export default function LoginForm({
 
   const form = useForm<loginFormValues>({
     resolver: zodResolver(getLoginSchema(t)),
+    defaultValues: { email_or_phone: "", password: "" },
   });
 
-  const {
-    handleSubmit,
-    formState: { isDirty, isValid },
-  } = form;
+  // handleSubmit shows field errors and focuses the first invalid field (shouldFocusError)
+  const { handleSubmit } = form;
   const onSubmit = (data: loginFormValues) => {
     login(data);
   };
@@ -58,7 +57,7 @@ export default function LoginForm({
         )}
         <Button
           className={"h-12 bg-gray-2 w-full cursor-pointer"}
-          disabled={!isDirty || !isValid || isLogging}
+          disabled={isLogging}
           type="submit"
         >
           {t("continue")}
